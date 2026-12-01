@@ -1,0 +1,89 @@
+# Agentic CMake
+
+Agentic CMake is a UI-oriented CMake configuration tool. The user opens a
+`CMakeLists.txt` and the application shows everything in it: all targets, the
+dependency graph between them, and the files each target handles. The user can
+edit the `CMakeLists.txt` directly from the UI, or describe a change in a prompt
+panel and let an AI apply it.
+
+The application must be reusable: a project that includes this repository from
+its own CMake can build Agentic CMake alongside its own applications or
+libraries. Keep the app's targets self-contained and free of assumptions about
+being the top-level project.
+
+## Rules for CMake (both this repo's build and the CMake the app generates)
+
+Every setting is attached to a target, never to a global variable:
+
+- Compile options, definitions, include directories: `target_*`
+- Linked libraries: `target_link_libraries`, per target
+- C++ standard: `target_compile_features` / target properties, per target
+
+Only two exceptions are allowed as globals:
+
+- `CMAKE_AUTOMOC` (and `AUTOUIC` / `AUTORCC` if needed)
+- User-facing `option()` switches
+
+Any change the app writes into a user's `CMakeLists.txt` must follow the same
+target-oriented rules.
+
+A target change may also update the project's `vcpkg.json`: when the app links
+a target to a package that vcpkg provides, it adds that package to the
+`dependencies` of `vcpkg.json` if it is not there yet, so the
+`find_package` + `target_link_libraries` pair always resolves. Conversely, when
+a change removes the last target that links a vcpkg package, the app removes
+that package from `vcpkg.json` (and the now-unused `find_package`).
+
+## Technologies
+
+- **C++26**, using modules for everything that can be a module
+- **CMake 4.5**
+- **Qt6** – every user-visible string goes through `tr()` for translation
+- **Qt Designer** – all UI is defined in `.ui` files; no widget layout in code
+- **vcpkg** for dependencies
+- **Sanitizers** enabled (ASan + UBSan), always for tests
+- **GoogleTest** for tests
+
+## AI prompt panel
+
+- The user picks the AI provider (Claude, GPT, or any other); never hard-code one.
+- Providers are configured with an API key.
+- Exposing an MCP server so an AI can drive the app is a possible later step.
+
+## Directory layout
+
+```
+/
+├── AgenticCMake/
+│   ├── src/        application and library sources
+│   └── assets/     icons, translations, other resources
+├── tests/
+├── prototype/      throwaway prototypes (see the prototype skill)
+├── specs/          feature specs and task files (tdd-loop workflow)
+├── .github/        CI (GitHub Actions)
+├── hooks/          Claude Code hooks
+└── mcp-servers/    local MCP servers (tdd-progress)
+```
+
+Add other top-level directories only when needed.
+
+## Code style
+
+- Prefer value semantics over pointers and references.
+- Return values instead of using output parameters.
+- Aim for at most 40 lines per function and 300 lines per file.
+- `PascalCase`: types, enumerators, constants.
+- `snake_case`: functions, variables, data members.
+
+## Development workflow
+
+Features follow the tdd-loop workflow, through the project skills:
+
+1. `tdd-elaborate` writes `specs/<feature>/spec.md` with the user.
+2. `tdd-plan` splits the approved spec into tasks and creates
+   `specs/<feature>/progress.json`.
+3. `tdd-implement` develops each task test-first, then reviews and really tests it.
+
+Bugs go through `tdd-bugfix`. Never edit `progress.json` by hand: use the
+`tdd-progress` MCP tools. A Stop hook (`hooks/tdd_gate.py`) prevents finishing
+while a started feature has unfinished tasks or failing tests.

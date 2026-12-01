@@ -1,0 +1,1219 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentic CMake — prototype fenêtre principale</title>
+<style>
+  :root {
+    --page: #111214;
+    --bg: #1e1f22;
+    --panel: #2b2d30;
+    --panel2: #25272a;
+    --border: #3c3f44;
+    --text: #dfe1e5;
+    --muted: #8c9096;
+    --accent: #4c8dff;
+    --sel: #2e436e;
+    --hover: #34373c;
+    --out: #4c8dff;
+    --in: #f2a33a;
+    --err: #f06a6a;
+    --errbg: #3a2224;
+    --ok: #5fd08a;
+    --exe: #4c8dff;
+    --static: #3fb68b;
+    --shared: #e0a030;
+    --iface: #a77bf3;
+    --module: #e06c9f;
+    --imported: #7d838c;
+    font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+    font-size: 12px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--text); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .window { width: 1280px; height: 800px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(0,0,0,.6); position: relative; }
+  .mono { font-family: ui-monospace, Menlo, monospace; font-size: 11px; }
+
+  /* title bar */
+  .titlebar { height: 28px; display: flex; align-items: center; padding: 0 10px; background: #18191b; border-bottom: 1px solid var(--border); position: relative; flex: none; }
+  .lights { display: flex; gap: 7px; }
+  .lights span { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; }
+  .lights span:nth-child(2) { background: #febc2e; }
+  .lights span:nth-child(3) { background: #28c840; }
+  .titlebar .title { position: absolute; left: 0; right: 0; text-align: center; color: var(--muted); pointer-events: none; }
+
+  /* menu + toolbar */
+  .menubar { height: 24px; display: flex; align-items: center; gap: 2px; padding: 0 6px; background: var(--panel2); border-bottom: 1px solid var(--border); position: relative; flex: none; z-index: 80; }
+  .menubar .menu { padding: 3px 8px; border-radius: 4px; cursor: default; }
+  .menubar .menu:hover, .menubar .menu.open { background: var(--hover); }
+  .dropdown { position: absolute; top: 24px; min-width: 260px; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 4px; z-index: 90; box-shadow: 0 8px 24px rgba(0,0,0,.5); display: none; }
+  .dropdown.open { display: block; }
+  .dropdown .item { padding: 5px 10px; border-radius: 4px; display: flex; gap: 8px; cursor: default; align-items: center; }
+  .dropdown .item .ck { width: 12px; color: var(--accent); }
+  .dropdown .item .sc { color: var(--muted); margin-left: auto; padding-left: 20px; }
+  .dropdown .item:hover { background: var(--accent); color: #fff; }
+  .dropdown .item:hover .sc, .dropdown .item:hover .ck { color: #e6eeff; }
+  .dropdown .sep { height: 1px; background: var(--border); margin: 4px 6px; }
+  .dropdown .label { padding: 4px 10px; color: var(--muted); font-size: 11px; }
+
+  .toolbar { height: 36px; display: flex; align-items: center; gap: 4px; padding: 0 8px; background: var(--panel2); border-bottom: 1px solid var(--border); flex: none; }
+  .btn { background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 4px 10px; font: inherit; cursor: pointer; }
+  .btn:hover { background: var(--hover); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover:not(:disabled) { filter: brightness(1.1); }
+  .btn.small { padding: 2px 8px; font-size: 11px; }
+  .tsep { width: 1px; height: 20px; background: var(--border); margin: 0 6px; }
+  .toolbar .path { color: var(--muted); margin-left: 6px; }
+
+  /* dock layout */
+  .main { flex: 1; display: flex; flex-direction: column; min-height: 0; position: relative; }
+  .hrow { flex: 1; display: flex; min-height: 0; }
+  .area { display: flex; gap: 4px; min-width: 0; min-height: 0; background: var(--border); flex: none; }
+  .area.col { flex-direction: column; }
+  .area.row { flex-direction: row; }
+  #area-center { flex: 1; background: var(--bg); }
+  .area > .dock { flex: 1; }
+  .area-empty { flex: 1; display: flex; align-items: center; justify-content: center; color: var(--muted); text-align: center; line-height: 1.6; }
+  .splitter { background: var(--border); flex: none; }
+  .splitter.v { width: 4px; cursor: col-resize; }
+  .splitter.h { height: 4px; cursor: row-resize; }
+  .splitter:hover { background: var(--accent); }
+
+  .dock { display: flex; flex-direction: column; background: var(--panel2); min-width: 0; min-height: 0; }
+  .dtitle { height: 26px; display: flex; align-items: center; gap: 6px; padding: 0 4px 0 10px; background: var(--panel); border-bottom: 1px solid var(--border); cursor: grab; user-select: none; flex: none; }
+  .dtitle h2 { margin: 0; font-size: 12px; font-weight: 600; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dtitle .grip { color: #5b6068; letter-spacing: -2px; font-size: 10px; }
+  .dbtn { width: 20px; height: 20px; border: 0; background: transparent; color: var(--muted); border-radius: 4px; cursor: pointer; font: 13px/1 inherit; display: flex; align-items: center; justify-content: center; padding: 0; }
+  .dbtn:hover { background: var(--hover); color: var(--text); }
+  .dbody { flex: 1; display: flex; flex-direction: column; min-height: 0; position: relative; }
+  .dock.floating { position: absolute; border: 1px solid #5b6068; border-radius: 6px; overflow: hidden; box-shadow: 0 14px 40px rgba(0,0,0,.65); pointer-events: auto; resize: both; min-width: 240px; min-height: 160px; }
+  .dock.floating .dtitle { background: #33363b; }
+  .dock.moving { pointer-events: none !important; opacity: .85; }
+  .dock.src { opacity: .45; }
+  #floatLayer { position: absolute; inset: 0; pointer-events: none; z-index: 60; }
+
+  /* docking guides */
+  #guide { position: absolute; inset: 0; z-index: 70; pointer-events: none; display: none; }
+  #guide.on { display: block; }
+  #guide .preview { position: absolute; background: rgba(76,141,255,.18); border: 2px solid var(--accent); border-radius: 4px; display: none; transition: all .08s; }
+  #guide .compass { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); display: grid; grid-template-columns: repeat(3, 40px); grid-template-rows: repeat(3, 40px); gap: 4px; pointer-events: auto; }
+  #guide .g { background: rgba(43,45,48,.95); border: 1px solid #5b6068; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 16px; }
+  #guide .g.hot { background: var(--accent); color: #fff; border-color: var(--accent); }
+  #guide .edge { position: absolute; pointer-events: auto; }
+  .ghost { position: absolute; z-index: 75; pointer-events: none; border: 2px dashed var(--accent); border-radius: 6px; background: rgba(76,141,255,.08); padding: 6px 10px; color: var(--text); font-weight: 600; display: none; }
+  .ghost.on { display: block; }
+
+  /* info tree */
+  .pbody { flex: 1; overflow: auto; min-height: 0; }
+  .sec-h { display: flex; align-items: center; gap: 6px; padding: 6px 10px; font-weight: 600; cursor: pointer; user-select: none; border-bottom: 1px solid #303236; background: var(--panel2); position: sticky; top: 0; z-index: 1; }
+  .sec-h:hover { background: var(--hover); }
+  .sec-h .chev { width: 10px; color: var(--muted); transition: transform .1s; display: inline-block; }
+  .sec-h.collapsed .chev { transform: rotate(-90deg); }
+  .sec-h .n { color: var(--muted); font-weight: 400; }
+  .sec-h.target { background: var(--sel); }
+  .sec-b { padding: 4px 0 8px; }
+  .sec-h.collapsed + .sec-b { display: none; }
+  .kv { display: grid; grid-template-columns: 118px 1fr; gap: 8px; padding: 3px 10px 3px 26px; }
+  .kv .k { color: var(--muted); }
+  .kv .v { word-break: break-all; }
+  .sub { padding: 6px 10px 2px 26px; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+  .li { padding: 2px 10px 2px 26px; display: flex; align-items: center; gap: 6px; }
+  .li.click { cursor: pointer; }
+  .li.click:hover { background: var(--hover); }
+  .li.active { background: var(--sel); }
+  .dot { width: 8px; height: 8px; border-radius: 2px; flex: none; }
+  .badge { font-size: 10px; padding: 0 5px; border-radius: 3px; border: 1px solid var(--border); color: var(--muted); margin-left: auto; }
+  .empty { padding: 30px 16px; text-align: center; color: var(--muted); line-height: 1.6; }
+
+  /* graph */
+  .gtools { height: 28px; display: flex; align-items: center; gap: 8px; padding: 0 10px; border-bottom: 1px solid var(--border); background: var(--panel2); flex: none; color: var(--muted); }
+  .gtools .spacer { flex: 1; }
+  .gtools label { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+  .graph-wrap { flex: 1; position: relative; min-height: 0; overflow: hidden; background: var(--bg); }
+  svg.graph { width: 100%; height: 100%; display: block; cursor: grab; background-image: radial-gradient(#2a2c30 1px, transparent 1px); background-size: 20px 20px; }
+  svg.graph.panning { cursor: grabbing; }
+  .node { cursor: pointer; }
+  .node rect.box { fill: var(--panel); stroke: var(--border); stroke-width: 1; }
+  .node:hover rect.box { stroke: #5b6068; }
+  .node.sel rect.box { stroke: #fff; stroke-width: 2; }
+  .node.fresh rect.box { stroke: var(--ok); stroke-width: 2; }
+  .node text.name { fill: var(--text); font-size: 12px; font-weight: 600; }
+  .node text.type { fill: var(--muted); font-size: 10px; }
+  .node.dim, .edge.dim { opacity: .2; }
+  .edge path { fill: none; stroke: #5b6068; stroke-width: 1.4; }
+  .edge.PRIVATE path { stroke-dasharray: 6 4; }
+  .edge.INTERFACE path { stroke-dasharray: 2 3; }
+  .edge.out path { stroke: var(--out); stroke-width: 2.2; }
+  .edge.in path { stroke: var(--in); stroke-width: 2.2; }
+  .edge.fresh path { stroke: var(--ok); stroke-width: 2.4; }
+  .overlay { position: absolute; background: rgba(43,45,48,.94); border: 1px solid var(--border); border-radius: 6px; }
+  .zoombar { right: 12px; bottom: 12px; display: flex; align-items: center; padding: 3px; gap: 2px; }
+  .zoombar button { background: transparent; border: 0; color: var(--text); font: inherit; padding: 4px 8px; border-radius: 4px; cursor: pointer; }
+  .zoombar button:hover { background: var(--hover); }
+  .zoombar .pct { width: 46px; text-align: center; color: var(--muted); }
+  .legend { left: 12px; bottom: 12px; padding: 8px 10px; display: grid; grid-template-columns: auto auto; gap: 3px 16px; font-size: 11px; }
+  .legend .row { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+  .hint { right: 12px; top: 12px; padding: 5px 9px; color: var(--muted); font-size: 11px; }
+
+  .errcard { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 30px; overflow: auto; }
+  .errcard .card { max-width: 600px; width: 100%; background: var(--panel); border: 1px solid var(--err); border-radius: 8px; overflow: hidden; }
+  .errcard .eh { background: var(--errbg); padding: 12px 14px; display: flex; gap: 10px; align-items: flex-start; }
+  .errcard .eh .icon { width: 20px; height: 20px; border-radius: 50%; background: var(--err); color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; flex: none; }
+  .errcard .eh h3 { margin: 0 0 4px; font-size: 13px; }
+  .errcard pre { margin: 0; white-space: pre-wrap; }
+  .errcard .code { padding: 8px 0; background: #1a1b1d; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .errcard .code div { padding: 1px 14px; display: flex; gap: 14px; white-space: pre; }
+  .errcard .code .ln { color: var(--muted); width: 22px; text-align: right; }
+  .errcard .code .bad { background: var(--errbg); }
+  .errcard .code .bad .ln { color: var(--err); }
+  .errcard .actions { padding: 10px 14px; display: flex; gap: 8px; justify-content: flex-end; }
+
+  /* variables */
+  .vtools { display: flex; gap: 6px; align-items: center; padding: 6px 8px; border-bottom: 1px solid var(--border); flex: none; flex-wrap: wrap; }
+  .vtools input[type=search] { flex: 1; min-width: 120px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 4px 8px; font: inherit; }
+  .vtools input[type=search]:focus { outline: none; border-color: var(--accent); }
+  .vtools .count { color: var(--muted); margin-left: auto; }
+  .seg { display: flex; border: 1px solid var(--border); border-radius: 5px; overflow: hidden; }
+  .seg button { background: var(--panel); color: var(--muted); border: 0; font: inherit; padding: 3px 8px; cursor: pointer; }
+  .seg button + button { border-left: 1px solid var(--border); }
+  .seg button.on { background: var(--sel); color: var(--text); }
+  table.vars { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  table.vars th { position: sticky; top: 0; background: var(--panel); text-align: left; font-weight: 600; color: var(--muted); padding: 5px 8px; border-bottom: 1px solid var(--border); }
+  table.vars td { padding: 4px 8px; border-bottom: 1px solid #2f3135; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  table.vars tbody tr:hover { background: var(--hover); }
+  table.vars tbody tr.sel { background: var(--sel); }
+  table.vars tbody tr.fresh td:first-child { box-shadow: inset 3px 0 0 var(--ok); }
+  table.vars td.t { color: var(--muted); font-size: 11px; }
+  .bool { display: inline-flex; align-items: center; gap: 5px; }
+  .bool i { width: 11px; height: 11px; border: 1px solid #6b7078; border-radius: 2px; display: inline-block; }
+  .bool.on i { background: var(--accent); border-color: var(--accent); }
+  .adv { color: var(--muted); font-size: 10px; margin-left: 4px; }
+  .vdetail { border-top: 1px solid var(--border); background: var(--panel); padding: 8px 10px; flex: none; min-height: 96px; }
+  .vdetail .name { font-weight: 600; margin-bottom: 4px; }
+  .vdetail .val { background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 4px 6px; margin: 4px 0; word-break: break-all; }
+  .vdetail .doc { color: var(--muted); line-height: 1.4; }
+
+  /* prompt */
+  .prompt { flex: 1; display: flex; min-height: 0; container-type: inline-size; }
+  .pin { flex: 1; display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+  .chat { flex: 1; overflow: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+  .composer { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-top: 1px solid var(--border); background: var(--panel); flex: none; }
+  @container (min-width: 760px) {
+    .pin { flex-direction: row; }
+    .composer { width: 420px; border-top: 0; border-left: 1px solid var(--border); }
+    .composer textarea { flex: 1; }
+  }
+  .ctx { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; color: var(--muted); font-size: 11px; }
+  .chip { border: 1px solid var(--border); background: var(--bg); border-radius: 10px; padding: 1px 8px; color: var(--text); display: inline-flex; align-items: center; gap: 5px; }
+  .chip.click { cursor: pointer; }
+  .chip.click:hover { border-color: var(--accent); }
+  .composer textarea { width: 100%; min-height: 54px; resize: none; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; font: inherit; line-height: 1.4; }
+  .composer textarea:focus { outline: none; border-color: var(--accent); }
+  .crow { display: flex; align-items: center; gap: 6px; }
+  .crow select { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 3px 4px; font: inherit; max-width: 200px; }
+  .crow .k { color: var(--muted); font-size: 11px; margin-left: auto; white-space: nowrap; }
+  .msg { max-width: 92%; line-height: 1.45; }
+  .msg.user { align-self: flex-end; background: var(--sel); padding: 6px 10px; border-radius: 9px 9px 2px 9px; }
+  .msg.ai { align-self: flex-start; }
+  .msg .who { color: var(--muted); font-size: 11px; margin-bottom: 2px; }
+  .msg.err .txt { color: var(--err); }
+  .msg .txt code { font-family: ui-monospace, Menlo, monospace; font-size: 11px; background: var(--bg); padding: 0 4px; border-radius: 3px; }
+  .msg .acts { display: flex; gap: 6px; margin-top: 6px; align-items: center; }
+  .msg .done { color: var(--ok); }
+  .msg .rej { color: var(--muted); }
+  .diff { border: 1px solid var(--border); border-radius: 6px; overflow: hidden; margin-top: 6px; background: #1a1b1d; }
+  .diff .fh { padding: 4px 8px; background: var(--panel); color: var(--muted); font-size: 11px; border-bottom: 1px solid var(--border); }
+  .diff .l { padding: 0 8px; white-space: pre; }
+  .diff .l.add { background: #1f3326; color: #8fe0a6; }
+  .diff .l.del { background: #3a2224; color: #f39a9a; }
+  .thinking span { animation: blink 1.2s infinite; }
+  .thinking span:nth-child(2) { animation-delay: .2s; } .thinking span:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: .2 } 40% { opacity: 1 } }
+  .welcome { color: var(--muted); margin: auto; text-align: center; line-height: 1.7; }
+  .welcome .chips { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-top: 6px; }
+
+  /* status */
+  .statusbar { height: 24px; display: flex; align-items: center; gap: 16px; padding: 0 10px; background: var(--panel); border-top: 1px solid var(--border); color: var(--muted); flex: none; }
+  .statusbar .err { color: var(--err); }
+  .statusbar .spacer { flex: 1; }
+
+  /* dialogs */
+  .modal { position: absolute; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: flex-start; justify-content: center; padding-top: 90px; z-index: 100; }
+  .modal.open { display: flex; }
+  .dialog { width: 520px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 20px 50px rgba(0,0,0,.6); }
+  .dialog h3 { margin: 0; padding: 12px 14px; font-size: 13px; border-bottom: 1px solid var(--border); }
+  .dialog .body { padding: 12px 14px; }
+  .dialog .files { border: 1px solid var(--border); border-radius: 5px; background: var(--bg); margin-bottom: 10px; }
+  .dialog .file { padding: 7px 10px; display: flex; gap: 8px; align-items: center; cursor: default; }
+  .dialog .file + .file { border-top: 1px solid #2f3135; }
+  .dialog .file:hover { background: var(--hover); }
+  .dialog .file.sel { background: var(--sel); }
+  .dialog .file .p { color: var(--muted); margin-left: auto; font-size: 11px; }
+  .dialog input { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 6px 8px; font: 11px ui-monospace, Menlo, monospace; }
+  .dialog input:focus { outline: none; border-color: var(--accent); }
+  .dialog input.bad { border-color: var(--err); }
+  .dialog .ferr { color: var(--err); margin-top: 6px; min-height: 16px; }
+  .dialog .note { color: var(--muted); margin-top: 8px; line-height: 1.4; }
+  .dialog .foot { padding: 10px 14px; display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+<div class="window" id="win">
+  <div class="titlebar">
+    <div class="lights"><span></span><span></span><span></span></div>
+    <div class="title" id="wtitle">Agentic CMake</div>
+  </div>
+
+  <div class="menubar" id="menubar">
+    <div class="menu" data-menu="file">Fichier</div>
+    <div class="menu">Édition</div>
+    <div class="menu" data-menu="view">Affichage</div>
+    <div class="menu">Aide</div>
+    <div class="dropdown" id="dd-file"></div>
+    <div class="dropdown" id="dd-view"></div>
+  </div>
+
+  <div class="toolbar">
+    <button class="btn" id="tbOpen">Ouvrir…</button>
+    <button class="btn" id="tbReload">Recharger</button>
+    <div class="tsep"></div>
+    <button class="btn" id="tbFit">Ajuster la vue</button>
+    <button class="btn" id="tbReset">Réinitialiser la disposition</button>
+    <span class="path mono" id="tbPath"></span>
+  </div>
+
+  <div class="main" id="main">
+    <div class="hrow">
+      <div class="area col" id="area-left" style="width:290px"></div>
+      <div class="splitter v" id="sp-left" data-area="left" data-dir="1"></div>
+      <div class="area col" id="area-center"><div class="area-empty" id="centerEmpty">Zone centrale vide.<br>Glissez un dock ici ou rouvrez-le depuis le menu Affichage.</div></div>
+      <div class="splitter v" id="sp-right" data-area="right" data-dir="-1"></div>
+      <div class="area col" id="area-right" style="width:370px"></div>
+    </div>
+    <div class="splitter h" id="sp-bottom" data-area="bottom"></div>
+    <div class="area row" id="area-bottom" style="height:220px"></div>
+
+    <div id="guide">
+      <div class="preview" id="gPreview"></div>
+      <div class="compass">
+        <div></div><div></div><div></div>
+        <div class="g" data-zone="left" title="Ancrer à gauche">◧</div>
+        <div class="g" data-zone="center" title="Ancrer au centre">▣</div>
+        <div class="g" data-zone="right" title="Ancrer à droite">◨</div>
+        <div></div>
+        <div class="g" data-zone="bottom" title="Ancrer en bas">⬓</div>
+        <div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="statusbar">
+    <span id="status1"></span>
+    <span class="spacer"></span>
+    <span id="status2"></span>
+  </div>
+
+  <div id="floatLayer"></div>
+  <div class="ghost" id="ghost"></div>
+
+  <!-- ============ docks (placés dans les zones par le script) ============ -->
+  <div id="dockStore" hidden>
+    <section class="dock" id="dock-info" data-dock="info">
+      <div class="dtitle"><span class="grip">⋮⋮</span><h2>Infos CMake</h2><button class="dbtn" data-act="float" title="Détacher / Ancrer">⧉</button><button class="dbtn" data-act="close" title="Fermer">✕</button></div>
+      <div class="dbody"><div class="pbody" id="info"></div></div>
+    </section>
+
+    <section class="dock" id="dock-graph" data-dock="graph">
+      <div class="dtitle"><span class="grip">⋮⋮</span><h2>Dépendances</h2><button class="dbtn" data-act="float" title="Détacher / Ancrer">⧉</button><button class="dbtn" data-act="close" title="Fermer">✕</button></div>
+      <div class="dbody">
+        <div class="gtools"><span id="gcount"></span><span class="spacer"></span><label><input type="checkbox" id="chkImported" checked> Cibles importées</label></div>
+        <div class="graph-wrap" id="gwrap">
+          <svg class="graph" id="svg">
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b6068"/></marker>
+              <marker id="arrOut" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4c8dff"/></marker>
+              <marker id="arrIn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f2a33a"/></marker>
+              <marker id="arrNew" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5fd08a"/></marker>
+            </defs>
+            <g id="viewport"><g id="edges"></g><g id="nodes"></g></g>
+          </svg>
+          <div class="overlay hint" id="hint">Molette : zoom · Glisser : déplacer · Clic : sélectionner · Double-clic : centrer</div>
+          <div class="overlay legend" id="legend"></div>
+          <div class="overlay zoombar" id="zoombar">
+            <button id="zOut" title="Zoom arrière">−</button>
+            <span class="pct" id="zPct">100%</span>
+            <button id="zIn" title="Zoom avant">+</button>
+            <button id="zFit" title="Ajuster la vue">⤢</button>
+          </div>
+          <div class="errcard" id="errcard" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="dock" id="dock-vars" data-dock="vars">
+      <div class="dtitle"><span class="grip">⋮⋮</span><h2>Variables CMake</h2><button class="dbtn" data-act="float" title="Détacher / Ancrer">⧉</button><button class="dbtn" data-act="close" title="Fermer">✕</button></div>
+      <div class="dbody">
+        <div class="vtools">
+          <input type="search" id="vfilter" placeholder="Filtrer les variables…">
+          <div class="seg" id="vscope">
+            <button data-s="all" class="on">Toutes</button>
+            <button data-s="cache">Cache</button>
+            <button data-s="normal">Normales</button>
+          </div>
+          <label style="display:flex;gap:4px;align-items:center;color:var(--muted);cursor:pointer"><input type="checkbox" id="chkAdv"> Avancées</label>
+          <span class="count" id="vcount"></span>
+        </div>
+        <div class="pbody" id="vars"></div>
+        <div class="vdetail" id="vdetail"></div>
+      </div>
+    </section>
+
+    <section class="dock" id="dock-prompt" data-dock="prompt">
+      <div class="dtitle"><span class="grip">⋮⋮</span><h2>Prompt</h2><button class="dbtn" data-act="clear" title="Nouvelle conversation">⟲</button><button class="dbtn" data-act="float" title="Détacher / Ancrer">⧉</button><button class="dbtn" data-act="close" title="Fermer">✕</button></div>
+      <div class="dbody">
+        <div class="prompt"><div class="pin">
+          <div class="chat" id="chat"></div>
+          <div class="composer">
+            <div class="ctx" id="pctx"></div>
+            <textarea id="pinput" placeholder="Décris ce que tu veux changer dans le CMakeLists.txt…"></textarea>
+            <div class="crow">
+              <select id="provider"></select>
+              <button class="btn small" id="pkey" title="Clés API">Clés API…</button>
+              <span class="k">↵ envoyer · ⇧↵ nouvelle ligne</span>
+              <button class="btn primary" id="psend" disabled>Envoyer</button>
+            </div>
+          </div>
+        </div></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Dialog Ouvrir -->
+  <div class="modal" id="modal">
+    <div class="dialog">
+      <h3>Ouvrir un CMakeLists.txt</h3>
+      <div class="body">
+        <div class="sub" style="padding:0 0 6px">Fichiers récents</div>
+        <div class="files" id="dlgFiles"></div>
+        <input id="dlgPath" spellcheck="false">
+        <div class="ferr" id="dlgErr"></div>
+      </div>
+      <div class="foot">
+        <button class="btn" id="dlgCancel">Annuler</button>
+        <button class="btn primary" id="dlgOk">Ouvrir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dialog Clé API -->
+  <div class="modal" id="keyModal">
+    <div class="dialog" style="width:440px">
+      <h3 id="keyTitle">Clé API</h3>
+      <div class="body">
+        <input id="keyInput" type="password" placeholder="Colle ta clé API ici" autocomplete="off">
+        <div class="note">La clé est stockée dans le trousseau du système, jamais dans le CMakeLists.txt.</div>
+      </div>
+      <div class="foot">
+        <button class="btn" id="keyCancel">Annuler</button>
+        <button class="btn primary" id="keyOk" disabled>Enregistrer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ================================================================ fake data
+const TYPES = {
+  EXECUTABLE:        { label: 'Exécutable',            color: 'var(--exe)' },
+  STATIC_LIBRARY:    { label: 'Bibliothèque statique', color: 'var(--static)' },
+  SHARED_LIBRARY:    { label: 'Bibliothèque partagée', color: 'var(--shared)' },
+  INTERFACE_LIBRARY: { label: 'Bibliothèque interface', color: 'var(--iface)' },
+  MODULE_LIBRARY:    { label: 'Module',                color: 'var(--module)' },
+  IMPORTED:          { label: 'Importée',              color: 'var(--imported)' },
+};
+
+const FILES = {
+  '~/dev/MyEngine/CMakeLists.txt': {
+    project: { name: 'MyEngine', version: '1.4.0', description: 'Moteur 3D modulaire', languages: 'CXX', homepage: 'https://example.org/myengine' },
+    cmake: { 'Version minimale': '4.0', 'Version de CMake': '4.5.0', 'Générateur': 'Ninja', 'Type de build': 'Debug',
+             'Compilateur C++': 'AppleClang 17.0.0', 'Standard C++': '26', 'Source': '~/dev/MyEngine', 'Build': '~/dev/MyEngine/build/debug' },
+    packages: [ ['Qt6', '6.8.1', 'Widgets Core', true], ['fmt', '11.0.2', '', true], ['Threads', '', '', true], ['GTest', '1.15.2', '', false] ],
+    options: [ ['ENGINE_ENABLE_PLUGINS', 'ON', 'Construire les plugins'], ['ENGINE_USE_SANITIZERS', 'OFF', 'Activer ASan/UBSan'], ['BUILD_TESTING', 'ON', 'Construire les tests'] ],
+    subdirs: ['math', 'log', 'core', 'ui', 'app', 'plugins', 'tests'],
+    targets: [
+      { id: 'engine_app', type: 'EXECUTABLE', def: 'app/CMakeLists.txt:3',
+        sources: ['app/main.cpp', 'app/MainWindow.cpp', 'app/MainWindow.h', 'app/MainWindow.ui'],
+        links: [['engine_ui', 'PRIVATE'], ['engine_core', 'PRIVATE'], ['Qt6::Widgets', 'PRIVATE']],
+        props: { 'AUTOUIC': 'ON', 'AUTOMOC': 'ON', 'OUTPUT_NAME': 'MyEngine' } },
+      { id: 'engine_tests', type: 'EXECUTABLE', def: 'tests/CMakeLists.txt:1',
+        sources: ['tests/test_math.cpp', 'tests/test_core.cpp', 'tests/test_log.cpp'],
+        links: [['engine_core', 'PRIVATE'], ['GTest::gtest_main', 'PRIVATE']] },
+      { id: 'engine_plugins', type: 'MODULE_LIBRARY', def: 'plugins/CMakeLists.txt:2',
+        sources: ['plugins/png_loader.cpp', 'plugins/obj_loader.cpp'],
+        links: [['engine_core', 'PRIVATE']] },
+      { id: 'engine_ui', type: 'STATIC_LIBRARY', def: 'ui/CMakeLists.txt:1',
+        sources: ['ui/Viewport.cpp', 'ui/Viewport.h', 'ui/Inspector.cpp', 'ui/Inspector.h'],
+        includes: [['ui/include', 'PUBLIC']],
+        links: [['engine_core', 'PUBLIC'], ['Qt6::Widgets', 'PUBLIC']] },
+      { id: 'engine_core', type: 'SHARED_LIBRARY', def: 'core/CMakeLists.txt:4',
+        sources: ['core/src/Engine.cpp', 'core/src/Scene.cpp', 'core/src/Resource.cpp', 'core/include/engine/Engine.h', 'core/include/engine/Scene.h'],
+        includes: [['core/include', 'PUBLIC']],
+        defs: [['ENGINE_CORE_EXPORTS', 'PRIVATE'], ['ENGINE_VERSION="1.4.0"', 'PUBLIC']],
+        links: [['engine_math', 'PUBLIC'], ['engine_log', 'PRIVATE'], ['Threads::Threads', 'PRIVATE']],
+        props: { 'VERSION': '1.4.0', 'SOVERSION': '1', 'CXX_VISIBILITY_PRESET': 'hidden' } },
+      { id: 'engine_log', type: 'STATIC_LIBRARY', def: 'log/CMakeLists.txt:1',
+        sources: ['log/Logger.cpp', 'log/Logger.h'],
+        links: [['fmt::fmt', 'PUBLIC']] },
+      { id: 'engine_math', type: 'INTERFACE_LIBRARY', def: 'math/CMakeLists.txt:1',
+        sources: ['math/include/engine/Vec3.h', 'math/include/engine/Mat4.h'],
+        includes: [['math/include', 'INTERFACE']],
+        features: [['cxx_std_26', 'INTERFACE']] },
+      { id: 'Qt6::Widgets', type: 'IMPORTED', pkg: 'Qt6 6.8.1', loc: '/opt/homebrew/lib/QtWidgets.framework', links: [['Qt6::Core', 'INTERFACE']] },
+      { id: 'Qt6::Core', type: 'IMPORTED', pkg: 'Qt6 6.8.1', loc: '/opt/homebrew/lib/QtCore.framework' },
+      { id: 'GTest::gtest_main', type: 'IMPORTED', pkg: 'GTest 1.15.2', loc: '/opt/homebrew/lib/libgtest_main.a' },
+      { id: 'Threads::Threads', type: 'IMPORTED', pkg: 'Threads', loc: '(système)' },
+      { id: 'fmt::fmt', type: 'IMPORTED', pkg: 'fmt 11.0.2', loc: '/opt/homebrew/lib/libfmt.11.0.2.dylib' },
+    ],
+    vars: [
+      ['CMAKE_BUILD_TYPE', 'Debug', 'STRING', 'cache', false, 'Type de build : Debug, Release, RelWithDebInfo, MinSizeRel.', 'Ligne de commande (-D)'],
+      ['CMAKE_INSTALL_PREFIX', '/usr/local', 'PATH', 'cache', false, "Répertoire d'installation utilisé par install().", 'Défaut CMake'],
+      ['CMAKE_EXPORT_COMPILE_COMMANDS', 'ON', 'BOOL', 'cache', false, 'Génère compile_commands.json dans le répertoire de build.', 'CMakeLists.txt:6'],
+      ['CMAKE_PREFIX_PATH', '/opt/homebrew;/opt/homebrew/opt/qt', 'PATH', 'cache', false, 'Chemins où find_package() cherche les paquets.', 'CMakePresets.json'],
+      ['BUILD_TESTING', 'ON', 'BOOL', 'cache', false, 'Construire les tests.', 'CMakeLists.txt:14 (option)'],
+      ['ENGINE_ENABLE_PLUGINS', 'ON', 'BOOL', 'cache', false, 'Construire les plugins.', 'CMakeLists.txt:12 (option)'],
+      ['ENGINE_USE_SANITIZERS', 'OFF', 'BOOL', 'cache', false, 'Activer ASan/UBSan.', 'CMakeLists.txt:13 (option)'],
+      ['Qt6_DIR', '/opt/homebrew/lib/cmake/Qt6', 'PATH', 'cache', false, 'Répertoire contenant Qt6Config.cmake.', 'find_package(Qt6)'],
+      ['fmt_DIR', '/opt/homebrew/lib/cmake/fmt', 'PATH', 'cache', false, 'Répertoire contenant fmt-config.cmake.', 'find_package(fmt)'],
+      ['GTest_DIR', '/opt/homebrew/lib/cmake/GTest', 'PATH', 'cache', false, 'Répertoire contenant GTestConfig.cmake.', 'find_package(GTest)'],
+      ['CMAKE_CXX_COMPILER', '/usr/bin/clang++', 'FILEPATH', 'cache', true, 'Compilateur C++.', 'Détection automatique'],
+      ['CMAKE_CXX_FLAGS', '', 'STRING', 'cache', true, 'Options passées au compilateur C++ pour tous les types de build.', 'Défaut CMake'],
+      ['CMAKE_CXX_FLAGS_DEBUG', '-g', 'STRING', 'cache', true, 'Options du compilateur C++ en Debug.', 'Défaut CMake'],
+      ['CMAKE_OSX_DEPLOYMENT_TARGET', '14.0', 'STRING', 'cache', true, 'Version minimale de macOS ciblée.', 'Défaut CMake'],
+      ['CMAKE_MAKE_PROGRAM', '/opt/homebrew/bin/ninja', 'FILEPATH', 'cache', true, 'Programme utilisé pour construire.', 'Détection automatique'],
+      ['CMAKE_CXX_STANDARD', '26', '', 'normal', false, 'Standard C++ par défaut des targets.', 'CMakeLists.txt:9'],
+      ['CMAKE_CXX_STANDARD_REQUIRED', 'ON', '', 'normal', false, 'Le standard C++ est obligatoire.', 'CMakeLists.txt:10'],
+      ['PROJECT_NAME', 'MyEngine', '', 'normal', false, 'Nom donné à project().', 'CMakeLists.txt:3 (project)'],
+      ['PROJECT_VERSION', '1.4.0', '', 'normal', false, 'Version donnée à project().', 'CMakeLists.txt:3 (project)'],
+      ['CMAKE_SOURCE_DIR', '~/dev/MyEngine', '', 'normal', false, 'Répertoire source racine.', 'CMake'],
+      ['CMAKE_BINARY_DIR', '~/dev/MyEngine/build/debug', '', 'normal', false, 'Répertoire de build racine.', 'CMake'],
+      ['ENGINE_WARNINGS', '-Wall;-Wextra;-Wpedantic', '', 'normal', false, 'Liste des avertissements appliqués aux targets du moteur.', 'CMakeLists.txt:18'],
+    ],
+  },
+  '~/dev/hello/CMakeLists.txt': {
+    project: { name: 'Hello', version: '0.2.0', description: '', languages: 'CXX', homepage: '' },
+    cmake: { 'Version minimale': '3.28', 'Version de CMake': '4.5.0', 'Générateur': 'Unix Makefiles', 'Type de build': 'Release',
+             'Compilateur C++': 'AppleClang 17.0.0', 'Standard C++': '20', 'Source': '~/dev/hello', 'Build': '~/dev/hello/build' },
+    packages: [], options: [], subdirs: [],
+    targets: [
+      { id: 'hello', type: 'EXECUTABLE', def: 'CMakeLists.txt:8', sources: ['main.cpp'], links: [['greet', 'PRIVATE']] },
+      { id: 'greet', type: 'STATIC_LIBRARY', def: 'CMakeLists.txt:5', sources: ['greet.cpp', 'greet.h'], includes: [['.', 'PUBLIC']] },
+    ],
+    vars: [
+      ['CMAKE_BUILD_TYPE', 'Release', 'STRING', 'cache', false, 'Type de build : Debug, Release, RelWithDebInfo, MinSizeRel.', 'Ligne de commande (-D)'],
+      ['CMAKE_INSTALL_PREFIX', '/usr/local', 'PATH', 'cache', false, "Répertoire d'installation utilisé par install().", 'Défaut CMake'],
+      ['CMAKE_CXX_COMPILER', '/usr/bin/clang++', 'FILEPATH', 'cache', true, 'Compilateur C++.', 'Détection automatique'],
+      ['CMAKE_CXX_STANDARD', '20', '', 'normal', false, 'Standard C++ par défaut des targets.', 'CMakeLists.txt:3'],
+      ['PROJECT_NAME', 'Hello', '', 'normal', false, 'Nom donné à project().', 'CMakeLists.txt:2 (project)'],
+    ],
+  },
+  '~/dev/broken/CMakeLists.txt': {
+    error: {
+      line: 12,
+      message: 'CMake Error at CMakeLists.txt:12:\n  Parse error.  Function missing ending ")".  End of file reached.',
+      code: [
+        [8, 'project(Broken VERSION 0.1 LANGUAGES CXX)'], [9, ''], [10, 'set(CMAKE_CXX_STANDARD 26)'], [11, ''],
+        [12, 'add_library(parser STATIC'], [13, '    src/parser.cpp'], [14, '    src/lexer.cpp'], [15, ''],
+        [16, 'add_executable(broken src/main.cpp)'],
+      ],
+    },
+    fixed: {
+      project: { name: 'Broken', version: '0.1', description: '', languages: 'CXX', homepage: '' },
+      cmake: { 'Version minimale': '3.28', 'Version de CMake': '4.5.0', 'Générateur': 'Ninja', 'Type de build': 'Debug',
+               'Compilateur C++': 'AppleClang 17.0.0', 'Standard C++': '26', 'Source': '~/dev/broken', 'Build': '~/dev/broken/build' },
+      packages: [], options: [], subdirs: [],
+      targets: [
+        { id: 'broken', type: 'EXECUTABLE', def: 'CMakeLists.txt:17', sources: ['src/main.cpp'] },
+        { id: 'parser', type: 'STATIC_LIBRARY', def: 'CMakeLists.txt:12', sources: ['src/parser.cpp', 'src/lexer.cpp'] },
+      ],
+      vars: [
+        ['CMAKE_BUILD_TYPE', 'Debug', 'STRING', 'cache', false, 'Type de build : Debug, Release, RelWithDebInfo, MinSizeRel.', 'Ligne de commande (-D)'],
+        ['CMAKE_CXX_STANDARD', '26', '', 'normal', false, 'Standard C++ par défaut des targets.', 'CMakeLists.txt:10'],
+        ['PROJECT_NAME', 'Broken', '', 'normal', false, 'Nom donné à project().', 'CMakeLists.txt:8 (project)'],
+      ],
+    },
+  },
+};
+
+const PROVIDERS = {
+  claude: { label: 'Claude (Anthropic)', name: 'Claude', needsKey: true, hasKey: true },
+  openai: { label: 'GPT (OpenAI)', name: 'GPT', needsKey: true, hasKey: false },
+  ollama: { label: 'Ollama (local)', name: 'Ollama', needsKey: false, hasKey: false },
+};
+
+// ================================================================ state
+const DEFAULT_LAYOUT = () => ({
+  docks: {
+    info:   { area: 'left',   visible: true, title: 'Infos CMake' },
+    graph:  { area: 'center', visible: true, title: 'Dépendances' },
+    vars:   { area: 'right',  visible: true, title: 'Variables CMake' },
+    prompt: { area: 'bottom', visible: true, title: 'Prompt' },
+  },
+  areas: { left: ['info'], center: ['graph'], right: ['vars'], bottom: ['prompt'] },
+});
+const S = {
+  path: '~/dev/MyEngine/CMakeLists.txt',
+  data: null, selected: null, showImported: true,
+  view: { x: 0, y: 0, k: 1 }, collapsed: {},
+  vfilter: '', vscope: 'all', showAdv: false, selVar: null,
+  layout: null, fresh: null, freshVar: null,
+  ...DEFAULT_LAYOUT(),
+  chat: [], provider: 'claude', busy: false,
+};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const NW = 158, NH = 46, GX = 36, GY = 70;
+
+// ================================================================ docks
+const dockEl = id => $('dock-' + id);
+
+function applyDocks() {
+  // garder la taille des docks flottants redimensionnés à la main
+  Object.entries(S.docks).forEach(([id, d]) => {
+    const el = dockEl(id);
+    if (d.area === 'float' && el.classList.contains('floating') && el.offsetWidth) { d.rect.w = el.offsetWidth; d.rect.h = el.offsetHeight; }
+  });
+  ['left', 'center', 'right', 'bottom'].forEach(a => {
+    const area = $('area-' + a);
+    S.areas[a].forEach(id => {
+      const el = dockEl(id);
+      el.classList.remove('floating');
+      el.style.cssText = '';
+      el.style.display = S.docks[id].visible ? '' : 'none';
+      area.appendChild(el);
+    });
+    const has = S.areas[a].some(id => S.docks[id].visible);
+    if (a === 'center') $('centerEmpty').style.display = has ? 'none' : '';
+    else { area.style.display = has ? '' : 'none'; $('sp-' + a).style.display = has ? '' : 'none'; }
+  });
+  Object.entries(S.docks).forEach(([id, d]) => {
+    if (d.area !== 'float') return;
+    const el = dockEl(id);
+    el.classList.add('floating');
+    Object.assign(el.style, { left: d.rect.x + 'px', top: d.rect.y + 'px', width: d.rect.w + 'px', height: d.rect.h + 'px', display: d.visible ? '' : 'none' });
+    $('floatLayer').appendChild(el);
+  });
+  renderViewMenu();
+  applyView();
+}
+function detach(id) { Object.values(S.areas).forEach(l => { const i = l.indexOf(id); if (i >= 0) l.splice(i, 1); }); }
+function dockTo(id, area) {
+  const d = S.docks[id];
+  detach(id); S.areas[area].push(id);
+  d.area = area; d.lastArea = area; d.visible = true;
+  applyDocks();
+  status(`Dock « ${d.title} » ancré : ${{ left: 'à gauche', right: 'à droite', bottom: 'en bas', center: 'au centre' }[area]}`);
+}
+function floatDock(id, rect) {
+  const d = S.docks[id];
+  if (d.area !== 'float') d.lastArea = d.area;
+  detach(id); d.area = 'float'; d.visible = true;
+  const W = $('win').clientWidth, H = $('win').clientHeight;
+  rect.w = Math.min(Math.max(rect.w, 300), 640); rect.h = Math.min(Math.max(rect.h, 220), 460);
+  rect.x = Math.min(Math.max(rect.x, 0), W - rect.w); rect.y = Math.min(Math.max(rect.y, 28), H - rect.h);
+  d.rect = rect;
+  applyDocks();
+  status(`Dock « ${d.title} » détaché — double-cliquez sa barre de titre pour le ré-ancrer`);
+}
+function toggleFloat(id) {
+  const d = S.docks[id];
+  if (d.area === 'float') dockTo(id, d.lastArea || 'right');
+  else {
+    const r = dockEl(id).getBoundingClientRect(), w = $('win').getBoundingClientRect();
+    floatDock(id, { x: r.left - w.left + 40, y: r.top - w.top + 30, w: r.width, h: r.height });
+  }
+}
+function setVisible(id, v) {
+  S.docks[id].visible = v; applyDocks();
+  if (v && id === 'graph') requestAnimationFrame(fit);
+  status(`Dock « ${S.docks[id].title} » ${v ? 'affiché' : 'fermé — rouvrez-le depuis Affichage'}`);
+}
+function resetLayout() {
+  Object.assign(S, DEFAULT_LAYOUT());
+  $('area-left').style.width = '290px'; $('area-right').style.width = '370px'; $('area-bottom').style.height = '220px';
+  applyDocks(); requestAnimationFrame(fit);
+  status('Disposition réinitialisée');
+}
+
+// title bar buttons + double-click
+$('win').addEventListener('click', e => {
+  const b = e.target.closest('.dtitle .dbtn'); if (!b) return;
+  const id = b.closest('.dock').dataset.dock;
+  if (b.dataset.act === 'close') setVisible(id, false);
+  else if (b.dataset.act === 'float') toggleFloat(id);
+  else if (b.dataset.act === 'clear') { S.chat = []; renderChat(); }
+});
+$('win').addEventListener('dblclick', e => {
+  const t = e.target.closest('.dtitle'); if (!t || e.target.closest('.dbtn')) return;
+  toggleFloat(t.closest('.dock').dataset.dock);
+});
+
+// drag a dock by its title bar
+(() => {
+  let drag = null;
+  const zoneAt = (x, y) => { const el = document.elementFromPoint(x, y); const z = el && el.closest('[data-zone]'); return z ? z.dataset.zone : null; };
+  function previewRect(zone) {
+    const m = $('main').getBoundingClientRect();
+    const bottomH = 220, sideL = 290, sideR = 370;
+    if (zone === 'left') return { x: 0, y: 0, w: sideL, h: m.height };
+    if (zone === 'right') return { x: m.width - sideR, y: 0, w: sideR, h: m.height };
+    if (zone === 'bottom') return { x: 0, y: m.height - bottomH, w: m.width, h: bottomH };
+    const c = $('area-center').getBoundingClientRect();
+    return { x: c.left - m.left, y: c.top - m.top, w: c.width, h: c.height };
+  }
+  document.addEventListener('pointerdown', e => {
+    const t = e.target.closest('.dtitle');
+    if (!t || e.button !== 0 || e.target.closest('button,input,select,label')) return;
+    const el = t.closest('.dock'), id = el.dataset.dock, r = el.getBoundingClientRect(), w = $('win').getBoundingClientRect();
+    drag = { id, el, x0: e.clientX, y0: e.clientY, ox: e.clientX - r.left, oy: e.clientY - r.top, w, r, floating: S.docks[id].area === 'float', started: false };
+    e.preventDefault();
+  });
+  document.addEventListener('pointermove', e => {
+    if (!drag) return;
+    if (!drag.started) {
+      if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 5) return;
+      drag.started = true;
+      $('guide').classList.add('on');
+      if (drag.floating) drag.el.classList.add('moving');
+      else { drag.el.classList.add('src'); const g = $('ghost'); g.textContent = S.docks[drag.id].title; g.style.width = Math.min(drag.r.width, 320) + 'px'; g.style.height = Math.min(drag.r.height, 220) + 'px'; g.classList.add('on'); }
+    }
+    const x = e.clientX - drag.w.left, y = e.clientY - drag.w.top;
+    if (drag.floating) { drag.el.style.left = (x - drag.ox) + 'px'; drag.el.style.top = (y - drag.oy) + 'px'; }
+    else { $('ghost').style.left = (x - 30) + 'px'; $('ghost').style.top = (y - 12) + 'px'; }
+    const zone = zoneAt(e.clientX, e.clientY);
+    document.querySelectorAll('#guide .g').forEach(g => g.classList.toggle('hot', g.dataset.zone === zone));
+    const p = $('gPreview');
+    if (zone) { const r = previewRect(zone); Object.assign(p.style, { display: 'block', left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' }); }
+    else p.style.display = 'none';
+  });
+  document.addEventListener('pointerup', e => {
+    if (!drag) return;
+    const d = drag; drag = null;
+    if (!d.started) return;
+    const zone = zoneAt(e.clientX, e.clientY);
+    $('guide').classList.remove('on'); $('gPreview').style.display = 'none'; $('ghost').classList.remove('on');
+    d.el.classList.remove('moving', 'src');
+    document.querySelectorAll('#guide .g').forEach(g => g.classList.remove('hot'));
+    if (zone) dockTo(d.id, zone);
+    else {
+      const x = e.clientX - d.w.left - d.ox, y = e.clientY - d.w.top - d.oy;
+      if (d.floating) { const s = S.docks[d.id]; s.rect.x = x; s.rect.y = y; floatDock(d.id, { ...s.rect, w: d.el.offsetWidth, h: d.el.offsetHeight }); }
+      else floatDock(d.id, { x: e.clientX - d.w.left - 30, y: e.clientY - d.w.top - 12, w: d.r.width, h: d.r.height });
+    }
+  });
+})();
+
+// splitters between dock areas
+document.querySelectorAll('.splitter').forEach(sp => {
+  sp.addEventListener('pointerdown', e => {
+    const area = $('area-' + sp.dataset.area), horiz = sp.classList.contains('h');
+    const x0 = e.clientX, y0 = e.clientY, r0 = area.getBoundingClientRect();
+    sp.setPointerCapture(e.pointerId);
+    const mv = ev => {
+      if (horiz) area.style.height = Math.min(480, Math.max(110, r0.height - (ev.clientY - y0))) + 'px';
+      else area.style.width = Math.min(620, Math.max(200, r0.width + +sp.dataset.dir * (ev.clientX - x0))) + 'px';
+    };
+    const up = () => { sp.removeEventListener('pointermove', mv); sp.removeEventListener('pointerup', up); };
+    sp.addEventListener('pointermove', mv); sp.addEventListener('pointerup', up);
+  });
+});
+
+// ================================================================ menus
+function renderViewMenu() {
+  $('dd-view').innerHTML = `<div class="label">Docks</div>` + Object.entries(S.docks).map(([id, d]) =>
+    `<div class="item" data-m="toggle" data-id="${id}"><span class="ck">${d.visible ? '✓' : ''}</span>${d.title}<span class="sc">${d.area === 'float' ? 'flottant' : ''}</span></div>`).join('') +
+    `<div class="sep"></div><div class="item" data-m="reset"><span class="ck"></span>Réinitialiser la disposition</div>`;
+}
+function renderFileMenu() {
+  $('dd-file').innerHTML = `<div class="item" data-m="open"><span class="ck"></span>Ouvrir…<span class="sc">⌘O</span></div><div class="item" data-m="reload"><span class="ck"></span>Recharger<span class="sc">⌘R</span></div>
+    <div class="sep"></div><div class="label">Fichiers récents</div>` + Object.keys(FILES).map(p => `<div class="item mono" data-m="file" data-p="${esc(p)}"><span class="ck"></span>${esc(p)}</div>`).join('');
+}
+function closeMenus() { document.querySelectorAll('.dropdown.open,.menu.open').forEach(x => x.classList.remove('open')); }
+$('menubar').addEventListener('click', e => {
+  const m = e.target.closest('.menu[data-menu]');
+  if (m) {
+    e.stopPropagation();
+    const dd = $('dd-' + m.dataset.menu), wasOpen = dd.classList.contains('open');
+    closeMenus();
+    if (!wasOpen) { dd.style.left = m.offsetLeft + 'px'; dd.classList.add('open'); m.classList.add('open'); }
+    return;
+  }
+  const it = e.target.closest('.item'); if (!it) return;
+  const a = it.dataset.m;
+  if (a === 'open') openDialog(); else if (a === 'reload') reload(); else if (a === 'file') load(it.dataset.p);
+  else if (a === 'toggle') setVisible(it.dataset.id, !S.docks[it.dataset.id].visible);
+  else if (a === 'reset') resetLayout();
+});
+document.addEventListener('click', closeMenus);
+
+// ================================================================ graph
+function computeLayout() {
+  const d = S.data;
+  const vis = d.targets.filter(t => S.showImported || t.type !== 'IMPORTED');
+  const ids = new Set(vis.map(t => t.id));
+  const edges = [];
+  vis.forEach(t => (t.links || []).forEach(([dep, v]) => { if (ids.has(dep)) edges.push({ from: t.id, to: dep, vis: v }); }));
+  const level = {}; vis.forEach(t => level[t.id] = 0);
+  for (let i = 0; i < vis.length; i++) edges.forEach(e => { level[e.to] = Math.max(level[e.to], level[e.from] + 1); });
+  const rows = [];
+  vis.forEach(t => (rows[level[t.id]] ||= []).push(t.id));
+  const pos = {};
+  rows.forEach((row, r) => {
+    if (!row) return;
+    if (r > 0) {
+      const bary = id => { const ps = edges.filter(e => e.to === id && pos[e.from]).map(e => pos[e.from].x); return ps.length ? ps.reduce((a, b) => a + b) / ps.length : 0; };
+      row.sort((a, b) => bary(a) - bary(b));
+    }
+    const w = row.length * NW + (row.length - 1) * GX;
+    row.forEach((id, i) => pos[id] = { x: -w / 2 + i * (NW + GX), y: r * (NH + GY) });
+  });
+  return { vis, edges, pos };
+}
+
+function renderGraph() {
+  if (!S.data || S.data.error) return;
+  const L = S.layout = computeLayout();
+  const sel = S.selected, fr = S.fresh;
+  const outs = new Set(), ins = new Set();
+  if (sel) L.edges.forEach(e => { if (e.from === sel) outs.add(e.to); if (e.to === sel) ins.add(e.from); });
+
+  $('edges').innerHTML = L.edges.map(e => {
+    const a = L.pos[e.from], b = L.pos[e.to];
+    const sx = a.x + NW / 2, sy = a.y + NH, tx = b.x + NW / 2, ty = b.y;
+    const cy = Math.max(30, (ty - sy) / 2);
+    let cls = '', mk = 'arr';
+    const isFresh = fr && fr.from === e.from && fr.to === e.to;
+    if (sel) { if (e.from === sel) { cls = 'out'; mk = 'arrOut'; } else if (e.to === sel) { cls = 'in'; mk = 'arrIn'; } else cls = 'dim'; }
+    if (isFresh) { cls = 'fresh'; mk = 'arrNew'; }
+    return `<g class="edge ${e.vis} ${cls}"><title>${esc(e.from)} → ${esc(e.to)} (${e.vis})</title>
+      <path d="M${sx},${sy} C${sx},${sy + cy} ${tx},${ty - cy} ${tx},${ty - 2}" marker-end="url(#${mk})"/></g>`;
+  }).join('');
+
+  $('nodes').innerHTML = L.vis.map(t => {
+    const p = L.pos[t.id], ty = TYPES[t.type];
+    let cls = '';
+    if (sel) cls = t.id === sel ? 'sel' : (outs.has(t.id) || ins.has(t.id) ? '' : 'dim');
+    return `<g class="node ${cls}" data-id="${esc(t.id)}" transform="translate(${p.x},${p.y})">
+      <title>${esc(t.id)} — ${ty.label}</title>
+      <rect class="box" width="${NW}" height="${NH}" rx="7"/>
+      <rect x="0" y="0" width="5" height="${NH}" rx="2" fill="${ty.color}"/>
+      <text class="name" x="14" y="20">${esc(t.id)}</text>
+      <text class="type" x="14" y="35">${ty.label}${t.type !== 'IMPORTED' ? ' · ' + (t.sources || []).length + ' fichiers' : ''}</text>
+    </g>`;
+  }).join('');
+  $('gcount').textContent = `${L.vis.length} cibles · ${L.edges.length} liens`;
+  applyView();
+}
+
+function applyView() {
+  const v = S.view;
+  $('viewport').setAttribute('transform', `translate(${v.x},${v.y}) scale(${v.k})`);
+  $('zPct').textContent = Math.round(v.k * 100) + '%';
+}
+function fit() {
+  if (!S.layout || !S.layout.vis.length || (S.data && S.data.error)) return;
+  const r = $('svg').getBoundingClientRect(); if (r.width < 60 || r.height < 60) return;
+  const ps = Object.values(S.layout.pos);
+  const minX = Math.min(...ps.map(p => p.x)), maxX = Math.max(...ps.map(p => p.x)) + NW;
+  const minY = Math.min(...ps.map(p => p.y)), maxY = Math.max(...ps.map(p => p.y)) + NH;
+  const k = Math.max(0.2, Math.min(1.5, (r.width - 60) / (maxX - minX), (r.height - 70) / (maxY - minY)));
+  S.view = { k, x: r.width / 2 - k * (minX + maxX) / 2, y: r.height / 2 - k * (minY + maxY) / 2 };
+  applyView();
+}
+function zoomAt(f, mx, my) {
+  const v = S.view, k = Math.min(4, Math.max(0.2, v.k * f)); f = k / v.k;
+  v.x = mx - (mx - v.x) * f; v.y = my - (my - v.y) * f; v.k = k; applyView();
+}
+function centerOn(id, k) {
+  const p = S.layout && S.layout.pos[id]; if (!p) return;
+  const r = $('svg').getBoundingClientRect(); if (r.width < 60) return;
+  if (k) S.view.k = k;
+  S.view.x = r.width / 2 - S.view.k * (p.x + NW / 2);
+  S.view.y = r.height / 2 - S.view.k * (p.y + NH / 2);
+  applyView();
+}
+
+(() => {
+  const svg = $('svg'); let drag = null;
+  svg.addEventListener('pointerdown', e => { if (e.button !== 0) return; drag = { x: e.clientX, y: e.clientY, vx: S.view.x, vy: S.view.y, moved: false }; svg.setPointerCapture(e.pointerId); });
+  svg.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.moved && Math.hypot(dx, dy) > 3) { drag.moved = true; svg.classList.add('panning'); }
+    if (drag.moved) { S.view.x = drag.vx + dx; S.view.y = drag.vy + dy; applyView(); }
+  });
+  svg.addEventListener('pointerup', e => {
+    if (!drag) return;
+    const moved = drag.moved; drag = null; svg.classList.remove('panning');
+    if (moved) return;
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const n = el && el.closest('.node');
+    select(n ? n.dataset.id : null);
+  });
+  svg.addEventListener('dblclick', e => { const n = e.target.closest('.node'); if (n) centerOn(n.dataset.id, Math.max(S.view.k, 1.2)); });
+  svg.addEventListener('wheel', e => {
+    e.preventDefault();
+    const r = svg.getBoundingClientRect();
+    zoomAt(Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top);
+  }, { passive: false });
+  const mid = () => { const r = svg.getBoundingClientRect(); return [r.width / 2, r.height / 2]; };
+  $('zIn').onclick = () => zoomAt(1.25, ...mid());
+  $('zOut').onclick = () => zoomAt(0.8, ...mid());
+  $('zFit').onclick = fit; $('tbFit').onclick = fit;
+})();
+
+$('legend').innerHTML = Object.values(TYPES).map(t => `<div class="row"><span class="dot" style="background:${t.color}"></span>${t.label}</div>`).join('') +
+  [['PUBLIC', ''], ['PRIVATE', '6 4'], ['INTERFACE', '2 3']].map(([n, d]) =>
+    `<div class="row"><svg width="26" height="6"><line x1="0" y1="3" x2="26" y2="3" stroke="#8c9096" stroke-width="1.6" stroke-dasharray="${d}"/></svg>${n}</div>`).join('');
+
+// ================================================================ info panel
+function section(key, title, n, body, extraCls = '') {
+  const c = S.collapsed[key] ? 'collapsed' : '';
+  return `<div class="sec-h ${c} ${extraCls}" data-sec="${key}"><span class="chev">▾</span>${title}${n !== '' ? ` <span class="n">${n}</span>` : ''}</div><div class="sec-b">${body}</div>`;
+}
+const kv = (k, v, mono) => `<div class="kv"><span class="k">${esc(k)}</span><span class="v ${mono ? 'mono' : ''}">${v === '' ? '<span style="color:var(--muted)">—</span>' : esc(v)}</span></div>`;
+const tlink = (id, badge) => { const t = S.data.targets.find(x => x.id === id); const c = t ? TYPES[t.type].color : 'var(--imported)';
+  return `<div class="li click ${S.selected === id ? 'active' : ''}" data-target="${esc(id)}"><span class="dot" style="background:${c}"></span><span class="mono">${esc(id)}</span>${badge ? `<span class="badge">${badge}</span>` : ''}</div>`; };
+const plist = (title, arr) => arr && arr.length ? `<div class="sub">${title}</div>` + arr.map(([v, vis]) => `<div class="li"><span class="mono">${esc(v)}</span><span class="badge">${vis}</span></div>`).join('') : '';
+const none = txt => `<div class="li" style="color:var(--muted)">${txt}</div>`;
+
+function renderInfo() {
+  const d = S.data, el = $('info');
+  if (!d || d.error) { el.innerHTML = `<div class="empty">Aucun projet chargé.<br>Corrigez l'erreur puis cliquez sur « Recharger »,<br>ou demandez au Prompt de la corriger.</div>`; return; }
+  let h = '';
+  if (S.selected) {
+    const t = d.targets.find(x => x.id === S.selected);
+    const users = d.targets.filter(x => (x.links || []).some(l => l[0] === t.id));
+    let b = kv('Type', TYPES[t.type].label);
+    if (t.type === 'IMPORTED') {
+      b += kv('Paquet', t.pkg) + kv('Emplacement', t.loc, true) + `<div class="sub">Note</div>` + none('Cible importée par find_package() — non modifiable ici.');
+    } else {
+      b += kv('Défini dans', t.def, true);
+      Object.entries(t.props || {}).forEach(([k, v]) => b += kv(k, v, true));
+      b += `<div class="sub">Sources (${t.sources.length})</div>` + t.sources.map(s => `<div class="li mono">${esc(s)}</div>`).join('');
+      b += plist('Include directories', t.includes) + plist('Compile definitions', t.defs) + plist('Compile features', t.features);
+    }
+    b += `<div class="sub">Dépend de (${(t.links || []).length})</div>` + ((t.links || []).map(([id, v]) => tlink(id, v)).join('') || none('Aucune dépendance'));
+    b += `<div class="sub">Utilisée par (${users.length})</div>` + (users.map(u => tlink(u.id, u.links.find(l => l[0] === t.id)[1])).join('') || none('Aucune cible'));
+    h += section('target', `Target : <span class="mono">${esc(t.id)}</span>`, '', b, 'target');
+  }
+  const p = d.project;
+  h += section('project', 'Projet', '', kv('Nom', p.name) + kv('Version', p.version) + kv('Description', p.description) + kv('Langages', p.languages) + kv('Homepage', p.homepage, true));
+  h += section('cmake', 'CMake', '', Object.entries(d.cmake).map(([k, v]) => kv(k, v, /Source|Build/.test(k))).join(''));
+  const own = d.targets.filter(t => t.type !== 'IMPORTED'), imp = d.targets.filter(t => t.type === 'IMPORTED');
+  h += section('targets', 'Targets', own.length, own.map(t => tlink(t.id, TYPES[t.type].label)).join(''));
+  h += section('imported', 'Cibles importées', imp.length, imp.map(t => tlink(t.id, '')).join('') || none('Aucune'));
+  h += section('packages', 'Packages (find_package)', d.packages.length, d.packages.map(([n, v, c, req]) =>
+    `<div class="li"><span class="mono">${esc(n)}</span><span style="color:var(--muted)">${esc(v)}${c ? ' · ' + esc(c) : ''}</span><span class="badge">${req ? 'REQUIRED' : 'optionnel'}</span></div>`).join('') || none('Aucun'));
+  h += section('options', 'Options', d.options.length, d.options.map(([n, v, doc]) =>
+    `<div class="li" title="${esc(doc)}"><span class="mono">${esc(n)}</span><span class="badge">${v}</span></div>`).join('') || none('Aucune'));
+  h += section('subdirs', 'Sous-répertoires', d.subdirs.length, d.subdirs.map(s => `<div class="li mono">${esc(s)}/</div>`).join('') || none('Aucun'));
+  el.innerHTML = h;
+}
+$('info').addEventListener('click', e => {
+  const s = e.target.closest('.sec-h'); if (s) { S.collapsed[s.dataset.sec] = !S.collapsed[s.dataset.sec]; renderInfo(); return; }
+  const t = e.target.closest('[data-target]'); if (t) {
+    const id = t.dataset.target, tg = S.data.targets.find(x => x.id === id);
+    if (tg && tg.type === 'IMPORTED' && !S.showImported) { S.showImported = true; $('chkImported').checked = true; }
+    select(id); centerOn(id);
+  }
+});
+
+// ================================================================ variables panel
+function renderVars() {
+  const d = S.data, el = $('vars');
+  if (!d || d.error) { el.innerHTML = `<div class="empty">Aucune variable — le fichier n'a pas pu être lu.</div>`; $('vcount').textContent = ''; $('vdetail').innerHTML = ''; return; }
+  const f = S.vfilter.trim().toLowerCase();
+  const rows = d.vars.filter(v => (S.vscope === 'all' || v[3] === S.vscope) && (S.showAdv || !v[4]) && (!f || v[0].toLowerCase().includes(f) || v[1].toLowerCase().includes(f)));
+  $('vcount').textContent = `${rows.length} / ${d.vars.length}`;
+  if (!rows.length) {
+    el.innerHTML = `<div class="empty">Aucune variable ne correspond à « ${esc(S.vfilter)} ».<br><br><button class="btn" id="clearF">Effacer le filtre</button></div>`;
+    $('clearF').onclick = () => { S.vfilter = ''; $('vfilter').value = ''; renderVars(); };
+  } else {
+    el.innerHTML = `<table class="vars"><colgroup><col style="width:52%"><col style="width:30%"><col style="width:18%"></colgroup>
+      <thead><tr><th>Nom</th><th>Valeur</th><th>Type</th></tr></thead><tbody>` +
+      rows.map(([n, v, t, sc, adv]) => {
+        const val = t === 'BOOL' ? `<span class="bool ${v === 'ON' ? 'on' : ''}"><i></i>${v}</span>` : (v === '' ? '<span style="color:var(--muted)">(vide)</span>' : `<span class="mono">${esc(v)}</span>`);
+        return `<tr data-var="${esc(n)}" class="${S.selVar === n ? 'sel' : ''} ${S.freshVar === n ? 'fresh' : ''}"><td class="mono" title="${esc(n)}">${esc(n)}${adv ? '<span class="adv">avancée</span>' : ''}</td><td title="${esc(v)}">${val}</td><td class="t">${sc === 'cache' ? t : 'normale'}</td></tr>`;
+      }).join('') + '</tbody></table>';
+  }
+  const v = d.vars.find(x => x[0] === S.selVar);
+  $('vdetail').innerHTML = v
+    ? `<div class="name mono">${esc(v[0])}</div><div class="val mono">${v[1] === '' ? '(vide)' : esc(v[1]).replace(/;/g, ';<wbr>')}</div>
+       <div class="doc">${esc(v[5])}</div><div class="doc" style="margin-top:4px">${v[3] === 'cache' ? 'Cache · ' + v[2] : 'Variable normale'} · Défini par : <span class="mono">${esc(v[6])}</span></div>`
+    : `<div class="doc" style="padding-top:28px;text-align:center">Sélectionnez une variable pour voir sa description.</div>`;
+}
+$('vfilter').addEventListener('input', e => { S.vfilter = e.target.value; renderVars(); });
+$('vscope').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.vscope = b.dataset.s; [...$('vscope').children].forEach(x => x.classList.toggle('on', x === b)); renderVars(); });
+$('chkAdv').addEventListener('change', e => { S.showAdv = e.target.checked; renderVars(); });
+$('vars').addEventListener('click', e => { const r = e.target.closest('tr[data-var]'); if (r) { S.selVar = r.dataset.var; renderVars(); } });
+
+// ================================================================ selection & status
+function select(id) {
+  S.selected = id; S.fresh = null;
+  renderGraph(); renderInfo(); renderStatus(); renderCtx();
+}
+let statusMsg = null, statusTimer = null;
+function status(msg) { statusMsg = msg; clearTimeout(statusTimer); statusTimer = setTimeout(() => { statusMsg = null; renderStatus(); }, 3500); renderStatus(); }
+function renderStatus() {
+  const d = S.data;
+  if (d.error) { $('status1').innerHTML = `<span class="err">● Erreur de lecture : CMakeLists.txt:${d.error.line}</span>`; $('status2').textContent = ''; return; }
+  if (statusMsg) $('status1').textContent = statusMsg;
+  else if (S.selected && S.layout) {
+    const L = S.layout;
+    const nOut = L.edges.filter(e => e.from === S.selected).length, nIn = L.edges.filter(e => e.to === S.selected).length;
+    $('status1').innerHTML = `<span class="mono">${esc(S.selected)}</span> — <span style="color:var(--out)">${nOut} dépendance(s)</span> · <span style="color:var(--in)">${nIn} dépendant(s)</span>`;
+  } else $('status1').textContent = `Projet ${d.project.name} ${d.project.version} chargé`;
+  $('status2').textContent = `${d.cmake['Générateur']} · ${d.cmake['Type de build']} · CMake ${d.cmake['Version de CMake']}`;
+}
+
+// ================================================================ load file
+function load(path) {
+  S.path = path; S.data = FILES[path]; S.selected = null; S.selVar = null; S.fresh = null; S.freshVar = null;
+  $('wtitle').textContent = `Agentic CMake — ${path}`;
+  $('tbPath').textContent = path;
+  const err = S.data.error;
+  $('errcard').hidden = !err;
+  ['svg', 'legend', 'zoombar', 'hint'].forEach(i => $(i).style.display = err ? 'none' : '');
+  $('chkImported').disabled = !!err;
+  if (err) {
+    $('gcount').textContent = '';
+    $('errcard').innerHTML = `<div class="card">
+      <div class="eh"><div class="icon">!</div><div><h3>Impossible de lire CMakeLists.txt</h3><pre class="mono">${esc(err.message)}</pre></div></div>
+      <div class="code mono">${err.code.map(([n, l]) => `<div class="${n === err.line ? 'bad' : ''}"><span class="ln">${n}</span><span>${esc(l)}</span></div>`).join('')}</div>
+      <div class="actions"><button class="btn" data-act="open">Ouvrir un autre fichier…</button><button class="btn" data-act="ask">Demander au Prompt</button><button class="btn primary" data-act="reload">Recharger</button></div></div>`;
+  } else {
+    renderGraph();
+    requestAnimationFrame(fit);
+  }
+  renderInfo(); renderVars(); renderStatus(); renderCtx(); renderChat();
+}
+$('errcard').addEventListener('click', e => {
+  const a = e.target.closest('[data-act]'); if (!a) return;
+  if (a.dataset.act === 'open') openDialog();
+  else if (a.dataset.act === 'reload') reload();
+  else { if (!S.docks.prompt.visible) setVisible('prompt', true); $('pinput').value = 'Corrige cette erreur'; updateSend(); $('pinput').focus(); }
+});
+function reload() { load(S.path); if (!S.data.error) status('Rechargé'); }
+$('tbReload').onclick = reload;
+$('tbReset').onclick = resetLayout;
+$('chkImported').addEventListener('change', e => {
+  S.showImported = e.target.checked;
+  const t = S.data.targets.find(x => x.id === S.selected);
+  if (t && t.type === 'IMPORTED' && !S.showImported) S.selected = null;
+  renderGraph(); renderInfo(); renderStatus(); fit();
+});
+
+// ================================================================ prompt dock
+function renderProviders() {
+  $('provider').innerHTML = Object.entries(PROVIDERS).map(([k, p]) =>
+    `<option value="${k}" ${k === S.provider ? 'selected' : ''}>${p.label}${p.needsKey && !p.hasKey ? ' — pas de clé' : ''}</option>`).join('');
+}
+$('provider').addEventListener('change', e => { S.provider = e.target.value; });
+
+function renderCtx() {
+  const chips = [`<span class="chip">📄 <span class="mono">${esc(S.path.split('/').slice(-2).join('/'))}</span></span>`];
+  if (S.selected) chips.push(`<span class="chip">◆ <span class="mono">${esc(S.selected)}</span></span>`);
+  if (S.data && S.data.error) chips.push(`<span class="chip" style="border-color:var(--err);color:var(--err)">erreur ligne ${S.data.error.line}</span>`);
+  $('pctx').innerHTML = 'Contexte : ' + chips.join('');
+}
+function suggestions() {
+  if (S.data.error) return ['Corrige cette erreur'];
+  if (S.path.includes('MyEngine')) return ['Lie fmt::fmt à engine_app', 'Active les sanitizers', 'Explique engine_core', 'Fais dépendre engine_math de engine_core'];
+  const own = S.data.targets.filter(t => t.type !== 'IMPORTED');
+  return own.length > 1 ? [`Lie ${own[1].id} à ${own[0].id}`, `Explique ${own[0].id}`] : [`Explique ${own[0].id}`];
+}
+function renderChat() {
+  const el = $('chat');
+  if (!S.chat.length) {
+    el.innerHTML = `<div class="welcome">Demande une modification du CMakeLists.txt, l'IA propose un diff que tu appliques ou rejettes.<br>
+      Sélectionne une cible dans le graphe pour l'ajouter au contexte.
+      <div class="chips">${suggestions().map(s => `<span class="chip click" data-sug="${esc(s)}">${esc(s)}</span>`).join('')}</div></div>`;
+    return;
+  }
+  el.innerHTML = S.chat.map((m, i) => {
+    if (m.role === 'user') return `<div class="msg user">${esc(m.text)}</div>`;
+    if (m.thinking) return `<div class="msg ai"><div class="who">${esc(m.who)}</div><div class="thinking">Réfléchit<span>.</span><span>.</span><span>.</span></div></div>`;
+    let h = `<div class="msg ai ${m.error ? 'err' : ''}"><div class="who">${esc(m.who)}</div><div class="txt">${m.html}</div>`;
+    if (m.diff) h += `<div class="diff mono"><div class="fh">${esc(m.diff.file)}</div>${m.diff.lines.map(([k, l]) => `<div class="l ${k === '+' ? 'add' : k === '-' ? 'del' : ''}">${k} ${esc(l)}</div>`).join('')}</div>`;
+    if (m.diff) h += `<div class="acts">${m.state === 'applied' ? `<span class="done">✓ Appliqué à ${esc(m.diff.file)}</span>` : m.state === 'rejected' ? `<span class="rej">Rejeté</span>` :
+      `<button class="btn primary small" data-apply="${i}">Appliquer</button><button class="btn small" data-reject="${i}">Rejeter</button>`}</div>`;
+    if (m.needKey && !PROVIDERS[m.needKey].hasKey) h += `<div class="acts"><button class="btn small" data-key="${m.needKey}">Configurer la clé…</button></div>`;
+    return h + '</div>';
+  }).join('');
+  el.scrollTop = el.scrollHeight;
+}
+$('chat').addEventListener('click', e => {
+  const s = e.target.closest('[data-sug]'); if (s) { $('pinput').value = s.dataset.sug; updateSend(); $('pinput').focus(); return; }
+  const a = e.target.closest('[data-apply]'); if (a) { const m = S.chat[+a.dataset.apply]; m.state = 'applied'; m.apply(); renderChat(); return; }
+  const r = e.target.closest('[data-reject]'); if (r) { S.chat[+r.dataset.reject].state = 'rejected'; renderChat(); return; }
+  const k = e.target.closest('[data-key]'); if (k) openKeyDialog(k.dataset.key);
+});
+function updateSend() { $('psend').disabled = S.busy || !$('pinput').value.trim(); }
+$('pinput').addEventListener('input', updateSend);
+$('pinput').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
+$('psend').onclick = send;
+
+function send(textOverride) {
+  const text = (typeof textOverride === 'string' ? textOverride : $('pinput').value).trim();
+  if (!text || S.busy) return;
+  const prov = PROVIDERS[S.provider];
+  if (typeof textOverride !== 'string') { S.chat.push({ role: 'user', text }); $('pinput').value = ''; }
+  if (prov.needsKey && !prov.hasKey) {
+    S.chat.push({ role: 'ai', who: prov.name, error: true, needKey: S.provider, retry: text,
+      html: `Aucune clé API configurée pour ${esc(prov.label)}. Ajoute ta clé pour utiliser ce fournisseur, ou choisis-en un autre.` });
+    updateSend(); renderChat(); return;
+  }
+  const msg = { role: 'ai', who: prov.name, thinking: true };
+  S.chat.push(msg); S.busy = true; updateSend(); renderChat();
+  setTimeout(() => { Object.assign(msg, answer(text), { thinking: false }); S.busy = false; updateSend(); renderChat(); }, 900);
+}
+
+// ---- fake AI
+const code = s => `<code>${esc(s)}</code>`;
+function dependsOn(a, b, seen = new Set()) {
+  if (a === b) return true; if (seen.has(a)) return false; seen.add(a);
+  const t = S.data.targets.find(x => x.id === a);
+  return (t && t.links || []).some(([d]) => dependsOn(d, b, seen));
+}
+function answer(text) {
+  const d = S.data, low = text.toLowerCase();
+  if (d.error) {
+    return {
+      html: `Il manque la parenthèse fermante de ${code('add_library(parser STATIC')} ouverte ligne 12 : CMake lit jusqu'à la fin du fichier sans la trouver. Je la referme après ${code('src/lexer.cpp')}.<br>Note : ${code('broken')} ne se lie pas encore à ${code('parser')} — demande-le-moi si besoin.`,
+      diff: { file: 'CMakeLists.txt', lines: [[' ', 'add_library(parser STATIC'], [' ', '    src/parser.cpp'], [' ', '    src/lexer.cpp'], ['+', ')'], [' ', ''], [' ', 'add_executable(broken src/main.cpp)']] },
+      apply: () => { const p = S.path; FILES[p] = FILES[p].fixed; load(p); status('CMakeLists.txt corrigé et rechargé'); },
+    };
+  }
+  if (/sanitizer|asan|ubsan/.test(low)) {
+    const opt = d.options.find(o => o[0] === 'ENGINE_USE_SANITIZERS');
+    if (!opt) return { html: `Ce projet n'a pas d'option de sanitizers. Je peux en ajouter une : demande « Ajoute une option pour ASan ».` };
+    if (opt[1] === 'ON') return { html: `${code('ENGINE_USE_SANITIZERS')} est déjà à ${code('ON')}.` };
+    return {
+      html: `L'option ${code('ENGINE_USE_SANITIZERS')} existe déjà ; je passe sa valeur par défaut à ${code('ON')}. La reconfiguration ajoutera ${code('-fsanitize=address,undefined')} aux cibles du moteur.`,
+      diff: { file: 'CMakeLists.txt', lines: [[' ', 'option(ENGINE_ENABLE_PLUGINS "Construire les plugins" ON)'], ['-', 'option(ENGINE_USE_SANITIZERS "Activer ASan/UBSan" OFF)'], ['+', 'option(ENGINE_USE_SANITIZERS "Activer ASan/UBSan" ON)'], [' ', 'option(BUILD_TESTING "Construire les tests" ON)']] },
+      apply: () => {
+        opt[1] = 'ON'; d.vars.find(v => v[0] === 'ENGINE_USE_SANITIZERS')[1] = 'ON';
+        S.freshVar = 'ENGINE_USE_SANITIZERS'; S.selVar = 'ENGINE_USE_SANITIZERS';
+        if (!S.docks.vars.visible) setVisible('vars', true);
+        renderInfo(); renderVars(); status('CMakeLists.txt modifié : ENGINE_USE_SANITIZERS = ON');
+      },
+    };
+  }
+  // mentions de cibles, dans l'ordre du texte
+  const mentions = d.targets.map(t => ({ id: t.id, i: low.indexOf(t.id.toLowerCase()) })).filter(m => m.i >= 0)
+    .sort((a, b) => a.i - b.i).filter((m, k, arr) => !arr.some(o => o !== m && o.i <= m.i && o.i + o.id.length >= m.i + m.id.length && o.id.length > m.id.length))
+    .map(m => m.id);
+  const T = id => d.targets.find(t => t.id === id);
+  if (/\b(lie|lier|link|ajoute|dépend|depend|dépendre)/.test(low) && mentions.length) {
+    let src, dep;
+    if (mentions.length === 1) { src = S.selected; dep = mentions[0]; }
+    else {
+      const [a, b] = mentions;
+      if (T(a).type === 'IMPORTED' && T(b).type !== 'IMPORTED') { src = b; dep = a; }
+      else if (T(b).type === 'IMPORTED' && T(a).type !== 'IMPORTED') { src = a; dep = b; }
+      else if (new RegExp(`(^|\\s)(à|a|to)\\s+${b.toLowerCase().replace(/[:.]/g, '\\$&')}`).test(low)) { src = b; dep = a; }
+      else { src = a; dep = b; }
+    }
+    if (!src) return { html: `Quelle cible doit se lier à ${code(dep)} ? Sélectionne-la dans le graphe ou nomme les deux cibles, par exemple « Lie ${esc(dep)} à engine_app ».` };
+    if (src === dep) return { html: `Une cible ne peut pas se lier à elle-même.` };
+    const s = T(src);
+    if (s.type === 'IMPORTED') return { html: `${code(src)} est une cible importée par ${code('find_package()')} : elle n'est pas définie dans ce projet, je ne peux pas modifier ses liens.` };
+    if ((s.links || []).some(l => l[0] === dep)) return { html: `${code(src)} est déjà liée à ${code(dep)}.` };
+    if (dependsOn(dep, src)) return { error: true, html: `Impossible : ${code(dep)} dépend déjà (directement ou non) de ${code(src)}. Ajouter ce lien créerait une dépendance circulaire, que CMake refuse pour les bibliothèques statiques et partagées.` };
+    const vis = s.type === 'INTERFACE_LIBRARY' ? 'INTERFACE' : 'PRIVATE';
+    const file = s.def.split(':')[0];
+    const lines = [[' ', `target_link_libraries(${src}`], ...(s.links || []).map(([n, v]) => [' ', `    ${v} ${n}`]), ['+', `    ${vis} ${dep}`], [' ', ')']];
+    if (!(s.links || []).length) lines.forEach(l => l[0] = '+');
+    return {
+      html: `J'ajoute ${code(dep)} aux liens de ${code(src)} en ${code(vis)}${vis === 'PRIVATE' ? ' : seule ' + code(src) + ' en a besoin, rien ne se propage à ses dépendants' : ''}.`,
+      diff: { file, lines },
+      apply: () => {
+        (s.links ||= []).push([dep, vis]);
+        if (T(dep).type === 'IMPORTED' && !S.showImported) { S.showImported = true; $('chkImported').checked = true; }
+        if (!S.docks.graph.visible) setVisible('graph', true);
+        S.selected = src; renderGraph(); S.fresh = { from: src, to: dep }; renderGraph(); renderInfo(); renderCtx();
+        fit(); status(`${file} modifié : ${src} → ${dep}`);
+      },
+    };
+  }
+  const subject = mentions[0] || S.selected;
+  if (subject) {
+    const t = T(subject), users = d.targets.filter(x => (x.links || []).some(l => l[0] === t.id));
+    if (t.type === 'IMPORTED') return { html: `${code(t.id)} est une cible importée du paquet ${esc(t.pkg)} (${code(t.loc)}). Elle est utilisée par ${users.map(u => code(u.id)).join(', ') || 'aucune cible'}.` };
+    const pub = (t.links || []).filter(l => l[1] !== 'PRIVATE');
+    return { html: `${code(t.id)} est une ${TYPES[t.type].label.toLowerCase()} définie dans ${code(t.def)}. Elle compile ${t.sources.length} fichier(s) et dépend de ${(t.links || []).map(([n, v]) => code(n) + ' (' + v + ')').join(', ') || 'rien'}. ` +
+      `Elle est utilisée par ${users.map(u => code(u.id)).join(', ') || 'aucune cible'}.` +
+      (pub.length && users.length ? `<br>Comme ${pub.map(l => code(l[0])).join(', ')} ${pub.length > 1 ? 'sont liées' : 'est liée'} en ${pub[0][1]}, ${pub.length > 1 ? 'leurs' : 'ses'} include directories se propagent aussi à ${users.map(u => code(u.id)).join(', ')}.` : '') };
+  }
+  const own = d.targets.filter(t => t.type !== 'IMPORTED');
+  return { html: `${esc(d.project.name)} ${esc(d.project.version)} contient ${own.length} cible(s) et ${d.targets.length - own.length} cible(s) importée(s). Je peux lier des cibles, changer une option ou expliquer une cible — par exemple : ${suggestions().map(s => '« ' + esc(s) + ' »').join(', ')}.` };
+}
+
+// ---- API key dialog
+let keyFor = null;
+function openKeyDialog(p) {
+  keyFor = p || (PROVIDERS[S.provider].needsKey ? S.provider : 'openai');
+  $('keyTitle').textContent = `Clé API — ${PROVIDERS[keyFor].label}`;
+  $('keyInput').value = ''; $('keyOk').disabled = true;
+  $('keyModal').classList.add('open'); $('keyInput').focus();
+}
+$('pkey').onclick = () => openKeyDialog();
+$('keyInput').addEventListener('input', () => $('keyOk').disabled = !$('keyInput').value.trim());
+$('keyInput').addEventListener('keydown', e => { if (e.key === 'Enter' && $('keyInput').value.trim()) $('keyOk').click(); });
+$('keyCancel').onclick = () => $('keyModal').classList.remove('open');
+$('keyOk').onclick = () => {
+  PROVIDERS[keyFor].hasKey = true; $('keyModal').classList.remove('open');
+  S.provider = keyFor; renderProviders();
+  const pending = [...S.chat].reverse().find(m => m.needKey === keyFor);
+  status(`Clé ${PROVIDERS[keyFor].label} enregistrée`);
+  if (pending) { pending.needKey = null; pending.html += ' <span class="done">— clé enregistrée, je renvoie la demande.</span>'; send(pending.retry); }
+  else renderChat();
+};
+
+// ================================================================ open dialog
+function openDialog() {
+  $('dlgFiles').innerHTML = Object.keys(FILES).map(p => `<div class="file" data-p="${esc(p)}"><span>📄</span><span class="mono">CMakeLists.txt</span><span class="p mono">${esc(p.replace('/CMakeLists.txt', ''))}</span></div>`).join('');
+  $('dlgPath').value = S.path; $('dlgPath').classList.remove('bad'); $('dlgErr').textContent = '';
+  markDlg();
+  $('modal').classList.add('open'); $('dlgPath').focus();
+}
+function markDlg() { [...$('dlgFiles').children].forEach(f => f.classList.toggle('sel', f.dataset.p === $('dlgPath').value.trim())); }
+function closeDialog() { $('modal').classList.remove('open'); }
+function confirmDialog() {
+  const p = $('dlgPath').value.trim();
+  if (!FILES[p]) { $('dlgPath').classList.add('bad'); $('dlgErr').textContent = `Fichier introuvable : ${p || '(chemin vide)'}`; return; }
+  closeDialog(); S.chat = []; load(p);
+}
+$('dlgFiles').addEventListener('click', e => { const f = e.target.closest('.file'); if (!f) return; $('dlgPath').value = f.dataset.p; $('dlgPath').classList.remove('bad'); $('dlgErr').textContent = ''; markDlg(); });
+$('dlgFiles').addEventListener('dblclick', e => { const f = e.target.closest('.file'); if (f) { $('dlgPath').value = f.dataset.p; confirmDialog(); } });
+$('dlgPath').addEventListener('input', () => { $('dlgPath').classList.remove('bad'); $('dlgErr').textContent = ''; markDlg(); });
+$('dlgPath').addEventListener('keydown', e => { if (e.key === 'Enter') confirmDialog(); });
+$('dlgOk').onclick = confirmDialog; $('dlgCancel').onclick = closeDialog;
+$('tbOpen').onclick = openDialog;
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if ($('modal').classList.contains('open') || $('keyModal').classList.contains('open')) { closeDialog(); $('keyModal').classList.remove('open'); }
+    else if (S.selected && document.activeElement.tagName !== 'TEXTAREA') select(null);
+  }
+  if ((e.metaKey || e.ctrlKey) && e.key === 'o') { e.preventDefault(); openDialog(); }
+});
+
+// ================================================================ init
+renderFileMenu(); renderProviders();
+applyDocks();
+load(S.path);
+</script>
+</body>
+</html>
