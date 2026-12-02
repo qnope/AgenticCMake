@@ -6,13 +6,15 @@ file(GLOB agentic_cmake_model_modules CONFIGURE_DEPENDS
 add_library(agentic_cmake_model STATIC)
 add_library(AgenticCMake::model ALIAS agentic_cmake_model)
 find_package(nlohmann_json CONFIG REQUIRED)
-target_link_libraries(agentic_cmake_model PUBLIC nlohmann_json::nlohmann_json)
+# model/ uses Qt Core only (item models), never Gui or Widgets.
+find_package(Qt6 REQUIRED COMPONENTS Core)
+target_link_libraries(agentic_cmake_model PUBLIC nlohmann_json::nlohmann_json Qt6::Core)
 target_sources(agentic_cmake_model
     PUBLIC FILE_SET CXX_MODULES
         BASE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/src
         FILES ${agentic_cmake_model_modules})
 target_compile_features(agentic_cmake_model PUBLIC cxx_std_26)
-set_target_properties(agentic_cmake_model PROPERTIES CXX_EXTENSIONS OFF)
+set_target_properties(agentic_cmake_model PROPERTIES CXX_EXTENSIONS OFF AUTOMOC OFF)
 
 # The widgets of gui/, built on the Qt Designer files of ui/.
 find_package(Qt6 REQUIRED COMPONENTS Widgets)

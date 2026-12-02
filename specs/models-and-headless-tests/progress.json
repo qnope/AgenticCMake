@@ -1,0 +1,86 @@
+{
+  "feature": "models-and-headless-tests",
+  "status": "open",
+  "test_command": "cmake --workflow --preset test",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Table and tree model templates",
+      "file": "tasks/T1.md",
+      "depends_on": [],
+      "status": "done",
+      "rejections": 1,
+      "note": "The test command fails: MainWindowTest.AtNormalSizeEveryGraphNodeIsVisible crashes with an ASan SEGV at exit in qAccessibleCleanup() from QApplication::~QApplication() (a static QApplication in tests/gui/test_application.h). Fix the gui test fixture so QApplication is destroyed before static destruction, e.g. a gtest main in tests/gui that owns QApplication on the stack, so the whole test command passes.",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-02T10:28:39Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T10:30:37Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-02T10:31:58Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T10:33:15Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-02T10:33:56Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-02T10:35:25Z"
+        }
+      ],
+      "review": "APPROVED\n- TableModel.MovedRowsAreCountedAndNotCopied\n- TableModel.DisplayGivesColumnValueAndHeaderGivesTitle\n- TableModel.ExtraRoleGivesAccessorValueAndOtherRolesAreInvalid\n- TableModel.FilterShowsMatchingRowsAndResetsOnce\n- TableModel.SetRowsResetsOnceAndShowsNewRows\n- TreeModel.RowCountAndParentAreConsistentAndNodesNotCopied\n- TreeModel.DataGivesNodeAccessorValue\n- TreeModel.FindGivesFirstMatchOrInvalid",
+      "real_testing": "PASSED\n- A1: I wrote a scratch program that uses the project's `AgenticCMake/` directory through `add_subdirectory` and links `AgenticCMake::model`. It was built with ASan and UBSan. It moves 3 rows into a `TableModel<Row,2>` with 2 columns and a tooltip role. The `Row` type prints \"COPY\" if it is ever copied. -> rowCount=3, columnCount=2, row 0 sits at the moved vector's buffer, and \"COPY\" was never printed. After a filter that keeps 1 row: rowCount=1 and modelReset was emitted once. The display values were \"beta\" and \"2\", the headers \"Name\" and \"Size\", the tooltip \"tip b\", and DecorationRole gave an invalid QVariant. `set_rows` with 2 moved rows: rowCount=2, one more reset, and the new rows were shown. No sanitizer errors, exit code 0.\n- A2: I built a `TreeModel<Node>` from root -> {a, b}, a -> {c}, walked it recursively with `index`/`parent` and read each node's data. -> Node 0 sits at the moved buffer. The walk printed root (2 children), a (1), c (0), b (0), with `parent(index(r,0,p)) == p` true at every node. `find` for \"c\" gave a valid index whose data is \"c\", and a predicate that matches nothing gave an invalid index.\n- other: The program got 2 compile errors of my own before it built. `QSignalSpy` could not be used because CMake failed to find the Qt6 `Test` component in vcpkg_installed, so I counted resets with a lambda connected to `modelReset`. The program also needed its own `#include <QAbstractItemModel>`, since the module does not export Qt's headers. The models worked as specified.\nEvidence: specs/models-and-headless-tests/real-testing/T1/"
+    },
+    {
+      "id": "T2",
+      "title": "Variables model on the table template",
+      "file": "tasks/T2.md",
+      "depends_on": [
+        "T1"
+      ],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T3",
+      "title": "Project tree model on the tree template",
+      "file": "tasks/T3.md",
+      "depends_on": [
+        "T1"
+      ],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T4",
+      "title": "Headless fast tests and import std",
+      "file": "tasks/T4.md",
+      "depends_on": [
+        "T2",
+        "T3"
+      ],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    }
+  ],
+  "review_comments": [
+    {
+      "task": "T1",
+      "time": "2026-12-02T10:31:58Z",
+      "comment": "REJECTED\n- tests/ (agentic_cmake_gui_tests): `cmake --workflow --preset test` fails on `MainWindowTest.AtNormalSizeEveryGraphNodeIsVisible` in both full runs. The test body passes, then ASan reports a SEGV at exit in `qAccessibleCleanup()`, called from `QApplication::~QApplication()` during `exit`. It passes when run alone with `ctest -R`, and T1's code is not on the crash path (only `model/` changed), so it is probably not caused by T1. -> Make the test command pass: either fix the gui test fixture so `QApplication` is torn down before static destruction, or confirm the failure is already there on the base commit and have it handled by the spec's headless-tests task before T1 is approved. The T1 code and tests are otherwise correct: every line of `## Tests to write` has a test that would fail without its behavior."
+    }
+  ],
+  "user_comments": []
+}

@@ -1,0 +1,11 @@
+rows=3 cols=2 nocopy=1
+after filter rows=1 resets=1
+display=beta,2 header=Name,Size tip=tip b deco_valid=0
+set_rows rows=2 resets=2 first=d
+tree nocopy=1 top=1
+root parentOK=1 children=2
+  a parentOK=1 children=1
+    c parentOK=1 children=0
+  b parentOK=1 children=0
+find c -> c valid=1; find zzz valid=0
+exit=0

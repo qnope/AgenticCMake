@@ -2,11 +2,8 @@
 
 #include <QApplication>
 
-// The one QApplication of the widget tests (QT_QPA_PLATFORM=offscreen).
+// The one QApplication of the widget tests, owned by main() in main.cpp
+// so that it is destroyed before static destruction.
 inline QApplication& test_application() {
-    static int argc = 1;
-    static char name[] = "agentic_cmake_gui_tests";
-    static char* argv[] = {name, nullptr};
-    static QApplication app{argc, argv};
-    return app;
+    return *static_cast<QApplication*>(QCoreApplication::instance());
 }
