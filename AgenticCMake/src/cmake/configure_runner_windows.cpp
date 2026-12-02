@@ -12,8 +12,12 @@ namespace agentic_cmake::cmake {
 
 namespace {
 
-// Quotes one argument with the rules of CommandLineToArgvW.
+// Quotes one argument with the rules of CommandLineToArgvW, only when it needs it:
+// cmd.exe reads its switches raw, and takes `"/c" "x"` as the command `" "x"`.
 std::string quoted_argument(const std::string& argument) {
+    if (!argument.empty() && argument.find_first_of(" \t\n\v\"") == std::string::npos) {
+        return argument;
+    }
     std::string result = "\"";
     std::size_t backslashes = 0;
     for (const char character : argument) {

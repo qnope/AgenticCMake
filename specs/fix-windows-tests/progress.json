@@ -1,0 +1,38 @@
+{
+  "feature": "fix-windows-tests",
+  "status": "open",
+  "test_command": "cmake --workflow --preset test",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Make the test suite pass on Windows",
+      "file": "tasks/T1.md",
+      "depends_on": [],
+      "status": "done",
+      "rejections": 0,
+      "note": "",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-02T15:00:29Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T15:02:48Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-02T15:03:23Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-02T15:04:52Z"
+        }
+      ],
+      "review": "APPROVED\n- FileApiReply.MissingReplyNamesTheReplyFolder\n- FileApiReply.MalformedTargetNamesTheFile\n- FileApiReply.TargetOfWrongShapeNamesTheFileWithoutRawException\n- FileApiReply.CodemodelOfWrongShapeNamesTheFileWithoutRawException\n- FileApiReply.IndexOfWrongShapeNamesTheFileWithoutRawException\n- FileApiReply.TargetWithDirectoryOutOfRangeNamesTheTargetFile\n- FileApiReply.DirectoryWithChildOutOfRangeNamesTheCodemodelFile\n- FileApiReply.GeneratorUtilityTargetsAreLeftOut\n- ProjectLoader.* (3 tests, tests/model/project_loader_test.cpp)\n- ConfigureRunner.ZeroExitIsSuccessWithOutput",
+      "real_testing": "PASSED\n- Test command on macOS: exit 0, 100% of 158 tests passed.\n- B2: small project (greet lib, app -> greet, install()) configured with `cmake -G Xcode` + codemodel query in a build folder with a space; reply has target-ALL_BUILD and target-ZERO_CHECK; loaded with model::load_project in a scratch program -> only `app -> greet` and `greet`; ALL_BUILD / ZERO_CHECK absent.\n- B1 (pending Windows CI): reply path built as fs::path{build}.make_preferred() / \".cmake\" / \"api\" / \"v1\" / \"reply\"; on Windows all separators are `\\`, matching the tests. Correct by reading, unconfirmed.\n- B3 (pending Windows CI): quoted_argument leaves plain arguments unquoted, so the line is `cmd /c \"echo fine && exit 0\"`, which cmd runs and exits 0; arguments with spaces stay quoted. Correct by reading, unconfirmed.\nEvidence: specs/fix-windows-tests/real-testing/T1/"
+    }
+  ],
+  "review_comments": [],
+  "user_comments": []
+}

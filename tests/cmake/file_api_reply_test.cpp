@@ -42,19 +42,26 @@ void write_file(const std::filesystem::path& path, const std::string& content) {
     std::ofstream{path} << content;
 }
 
-const std::string CodemodelFile = ".cmake/api/v1/reply/codemodel-v2-5973d8b007a09a04480c.json";
+// Composed part by part, so that the path has only native separators, on Windows too.
+const std::filesystem::path ReplyDir = std::filesystem::path{".cmake"} / "api" / "v1" / "reply";
+const std::filesystem::path CodemodelFile = ReplyDir / "codemodel-v2-5973d8b007a09a04480c.json";
+
+// Replaces the first occurrence of `from` with `to` in a file.
+void edit_file(const std::filesystem::path& file, const std::string& from, const std::string& to) {
+    std::ifstream stream{file};
+    std::string content{std::istreambuf_iterator<char>{stream}, {}};
+    stream.close();
+    const auto at = content.find(from);
+    EXPECT_NE(at, std::string::npos);
+    content.replace(at, from.size(), to);
+    write_file(file, content);
+}
 
 // Copies a fixture and replaces the first occurrence of `from` with `to` in its codemodel; returns the build folder.
 std::filesystem::path fixture_with_codemodel_edit(const std::string& fixture, const std::string& from,
                                                   const std::string& to) {
     const auto build = copy_fixture(fixture);
-    const auto codemodel = build / CodemodelFile;
-    std::ifstream stream{codemodel};
-    std::string content{std::istreambuf_iterator<char>{stream}, {}};
-    const auto at = content.find(from);
-    EXPECT_NE(at, std::string::npos);
-    content.replace(at, from.size(), to);
-    write_file(codemodel, content);
+    edit_file(build / CodemodelFile, from, to);
     return build;
 }
 
@@ -111,7 +118,7 @@ TEST(FileApiReply, DefinitionIsTheAddCallOfTheTarget) {
 
 TEST(FileApiReply, NewestIndexIsRead) {
     const auto build = copy_fixture("newest_index");
-    write_file(build / ".cmake/api/v1/reply/index-2000-01-01T00-00-00-0000.json", "not json");
+    write_file(build / ReplyDir / "index-2000-01-01T00-00-00-0000.json", "not json");
 
     const auto project = cmake::read_file_api_reply(build);
 
@@ -127,12 +134,12 @@ TEST(FileApiReply, MissingReplyNamesTheReplyFolder) {
     const auto project = cmake::read_file_api_reply(build);
 
     ASSERT_FALSE(project.has_value());
-    EXPECT_NE(project.error().find((build / ".cmake/api/v1/reply").string()), std::string::npos) << project.error();
+    EXPECT_NE(project.error().find((build / ReplyDir).string()), std::string::npos) << project.error();
 }
 
 TEST(FileApiReply, MalformedTargetNamesTheFile) {
     const auto build = copy_fixture("malformed_target");
-    const auto file = build / ".cmake/api/v1/reply/target-core-034905a0cedc70639525.json";
+    const auto file = build / ReplyDir / "target-core-034905a0cedc70639525.json";
     write_file(file, "{ not json");
 
     const auto project = cmake::read_file_api_reply(build);
@@ -143,7 +150,7 @@ TEST(FileApiReply, MalformedTargetNamesTheFile) {
 
 TEST(FileApiReply, TargetOfWrongShapeNamesTheFileWithoutRawException) {
     const auto build = copy_fixture("wrong_shape_target");
-    const auto file = build / ".cmake/api/v1/reply/target-core-034905a0cedc70639525.json";
+    const auto file = build / ReplyDir / "target-core-034905a0cedc70639525.json";
     write_file(file, R"({"x":1})");
 
     const auto project = cmake::read_file_api_reply(build);
@@ -155,7 +162,7 @@ TEST(FileApiReply, TargetOfWrongShapeNamesTheFileWithoutRawException) {
 
 TEST(FileApiReply, CodemodelOfWrongShapeNamesTheFileWithoutRawException) {
     const auto build = copy_fixture("wrong_shape_codemodel");
-    const auto file = build / ".cmake/api/v1/reply/codemodel-v2-5973d8b007a09a04480c.json";
+    const auto file = build / ReplyDir / "codemodel-v2-5973d8b007a09a04480c.json";
     write_file(file, R"({"x":1})");
 
     const auto project = cmake::read_file_api_reply(build);
@@ -167,7 +174,7 @@ TEST(FileApiReply, CodemodelOfWrongShapeNamesTheFileWithoutRawException) {
 
 TEST(FileApiReply, IndexOfWrongShapeNamesTheFileWithoutRawException) {
     const auto build = copy_fixture("wrong_shape_index");
-    const auto file = build / ".cmake/api/v1/reply/index-2026-12-02T09-13-40-0946.json";
+    const auto file = build / ReplyDir / "index-2026-12-02T09-13-40-0946.json";
     write_file(file, R"({"objects":[{"kind":"codemodel"}]})");
 
     const auto project = cmake::read_file_api_reply(build);
@@ -180,7 +187,7 @@ TEST(FileApiReply, IndexOfWrongShapeNamesTheFileWithoutRawException) {
 TEST(FileApiReply, TargetWithDirectoryOutOfRangeNamesTheTargetFile) {
     const auto build = fixture_with_codemodel_edit("directory_out_of_range", R"("directoryIndex" : 2)",
                                                    R"("directoryIndex" : 99)");
-    const auto reply = build / ".cmake/api/v1/reply";
+    const auto reply = build / ReplyDir;
 
     const auto project = cmake::read_file_api_reply(build);
 
@@ -205,4 +212,19 @@ TEST(FileApiReply, DirectoryWithChildOutOfRangeNamesTheCodemodelFile) {
 
     ASSERT_FALSE(project.has_value());
     EXPECT_EQ(project.error(), "Malformed File API file " + (build / CodemodelFile).string());
+}
+
+// Visual Studio and Xcode add utility targets of their own, such as ZERO_CHECK, that are not the project's.
+TEST(FileApiReply, GeneratorUtilityTargetsAreLeftOut) {
+    const auto build = fixture_with_codemodel_edit("generator_targets", R"("name" : "docs")", R"("name" : "ZERO_CHECK")");
+    edit_file(build / ReplyDir / "target-app-049abe190581c0662947.json", "\"dependencies\" : \n\t[",
+              "\"dependencies\" : \n\t[\n\t\t{\n\t\t\t\"id\" : \"docs::@6890427a1f51a3e7e1df\"\n\t\t},");
+
+    const auto project = cmake::read_file_api_reply(build);
+
+    ASSERT_TRUE(project.has_value()) << project.error();
+    EXPECT_FALSE(project->find_target("ZERO_CHECK").has_value());
+    EXPECT_EQ(project->targets().size(), 3U);
+    EXPECT_EQ(target(*project, "app").dependencies, std::vector<std::string>{"core"});
+    EXPECT_EQ(project->directories()[0].targets, std::vector<std::string>{});
 }
