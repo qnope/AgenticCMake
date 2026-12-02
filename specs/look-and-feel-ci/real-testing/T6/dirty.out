@@ -1,0 +1,14 @@
+forbidden include in src/gui/a.cppm: vector
+src/gui/a.cppm: 4
+    ui_main.h
+    unistd.h
+    sys/stat.h
+    vector
+src/qt/s.cppm: 2
+    QString
+    QtCore/QObject
+tests/t.cpp: 2
+    gtest/gtest.h
+    nlohmann/json.hpp
+total: 8
+exit 1

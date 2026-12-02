@@ -39,9 +39,16 @@
       "depends_on": [
         "T1"
       ],
-      "status": "new",
+      "status": "dev",
       "rejections": 0,
-      "note": ""
+      "note": "",
+      "worktree": ".worktrees/look-and-feel-ci/T2",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-02T11:48:02Z"
+        }
+      ]
     },
     {
       "id": "T3",
@@ -50,9 +57,16 @@
       "depends_on": [
         "T1"
       ],
-      "status": "new",
+      "status": "dev",
       "rejections": 0,
-      "note": ""
+      "note": "",
+      "worktree": ".worktrees/look-and-feel-ci/T3",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-02T11:48:02Z"
+        }
+      ]
     },
     {
       "id": "T4",
@@ -72,7 +86,7 @@
       "title": "Windows configure runner and CI/CD",
       "file": "tasks/T5.md",
       "depends_on": [],
-      "status": "review",
+      "status": "real-testing",
       "rejections": 1,
       "note": "Reviewer: (1) add install(TARGETS AgenticCMake ...) and include(CPack) with per-OS generators in the root CMakeLists.txt (not AgenticCMake/CMakeLists.txt), confirm a package locally with cpack; (2) Windows sanitizers: add a Windows test preset (or hostSystemName condition) with /fsanitize=address and no UBSan, or use clang-cl; ci.yml runs the right preset per OS; (3) the Windows CI run on GitHub is needed to show B15 \u2014 do NOT push yourself, list it as pending a CI run.",
       "worktree": ".worktrees/look-and-feel-ci/T5",
@@ -92,18 +106,22 @@
         {
           "status": "review",
           "time": "2026-12-02T11:46:58Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-02T11:48:02Z"
         }
-      ]
+      ],
+      "review": "APPROVED\n- ConfigureRunner.NonZeroExitIsFailureWithOutput\n- ConfigureRunner.KeepsErrorStreamInOutput\n- ConfigureRunner.MissingProgramIsStartErrorNamingIt\n- ConfigureRunner.ZeroExitIsSuccessWithOutput"
     },
     {
       "id": "T6",
       "title": "Include checker",
       "file": "tasks/T6.md",
       "depends_on": [],
-      "status": "dev",
+      "status": "done",
       "rejections": 2,
       "note": "Real tester: `python3 tools/count_includes.py .` on the project root scans build/ (6338 lines), specs/ and tests/tools/data fixtures, so it can never pass. When run on the project root, scan only the project sources: AgenticCMake/ and tests/, skipping build folders (build*, any dir with CMakeCache.txt), specs/, prototype/, .worktrees/, and tests/tools/data. Add a test: a tree with a forbidden include under build/ and specs/ and tests/tools/data still exits 0.",
-      "worktree": ".worktrees/look-and-feel-ci/T6",
       "history": [
         {
           "status": "dev",
@@ -132,9 +150,22 @@
         {
           "status": "dev",
           "time": "2026-12-02T11:46:05Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T11:48:02Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-02T11:48:51Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-02T11:50:13Z"
         }
       ],
-      "review": "APPROVED\n- test_clean_tree_exits_0_and_lists_each_file\n- test_qt_header_in_gui_module_exits_1_naming_the_file\n- test_standard_header_in_test_exits_1_naming_the_file"
+      "review": "APPROVED\n- test_clean_tree_exits_0_and_lists_each_file\n- test_qt_header_in_gui_module_exits_1_naming_the_file\n- test_standard_header_in_test_exits_1_naming_the_file",
+      "real_testing": "PASSED\n- B16: clean tree (ui_*.h, nlohmann, gtest, unistd, Qt only in src/qt/) -> exit 0, includes listed per file with a total. `#include <vector>` in src/gui/a.cppm -> exit 1, \"forbidden include in src/gui/a.cppm: vector\".\n- A1: same clean run exit 0; <vector> in a gui module -> exit 1 naming the file.\n- re-check 1: missing path -> \"error: ... is not a directory\", exit 2; tree with no sources -> \"error: no source file in ...\", exit 2.\n- re-check 2: worktree root -> exit 1, every forbidden line in AgenticCMake/src/{app,cmake,gui,model} or tests/{gui,model}, all real Qt/std includes; nothing from build/, specs/ or tests/tools/data; output readable.\nEvidence: specs/look-and-feel-ci/real-testing/T6/"
     },
     {
       "id": "T7",

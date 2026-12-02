@@ -31,3 +31,12 @@ set(agentic_cmake_slow_gui_tests "OpenProjectDialog.*:BuildFolderFilter.*")
 gtest_discover_tests(agentic_cmake_gui_tests TEST_FILTER "-${agentic_cmake_slow_gui_tests}" DISCOVERY_MODE PRE_TEST)
 gtest_discover_tests(agentic_cmake_gui_tests TEST_FILTER "${agentic_cmake_slow_gui_tests}"
     PROPERTIES LABELS slow TIMEOUT 60 DISCOVERY_MODE PRE_TEST)
+
+# tools/count_includes.py: the test starts Python processes on fixture trees
+# in tests/tools/data (about 100 ms), labelled "slow".
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND)
+    add_test(NAME tools.count_includes
+        COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/tools/count_includes_test.py)
+    set_tests_properties(tools.count_includes PROPERTIES LABELS slow TIMEOUT 60)
+endif()
