@@ -47,10 +47,9 @@
       "depends_on": [
         "T1"
       ],
-      "status": "dev",
+      "status": "done",
       "rejections": 1,
       "note": "A1 fails: CMAKE_COMMAND and CMAKE_HOME_DIRECTORY are INTERNAL in a real cache, so B4 drops them, but A1, B5 and B12 need their values. B4 and A1 contradict each other; the spec or the rule has to change.",
-      "worktree": ".worktrees/first-version/T2",
       "history": [
         {
           "status": "dev",
@@ -67,9 +66,22 @@
         {
           "status": "dev",
           "time": "2026-12-02T09:15:17Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T09:22:10Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-02T09:22:25Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-02T09:23:05Z"
         }
       ],
-      "review": "APPROVED\n- CMakeCache.ReadsNameTypeValueAndHelp\n- CMakeCache.JoinsMultiLineHelp\n- CMakeCache.ReadsEmptyValue\n- CMakeCache.KeepsEqualSignsInValue\n- CMakeCache.IgnoresHashCommentsAndBlankLines\n- CMakeCache.MarksAdvancedEntries\n- CMakeCache.OmitsInternalEntries\n- CMakeCache.MissingFileGivesErrorNamingPath"
+      "review": "APPROVED\n- CMakeCache.ReadsNameTypeValueAndHelp\n- CMakeCache.JoinsMultiLineHelp\n- CMakeCache.ReadsEmptyValue\n- CMakeCache.KeepsEqualSignsInValue\n- CMakeCache.IgnoresHashCommentsAndBlankLines\n- CMakeCache.MarksAdvancedEntries\n- CMakeCache.OmitsInternalEntries\n- CMakeCache.KeepsCMakeCommandAndHomeDirectoryAsInternal\n- CMakeCache.MissingFileGivesErrorNamingPath",
+      "real_testing": "PASSED\n- B2: ran a small program that calls read_cmake_cache on sample2.txt (`//Line one`, `//Line two`, `A:STRING=a=b`, `E:STRING=`) and on a real CMakeCache.txt -> the entries had the right name, type and value. `A` had value `a=b` and help \"Line one\\nLine two\". `E` had an empty value. The `#` comment and the blank line were ignored. A missing file gave the error \"Cannot read the CMake cache /nope/CMakeCache.txt\" and exit code 1.\n- B3: `X:BOOL=ON` with `X-ADVANCED:INTERNAL=1` -> X adv=1. Entries with no such line -> adv=0.\n- B4: `Y:INTERNAL=1` -> Y is not in the list. In the real cache, which has 70 `:INTERNAL=` lines, the only INTERNAL entries listed are CMAKE_COMMAND and CMAKE_HOME_DIRECTORY.\n- A1: configured a real CMake project (a consumer that includes AgenticCMake through add_subdirectory) and read its CMakeCache.txt -> CMAKE_BUILD_TYPE is STRING / Debug with its help \"Choose the type of build...\". CMAKE_COMMAND is INTERNAL / /opt/homebrew/bin/cmake with help \"Path to CMake executable.\". CMAKE_HOME_DIRECTORY is INTERNAL / the source dir with its help. CMAKE_CXX_COMPILER_AR, CMAKE_CXX_COMPILER_RANLIB, CMAKE_AR and CMAKE_CXX_FLAGS are marked adv=1. No other INTERNAL entry is listed, which matches the agreed exception.\nEvidence: specs/first-version/real-testing/T2/"
     },
     {
       "id": "T3",
@@ -109,16 +121,33 @@
       "depends_on": [
         "T1"
       ],
-      "status": "dev",
-      "rejections": 0,
-      "note": "",
+      "status": "real-testing",
+      "rejections": 1,
+      "note": "- AgenticCMake/CMakeLists.txt: `find_package(nlohmann_json CONFIG REQUIRED)` and `target_link_libraries(agentic_cmake_model PUBLIC nlohmann_json::nlohmann_json)` are both added twice, one pair right after the other -> keep one pair and delete the other.",
       "worktree": ".worktrees/first-version/T4",
       "history": [
         {
           "status": "dev",
           "time": "2026-12-02T09:13:17Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T09:21:24Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-02T09:22:00Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T09:22:19Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-02T09:22:31Z"
         }
-      ]
+      ],
+      "review": "APPROVED\n- FileApiReply.DirectoriesHaveSourceParentAndSubdirectoriesInOrder\n- FileApiReply.TargetsHaveNameTypeAndDirectory\n- FileApiReply.TargetsHaveTheirDependencies\n- FileApiReply.DefinitionIsTheAddCallOfTheTarget\n- FileApiReply.NewestIndexIsRead\n- FileApiReply.MissingReplyNamesTheReplyFolder\n- FileApiReply.MalformedTargetNamesTheFile"
     },
     {
       "id": "T5",
@@ -127,7 +156,7 @@
       "depends_on": [
         "T1"
       ],
-      "status": "dev",
+      "status": "real-testing",
       "rejections": 0,
       "note": "",
       "worktree": ".worktrees/first-version/T5",
@@ -135,8 +164,17 @@
         {
           "status": "dev",
           "time": "2026-12-02T09:13:17Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T09:21:24Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-02T09:22:00Z"
         }
-      ]
+      ],
+      "review": "APPROVED\n- CMakeFileView.ShowsFileContentReadOnly\n- CMakeFileView.FontIsFixedPitch\n- CMakeFileView.GutterGrowsWithLineCount\n- CMakeHighlighter.CommandNameHasCommandFormat\n- CMakeHighlighter.VariableReferenceHasVariableFormat\n- CMakeHighlighter.QuotedStringHasStringFormat\n- CMakeHighlighter.CommentHasCommentFormat\n- CMakeHighlighter.HashInsideStringIsNotComment\n- CMakeHighlighter.TheFourFormatsAreDifferent\n- CMakeFileView.ShowLineScrollsToAndHighlightsLine\n- CMakeFileView.MissingFileShowsErrorWithoutCrash"
     },
     {
       "id": "T6",
@@ -145,7 +183,7 @@
       "depends_on": [
         "T1"
       ],
-      "status": "dev",
+      "status": "real-testing",
       "rejections": 0,
       "note": "",
       "worktree": ".worktrees/first-version/T6",
@@ -153,8 +191,17 @@
         {
           "status": "dev",
           "time": "2026-12-02T09:13:17Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T09:21:24Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-02T09:21:53Z"
         }
-      ]
+      ],
+      "review": "APPROVED\n- ProjectTreeModel.RootIsNamedAfterTheSourceFolder\n- ProjectTreeModel.SubdirectoryIsNamedAfterItsDirectory\n- ProjectTreeModel.SubdirectoriesKeepTheModelOrder\n- ProjectTreeModel.TargetsComeAfterSubdirectoriesSortedByName\n- ProjectTreeModel.DirectoryAndTargetNodesAreDistinguishable\n- ProjectTreePanelTest.SelectingATargetNodeEmitsItsName\n- ProjectTreePanelTest.SelectingADirectoryNodeEmitsItsPath\n- ProjectTreePanelTest.SelectTargetSelectsTheNodeWithoutEmitting"
     },
     {
       "id": "T7",
@@ -249,6 +296,11 @@
       "task": "T1",
       "time": "2026-12-02T09:11:55Z",
       "comment": "REJECTED\n- /Users/amorrier/Programmation/AgenticCMake/tests/model/project_test.cpp: `EveryFileApiTargetTypeIsDistinct` puts the enumerators in a `std::set` and checks the size. That checks how the enum is declared, not a result the code returns, so it is a step-3 test. -> Remove this test. The task line that asked for it is excepted from step 4, so nothing replaces it."
+    },
+    {
+      "task": "T4",
+      "time": "2026-12-02T09:22:00Z",
+      "comment": "REJECTED\n- /Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T4/AgenticCMake/CMakeLists.txt: `find_package(nlohmann_json CONFIG REQUIRED)` and `target_link_libraries(agentic_cmake_model PUBLIC nlohmann_json::nlohmann_json)` are both added twice, one pair right after the other -> keep one pair and delete the other."
     }
   ],
   "user_comments": [

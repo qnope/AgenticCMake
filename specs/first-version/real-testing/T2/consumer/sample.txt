@@ -1,0 +1,12 @@
+# This is the CMakeCache file.
+
+//Choose the type of build.
+CMAKE_BUILD_TYPE:STRING=Debug
+//line one
+//line two
+TWO:STRING=x
+EMPTY:STRING=
+EQ:STRING=a=b
+X:BOOL=ON
+X-ADVANCED:INTERNAL=1
+Y:INTERNAL=1

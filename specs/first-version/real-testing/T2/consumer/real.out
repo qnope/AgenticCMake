@@ -1,0 +1,92 @@
+[AgenticCMake_BINARY_DIR] type=STATIC adv=0 value=</Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T2/specs/first-version/real-testing/T2/consumer/build/agentic> help=<Value Computed by CMake>
+[AgenticCMake_IS_TOP_LEVEL] type=STATIC adv=0 value=<OFF> help=<Value Computed by CMake>
+[AgenticCMake_SOURCE_DIR] type=STATIC adv=0 value=</Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T2> help=<Value Computed by CMake>
+[CMAKE_ADDR2LINE] type=FILEPATH adv=1 value=</opt/homebrew/opt/llvm/bin/llvm-addr2line> help=<Path to a program.>
+[CMAKE_AR] type=FILEPATH adv=1 value=</usr/bin/ar> help=<Path to a program.>
+[CMAKE_BUILD_TYPE] type=STRING adv=0 value=<> help=<Choose the type of build, options are: None Debug Release RelWithDebInfo
+ MinSizeRel ...>
+[CMAKE_CXX_COMPILER_AR] type=FILEPATH adv=1 value=</opt/homebrew/Cellar/llvm/23.1.6/bin/llvm-ar> help=<LLVM archiver>
+[CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS] type=FILEPATH adv=1 value=</opt/homebrew/Cellar/llvm/23.1.6/bin/clang-scan-deps> help=<`clang-scan-deps` dependency scanner>
+[CMAKE_CXX_COMPILER_RANLIB] type=FILEPATH adv=1 value=</opt/homebrew/Cellar/llvm/23.1.6/bin/llvm-ranlib> help=<Generate index for LLVM archive>
+[CMAKE_CXX_FLAGS] type=STRING adv=1 value=<> help=<Flags used by the CXX compiler during all build types.>
+[CMAKE_CXX_FLAGS_DEBUG] type=STRING adv=1 value=<-g> help=<Flags used by the CXX compiler during DEBUG builds.>
+[CMAKE_CXX_FLAGS_MINSIZEREL] type=STRING adv=1 value=<-Os -DNDEBUG> help=<Flags used by the CXX compiler during MINSIZEREL builds.>
+[CMAKE_CXX_FLAGS_RELEASE] type=STRING adv=1 value=<-O3 -DNDEBUG> help=<Flags used by the CXX compiler during RELEASE builds.>
+[CMAKE_CXX_FLAGS_RELWITHDEBINFO] type=STRING adv=1 value=<-O2 -g -DNDEBUG> help=<Flags used by the CXX compiler during RELWITHDEBINFO builds.>
+[CMAKE_DLLTOOL] type=FILEPATH adv=1 value=</opt/homebrew/opt/llvm/bin/llvm-dlltool> help=<Path to a program.>
+[CMAKE_EXE_LINKER_FLAGS] type=STRING adv=1 value=<> help=<Flags used by the linker during all build types.>
+[CMAKE_EXE_LINKER_FLAGS_DEBUG] type=STRING adv=1 value=<> help=<Flags used by the linker during DEBUG builds.>
+[CMAKE_EXE_LINKER_FLAGS_MINSIZEREL] type=STRING adv=1 value=<> help=<Flags used by the linker during MINSIZEREL builds.>
+[CMAKE_EXE_LINKER_FLAGS_RELEASE] type=STRING adv=1 value=<> help=<Flags used by the linker during RELEASE builds.>
+[CMAKE_EXE_LINKER_FLAGS_RELWITHDEBINFO] type=STRING adv=1 value=<> help=<Flags used by the linker during RELWITHDEBINFO builds.>
+[CMAKE_EXPORT_BUILD_DATABASE] type=BOOL adv=1 value=<> help=<Enable/Disable output of build database during the build.>
+[CMAKE_EXPORT_COMPILE_COMMANDS] type=BOOL adv=1 value=<> help=<Enable/Disable output of compile commands during generation.>
+[CMAKE_FIND_PACKAGE_REDIRECTS_DIR] type=STATIC adv=0 value=</Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T2/specs/first-version/real-testing/T2/consumer/build/CMakeFiles/pkgRedirects> help=<Value Computed by CMake.>
+[CMAKE_INSTALL_NAME_TOOL] type=FILEPATH adv=1 value=</usr/bin/install_name_tool> help=<Path to a program.>
+[CMAKE_INSTALL_PREFIX] type=PATH adv=0 value=</usr/local> help=<Install path prefix, prepended onto install directories.>
+[CMAKE_LINKER] type=FILEPATH adv=1 value=</usr/bin/ld> help=<Path to a program.>
+[CMAKE_MAKE_PROGRAM] type=FILEPATH adv=1 value=</opt/homebrew/bin/ninja> help=<Program used to build from build.ninja files.>
+[CMAKE_MODULE_LINKER_FLAGS] type=STRING adv=1 value=<> help=<Flags used by the linker during the creation of modules during
+ all build types.>
+[CMAKE_MODULE_LINKER_FLAGS_DEBUG] type=STRING adv=1 value=<> help=<Flags used by the linker during the creation of modules during
+ DEBUG builds.>
+[CMAKE_MODULE_LINKER_FLAGS_MINSIZEREL] type=STRING adv=1 value=<> help=<Flags used by the linker during the creation of modules during
+ MINSIZEREL builds.>
+[CMAKE_MODULE_LINKER_FLAGS_RELEASE] type=STRING adv=1 value=<> help=<Flags used by the linker during the creation of modules during
+ RELEASE builds.>
+[CMAKE_MODULE_LINKER_FLAGS_RELWITHDEBINFO] type=STRING adv=1 value=<> help=<Flags used by the linker during the creation of modules during
+ RELWITHDEBINFO builds.>
+[CMAKE_NM] type=FILEPATH adv=1 value=</opt/homebrew/opt/llvm/bin/llvm-nm> help=<Path to a program.>
+[CMAKE_OBJCOPY] type=FILEPATH adv=1 value=</opt/homebrew/opt/llvm/bin/llvm-objcopy> help=<Path to a program.>
+[CMAKE_OBJDUMP] type=FILEPATH adv=1 value=</opt/homebrew/opt/llvm/bin/llvm-objdump> help=<Path to a program.>
+[CMAKE_OSX_ARCHITECTURES] type=STRING adv=0 value=<> help=<Build architectures for OSX>
+[CMAKE_OSX_DEPLOYMENT_TARGET] type=STRING adv=0 value=<> help=<Minimum OS X version to target for deployment (at runtime); newer
+ APIs weak linked. Set to empty string for default value.>
+[CMAKE_OSX_SYSROOT] type=STRING adv=0 value=<> help=<The product will be built against the headers and libraries located
+ inside the indicated SDK.>
+[CMAKE_PROJECT_COMPAT_VERSION] type=STATIC adv=0 value=<> help=<Value Computed by CMake>
+[CMAKE_PROJECT_DESCRIPTION] type=STATIC adv=0 value=<> help=<Value Computed by CMake>
+[CMAKE_PROJECT_HOMEPAGE_URL] type=STATIC adv=0 value=<> help=<Value Computed by CMake>
+[CMAKE_PROJECT_NAME] type=STATIC adv=0 value=<consumer> help=<Value Computed by CMake>
+[CMAKE_PROJECT_SPDX_LICENSE] type=STATIC adv=0 value=<> help=<Value Computed by CMake>
+[CMAKE_PROJECT_VERSION] type=STATIC adv=0 value=<0.1.0> help=<Value Computed by CMake>
+[CMAKE_PROJECT_VERSION_MAJOR] type=STATIC adv=0 value=<0> help=<Value Computed by CMake>
+[CMAKE_PROJECT_VERSION_MINOR] type=STATIC adv=0 value=<1> help=<Value Computed by CMake>
+[CMAKE_PROJECT_VERSION_PATCH] type=STATIC adv=0 value=<0> help=<Value Computed by CMake>
+[CMAKE_PROJECT_VERSION_TWEAK] type=STATIC adv=0 value=<> help=<Value Computed by CMake>
+[CMAKE_RANLIB] type=FILEPATH adv=1 value=</opt/homebrew/opt/llvm/bin/llvm-ranlib> help=<Path to a program.>
+[CMAKE_READELF] type=FILEPATH adv=1 value=</opt/homebrew/opt/llvm/bin/llvm-readelf> help=<Path to a program.>
+[CMAKE_SHARED_LINKER_FLAGS] type=STRING adv=1 value=<> help=<Flags used by the linker during the creation of shared libraries
+ during all build types.>
+[CMAKE_SHARED_LINKER_FLAGS_DEBUG] type=STRING adv=1 value=<> help=<Flags used by the linker during the creation of shared libraries
+ during DEBUG builds.>
+[CMAKE_SHARED_LINKER_FLAGS_MINSIZEREL] type=STRING adv=1 value=<> help=<Flags used by the linker during the creation of shared libraries
+ during MINSIZEREL builds.>
+[CMAKE_SHARED_LINKER_FLAGS_RELEASE] type=STRING adv=1 value=<> help=<Flags used by the linker during the creation of shared libraries
+ during RELEASE builds.>
+[CMAKE_SHARED_LINKER_FLAGS_RELWITHDEBINFO] type=STRING adv=1 value=<> help=<Flags used by the linker during the creation of shared libraries
+ during RELWITHDEBINFO builds.>
+[CMAKE_SKIP_INSTALL_RPATH] type=BOOL adv=1 value=<NO> help=<If set, runtime paths are not added when installing shared libraries,
+ but are added when building.>
+[CMAKE_SKIP_RPATH] type=BOOL adv=1 value=<NO> help=<If set, runtime paths are not added when using shared libraries.>
+[CMAKE_STATIC_LINKER_FLAGS] type=STRING adv=1 value=<> help=<Flags used by the archiver during the creation of static libraries
+ during all build types.>
+[CMAKE_STATIC_LINKER_FLAGS_DEBUG] type=STRING adv=1 value=<> help=<Flags used by the archiver during the creation of static libraries
+ during DEBUG builds.>
+[CMAKE_STATIC_LINKER_FLAGS_MINSIZEREL] type=STRING adv=1 value=<> help=<Flags used by the archiver during the creation of static libraries
+ during MINSIZEREL builds.>
+[CMAKE_STATIC_LINKER_FLAGS_RELEASE] type=STRING adv=1 value=<> help=<Flags used by the archiver during the creation of static libraries
+ during RELEASE builds.>
+[CMAKE_STATIC_LINKER_FLAGS_RELWITHDEBINFO] type=STRING adv=1 value=<> help=<Flags used by the archiver during the creation of static libraries
+ during RELWITHDEBINFO builds.>
+[CMAKE_STRIP] type=FILEPATH adv=1 value=</usr/bin/strip> help=<Path to a program.>
+[CMAKE_TAPI] type=FILEPATH adv=1 value=</Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/tapi> help=<Path to a program.>
+[CMAKE_TOOLCHAIN_FILE] type=FILEPATH adv=0 value=</Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T2/cmake/toolchain.cmake> help=<The CMake toolchain file>
+[CMAKE_VERBOSE_MAKEFILE] type=BOOL adv=1 value=<FALSE> help=<If this value is on, makefiles will be generated without the
+ .SILENT directive, and all commands will be echoed to the console
+ during the make.  This is useful for debugging only. With Visual
+ Studio IDE projects all commands are done without /nologo.>
+[consumer_BINARY_DIR] type=STATIC adv=0 value=</Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T2/specs/first-version/real-testing/T2/consumer/build> help=<Value Computed by CMake>
+[consumer_IS_TOP_LEVEL] type=STATIC adv=0 value=<ON> help=<Value Computed by CMake>
+[consumer_SOURCE_DIR] type=STATIC adv=0 value=</Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T2/specs/first-version/real-testing/T2/consumer> help=<Value Computed by CMake>
+count=69
