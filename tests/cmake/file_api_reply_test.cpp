@@ -1,0 +1,207 @@
+#include <gtest/gtest.h>
+
+#include <filesystem>
+#include <fstream>
+#include <iterator>
+#include <optional>
+#include <string>
+#include <vector>
+
+import agentic_cmake.model.project;
+import agentic_cmake.cmake.file_api_reply;
+
+using namespace agentic_cmake;
+using model::TargetType;
+
+namespace {
+
+const std::filesystem::path FixtureBuild = std::filesystem::path{AGENTIC_CMAKE_TESTS_DIR} / "cmake/data/file_api_reply";
+
+model::Project read_fixture() {
+    auto project = cmake::read_file_api_reply(FixtureBuild);
+    EXPECT_TRUE(project.has_value()) << project.error();
+    return project.value_or(model::Project{});
+}
+
+model::Target target(const model::Project& project, const std::string& name) {
+    const auto found = project.find_target(name);
+    EXPECT_TRUE(found.has_value()) << name;
+    return found.value_or(model::Target{});
+}
+
+// A copy of the fixture in a fresh temporary folder, to add or break files.
+std::filesystem::path copy_fixture(const std::string& name) {
+    const auto build = std::filesystem::temp_directory_path() / ("agentic_cmake_" + name);
+    std::filesystem::remove_all(build);
+    std::filesystem::copy(FixtureBuild, build, std::filesystem::copy_options::recursive);
+    return build;
+}
+
+void write_file(const std::filesystem::path& path, const std::string& content) {
+    std::ofstream{path} << content;
+}
+
+const std::string CodemodelFile = ".cmake/api/v1/reply/codemodel-v2-5973d8b007a09a04480c.json";
+
+// Copies a fixture and replaces the first occurrence of `from` with `to` in its codemodel; returns the build folder.
+std::filesystem::path fixture_with_codemodel_edit(const std::string& fixture, const std::string& from,
+                                                  const std::string& to) {
+    const auto build = copy_fixture(fixture);
+    const auto codemodel = build / CodemodelFile;
+    std::ifstream stream{codemodel};
+    std::string content{std::istreambuf_iterator<char>{stream}, {}};
+    const auto at = content.find(from);
+    EXPECT_NE(at, std::string::npos);
+    content.replace(at, from.size(), to);
+    write_file(codemodel, content);
+    return build;
+}
+
+}  // namespace
+
+TEST(FileApiReply, DirectoriesHaveSourceParentAndSubdirectoriesInOrder) {
+    const auto project = read_fixture();
+    const auto& dirs = project.directories();
+
+    ASSERT_EQ(dirs.size(), 3U);
+    EXPECT_EQ(dirs[0].source_path, ".");
+    EXPECT_EQ(dirs[0].parent, std::nullopt);
+    EXPECT_EQ(dirs[0].subdirectories, (std::vector<std::size_t>{1, 2}));
+    EXPECT_EQ(dirs[1].source_path, "lib");
+    EXPECT_EQ(dirs[1].parent, std::optional<std::size_t>{0});
+    EXPECT_EQ(dirs[2].source_path, "app");
+    EXPECT_EQ(dirs[2].parent, std::optional<std::size_t>{0});
+    EXPECT_EQ(dirs[1].targets, (std::vector<std::string>{"core", "headers"}));
+}
+
+TEST(FileApiReply, TargetsHaveNameTypeAndDirectory) {
+    const auto project = read_fixture();
+    const auto& dirs = project.directories();
+
+    ASSERT_EQ(project.targets().size(), 4U);
+    EXPECT_EQ(target(project, "app").type, TargetType::Executable);
+    EXPECT_EQ(dirs.at(target(project, "app").directory).source_path, "app");
+    EXPECT_EQ(target(project, "core").type, TargetType::StaticLibrary);
+    EXPECT_EQ(dirs.at(target(project, "core").directory).source_path, "lib");
+    EXPECT_EQ(target(project, "headers").type, TargetType::InterfaceLibrary);
+    EXPECT_EQ(dirs.at(target(project, "headers").directory).source_path, "lib");
+    EXPECT_EQ(target(project, "docs").type, TargetType::Utility);
+    EXPECT_EQ(dirs.at(target(project, "docs").directory).source_path, ".");
+}
+
+TEST(FileApiReply, TargetsHaveTheirDependencies) {
+    const auto project = read_fixture();
+
+    EXPECT_EQ(target(project, "app").dependencies, std::vector<std::string>{"core"});
+    EXPECT_EQ(target(project, "core").dependencies, std::vector<std::string>{"headers"});
+}
+
+TEST(FileApiReply, DefinitionIsTheAddCallOfTheTarget) {
+    const auto project = read_fixture();
+
+    EXPECT_EQ(target(project, "core").definition_file, "lib/CMakeLists.txt");
+    EXPECT_EQ(target(project, "core").definition_line, 1);
+    EXPECT_EQ(target(project, "headers").definition_line, 2);
+    EXPECT_EQ(target(project, "app").definition_file, "app/CMakeLists.txt");
+    EXPECT_EQ(target(project, "app").definition_line, 2);
+    EXPECT_EQ(target(project, "docs").definition_file, "CMakeLists.txt");
+    EXPECT_EQ(target(project, "docs").definition_line, 5);
+}
+
+TEST(FileApiReply, NewestIndexIsRead) {
+    const auto build = copy_fixture("newest_index");
+    write_file(build / ".cmake/api/v1/reply/index-2000-01-01T00-00-00-0000.json", "not json");
+
+    const auto project = cmake::read_file_api_reply(build);
+
+    ASSERT_TRUE(project.has_value()) << project.error();
+    EXPECT_EQ(project->targets().size(), 4U);
+}
+
+TEST(FileApiReply, MissingReplyNamesTheReplyFolder) {
+    const auto build = std::filesystem::temp_directory_path() / "agentic_cmake_no_reply";
+    std::filesystem::remove_all(build);
+    std::filesystem::create_directories(build);
+
+    const auto project = cmake::read_file_api_reply(build);
+
+    ASSERT_FALSE(project.has_value());
+    EXPECT_NE(project.error().find((build / ".cmake/api/v1/reply").string()), std::string::npos) << project.error();
+}
+
+TEST(FileApiReply, MalformedTargetNamesTheFile) {
+    const auto build = copy_fixture("malformed_target");
+    const auto file = build / ".cmake/api/v1/reply/target-core-034905a0cedc70639525.json";
+    write_file(file, "{ not json");
+
+    const auto project = cmake::read_file_api_reply(build);
+
+    ASSERT_FALSE(project.has_value());
+    EXPECT_NE(project.error().find(file.string()), std::string::npos) << project.error();
+}
+
+TEST(FileApiReply, TargetOfWrongShapeNamesTheFileWithoutRawException) {
+    const auto build = copy_fixture("wrong_shape_target");
+    const auto file = build / ".cmake/api/v1/reply/target-core-034905a0cedc70639525.json";
+    write_file(file, R"({"x":1})");
+
+    const auto project = cmake::read_file_api_reply(build);
+
+    ASSERT_FALSE(project.has_value());
+    EXPECT_NE(project.error().find(file.string()), std::string::npos) << project.error();
+    EXPECT_EQ(project.error().find("json.exception"), std::string::npos) << project.error();
+}
+
+TEST(FileApiReply, CodemodelOfWrongShapeNamesTheFileWithoutRawException) {
+    const auto build = copy_fixture("wrong_shape_codemodel");
+    const auto file = build / ".cmake/api/v1/reply/codemodel-v2-5973d8b007a09a04480c.json";
+    write_file(file, R"({"x":1})");
+
+    const auto project = cmake::read_file_api_reply(build);
+
+    ASSERT_FALSE(project.has_value());
+    EXPECT_NE(project.error().find(file.string()), std::string::npos) << project.error();
+    EXPECT_EQ(project.error().find("json.exception"), std::string::npos) << project.error();
+}
+
+TEST(FileApiReply, IndexOfWrongShapeNamesTheFileWithoutRawException) {
+    const auto build = copy_fixture("wrong_shape_index");
+    const auto file = build / ".cmake/api/v1/reply/index-2026-12-02T09-13-40-0946.json";
+    write_file(file, R"({"objects":[{"kind":"codemodel"}]})");
+
+    const auto project = cmake::read_file_api_reply(build);
+
+    ASSERT_FALSE(project.has_value());
+    EXPECT_NE(project.error().find(file.string()), std::string::npos) << project.error();
+    EXPECT_EQ(project.error().find("json.exception"), std::string::npos) << project.error();
+}
+
+TEST(FileApiReply, TargetWithDirectoryOutOfRangeNamesTheTargetFile) {
+    const auto build = fixture_with_codemodel_edit("directory_out_of_range", R"("directoryIndex" : 2)",
+                                                   R"("directoryIndex" : 99)");
+    const auto reply = build / ".cmake/api/v1/reply";
+
+    const auto project = cmake::read_file_api_reply(build);
+
+    ASSERT_FALSE(project.has_value());
+    const auto target_file = reply / "target-app-049abe190581c0662947.json";
+    EXPECT_EQ(project.error(), "Malformed File API file " + target_file.string());
+}
+
+TEST(FileApiReply, DirectoryWithParentOutOfRangeNamesTheCodemodelFile) {
+    const auto build = fixture_with_codemodel_edit("parent_out_of_range", R"("parentIndex" : 0)", R"("parentIndex" : 99)");
+
+    const auto project = cmake::read_file_api_reply(build);
+
+    ASSERT_FALSE(project.has_value());
+    EXPECT_EQ(project.error(), "Malformed File API file " + (build / CodemodelFile).string());
+}
+
+TEST(FileApiReply, DirectoryWithChildOutOfRangeNamesTheCodemodelFile) {
+    const auto build = fixture_with_codemodel_edit("child_out_of_range", "\t\t\t\t\t\t2\n", "\t\t\t\t\t\t99\n");
+
+    const auto project = cmake::read_file_api_reply(build);
+
+    ASSERT_FALSE(project.has_value());
+    EXPECT_EQ(project.error(), "Malformed File API file " + (build / CodemodelFile).string());
+}

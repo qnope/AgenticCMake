@@ -5,6 +5,8 @@ file(GLOB agentic_cmake_model_modules CONFIGURE_DEPENDS
 
 add_library(agentic_cmake_model STATIC)
 add_library(AgenticCMake::model ALIAS agentic_cmake_model)
+find_package(nlohmann_json CONFIG REQUIRED)
+target_link_libraries(agentic_cmake_model PUBLIC nlohmann_json::nlohmann_json)
 target_sources(agentic_cmake_model
     PUBLIC FILE_SET CXX_MODULES
         BASE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/src

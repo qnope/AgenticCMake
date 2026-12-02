@@ -2,6 +2,6 @@ dir[0] . parent=none subdirs=1 2 targets=docs
 dir[1] lib parent=0 subdirs=targets=core headers 
 dir[2] app parent=0 subdirs=targets=app 
 target app EXECUTABLE dir=2 deps=core def=app/CMakeLists.txt:3
-target core STATIC_LIBRARY dir=1 deps=def=lib/CMakeLists.txt:2
+target core STATIC_LIBRARY dir=1 deps=headers def=lib/CMakeLists.txt:2
 target docs UTILITY dir=0 deps=def=CMakeLists.txt:6
 target headers INTERFACE_LIBRARY dir=1 deps=def=lib/CMakeLists.txt:4
