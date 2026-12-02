@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 4.5)
+project(render LANGUAGES CXX)
+set(AGENTIC_CMAKE_BUILD_TESTS OFF)
+add_subdirectory(../../../../.. agentic EXCLUDE_FROM_ALL)
+add_executable(render render.cpp)
+target_link_libraries(render PRIVATE AgenticCMake::gui)
+target_compile_features(render PRIVATE cxx_std_26)
+set_target_properties(render PROPERTIES CXX_MODULE_STD ON CXX_EXTENSIONS OFF)
