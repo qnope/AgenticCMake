@@ -337,8 +337,8 @@
         "T2"
       ],
       "status": "real-testing",
-      "rejections": 0,
-      "note": "",
+      "rejections": 1,
+      "note": "- B29/A1: in a 900x700 window with a real cache, the Name and Value columns stay narrow and every name and most values are cut off with \"...\" (\"CMAKE_CX...\", \"/Users/...\"), while the Type column takes all the remaining width. Names and values must be readable: e.g. Name column sized to its contents, Type sized to contents, and the Value column stretched (or reorder so the stretched last column is Value). Add a test on the header resize modes / column widths.",
       "worktree": ".worktrees/first-version/T9",
       "history": [
         {
@@ -352,9 +352,21 @@
         {
           "status": "real-testing",
           "time": "2026-12-02T09:32:31Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-02T09:34:13Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T09:35:12Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-02T09:35:33Z"
         }
       ],
-      "review": "APPROVED\n- VariablesModel.HasNameValueTypeColumnsAndOneRowPerEntry\n- VariablesModel.TooltipOfEveryCellIsTheHelp\n- VariablesModel.NoCellIsEditable\n- VariablesPanel.FilterKeepsNamesContainingTheTextIgnoringCase\n- VariablesPanel.AdvancedEntriesAreHiddenUntilTheBoxIsChecked\n- VariablesPanel.FilterAndAdvancedCombine\n- VariablesModel.SettingNewEntriesReplacesTheRows\n- VariablesPanel.NewEntriesReplaceTheOldRows"
+      "review": "APPROVED\n- VariablesModel.HasNameValueTypeColumnsAndOneRowPerEntry\n- VariablesModel.TooltipOfEveryCellIsTheHelp\n- VariablesModel.NoCellIsEditable\n- VariablesPanel.FilterKeepsNamesContainingTheTextIgnoringCase\n- VariablesPanel.AdvancedEntriesAreHiddenUntilTheBoxIsChecked\n- VariablesPanel.FilterAndAdvancedCombine\n- VariablesModel.SettingNewEntriesReplacesTheRows\n- VariablesPanel.NewEntriesReplaceTheOldRows\n- VariablesPanel.NamesAreNotElidedAndValueTakesTheRemainingWidth"
     },
     {
       "id": "T10",
@@ -364,10 +376,9 @@
         "T1",
         "T3"
       ],
-      "status": "review",
+      "status": "done",
       "rejections": 0,
       "note": "",
-      "worktree": ".worktrees/first-version/T10",
       "history": [
         {
           "status": "dev",
@@ -376,8 +387,18 @@
         {
           "status": "review",
           "time": "2026-12-02T09:32:35Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-02T09:34:01Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-02T09:36:18Z"
         }
-      ]
+      ],
+      "review": "APPROVED\n- DependencyGraphSceneTest.HasOneNamedNodePerTarget\n- DependencyGraphSceneTest.ColorsNodesByTargetType\n- DependencyGraphSceneTest.PlacesHigherRowsAbove\n- DependencyGraphSceneTest.DrawsOneArrowPerDependency\n- GraphViewTest.WheelUpZoomsInAndDownZoomsOut\n- GraphViewTest.DraggingBackgroundPansWithoutMovingNodes\n- GraphViewTest.DraggingANodeDoesNotMoveIt\n- GraphViewTest.ClickingANodeEmitsItsName\n- GraphViewTest.SelectTargetSelectsAndCentersWithoutEmitting\n- DependencyGraphSceneTest.NewProjectReplacesAllItems",
+      "real_testing": "PASSED\n- B26: showed a project app(executable) -> core(static) -> util(interface) in a real DependencyGraphPanel window (demo program in the evidence folder) -> 3 nodes labeled app/core/util, colored blue/green/red, at y=20/120/220 (layered layout, top to bottom), screenshot 1_initial.png\n- B27: same project -> 2 gray arrows, app->core and core->util, arrowheads pointing down at the dependency (1_initial.png); after showing a new 1-target model the scene had only 2 items (node + label), so the old items were replaced\n- B28: sent wheel up x3 -> scale 1.0 -> 1.521; wheel down -> 1.322 (2_zoomed_in.png); dragged the background while zoomed -> scrollbars moved -124 -> -24, the node did not move (3_after_drag.png)\n- Convention: the panel uses dependency_graph_panel.ui through Ui::DependencyGraphPanel; no user-visible strings in the panel code\n- A1: nodes named and colored by type, app above core above util, arrows pointing down; the wheel zooms, dragging pans; clicking core called the listener once with \"core\" and selected it (4_clicked_core.png); after zooming in, select_target(\"util\") selected util, unselected core, centered the view at (69.9,219.9) vs util at (70,220), and did not call the listener (5_select_util.png)\nEvidence: specs/first-version/real-testing/T10/"
     },
     {
       "id": "T11",
@@ -459,6 +480,11 @@
       "task": "T5",
       "time": "2026-12-02T09:24:02Z",
       "comment": "FAILED\n- B34 / A1: Built a small Qt program (harness/main.cpp) that uses the public CMakeFileView. It opens a 200-line CMakeLists.txt, calls show_line(150) and takes a screenshot of the widget (out/view_line150.png) -> The view does scroll: line 150 sits in the middle of the view. The API also reports highlighted_line()=150 and is_line_visible(150)=1. But nothing on screen marks the line. Its background is pure white (ffffff), the same as every other line. Pixel scan at x=1200: every pixel between the top and bottom borders is ffffff. The cause: on macOS, `palette().highlight().color().lighter(160)` comes out white -> The spec expects line 150 to be visibly highlighted.\n- other: QPixmap::save to .png returned false with this Qt build, so the harness saved .bmp files and converted them with sips. This is in the test setup, not in the task.\n- Checked and OK (no remark): B32: the view is read-only, the font is Menlo with fixedPitch=1, all 200 lines are loaded and the gutter shows line numbers. B33: the screenshots show commands in bold blue, ${...} in purple, strings in green and # comments in grey italic, and a '#' inside a string is not a comment. Missing file: the view shows \"Cannot open <path>\" and does not crash.\nEvidence: specs/first-version/real-testing/T5/"
+    },
+    {
+      "task": "T9",
+      "time": "2026-12-02T09:34:13Z",
+      "comment": "FAILED\n- other (B29, A1): built a small program that uses the panel through a consumer CMake project (add_subdirectory of the worktree). It loads the real `build/test/CMakeCache.txt` into `VariablesPanel`, sets the window to 900x700 and takes a screenshot (1_default.png, 3_cxx_advanced.png) -> the Name and Value columns stay at their default narrow width and every name and most values are cut off with \"...\". The rows read \"CMAKE_CX...\", \"CMAKE_PR...\", \"AgenticCMa...\", \"/Users/...\", \"/opt/...\", so the 9 rows of `cxx` + Advanced look the same and none of the 13 CMAKE_PR... rows can be told apart. The Type column takes all the remaining width (about 1400 px) for words like \"STRING\" -> A1 expects the user to see each entry's Name / Value / Type in the table. The names and values must be readable, for example with the Name column sized to its contents and the last column (Value) stretched instead of Type.\n- Checked, no remark: the headers are Name | Value | Type. The placeholder \"Filter by name\" and the \"Advanced\" checkbox show, and Advanced is unchecked by default (60 rows). The tooltip on all 3 cells of row 0 is the help string \"Build the Agentic CMake tests\". No cell has the editable flag, and calling edit() opens no editor (Qt prints \"edit: editing failed\"). The filter `cxx` keeps only CMAKE_CXX_FLAGS_INIT while Advanced is unchecked. Checking Advanced adds the 8 advanced CMAKE_CXX_* entries. The filter `BUILD` (in capitals) matches without regard to case.\nEvidence: specs/first-version/real-testing/T9/"
     }
   ]
 }
