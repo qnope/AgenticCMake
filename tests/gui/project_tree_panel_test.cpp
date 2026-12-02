@@ -1,8 +1,9 @@
 #include <gtest/gtest.h>
 
+#include "model/project_tree_model.h"
+
 import agentic_cmake.qt.widgets;
 
-import agentic_cmake.model.project_tree_model;
 import agentic_cmake.gui.project_tree_panel;
 
 using agentic_cmake::gui::icon_of;

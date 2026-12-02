@@ -1,10 +1,13 @@
+#include <cstddef>
+#include <string>
+#include <utility>
+
+#include <QModelIndex>
+#include <QString>
 #include <gtest/gtest.h>
 
-import std;
-import agentic_cmake.qt.core;
-
-import agentic_cmake.model.project;
-import agentic_cmake.model.project_tree_model;
+#include "model/project.h"
+#include "model/project_tree_model.h"
 
 using namespace agentic_cmake::model;
 

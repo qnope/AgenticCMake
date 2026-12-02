@@ -1,5 +1,9 @@
 module;
 
+#include "model/project.h"
+#include "model/project_loader.h"
+#include "settings/theme_setting.h"
+
 #include "ui_main_window.h"
 
 export module agentic_cmake.gui.main_window;
@@ -7,8 +11,6 @@ export module agentic_cmake.gui.main_window;
 import std;
 import agentic_cmake.qt.widgets;
 
-import agentic_cmake.model.project;
-import agentic_cmake.model.project_loader;
 import agentic_cmake.gui.project_tree_panel;
 import agentic_cmake.gui.dependency_graph_panel;
 import agentic_cmake.gui.variables_panel;
@@ -16,7 +18,6 @@ import agentic_cmake.gui.cmake_file_view;
 import agentic_cmake.gui.open_project_dialog;
 import agentic_cmake.gui.palette;
 import agentic_cmake.gui.theme;
-import agentic_cmake.settings.theme_setting;
 
 namespace agentic_cmake::gui {
 

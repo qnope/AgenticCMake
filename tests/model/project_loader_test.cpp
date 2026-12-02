@@ -1,11 +1,17 @@
+#include <algorithm>
+#include <expected>
+#include <filesystem>
+#include <iterator>
+#include <optional>
+#include <string>
+#include <vector>
+
 #include <gtest/gtest.h>
 
-import std;
-
-import agentic_cmake.cmake.cmake_cache;
-import agentic_cmake.cmake.configure_command;
-import agentic_cmake.cmake.configure_runner;
-import agentic_cmake.model.project_loader;
+#include "cmake/cmake_cache.h"
+#include "cmake/configure_command.h"
+#include "cmake/configure_runner.h"
+#include "model/project_loader.h"
 
 namespace {
 

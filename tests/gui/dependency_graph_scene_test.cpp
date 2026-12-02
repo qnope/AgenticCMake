@@ -1,8 +1,9 @@
 #include <gtest/gtest.h>
 
+#include "model/project.h"
+
 import std;
 import agentic_cmake.qt.widgets;
-import agentic_cmake.model.project;
 import agentic_cmake.gui.dependency_graph_scene;
 import agentic_cmake.gui.graph_view;
 import agentic_cmake.gui.palette;

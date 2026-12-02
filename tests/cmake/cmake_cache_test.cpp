@@ -1,8 +1,13 @@
+#include <algorithm>
+#include <filesystem>
+#include <fstream>
+#include <string>
+#include <string_view>
+#include <vector>
+
 #include <gtest/gtest.h>
 
-import std;
-
-import agentic_cmake.cmake.cmake_cache;
+#include "cmake/cmake_cache.h"
 
 namespace {
 

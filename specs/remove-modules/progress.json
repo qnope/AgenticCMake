@@ -1,0 +1,49 @@
+{
+  "feature": "remove-modules",
+  "status": "open",
+  "test_command": "cmake --workflow --preset test",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Core layer without modules",
+      "file": "tasks/T1.md",
+      "depends_on": [],
+      "status": "done",
+      "rejections": 0,
+      "note": "",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-02T14:27:19Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T14:31:54Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-02T14:32:32Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-02T14:34:24Z"
+        }
+      ],
+      "review": "APPROVED\nNo remarks. Test diffs change only import/#include lines; no EXPECT/ASSERT/TEST removed. Test command passes; ThemeSetting.* moved to the core test executable with the slow label. fwd_decls.h in each of cmake/, model/, settings/ and used by their headers. core_pch.h has no Qt Widgets; reused via REUSE_FROM agentic_cmake_pch_core. No module/import left in the three folders. tools/ and tests/tools/ deleted, ctest gone. CMake changes target-oriented. Largest file 246 lines.",
+      "real_testing": "PASSED\n- B1: deleted build/test, ran `cmake --workflow --preset test` with QT_ROOT_DIR -> exit 0, 157/157 tests passed (incl. tests/cmake, tests/model, tests/settings).\n- Convention (no modules): no module/import/CXX_MODULE in src/cmake, src/model, src/settings and their tests; only .h/.cpp + fwd_decls.h; src/pch/core_pch.h exists. gui/ and src/qt/ still modules until T2.\n- A1: fresh AgenticCMake.app opens with File/View menus and Project, central, Dependency graph, Variables panels, dark theme, no errors.\n- other (reuse): parent project with add_subdirectory (vcpkg.json copied) configured and built, exit 0.\n- other (GCC): g++-15 not installed; g++-16 configure of the whole project exit 0 (not built).\nEvidence: specs/remove-modules/real-testing/T1/"
+    },
+    {
+      "id": "T2",
+      "title": "GUI layer without modules",
+      "file": "tasks/T2.md",
+      "depends_on": [
+        "T1"
+      ],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    }
+  ],
+  "review_comments": [],
+  "user_comments": []
+}

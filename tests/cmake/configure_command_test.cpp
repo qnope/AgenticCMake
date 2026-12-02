@@ -1,9 +1,11 @@
+#include <filesystem>
+#include <string>
+#include <vector>
+
 #include <gtest/gtest.h>
 
-import std;
-
-import agentic_cmake.cmake.cmake_cache;
-import agentic_cmake.cmake.configure_command;
+#include "cmake/cmake_cache.h"
+#include "cmake/configure_command.h"
 
 namespace {
 

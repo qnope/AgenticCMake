@@ -1,11 +1,12 @@
 module;
 
+#include "cmake/build_folder.h"
+
 export module agentic_cmake.gui.build_folder_filter;
 
 import std;
 import agentic_cmake.qt.widgets;
 
-import agentic_cmake.cmake.build_folder;
 
 export namespace agentic_cmake::gui {
 

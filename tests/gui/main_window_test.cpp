@@ -1,8 +1,10 @@
 #include <gtest/gtest.h>
 
+#include "model/project.h"
+#include "settings/theme_setting.h"
+
 import std;
 import agentic_cmake.qt.widgets;
-import agentic_cmake.model.project;
 import agentic_cmake.gui.main_window;
 
 using namespace agentic_cmake;
@@ -49,7 +51,6 @@ TEST(MainWindowTest, AnUnknownTargetHasNoLocation) {
 }
 
 import agentic_cmake.gui.palette;
-import agentic_cmake.settings.theme_setting;
 
 TEST(ThemeMenu, ListsTheThreePalettesExclusiveWithTheCurrentChecked) {
     const auto menu = gui::theme_menu("light");

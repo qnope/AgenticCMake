@@ -1,0 +1,159 @@
+-- Running vcpkg install
+Detecting compiler hash for triplet arm64-osx...
+Compiler found: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/c++
+The following packages will be built and installed:
+    gtest:arm64-osx@1.18.0
+    nlohmann-json:arm64-osx@3.12.0#2
+  * vcpkg-cmake:arm64-osx@2026-11-09
+  * vcpkg-cmake-config:arm64-osx@2026-07-21
+Additional packages (*) will be modified to complete this operation.
+Restored 4 package(s) from /Users/amorrier/.cache/vcpkg/archives in 53.6 ms. Use --debug to see more details.
+Installing 1/4 vcpkg-cmake-config:arm64-osx@2026-07-21...
+vcpkg-cmake-config:arm64-osx@2026-07-21 package ABI: 87d7a199c85027953eb2ee7ca9a115adf3f3cb47dc1fc0d831f8a5e16c248806
+Elapsed time to handle vcpkg-cmake-config:arm64-osx: 1.19 ms
+Installing 2/4 vcpkg-cmake:arm64-osx@2026-11-09...
+vcpkg-cmake:arm64-osx@2026-11-09 package ABI: 7deebf91e2e7afa4cc8b019c8faf41864a1f568e1c7391ae367f283000e08086
+Elapsed time to handle vcpkg-cmake:arm64-osx: 1.53 ms
+Installing 3/4 gtest:arm64-osx@1.18.0...
+gtest:arm64-osx@1.18.0 package ABI: 816f3c2bd7928df8c0aafae447a861cf09bd78a34d182f0d694e3145c93abbda
+Elapsed time to handle gtest:arm64-osx: 10.1 ms
+Installing 4/4 nlohmann-json:arm64-osx@3.12.0#2...
+nlohmann-json:arm64-osx@3.12.0#2 package ABI: 2498ffacc3e5cad7d509090dc28c8b90489e8c957bda58b1d1aa9528d7d3d61c
+Elapsed time to handle nlohmann-json:arm64-osx: 7.39 ms
+Installed contents are licensed to you by owners. Microsoft is not responsible for, nor does it grant any licenses to, third-party packages.
+Packages installed in this vcpkg installation declare the following licenses:
+BSD-3-Clause
+MIT
+The package gtest is compatible with built-in CMake targets:
+
+    enable_testing()
+    
+    find_package(GTest CONFIG REQUIRED)
+    target_link_libraries(main PRIVATE GTest::gtest GTest::gtest_main GTest::gmock GTest::gmock_main)
+    
+    add_test(AllTestsInMain main)
+
+The package nlohmann-json provides CMake targets:
+
+    find_package(nlohmann_json CONFIG REQUIRED)
+    target_link_libraries(main PRIVATE nlohmann_json::nlohmann_json)
+
+The package nlohmann-json can be configured to not provide implicit conversions via a custom triplet file:
+
+    set(nlohmann-json_IMPLICIT_CONVERSIONS OFF)
+
+For more information, see the docs here:
+    
+    https://json.nlohmann.me/api/macros/json_use_implicit_conversions/
+
+All requested installations completed successfully in: 21 ms
+-- Running vcpkg install - done
+-- The CXX compiler identification is Clang 23.1.6
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /opt/homebrew/opt/llvm/bin/clang++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Performing Test HAVE_STDATOMIC
+-- Performing Test HAVE_STDATOMIC - Success
+-- Found WrapAtomic: TRUE
+-- Found nlohmann_json: /private/tmp/claude-501/-Users-amorrier-Programmation-AgenticCMake/bd787b92-711d-4263-8600-c3b778c15b5f/scratchpad/parent-build/vcpkg_installed/arm64-osx/share/nlohmann_json/nlohmann_jsonConfig.cmake (found version "3.12.0")
+-- Found OpenGL: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/OpenGL.framework
+-- Found WrapOpenGL: TRUE
+-- Configuring done (2.1s)
+-- Generating done (0.1s)
+-- Build files have been written to: /private/tmp/claude-501/-Users-amorrier-Programmation-AgenticCMake/bd787b92-711d-4263-8600-c3b778c15b5f/scratchpad/parent-build
+[0/2] Re-checking globbed directories...
+[1/90] Generating ui_cmake_file_view.h
+[2/90] Generating ui_main_window.h
+[3/90] Generating ui_project_tree_panel.h
+[4/90] Generating ui_open_project_dialog.h
+[5/90] Generating ui_dependency_graph_panel.h
+[6/90] Generating ui_variables_panel.h
+[7/90] Automatic UIC for target agentic_cmake_pch_core
+[8/90] Automatic UIC for target agentic_cmake_qt_core
+[9/90] Scanning /opt/homebrew/opt/llvm/share/libc++/v1/std.compat.cppm for CXX dependencies
+[10/90] Scanning /opt/homebrew/opt/llvm/share/libc++/v1/std.cppm for CXX dependencies
+[11/90] Generating CXX dyndep file 'agentic/AgenticCMake/CMakeFiles/@cmake_cxx_std@synth_0.dir/CXX.dd'
+[12/90] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/qt/core.cppm for CXX dependencies
+[13/90] Generating CXX dyndep file agentic/AgenticCMake/CMakeFiles/agentic_cmake_qt_core.dir/CXX.dd
+[14/90] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_pch_core.dir/cmake_pch.hxx.pch
+[15/90] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/pch/core_pch.cpp for CXX dependencies
+[16/90] Generating CXX dyndep file agentic/AgenticCMake/CMakeFiles/agentic_cmake_pch_core.dir/CXX.dd
+[17/90] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_pch_core.dir/src/pch/core_pch.cpp.o
+[18/90] Linking CXX static library agentic/AgenticCMake/libagentic_cmake_pch_core.a
+[19/90] Automatic UIC for target agentic_cmake_model
+[20/90] Automatic UIC for target agentic_cmake_settings
+[21/90] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_qt_core.dir/src/qt/core.cppm.o
+[22/90] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/model/project.cpp for CXX dependencies
+[23/90] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/cmake/build_folder.cpp for CXX dependencies
+[24/90] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/cmake/cmake_cache.cpp for CXX dependencies
+[25/90] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/model/variables_model.cpp for CXX dependencies
+[26/90] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/settings/theme_setting.cpp for CXX dependencies
+[27/90] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/model/graph_layout.cpp for CXX dependencies
+[28/90] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/cmake/file_api_query.cpp for CXX dependencies
+[29/90] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/cmake/configure_runner_windows.cpp for CXX dependencies
+[30/90] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/model/project_tree_model.cpp for CXX dependencies
+[31/90] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/cmake/configure_command.cpp for CXX dependencies
+[32/90] Generating CXX dyndep file agentic/AgenticCMake/CMakeFiles/agentic_cmake_settings.dir/CXX.dd
+[33/90] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/model/project_loader.cpp for CXX dependencies
+[34/90] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/cmake/configure_runner.cpp for CXX dependencies
+[35/90] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/cmake/file_api_reply.cpp for CXX dependencies
+[36/90] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/gui/cmake_highlighter.cppm for CXX dependencies
+[37/90] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/gui/theme.cppm for CXX dependencies
+[38/90] Generating CXX dyndep file agentic/AgenticCMake/CMakeFiles/agentic_cmake_model.dir/CXX.dd
+[39/90] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/gui/build_folder_filter.cppm for CXX dependencies
+[40/90] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/gui/graph_view.cppm for CXX dependencies
+[41/90] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/gui/palette.cppm for CXX dependencies
+[42/90] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/gui/dependency_graph_scene.cppm for CXX dependencies
+[43/90] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_settings.dir/src/settings/theme_setting.cpp.o
+[44/90] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/gui/cmake_file_view.cppm for CXX dependencies
+[45/90] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/gui/dependency_graph_panel.cppm for CXX dependencies
+[46/90] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_model.dir/src/cmake/configure_runner_windows.cpp.o
+[47/90] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/gui/main_window.cppm for CXX dependencies
+[48/90] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/gui/project_tree_panel.cppm for CXX dependencies
+[49/90] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/gui/open_project_dialog.cppm for CXX dependencies
+[50/90] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/qt/gui.cppm for CXX dependencies
+[51/90] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/gui/variables_panel.cppm for CXX dependencies
+[52/90] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/qt/widgets.cppm for CXX dependencies
+[53/90] Generating CXX dyndep file agentic/AgenticCMake/CMakeFiles/agentic_cmake_gui.dir/CXX.dd
+[54/91] Linking CXX static library agentic/AgenticCMake/libagentic_cmake_qt_core.a
+[55/91] Linking CXX static library agentic/AgenticCMake/libagentic_cmake_settings.a
+[56/91] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_model.dir/src/cmake/build_folder.cpp.o
+[57/91] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_model.dir/src/cmake/file_api_query.cpp.o
+[58/91] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_model.dir/src/cmake/configure_runner.cpp.o
+[59/91] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_model.dir/src/cmake/configure_command.cpp.o
+[60/91] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_model.dir/src/model/project_loader.cpp.o
+[61/91] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_model.dir/src/model/project.cpp.o
+[62/91] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_model.dir/src/cmake/cmake_cache.cpp.o
+[63/91] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_model.dir/src/model/variables_model.cpp.o
+[64/91] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_model.dir/src/model/graph_layout.cpp.o
+[65/91] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_model.dir/src/model/project_tree_model.cpp.o
+[66/91] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_model.dir/src/cmake/file_api_reply.cpp.o
+[67/91] Linking CXX static library agentic/AgenticCMake/libagentic_cmake_model.a
+[68/91] Building CXX object 'agentic/AgenticCMake/CMakeFiles/@cmake_cxx_std@synth_0.dir/e887058ab83a.bmi'
+[69/91] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_gui.dir/src/gui/palette.cppm.o
+[70/91] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_gui.dir/src/qt/gui.cppm.o
+[71/91] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_gui.dir/src/qt/widgets.cppm.o
+[72/91] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_gui.dir/src/gui/graph_view.cppm.o
+[73/91] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_gui.dir/src/gui/theme.cppm.o
+[74/91] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_gui.dir/src/gui/cmake_highlighter.cppm.o
+[75/91] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_gui.dir/src/gui/build_folder_filter.cppm.o
+[76/91] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_gui.dir/src/gui/dependency_graph_scene.cppm.o
+[77/91] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_gui.dir/src/gui/project_tree_panel.cppm.o
+[78/91] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_gui.dir/src/gui/variables_panel.cppm.o
+[79/91] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_gui.dir/src/gui/cmake_file_view.cppm.o
+[80/91] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_gui.dir/src/gui/dependency_graph_panel.cppm.o
+[81/91] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_gui.dir/src/gui/open_project_dialog.cppm.o
+[82/91] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_gui.dir/src/gui/main_window.cppm.o
+[83/91] Linking CXX static library agentic/AgenticCMake/libagentic_cmake_gui.a
+[84/91] Automatic MOC and UIC for target AgenticCMake
+[85/91] Scanning /private/tmp/claude-501/-Users-amorrier-Programmation-AgenticCMake/bd787b92-711d-4263-8600-c3b778c15b5f/scratchpad/parent-build/agentic/AgenticCMake/AgenticCMake_autogen/mocs_compilation.cpp for CXX dependencies
+[86/91] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/app/main.cpp for CXX dependencies
+[87/91] Generating CXX dyndep file agentic/AgenticCMake/CMakeFiles/AgenticCMake.dir/CXX.dd
+[88/91] Building CXX object agentic/AgenticCMake/CMakeFiles/AgenticCMake.dir/AgenticCMake_autogen/mocs_compilation.cpp.o
+[89/91] Building CXX object agentic/AgenticCMake/CMakeFiles/AgenticCMake.dir/src/app/main.cpp.o
+[90/91] Linking CXX executable agentic/AgenticCMake/AgenticCMake.app/Contents/MacOS/AgenticCMake

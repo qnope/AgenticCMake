@@ -1,8 +1,9 @@
 #include <gtest/gtest.h>
 
+#include "model/project.h"
+
 import std;
 import agentic_cmake.gui.palette;
-import agentic_cmake.model.project;
 
 using agentic_cmake::gui::built_in_palettes;
 using agentic_cmake::gui::Color;

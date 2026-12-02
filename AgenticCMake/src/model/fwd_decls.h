@@ -1,0 +1,31 @@
+#pragma once
+
+#include <cstddef>
+
+// The types of model/ and the Qt classes it uses, declared without their definitions.
+class QModelIndex;
+class QObject;
+class QString;
+class QVariant;
+
+namespace agentic_cmake::model {
+
+enum class TargetType;
+enum class NodeKind;
+struct Directory;
+struct Target;
+class Project;
+struct NodePlacement;
+struct LoadedProject;
+struct ProjectNode;
+class ProjectTreeModel;
+class VariablesModel;
+
+template <class Node>
+class NodeBase;
+template <class Node>
+class TreeModel;
+template <class Row, std::size_t ColumnCount>
+class TableModel;
+
+}  // namespace agentic_cmake::model

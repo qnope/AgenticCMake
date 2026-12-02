@@ -1,9 +1,12 @@
+#include <filesystem>
+#include <fstream>
+#include <string>
+#include <utility>
+
 #include <gtest/gtest.h>
 
-import std;
-
-import agentic_cmake.cmake.configure_command;
-import agentic_cmake.cmake.configure_runner;
+#include "cmake/configure_command.h"
+#include "cmake/configure_runner.h"
 
 namespace {
 

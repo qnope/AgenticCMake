@@ -36,7 +36,14 @@ that package from `vcpkg.json` (and the now-unused `find_package`).
 
 ## Technologies
 
-- **C++26**, using modules for everything that can be a module
+- **C++26**, with header (`.h`) and source (`.cpp`) files, no C++ modules
+  - each `src/` folder has one `fwd_decls.h` that forward-declares its types
+    and the Qt classes it uses; a header includes it instead of a full header
+    wherever a declaration is enough, full headers go in the `.cpp` files
+  - two precompiled headers, each its own small target reused with
+    `target_precompile_headers(REUSE_FROM)`: standard + Qt Core (`cmake`,
+    `model`, `settings` and their tests), and standard + Qt Core + Qt Widgets
+    (`gui`, `app` and the gui tests)
 - **CMake 4.5**
 - **Qt6** – every user-visible string goes through `tr()` for translation
 - **Qt Designer** – all UI is defined in `.ui` files; no widget layout in code

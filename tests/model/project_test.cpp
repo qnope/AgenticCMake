@@ -1,8 +1,11 @@
+#include <cstddef>
+#include <optional>
+#include <string>
+#include <vector>
+
 #include <gtest/gtest.h>
 
-import std;
-
-import agentic_cmake.model.project;
+#include "model/project.h"
 
 using namespace agentic_cmake::model;
 

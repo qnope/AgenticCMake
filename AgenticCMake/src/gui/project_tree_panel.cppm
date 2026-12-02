@@ -1,5 +1,8 @@
 module;
 
+#include "model/project.h"
+#include "model/project_tree_model.h"
+
 #include "ui_project_tree_panel.h"
 
 export module agentic_cmake.gui.project_tree_panel;
@@ -8,8 +11,6 @@ import std;
 
 import agentic_cmake.qt.widgets;
 
-import agentic_cmake.model.project;
-import agentic_cmake.model.project_tree_model;
 
 export namespace agentic_cmake::gui {
 
