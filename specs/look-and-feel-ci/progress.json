@@ -86,10 +86,9 @@
       "title": "Windows configure runner and CI/CD",
       "file": "tasks/T5.md",
       "depends_on": [],
-      "status": "real-testing",
+      "status": "done",
       "rejections": 1,
       "note": "Reviewer: (1) add install(TARGETS AgenticCMake ...) and include(CPack) with per-OS generators in the root CMakeLists.txt (not AgenticCMake/CMakeLists.txt), confirm a package locally with cpack; (2) Windows sanitizers: add a Windows test preset (or hostSystemName condition) with /fsanitize=address and no UBSan, or use clang-cl; ci.yml runs the right preset per OS; (3) the Windows CI run on GitHub is needed to show B15 \u2014 do NOT push yourself, list it as pending a CI run.",
-      "worktree": ".worktrees/look-and-feel-ci/T5",
       "history": [
         {
           "status": "dev",
@@ -110,9 +109,14 @@
         {
           "status": "real-testing",
           "time": "2026-12-02T11:48:02Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-02T11:51:24Z"
         }
       ],
-      "review": "APPROVED\n- ConfigureRunner.NonZeroExitIsFailureWithOutput\n- ConfigureRunner.KeepsErrorStreamInOutput\n- ConfigureRunner.MissingProgramIsStartErrorNamingIt\n- ConfigureRunner.ZeroExitIsSuccessWithOutput"
+      "review": "APPROVED\n- ConfigureRunner.NonZeroExitIsFailureWithOutput\n- ConfigureRunner.KeepsErrorStreamInOutput\n- ConfigureRunner.MissingProgramIsStartErrorNamingIt\n- ConfigureRunner.ZeroExitIsSuccessWithOutput",
+      "real_testing": "PASSED\n- B15: `cmake --workflow --preset test` on macOS -> 130/130 pass incl. ConfigureRunner (POSIX path). The Windows implementation is compiled and tested only by the Windows CI job, pending (no push).\n- Convention CI: ci.yml, release.yml, .github/actions/setup/action.yml parse; matrix ubuntu/macos -> `test`, windows -> `test-windows`; vcpkg cache via actions/cache; triggers push to main + pull_request. `cmake --list-presets=all` on macOS lists only `test`; test-windows presets well-formed.\n- Convention CD: ran release.yml steps locally -> AgenticCMake-0.1.0-Darwin.tar.gz containing AgenticCMake.app; otool shows only system libs (Qt static); extracted app opens with the main window and its panels, no error.\n- A1: local part checked. Not checked: real GitHub runs (CI on 3 OS, Release from a tag) pending, no push done.\nEvidence: specs/look-and-feel-ci/real-testing/T5/"
     },
     {
       "id": "T6",

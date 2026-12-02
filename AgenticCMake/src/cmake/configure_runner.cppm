@@ -1,11 +1,11 @@
 module;
 
+// POSIX implementation here; configure_runner_windows.cppm holds the Windows one.
+#ifndef _WIN32
+
 #include <cerrno>
 #include <cstring>
 
-#if defined(_WIN32)
-#include <cstdio>
-#else
 #include <spawn.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -17,38 +17,11 @@ export module agentic_cmake.cmake.configure_runner;
 import std;
 
 import agentic_cmake.cmake.configure_command;
+import agentic_cmake.cmake.configure_runner_windows;
+
+#ifndef _WIN32
 
 namespace agentic_cmake::cmake {
-
-#if defined(_WIN32)
-
-std::string quoted(const std::string& text) { return "\"" + text + "\""; }
-
-std::expected<std::string, std::string> run_process(const ConfigureCommand& command) {
-    auto line = quoted(command.program);
-    for (const auto& argument : command.arguments) {
-        line += " " + quoted(argument);
-    }
-    FILE* pipe = _popen(("\"" + line + " 2>&1\"").c_str(), "r");
-    if (pipe == nullptr) {
-        return std::unexpected("Cannot start " + command.program);
-    }
-    std::string output;
-    char buffer[4096];
-    while (const auto size = std::fread(buffer, 1, sizeof buffer, pipe)) {
-        output.append(buffer, size);
-    }
-    const int code = _pclose(pipe);
-    if (code == 9009) {
-        return std::unexpected("Cannot start " + command.program + ": not found\n" + output);
-    }
-    if (code != 0) {
-        return std::unexpected(output);
-    }
-    return output;
-}
-
-#else
 
 std::string read_all(int fd) {
     std::string output;
@@ -109,15 +82,19 @@ std::expected<std::string, std::string> run_process(ConfigureCommand command) {
     return output;
 }
 
-#endif
-
 } // namespace agentic_cmake::cmake
+
+#endif // _WIN32
 
 export namespace agentic_cmake::cmake {
 
 // Runs a configure command: its output on success, else its output or the start error.
 std::expected<std::string, std::string> run_configure(const ConfigureCommand& command) {
+#ifdef _WIN32
+    return run_process_windows(command);
+#else
     return run_process(command);
+#endif
 }
 
 } // namespace agentic_cmake::cmake

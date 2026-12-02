@@ -1,0 +1,5 @@
+AgenticCMake-0.1.0-Darwin/AgenticCMake.app/
+AgenticCMake-0.1.0-Darwin/AgenticCMake.app/Contents/
+AgenticCMake-0.1.0-Darwin/AgenticCMake.app/Contents/Info.plist
+AgenticCMake-0.1.0-Darwin/AgenticCMake.app/Contents/MacOS/
+AgenticCMake-0.1.0-Darwin/AgenticCMake.app/Contents/MacOS/AgenticCMake

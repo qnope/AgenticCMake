@@ -1,0 +1,15 @@
+Available configure presets:
+
+  "test" - Debug with ASan + UBSan
+
+Available build presets:
+
+  "test"
+
+Available test presets:
+
+  "test"
+
+Available workflow presets:
+
+  "test"
