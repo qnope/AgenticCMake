@@ -1,0 +1,7 @@
+[0/2] Re-checking globbed directories...
+[1/9] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T5/AgenticCMake/src/gui/cmake_file_view.cppm for CXX dependencies
+[2/9] Generating CXX dyndep file agentic/CMakeFiles/agentic_cmake_gui.dir/CXX.dd
+[3/7] Building CXX object agentic/CMakeFiles/agentic_cmake_gui.dir/src/gui/cmake_file_view.cppm.o
+[4/7] Linking CXX static library agentic/libagentic_cmake_gui.a
+[5/7] Building CXX object CMakeFiles/t5_real.dir/main.cpp.o
+[6/7] Linking CXX executable t5_real
