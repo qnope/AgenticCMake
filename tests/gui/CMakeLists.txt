@@ -2,6 +2,7 @@ add_executable(agentic_cmake_gui_tests)
 target_sources(agentic_cmake_gui_tests PRIVATE
     main.cpp
     build_folder_filter_test.cpp
+    choice_list_test.cpp
     cmake_file_view_test.cpp
     cmake_highlighter_test.cpp
     dependency_graph_scene_test.cpp

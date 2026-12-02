@@ -9,27 +9,77 @@
       "title": "Editable variables model with cache strings",
       "file": "tasks/T1.md",
       "depends_on": [],
-      "status": "new",
+      "status": "review",
       "rejections": 0,
-      "note": ""
+      "note": "",
+      "worktree": ".worktrees/edit-variables/T1",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-02T22:35:28Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T22:42:07Z"
+        }
+      ]
     },
     {
       "id": "T2",
       "title": "Configure with changes",
       "file": "tasks/T2.md",
       "depends_on": [],
-      "status": "new",
-      "rejections": 0,
-      "note": ""
+      "status": "review",
+      "rejections": 1,
+      "note": "REJECTED\n- AgenticCMake/src/cmake/configure_command.{h,cpp}: the new overload configure_command_for_source(source, changes) adds -D arguments to a fresh configure of a source. The spec and task (B2, B3) cover only an existing build folder -> remove the overload and keep configure_command_for_source(source) unchanged.\n- AgenticCMake/src/loader/project_loader.cpp: plan_configure passes changes to configure_command_for_source when there is no build folder, not in the spec -> call configure_command_for_source(source) without the changes.\n- tests/cmake/configure_command_test.cpp: ConfigureCommand.ConfigureSourceWithChangesPutsDefinesFirst tests behavior outside the spec -> remove it along with the overload.",
+      "worktree": ".worktrees/edit-variables/T2",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-02T22:35:29Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T22:41:12Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-02T22:41:47Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T22:42:29Z"
+        }
+      ]
     },
     {
       "id": "T3",
       "title": "Choice list of the combo box",
       "file": "tasks/T3.md",
       "depends_on": [],
-      "status": "new",
+      "status": "done",
       "rejections": 0,
-      "note": ""
+      "note": "",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-02T22:35:29Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T22:41:26Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-02T22:41:55Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-02T22:43:54Z"
+        }
+      ],
+      "review": "APPROVED\n- ChoiceList.OneCheckableItemPerStringWithTheValueChecked\n- ChoiceList.ValueNotAmongTheStringsIsAFirstCheckedItem\n- ChoiceList.ClickingAnItemChecksOnlyItAndGivesItsText\n- ChoiceList.EmptyValueIsAFirstCheckedItem",
+      "real_testing": "PASSED\n- B8: built with test.sh (ChoiceList 4/4), small program against gui/choice_list.h with ASan+UBSan: one item per string, only the value checked; missing value first and checked; each click leaves only the clicked item checked and gives its text.\n- A1: {Debug, Release, MinSizeRel} + Release -> only Release checked; click Debug -> only Debug, value Debug.\n- A2: Custom -> first item Custom checked, then the 3 strings unchecked.\nEvidence: specs/edit-variables/real-testing/T3/"
     },
     {
       "id": "T4",
@@ -45,6 +95,12 @@
       "note": ""
     }
   ],
-  "review_comments": [],
+  "review_comments": [
+    {
+      "task": "T2",
+      "time": "2026-12-02T22:41:47Z",
+      "comment": "REJECTED\n- AgenticCMake/src/cmake/configure_command.{h,cpp}: the new overload configure_command_for_source(source, changes) adds -D arguments to a fresh configure of a source. The spec and task (B2, B3) cover only an existing build folder -> remove the overload and keep configure_command_for_source(source) unchanged.\n- AgenticCMake/src/loader/project_loader.cpp: plan_configure passes changes to configure_command_for_source when there is no build folder, not in the spec -> call configure_command_for_source(source) without the changes.\n- tests/cmake/configure_command_test.cpp: ConfigureCommand.ConfigureSourceWithChangesPutsDefinesFirst tests behavior outside the spec -> remove it along with the overload."
+    }
+  ],
   "user_comments": []
 }

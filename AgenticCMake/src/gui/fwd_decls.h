@@ -20,6 +20,8 @@ struct FileLocation;
 struct ThemeEntry;
 struct ThemeMenu;
 struct OpenProjectCheck;
+struct ChoiceItem;
+struct ChoiceList;
 struct ColumnWidths;
 struct TokenSpan;
 enum class CMakeToken;
