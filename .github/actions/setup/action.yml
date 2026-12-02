@@ -10,7 +10,8 @@ runs:
     - name: Install Qt (prebuilt)
       uses: jurplel/install-qt-action@v4
       with:
-        version: "6.12.1"
+        # 6.11+ moved its Windows packages to a layout aqtinstall 3.3 cannot read.
+        version: "6.10.2"
         cache: true
     - name: Install Clang and libc++ (Linux)
       if: runner.os == 'Linux'
