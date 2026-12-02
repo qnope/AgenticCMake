@@ -9,8 +9,3 @@ if(CMAKE_CXX_COMPILER STREQUAL /opt/homebrew/opt/llvm/bin/clang++
    AND EXISTS /opt/homebrew/opt/llvm/lib/c++/libc++.modules.json)
     set(CMAKE_CXX_STDLIB_MODULES_JSON /opt/homebrew/opt/llvm/lib/c++/libc++.modules.json)
 endif()
-# Linux CI: the libc++.modules.json of the distribution has relative paths that
-# do not resolve, so the setup action writes one with absolute paths.
-if(DEFINED ENV{LIBCXX_MODULES_JSON})
-    set(CMAKE_CXX_STDLIB_MODULES_JSON $ENV{LIBCXX_MODULES_JSON})
-endif()
