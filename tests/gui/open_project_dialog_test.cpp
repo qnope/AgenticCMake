@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include "gui/build_folder_filter.h"
 #include "gui/open_project_dialog.h"
 
 using namespace agentic_cmake::gui;
@@ -78,4 +79,19 @@ TEST(OpenProjectDialog, ClearedBuildFolderIsAccepted) {
 
 TEST(OpenProjectDialog, BuildFolderTextIsThePath) {
     EXPECT_EQ(parse_build_folder("/a/build"), std::optional<fs::path>("/a/build"));
+}
+
+TEST(OpenProjectDialog, BrowseDialogsAreNotNative) {
+    EXPECT_TRUE(browse_dialog_options().testFlag(QFileDialog::DontUseNativeDialog));
+}
+
+TEST(OpenProjectDialog, BuildFolderGivesTheCMakeListsOfItsSource) {
+    const auto dir = test_dir();
+    write_cache(dir / "build", dir / "source");
+    EXPECT_EQ(cmake_lists_of_build_folder(text_of(dir / "build")), text_of(dir / "source" / "CMakeLists.txt"));
+}
+
+TEST(OpenProjectDialog, FolderWithoutCacheGivesNoCMakeLists) {
+    const auto dir = test_dir();
+    EXPECT_EQ(cmake_lists_of_build_folder(text_of(dir / "source")), std::nullopt);
 }

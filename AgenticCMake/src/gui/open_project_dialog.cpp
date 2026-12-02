@@ -34,6 +34,14 @@ std::optional<QString> prefilled_build_folder(const QString& cmake_lists) {
     return folder ? QString::fromStdString(folder->string()) : QString();
 }
 
+std::optional<QString> cmake_lists_of_build_folder(const QString& folder) {
+    const auto source = source_of_build_folder(folder.toStdString());
+    if (!source) {
+        return std::nullopt;
+    }
+    return QString::fromStdString((*source / "CMakeLists.txt").string());
+}
+
 OpenProjectCheck open_project_check(const QString& cmake_lists, const QString& build_text) {
     if (!cmake_lists_exists(cmake_lists)) {
         return {};
@@ -99,19 +107,28 @@ void OpenProjectDialog::grow_to_fit() {
 }
 
 void OpenProjectDialog::browse_cmake_lists() {
-    const auto path = QFileDialog::getOpenFileName(
-        this, QCoreApplication::translate("OpenProjectDialog", "Open CMakeLists.txt"),
-        ui_.cmake_lists_path->text(), QCoreApplication::translate("OpenProjectDialog", "CMake files (CMakeLists.txt)"));
-    if (!path.isEmpty()) {
-        ui_.cmake_lists_path->setText(path);
+    QFileDialog dialog(this, QCoreApplication::translate("OpenProjectDialog", "Open CMakeLists.txt"),
+                       ui_.cmake_lists_path->text(),
+                       QCoreApplication::translate("OpenProjectDialog", "CMake files (CMakeLists.txt)"));
+    dialog.setOptions(browse_dialog_options());
+    dialog.setFileMode(QFileDialog::ExistingFile);
+    if (dialog.exec() == QDialog::Accepted && !dialog.selectedFiles().isEmpty()) {
+        ui_.cmake_lists_path->setText(dialog.selectedFiles().front());
     }
 }
 
 void OpenProjectDialog::browse_build_folder() {
     BuildFolderDialog dialog(source(), this);
-    if (dialog.exec() == QDialog::Accepted && !dialog.selectedFiles().isEmpty()) {
-        ui_.build_folder->setText(dialog.selectedFiles().front());
+    if (dialog.exec() != QDialog::Accepted || dialog.selectedFiles().isEmpty()) {
+        return;
     }
+    const auto folder = dialog.selectedFiles().front();
+    if (!cmake_lists_exists(ui_.cmake_lists_path->text())) {
+        if (const auto cmake_lists = cmake_lists_of_build_folder(folder)) {
+            ui_.cmake_lists_path->setText(*cmake_lists);
+        }
+    }
+    ui_.build_folder->setText(folder);
 }
 
 }  // namespace agentic_cmake::gui
