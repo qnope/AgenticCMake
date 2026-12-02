@@ -1,6 +1,10 @@
 module;
 
+#include <QApplication>
+#include <QIdentityProxyModel>
+#include <QIcon>
 #include <QItemSelectionModel>
+#include <QStyle>
 #include <QWidget>
 
 #include "ui_project_tree_panel.h"
@@ -14,7 +18,28 @@ module;
 export module agentic_cmake.gui.project_tree_panel;
 
 import agentic_cmake.model.project;
-import agentic_cmake.gui.project_tree_model;
+import agentic_cmake.model.project_tree_model;
+
+namespace agentic_cmake::gui {
+
+using model::NodeKind;
+using model::ProjectTreeModel;
+
+// Adds the folder and file icons of the style to the project tree model.
+class ProjectTreeIcons : public QIdentityProxyModel {
+public:
+    QVariant data(const QModelIndex& index, int role) const override {
+        if (role != Qt::DecorationRole || !index.isValid()) {
+            return QIdentityProxyModel::data(index, role);
+        }
+        const auto& tree = static_cast<const ProjectTreeModel&>(*sourceModel());
+        const auto kind = tree.kind(mapToSource(index));
+        return QApplication::style()->standardIcon(kind == NodeKind::Directory ? QStyle::SP_DirIcon
+                                                                               : QStyle::SP_FileIcon);
+    }
+};
+
+}  // namespace agentic_cmake::gui
 
 export namespace agentic_cmake::gui {
 
@@ -27,7 +52,8 @@ public:
 
     void show_project(const model::Project& project, const std::filesystem::path& source_folder) {
         auto model = std::make_unique<ProjectTreeModel>(project, source_folder);
-        ui_.tree->setModel(model.get());
+        icons_.setSourceModel(model.get());
+        ui_.tree->setModel(&icons_);
         model_ = std::move(model);
         ui_.tree->expandAll();
         connect(ui_.tree->selectionModel(), &QItemSelectionModel::currentChanged, this,
@@ -42,7 +68,7 @@ public:
         if (!model_) {
             return;
         }
-        const auto index = model_->find_target(name);
+        const auto index = icons_.mapFromSource(model_->find_target(name));
         silent_ = true;
         ui_.tree->selectionModel()->setCurrentIndex(index, QItemSelectionModel::ClearAndSelect);
         ui_.tree->scrollTo(index);
@@ -55,13 +81,14 @@ private:
             return;
         }
         const auto& listener =
-            model_->kind(current) == NodeKind::Target ? target_listener_ : directory_listener_;
+            model_->kind(icons_.mapToSource(current)) == NodeKind::Target ? target_listener_ : directory_listener_;
         if (listener) {
-            listener(model_->value(current));
+            listener(model_->value(icons_.mapToSource(current)));
         }
     }
 
     Ui::ProjectTreePanel ui_;
+    ProjectTreeIcons icons_;
     std::unique_ptr<ProjectTreeModel> model_;
     Listener target_listener_;
     Listener directory_listener_;

@@ -78,10 +78,9 @@
       "depends_on": [
         "T1"
       ],
-      "status": "dev",
+      "status": "done",
       "rejections": 1,
       "note": "1) Add a gui test on ProjectTreeIcons (or the panel's model) checking a directory and a target get different DecorationRole icons. 2) Port SubdirectoriesKeepTheModelOrder to tests/model/project_tree_model_test.cpp (two or more subdirectories keep the model order).",
-      "worktree": ".worktrees/models-and-headless-tests/T3",
       "history": [
         {
           "status": "dev",
@@ -94,8 +93,22 @@
         {
           "status": "dev",
           "time": "2026-12-02T10:38:43Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T10:54:35Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-02T10:55:16Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-02T10:57:32Z"
         }
-      ]
+      ],
+      "review": "APPROVED\n- ProjectTreeModel.DirectoriesComeFirstThenTargetsSortedByName\n- ProjectTreeModel.TargetNodeHasTargetKindAndItsName\n- ProjectTreeModel.DirectoryNodeHasDirectoryKindAndItsSourcePath\n- ProjectTreeModel.FindTargetGivesTheTargetNode\n- ProjectTreeModel.FindTargetGivesAnInvalidIndexForAnUnknownName",
+      "real_testing": "PASSED\n- A1: Wrote a scratch host CMake project that pulls in the repo with add_subdirectory and links only AgenticCMake::model (Qt Core, with a QCoreApplication and no widget). It loads a sample project through load_project: the root has targets zeta and alpha, and the subdir lib has mylib and core. I walked the ProjectTreeModel and called find_target -> Exit code 0. The tree is: \"sample\" [Directory, value=.] > \"lib\" [Directory, value=lib] > core, mylib, then alpha, zeta [Target, value=name]. So the directories come before the targets and the targets are sorted by name. find_target(\"alpha\") returns a valid index whose parent is sample, find_target(\"core\") returns a valid index whose parent is lib, and find_target(\"zz\") returns an invalid index. No warnings or errors were printed. The scratch build folders were removed.\nEvidence: specs/models-and-headless-tests/real-testing/T3/"
     },
     {
       "id": "T4",

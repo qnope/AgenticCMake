@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 4.5)
+project(Host CXX)
+add_subdirectory(${REPO} agentic EXCLUDE_FROM_ALL)
+add_executable(walk walk.cpp)
+target_compile_features(walk PRIVATE cxx_std_26)
+target_link_libraries(walk PRIVATE AgenticCMake::model)

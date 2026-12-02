@@ -2,6 +2,9 @@
 
 #include <QAbstractItemModel>
 #include <QApplication>
+#include <QIcon>
+#include <QImage>
+#include <QPixmap>
 #include <QItemSelectionModel>
 #include <QTreeView>
 
@@ -71,4 +74,16 @@ TEST_F(ProjectTreePanelTest, SelectTargetSelectsTheNodeWithoutEmitting) {
     EXPECT_EQ(current.parent().data().toString(), "math");
     EXPECT_TRUE(recorder.targets.empty());
     EXPECT_TRUE(recorder.directories.empty());
+}
+
+TEST_F(ProjectTreePanelTest, DirectoryAndTargetNodesHaveDifferentIcons) {
+    const auto& model = *tree().model();
+    const auto root = model.index(0, 0);
+    const auto icon = [&](const QModelIndex& index) { return model.data(index, Qt::DecorationRole).value<QIcon>(); };
+    const auto directory = icon(model.index(0, 0, root));
+    const auto target = icon(model.index(1, 0, root));
+    ASSERT_FALSE(directory.isNull());
+    ASSERT_FALSE(target.isNull());
+    EXPECT_NE(directory.pixmap(16).toImage(), target.pixmap(16).toImage());
+    EXPECT_EQ(icon(root).pixmap(16).toImage(), directory.pixmap(16).toImage());
 }
