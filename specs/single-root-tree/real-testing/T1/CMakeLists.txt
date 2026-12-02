@@ -1,0 +1,10 @@
+cmake_minimum_required(VERSION 4.5)
+project(t1_consumer LANGUAGES CXX)
+set(AGENTIC_CMAKE_BUILD_TESTS OFF)
+add_subdirectory(/Users/amorrier/Programmation/AgenticCMake agentic)
+
+add_executable(t1_use)
+target_sources(t1_use PRIVATE use.cpp)
+target_link_libraries(t1_use PRIVATE AgenticCMake::model)
+target_compile_features(t1_use PRIVATE cxx_std_26)
+set_target_properties(t1_use PROPERTIES CXX_EXTENSIONS OFF CXX_MODULE_STD ON)

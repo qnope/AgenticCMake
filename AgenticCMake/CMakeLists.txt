@@ -1,5 +1,6 @@
 # Every module of a src/ folder is picked up, so new tasks only add files.
 file(GLOB agentic_cmake_model_modules CONFIGURE_DEPENDS
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/qt/core.cppm
     ${CMAKE_CURRENT_SOURCE_DIR}/src/model/*.cppm
     ${CMAKE_CURRENT_SOURCE_DIR}/src/cmake/*.cppm)
 
@@ -19,7 +20,9 @@ set_target_properties(agentic_cmake_model PROPERTIES CXX_EXTENSIONS OFF CXX_MODU
 # The widgets of gui/, built on the Qt Designer files of ui/.
 find_package(Qt6 REQUIRED COMPONENTS Widgets)
 
-file(GLOB agentic_cmake_gui_modules CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/gui/*.cppm)
+file(GLOB agentic_cmake_gui_modules CONFIGURE_DEPENDS
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/qt/widgets.cppm
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/gui/*.cppm)
 file(GLOB agentic_cmake_gui_forms CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/ui/*.ui)
 # AUTOUIC does not scan module units, so the forms are wrapped explicitly.
 qt_wrap_ui(agentic_cmake_gui_form_headers ${agentic_cmake_gui_forms})
