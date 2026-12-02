@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 4.5)
+project(MenuDriver LANGUAGES CXX)
+set(AGENTIC_CMAKE_BUILD_TESTS OFF)
+add_subdirectory(${REPO} agentic)
+add_executable(menu_driver driver.cpp)
+target_link_libraries(menu_driver PRIVATE AgenticCMake::gui)
+target_compile_features(menu_driver PRIVATE cxx_std_26)
+set_target_properties(menu_driver PROPERTIES CXX_EXTENSIONS OFF CXX_MODULE_STD ON)

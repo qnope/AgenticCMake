@@ -1,10 +1,13 @@
 module;
 
 #include <QAction>
+#include <QActionGroup>
+#include <QApplication>
 #include <QCoreApplication>
 #include <QDialog>
 #include <QMainWindow>
 #include <QMessageBox>
+#include <QSettings>
 #include <QStatusBar>
 
 #include "ui_main_window.h"
@@ -20,6 +23,9 @@ import agentic_cmake.gui.dependency_graph_panel;
 import agentic_cmake.gui.variables_panel;
 import agentic_cmake.gui.cmake_file_view;
 import agentic_cmake.gui.open_project_dialog;
+import agentic_cmake.gui.palette;
+import agentic_cmake.gui.theme;
+import agentic_cmake.settings.theme_setting;
 
 namespace agentic_cmake::gui {
 
@@ -60,6 +66,45 @@ std::optional<FileLocation> definition_location(const model::Project& project, c
     return FileLocation{.file = source / target->definition_file, .line = target->definition_line};
 }
 
+// An entry of the View > Theme menu.
+struct ThemeEntry {
+    std::string id;
+    QString name;
+    bool checked = false;
+};
+
+// The View > Theme menu: one exclusive entry per built-in palette.
+struct ThemeMenu {
+    bool exclusive = true;
+    std::vector<ThemeEntry> entries;
+};
+
+ThemeMenu theme_menu(std::string_view current_id) {
+    ThemeMenu menu;
+    for (const auto& palette : built_in_palettes()) {
+        menu.entries.push_back({.id = std::string(palette.id), .name = display_name(palette),
+                                .checked = palette.id == current_id});
+    }
+    return menu;
+}
+
+// The palette the user picked, saved in the settings.
+Palette choose_palette(QSettings& settings, std::string_view id) {
+    const auto palette = palette_by_id(id);
+    settings::write_theme_id(settings, palette.id);
+    return palette;
+}
+
+// The palette to apply when the application starts.
+Palette startup_palette(const QSettings& settings) { return palette_by_id(settings::read_theme_id(settings)); }
+
+// Applies the palette to the whole application; Fusion, so that every style follows the palette.
+void apply_to_application(const Palette& palette) {
+    QApplication::setStyle(application_style());
+    QApplication::setPalette(to_qpalette(palette));
+    qApp->setStyleSheet(to_stylesheet(palette));
+}
+
 // Loads a project from its source folder and an optional build folder.
 using LoadResult = std::expected<model::LoadedProject, std::string>;
 using ProjectLoader = std::function<LoadResult(
@@ -80,6 +125,7 @@ public:
         resizeDocks({ui_.graph_dock, ui_.variables_dock}, {GraphDockHeight, VariablesDockHeight}, Qt::Vertical);
         connect(ui_.action_open, &QAction::triggered, this, [this] { ask_project(); });
         connect(ui_.action_quit, &QAction::triggered, this, &QMainWindow::close);
+        connect_theme_menu();
         tree_panel_->on_directory_selected([this](const std::string& path) { show_directory(path); });
         tree_panel_->on_target_selected([this](const std::string& name) {
             graph_panel_->select_target(name);
@@ -105,6 +151,17 @@ public:
         });
     }
 
+    // Applies the palette to the application and the graph, and checks its menu entry.
+    void apply_palette(const Palette& palette) {
+        apply_to_application(palette);
+        graph_panel_->set_palette(palette);
+        graph_panel_->show_project(project_);
+        const auto menu = theme_menu(palette.id);
+        for (const auto& [action, entry] : std::views::zip(theme_actions(), menu.entries)) {
+            action->setChecked(entry.checked);
+        }
+    }
+
     [[nodiscard]] ProjectTreePanel& tree_panel() const { return *tree_panel_; }
     [[nodiscard]] DependencyGraphPanel& graph_panel() const { return *graph_panel_; }
     [[nodiscard]] VariablesPanel& variables_panel() const { return *variables_panel_; }
@@ -120,6 +177,24 @@ private:
         return [](const std::filesystem::path& source, const std::optional<std::filesystem::path>& build) {
             return model::load_project(source, build);
         };
+    }
+
+    // The actions of View > Theme, in the order of built_in_palettes().
+    [[nodiscard]] std::array<QAction*, 3> theme_actions() const {
+        return {ui_.action_theme_dark, ui_.action_theme_light, ui_.action_theme_high_contrast};
+    }
+
+    void connect_theme_menu() {
+        const auto menu = theme_menu("");
+        auto* group = new QActionGroup(this);
+        group->setExclusive(menu.exclusive);
+        for (const auto& [action, entry] : std::views::zip(theme_actions(), menu.entries)) {
+            group->addAction(action);
+            connect(action, &QAction::triggered, this, [this, id = entry.id] {
+                QSettings settings;
+                apply_palette(choose_palette(settings, id));
+            });
+        }
     }
 
     void ask_project() {
