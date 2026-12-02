@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 4.0)
+project(t11demo CXX)
+add_subdirectory(/Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T11/AgenticCMake ac)
+add_executable(demo main.cpp)
+target_link_libraries(demo PRIVATE AgenticCMake::gui)
+set_target_properties(demo PROPERTIES CXX_EXTENSIONS OFF)

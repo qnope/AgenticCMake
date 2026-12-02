@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 4.5)
+project(Consumer LANGUAGES CXX)
+add_subdirectory(/Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T12 agentic)
+add_executable(try_loader try_loader.cpp)
+target_compile_features(try_loader PRIVATE cxx_std_26)
+target_link_libraries(try_loader PRIVATE AgenticCMake::model)
