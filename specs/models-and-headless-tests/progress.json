@@ -118,9 +118,29 @@
         "T2",
         "T3"
       ],
-      "status": "new",
+      "status": "done",
       "rejections": 0,
-      "note": ""
+      "note": "",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-02T10:57:35Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T11:04:18Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-02T11:05:00Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-02T11:06:07Z"
+        }
+      ],
+      "review": "APPROVED\n- CMakeFileView.ReadsTheFileContent\n- CMakeFileView.MissingFileGivesAnErrorNamingIt\n- CMakeFileView.GutterDigitsGrowWithLineCount\n- CMakeHighlighter.CommandNameIsACommand\n- CMakeHighlighter.VariableReferenceIsAVariable\n- CMakeHighlighter.QuotedStringIsAString\n- CMakeHighlighter.CommentIsAComment\n- DependencyGraphSceneTest.DrawsOneArrowPerDependencyFromTheTargetToItsDependency\n- DependencyGraphSceneTest.SelectedNodeIsVisiblyMarked\n- GraphView.WheelUpZoomsInAndDownZoomsOut\n- MainWindowTest.TitleNamesTheSourceFolder\n- MainWindowTest.LoadErrorTextHasTheCMakeError\n- MainWindowTest.SelectingADirectoryShowsItsCMakeListsFromTheTop\n- MainWindowTest.SelectingATargetShowsItsDefinitionLine\n- MainWindowTest.AnUnknownTargetHasNoLocation\n- OpenProjectDialog.BuildFolderWithoutCacheDisablesOkWithMessage\n- OpenProjectDialog.BuildFolderOfAnotherProjectDisablesOkWithReason\n- OpenProjectDialog.ClearedBuildFolderIsAccepted\n- OpenProjectDialog.BuildFolderTextIsThePath\n- ProjectTreePanelTest.DirectoryAndTargetNodesHaveDifferentIcons\n- VariablesPanel.NameIsNotElidedWhenTheValueKeepsItsMinimalWidth\n- VariablesPanel.NameShrinksToLeaveTheValueItsMinimalWidth\n- VariablesPanel.NameNeverGoesBelowItsMinimalWidth\n- tests/CMakeLists.txt slow label (ProjectLoader, ConfigureRunner, FileApiReply, FileApiQuery, OpenProjectDialog, BuildFolderFilter; LABELS slow, TIMEOUT 60)",
+      "real_testing": "PASSED\n- A1: Ran `cmake --workflow --preset test` on this Mac. It exited 0 with \"100% tests passed out of 117\" and finished in about 12 s. No test window showed up. `tests/gui/main.cpp` creates only a QCoreApplication, and no test source contains QWidget or QApplication. Each test binary's gtest output gives 0 ms for every test outside the slow list. The tests at 1 ms or more are all in ProjectLoader.*, ConfigureRunner.*, FileApiReply.* and FileApiQuery.*, which `tests/CMakeLists.txt` labels `slow` with TIMEOUT 60. The OpenProjectDialog.* and BuildFolderFilter.* suites are labelled slow too. The ctest wall time is about 0.1 s per test, but that is the cost of starting one process per test, not the time the test itself takes.\n- A2: Ran `agentic_cmake_gui_tests` and `agentic_cmake_model_tests` with `env -u QT_QPA_PLATFORM -u DISPLAY` -> both exited 0: 37 tests passed in the gui binary and 80 in the model binary.\n- B11: The same runs cover it -> all tests pass with no display, no window opens, and only the documented slow tests take 1 ms or more.\n- (convention) import std: Searched `AgenticCMake/src` and `tests` for `#include` of common standard headers -> none found.\n- other (GUI check): Launched `build/test/AgenticCMake/AgenticCMake.app`, took a screenshot, then quit it -> the main window draws correctly: the File menu, the Project panel, the file view, the Dependency graph panel and the Variables panel with its filter, the Advanced checkbox and the Name/Value/Type columns. Nothing was printed to the log. I did not open a sample project: the app takes no project path on the command line, and loading one means going through the open-project dialog by hand.\nEvidence: specs/models-and-headless-tests/real-testing/T4/"
     }
   ],
   "review_comments": [

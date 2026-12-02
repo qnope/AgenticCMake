@@ -8,19 +8,32 @@ module;
 #include <QTableView>
 #include <QWidget>
 
-#include <algorithm>
-
 #include "ui_variables_panel.h"
 
-#include <utility>
-#include <vector>
-
 export module agentic_cmake.gui.variables_panel;
+
+import std;
 
 import agentic_cmake.cmake.cmake_cache;
 import agentic_cmake.model.variables_model;
 
 export namespace agentic_cmake::gui {
+
+constexpr int MinimalValueWidth = 120;
+constexpr int MinimalNameWidth = 80;
+
+// The widths the Name column is fitted from.
+struct ColumnWidths {
+    int contents = 0;  // of the names
+    int viewport = 0;  // of the table
+    int type = 0;      // of the Type column
+};
+
+// Name fits its contents but leaves Value a minimal width, and never goes below its own minimal width.
+int name_column_width(ColumnWidths widths) {
+    const int available = widths.viewport - widths.type - MinimalValueWidth;
+    return std::max(std::min(widths.contents, available), MinimalNameWidth);
+}
 
 // The read-only panel of the cache variables, with a name filter and an "Advanced" checkbox.
 class VariablesPanel : public QWidget {
@@ -69,13 +82,10 @@ private:
     void fit_name_column() const {
         auto& table = *ui_.table;
         table.resizeColumnToContents(0);
-        const int contents = table.columnWidth(0);
-        const int available = table.viewport()->width() - table.columnWidth(2) - MinimalValueWidth;
-        table.setColumnWidth(0, std::max(std::min(contents, available), MinimalNameWidth));
+        table.setColumnWidth(0, name_column_width({.contents = table.columnWidth(0),
+                                                   .viewport = table.viewport()->width(),
+                                                   .type = table.columnWidth(2)}));
     }
-
-    static constexpr int MinimalValueWidth = 120;
-    static constexpr int MinimalNameWidth = 80;
 
     Ui::VariablesPanel ui_;
     model::VariablesModel model_;

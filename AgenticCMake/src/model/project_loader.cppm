@@ -1,14 +1,8 @@
 module;
 
-#include <expected>
-#include <utility>
-#include <filesystem>
-#include <functional>
-#include <optional>
-#include <string>
-#include <vector>
-
 export module agentic_cmake.model.project_loader;
+
+import std;
 
 import agentic_cmake.model.project;
 import agentic_cmake.cmake.build_folder;

@@ -4,9 +4,7 @@
 #include <QString>
 #include <QVariant>
 
-#include <string>
-#include <utility>
-#include <vector>
+import std;
 
 import agentic_cmake.model.table_model;
 

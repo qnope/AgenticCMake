@@ -1,12 +1,8 @@
 module;
 
-#include <expected>
-#include <filesystem>
-#include <fstream>
-#include <string>
-#include <system_error>
-
 export module agentic_cmake.cmake.file_api_query;
+
+import std;
 
 export namespace agentic_cmake::cmake {
 

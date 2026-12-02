@@ -4,14 +4,9 @@ module;
 #include <QCoreApplication>
 #include <QVariant>
 
-#include <array>
-#include <cstddef>
-#include <functional>
-#include <map>
-#include <utility>
-#include <vector>
-
 export module agentic_cmake.model.table_model;
+
+import std;
 
 export namespace agentic_cmake::model {
 

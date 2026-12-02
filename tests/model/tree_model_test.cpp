@@ -3,11 +3,7 @@
 #include <QString>
 #include <QVariant>
 
-#include <cstddef>
-#include <optional>
-#include <string>
-#include <utility>
-#include <vector>
+import std;
 
 import agentic_cmake.model.tree_model;
 

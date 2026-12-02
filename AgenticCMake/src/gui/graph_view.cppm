@@ -9,6 +9,15 @@ export module agentic_cmake.gui.graph_view;
 
 export namespace agentic_cmake::gui {
 
+// The scale a wheel turn of `delta` applies: up zooms in, down zooms out, no turn keeps the scale.
+qreal zoom_factor(int delta) {
+    constexpr qreal ZoomStep = 1.15;
+    if (delta == 0) {
+        return 1;
+    }
+    return delta > 0 ? ZoomStep : 1 / ZoomStep;
+}
+
 // Gives a graphics view its navigation: the wheel zooms, dragging the background pans.
 class GraphViewNavigation : public QObject {
 public:
@@ -23,16 +32,12 @@ protected:
         if (watched != view_.viewport() || event->type() != QEvent::Wheel) {
             return QObject::eventFilter(watched, event);
         }
-        const int delta = static_cast<QWheelEvent*>(event)->angleDelta().y();
-        if (delta != 0) {
-            const qreal factor = delta > 0 ? ZoomStep : 1 / ZoomStep;
-            view_.scale(factor, factor);
-        }
+        const qreal factor = zoom_factor(static_cast<QWheelEvent*>(event)->angleDelta().y());
+        view_.scale(factor, factor);
         return true;
     }
 
 private:
-    static constexpr qreal ZoomStep = 1.15;
     QGraphicsView& view_;
 };
 

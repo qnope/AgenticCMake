@@ -1,9 +1,6 @@
 #include <gtest/gtest.h>
 
-#include <filesystem>
-#include <fstream>
-#include <optional>
-#include <string>
+import std;
 
 import agentic_cmake.cmake.build_folder;
 

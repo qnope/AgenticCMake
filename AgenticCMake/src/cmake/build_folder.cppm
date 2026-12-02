@@ -1,13 +1,8 @@
 module;
 
-#include <algorithm>
-#include <expected>
-#include <filesystem>
-#include <optional>
-#include <string>
-#include <system_error>
-
 export module agentic_cmake.cmake.build_folder;
+
+import std;
 
 import agentic_cmake.cmake.cmake_cache;
 

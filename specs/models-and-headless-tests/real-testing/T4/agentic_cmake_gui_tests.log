@@ -1,0 +1,106 @@
+[==========] Running 37 tests from 9 test suites.
+[----------] Global test environment set-up.
+[----------] 3 tests from BuildFolderFilter
+[ RUN      ] BuildFolderFilter.ValidBuildFolderOfTheSourceIsSelectable
+[       OK ] BuildFolderFilter.ValidBuildFolderOfTheSourceIsSelectable (0 ms)
+[ RUN      ] BuildFolderFilter.BuildFolderOfAnotherSourceIsRejected
+[       OK ] BuildFolderFilter.BuildFolderOfAnotherSourceIsRejected (0 ms)
+[ RUN      ] BuildFolderFilter.PlainFolderIsBrowsableButNotSelectable
+[       OK ] BuildFolderFilter.PlainFolderIsBrowsableButNotSelectable (0 ms)
+[----------] 3 tests from BuildFolderFilter (2 ms total)
+
+[----------] 5 tests from CMakeFileView
+[ RUN      ] CMakeFileView.ReadsTheFileContent
+[       OK ] CMakeFileView.ReadsTheFileContent (0 ms)
+[ RUN      ] CMakeFileView.MissingFileGivesAnErrorNamingIt
+[       OK ] CMakeFileView.MissingFileGivesAnErrorNamingIt (0 ms)
+[ RUN      ] CMakeFileView.GutterDigitsGrowWithLineCount
+[       OK ] CMakeFileView.GutterDigitsGrowWithLineCount (0 ms)
+[ RUN      ] CMakeFileView.HighlightColorDiffersFromLightBase
+[       OK ] CMakeFileView.HighlightColorDiffersFromLightBase (0 ms)
+[ RUN      ] CMakeFileView.HighlightColorDiffersFromDarkBase
+[       OK ] CMakeFileView.HighlightColorDiffersFromDarkBase (0 ms)
+[----------] 5 tests from CMakeFileView (0 ms total)
+
+[----------] 6 tests from CMakeHighlighter
+[ RUN      ] CMakeHighlighter.CommandNameIsACommand
+[       OK ] CMakeHighlighter.CommandNameIsACommand (0 ms)
+[ RUN      ] CMakeHighlighter.VariableReferenceIsAVariable
+[       OK ] CMakeHighlighter.VariableReferenceIsAVariable (0 ms)
+[ RUN      ] CMakeHighlighter.QuotedStringIsAString
+[       OK ] CMakeHighlighter.QuotedStringIsAString (0 ms)
+[ RUN      ] CMakeHighlighter.CommentIsAComment
+[       OK ] CMakeHighlighter.CommentIsAComment (0 ms)
+[ RUN      ] CMakeHighlighter.HashInsideStringIsNotComment
+[       OK ] CMakeHighlighter.HashInsideStringIsNotComment (0 ms)
+[ RUN      ] CMakeHighlighter.TheFourFormatsAreDifferent
+[       OK ] CMakeHighlighter.TheFourFormatsAreDifferent (0 ms)
+[----------] 6 tests from CMakeHighlighter (0 ms total)
+
+[----------] 5 tests from DependencyGraphSceneTest
+[ RUN      ] DependencyGraphSceneTest.HasOneNamedNodePerTarget
+[       OK ] DependencyGraphSceneTest.HasOneNamedNodePerTarget (0 ms)
+[ RUN      ] DependencyGraphSceneTest.ColorsNodesByTargetType
+[       OK ] DependencyGraphSceneTest.ColorsNodesByTargetType (0 ms)
+[ RUN      ] DependencyGraphSceneTest.PlacesHigherRowsAbove
+[       OK ] DependencyGraphSceneTest.PlacesHigherRowsAbove (0 ms)
+[ RUN      ] DependencyGraphSceneTest.DrawsOneArrowPerDependencyFromTheTargetToItsDependency
+[       OK ] DependencyGraphSceneTest.DrawsOneArrowPerDependencyFromTheTargetToItsDependency (0 ms)
+[ RUN      ] DependencyGraphSceneTest.SelectedNodeIsVisiblyMarked
+[       OK ] DependencyGraphSceneTest.SelectedNodeIsVisiblyMarked (0 ms)
+[----------] 5 tests from DependencyGraphSceneTest (0 ms total)
+
+[----------] 1 test from GraphView
+[ RUN      ] GraphView.WheelUpZoomsInAndDownZoomsOut
+[       OK ] GraphView.WheelUpZoomsInAndDownZoomsOut (0 ms)
+[----------] 1 test from GraphView (0 ms total)
+
+[----------] 5 tests from MainWindowTest
+[ RUN      ] MainWindowTest.TitleNamesTheSourceFolder
+[       OK ] MainWindowTest.TitleNamesTheSourceFolder (0 ms)
+[ RUN      ] MainWindowTest.LoadErrorTextHasTheCMakeError
+[       OK ] MainWindowTest.LoadErrorTextHasTheCMakeError (0 ms)
+[ RUN      ] MainWindowTest.SelectingADirectoryShowsItsCMakeListsFromTheTop
+[       OK ] MainWindowTest.SelectingADirectoryShowsItsCMakeListsFromTheTop (0 ms)
+[ RUN      ] MainWindowTest.SelectingATargetShowsItsDefinitionLine
+[       OK ] MainWindowTest.SelectingATargetShowsItsDefinitionLine (0 ms)
+[ RUN      ] MainWindowTest.AnUnknownTargetHasNoLocation
+[       OK ] MainWindowTest.AnUnknownTargetHasNoLocation (0 ms)
+[----------] 5 tests from MainWindowTest (0 ms total)
+
+[----------] 8 tests from OpenProjectDialog
+[ RUN      ] OpenProjectDialog.EmptyCMakeListsPathDisablesOk
+[       OK ] OpenProjectDialog.EmptyCMakeListsPathDisablesOk (0 ms)
+[ RUN      ] OpenProjectDialog.MissingCMakeListsPathDisablesOk
+[       OK ] OpenProjectDialog.MissingCMakeListsPathDisablesOk (0 ms)
+[ RUN      ] OpenProjectDialog.ValidDefaultBuildFolderIsPrefilled
+[       OK ] OpenProjectDialog.ValidDefaultBuildFolderIsPrefilled (0 ms)
+[ RUN      ] OpenProjectDialog.NoDefaultBuildFolderLeavesFieldEmpty
+[       OK ] OpenProjectDialog.NoDefaultBuildFolderLeavesFieldEmpty (0 ms)
+[ RUN      ] OpenProjectDialog.BuildFolderWithoutCacheDisablesOkWithMessage
+[       OK ] OpenProjectDialog.BuildFolderWithoutCacheDisablesOkWithMessage (0 ms)
+[ RUN      ] OpenProjectDialog.BuildFolderOfAnotherProjectDisablesOkWithReason
+[       OK ] OpenProjectDialog.BuildFolderOfAnotherProjectDisablesOkWithReason (0 ms)
+[ RUN      ] OpenProjectDialog.ClearedBuildFolderIsAccepted
+[       OK ] OpenProjectDialog.ClearedBuildFolderIsAccepted (0 ms)
+[ RUN      ] OpenProjectDialog.BuildFolderTextIsThePath
+[       OK ] OpenProjectDialog.BuildFolderTextIsThePath (0 ms)
+[----------] 8 tests from OpenProjectDialog (4 ms total)
+
+[----------] 1 test from ProjectTreePanelTest
+[ RUN      ] ProjectTreePanelTest.DirectoryAndTargetNodesHaveDifferentIcons
+[       OK ] ProjectTreePanelTest.DirectoryAndTargetNodesHaveDifferentIcons (0 ms)
+[----------] 1 test from ProjectTreePanelTest (0 ms total)
+
+[----------] 3 tests from VariablesPanel
+[ RUN      ] VariablesPanel.NameIsNotElidedWhenTheValueKeepsItsMinimalWidth
+[       OK ] VariablesPanel.NameIsNotElidedWhenTheValueKeepsItsMinimalWidth (0 ms)
+[ RUN      ] VariablesPanel.NameShrinksToLeaveTheValueItsMinimalWidth
+[       OK ] VariablesPanel.NameShrinksToLeaveTheValueItsMinimalWidth (0 ms)
+[ RUN      ] VariablesPanel.NameNeverGoesBelowItsMinimalWidth
+[       OK ] VariablesPanel.NameNeverGoesBelowItsMinimalWidth (0 ms)
+[----------] 3 tests from VariablesPanel (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 37 tests from 9 test suites ran. (8 ms total)
+[  PASSED  ] 37 tests.

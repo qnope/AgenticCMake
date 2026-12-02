@@ -1,14 +1,8 @@
 module;
 
-#include <algorithm>
-#include <cstddef>
-#include <optional>
-#include <string>
-#include <string_view>
-#include <utility>
-#include <vector>
-
 export module agentic_cmake.model.project;
+
+import std;
 
 export namespace agentic_cmake::model {
 

@@ -3,14 +3,9 @@ module;
 #include <QAbstractItemModel>
 #include <QVariant>
 
-#include <cstddef>
-#include <functional>
-#include <map>
-#include <optional>
-#include <utility>
-#include <vector>
-
 export module agentic_cmake.model.tree_model;
+
+import std;
 
 export namespace agentic_cmake::model {
 

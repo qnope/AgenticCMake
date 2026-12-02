@@ -9,16 +9,21 @@ module;
 
 #include "ui_project_tree_panel.h"
 
-#include <filesystem>
-#include <functional>
-#include <memory>
-#include <string>
-#include <utility>
-
 export module agentic_cmake.gui.project_tree_panel;
+
+import std;
 
 import agentic_cmake.model.project;
 import agentic_cmake.model.project_tree_model;
+
+export namespace agentic_cmake::gui {
+
+// The style icon of a node of the project tree.
+QStyle::StandardPixmap icon_of(model::NodeKind kind) {
+    return kind == model::NodeKind::Directory ? QStyle::SP_DirIcon : QStyle::SP_FileIcon;
+}
+
+}  // namespace agentic_cmake::gui
 
 namespace agentic_cmake::gui {
 
@@ -33,9 +38,7 @@ public:
             return QIdentityProxyModel::data(index, role);
         }
         const auto& tree = static_cast<const ProjectTreeModel&>(*sourceModel());
-        const auto kind = tree.kind(mapToSource(index));
-        return QApplication::style()->standardIcon(kind == NodeKind::Directory ? QStyle::SP_DirIcon
-                                                                               : QStyle::SP_FileIcon);
+        return QApplication::style()->standardIcon(icon_of(tree.kind(mapToSource(index))));
     }
 };
 

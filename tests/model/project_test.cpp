@@ -1,8 +1,6 @@
 #include <gtest/gtest.h>
 
-#include <optional>
-#include <string>
-#include <vector>
+import std;
 
 import agentic_cmake.model.project;
 

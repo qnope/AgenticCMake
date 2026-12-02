@@ -1,11 +1,8 @@
 module;
 
-#include <algorithm>
-#include <filesystem>
-#include <string>
-#include <vector>
-
 export module agentic_cmake.cmake.configure_command;
+
+import std;
 
 import agentic_cmake.cmake.cmake_cache;
 

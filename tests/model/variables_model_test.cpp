@@ -3,7 +3,7 @@
 #include <QModelIndex>
 #include <QString>
 
-#include <vector>
+import std;
 
 import agentic_cmake.cmake.cmake_cache;
 import agentic_cmake.model.variables_model;

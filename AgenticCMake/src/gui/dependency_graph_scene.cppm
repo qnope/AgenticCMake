@@ -10,13 +10,12 @@ module;
 #include <QLineF>
 #include <QPen>
 #include <QPolygonF>
-
-#include <map>
-#include <numbers>
-#include <string>
-#include <vector>
+#include <QRectF>
+#include <QSizeF>
 
 export module agentic_cmake.gui.dependency_graph_scene;
+
+import std;
 
 import agentic_cmake.model.project;
 import agentic_cmake.model.graph_layout;
@@ -63,6 +62,54 @@ QPolygonF arrow_head(const QLineF& line) {
 
 export namespace agentic_cmake::gui {
 
+// The place and color of a target's node in the scene.
+struct NodeBox {
+    std::string name;
+    QRectF rect;
+    QColor color;
+};
+
+// One box per target, the targets of higher layout rows above the lower ones.
+std::vector<NodeBox> node_boxes(const model::Project& project) {
+    const auto layout = model::layout_graph(project);
+    int top_row = 0;
+    for (const auto& placement : layout) {
+        top_row = std::max(top_row, placement.row);
+    }
+    std::vector<NodeBox> boxes;
+    for (const auto& placement : layout) {
+        boxes.push_back({.name = placement.name,
+                         .rect = QRectF(position_of(placement, top_row), QSizeF(NodeWidth, NodeHeight)),
+                         .color = color_of(project.find_target(placement.name)->type)});
+    }
+    return boxes;
+}
+
+// One line per dependency, from the target's box to its dependency's box.
+std::vector<QLineF> dependency_lines(const model::Project& project, const std::vector<NodeBox>& boxes) {
+    const auto rect_of = [&](const std::string& name) -> std::optional<QRectF> {
+        const auto found = std::ranges::find(boxes, name, &NodeBox::name);
+        return found == boxes.end() ? std::nullopt : std::optional{found->rect};
+    };
+    std::vector<QLineF> lines;
+    for (const auto& target : project.targets()) {
+        for (const auto& dependency : target.dependencies) {
+            const auto from = rect_of(target.name);
+            const auto to = rect_of(dependency);
+            if (!from || !to) {
+                continue;
+            }
+            const bool down = from->center().y() < to->center().y();
+            lines.emplace_back(QPointF(from->center().x(), down ? from->bottom() : from->top()),
+                               QPointF(to->center().x(), down ? to->top() : to->bottom()));
+        }
+    }
+    return lines;
+}
+
+// A thick highlight outline for a selected node, a thin black one for the others.
+QPen node_pen(bool selected) { return selected ? QPen(SelectionColor, 4) : QPen(Qt::black); }
+
 // The scene of the dependency graph: one node per target, one arrow per dependency.
 class DependencyGraphScene : public QGraphicsScene {
 public:
@@ -71,22 +118,14 @@ public:
     void show_project(const model::Project& project) {
         nodes_.clear();
         clear();
-        arrows_.clear();
-        add_nodes(project);
-        for (const auto& target : project.targets()) {
-            for (const auto& dependency : target.dependencies) {
-                add_arrow(target.name, dependency);
-            }
+        const auto boxes = node_boxes(project);
+        for (const auto& box : boxes) {
+            add_node(box);
+        }
+        for (const auto& line : dependency_lines(project, boxes)) {
+            add_arrow(line);
         }
         setSceneRect(itemsBoundingRect().adjusted(-40, -40, 40, 40));
-    }
-
-    [[nodiscard]] std::vector<QGraphicsRectItem*> nodes() const {
-        std::vector<QGraphicsRectItem*> result;
-        for (const auto& [name, node] : nodes_) {
-            result.push_back(node);
-        }
-        return result;
     }
 
     [[nodiscard]] QGraphicsRectItem* node(const std::string& name) const {
@@ -94,12 +133,9 @@ public:
         return found == nodes_.end() ? nullptr : found->second;
     }
 
-    [[nodiscard]] const std::vector<QGraphicsLineItem*>& arrows() const { return arrows_; }
-
-    // Gives the selected nodes a thick highlight outline and the others a thin black one.
     void mark_selection() {
         for (const auto& [name, node] : nodes_) {
-            node->setPen(node->isSelected() ? QPen(SelectionColor, 4) : QPen(Qt::black));
+            node->setPen(node_pen(node->isSelected()));
         }
     }
 
@@ -114,50 +150,27 @@ public:
     }
 
 private:
-    void add_nodes(const model::Project& project) {
-        const auto layout = model::layout_graph(project);
-        int top_row = 0;
-        for (const auto& placement : layout) {
-            top_row = std::max(top_row, placement.row);
-        }
-        for (const auto& placement : layout) {
-            add_node(placement.name, project.find_target(placement.name)->type, position_of(placement, top_row));
-        }
-    }
-
-    void add_node(const std::string& name, model::TargetType type, QPointF position) {
-        auto* node = addRect(0, 0, NodeWidth, NodeHeight, QPen(Qt::black), QBrush(color_of(type)));
-        node->setPos(position);
+    void add_node(const NodeBox& box) {
+        auto* node = addRect(0, 0, NodeWidth, NodeHeight, node_pen(false), QBrush(box.color));
+        node->setPos(box.rect.topLeft());
         node->setFlag(QGraphicsItem::ItemIsSelectable);
         node->setZValue(1);
-        auto* label = new QGraphicsSimpleTextItem(QString::fromStdString(name), node);
+        auto* label = new QGraphicsSimpleTextItem(QString::fromStdString(box.name), node);
         label->setBrush(Qt::black);
         label->setPos((NodeWidth - label->boundingRect().width()) / 2,
                       (NodeHeight - label->boundingRect().height()) / 2);
-        nodes_[name] = node;
+        nodes_[box.name] = node;
     }
 
-    void add_arrow(const std::string& from, const std::string& to) {
-        const auto* source = node(from);
-        const auto* destination = node(to);
-        if (!source || !destination) {
-            return;
-        }
-        const auto from_rect = source->sceneBoundingRect();
-        const auto to_rect = destination->sceneBoundingRect();
-        const bool down = from_rect.center().y() < to_rect.center().y();
-        const QLineF line(QPointF(from_rect.center().x(), down ? from_rect.bottom() : from_rect.top()),
-                          QPointF(to_rect.center().x(), down ? to_rect.top() : to_rect.bottom()));
+    void add_arrow(const QLineF& line) {
         const QPen pen(QColor(0x80, 0x80, 0x80), 2);
         auto* arrow = addLine(line, pen);
         auto* head = new QGraphicsPolygonItem(arrow_head(line), arrow);
         head->setPen(pen);
         head->setBrush(pen.color());
-        arrows_.push_back(arrow);
     }
 
     std::map<std::string, QGraphicsRectItem*> nodes_;
-    std::vector<QGraphicsLineItem*> arrows_;
 };
 
 }  // namespace agentic_cmake::gui
