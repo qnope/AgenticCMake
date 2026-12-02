@@ -107,6 +107,22 @@ TEST(CMakeCache, KeepsCMakeCommandAndHomeDirectoryAsInternal) {
     EXPECT_EQ(entries.size(), 2u);
 }
 
+TEST(CMakeCache, ReadsTheStringsProperty) {
+    const auto entries = read_text("X:STRING=Debug\nX-STRINGS:INTERNAL=Debug;Release;MinSizeRel\n");
+    const auto* x = find_entry(entries, "X");
+    ASSERT_NE(x, nullptr);
+    EXPECT_EQ(x->strings, (std::vector<std::string>{"Debug", "Release", "MinSizeRel"}));
+    EXPECT_EQ(find_entry(entries, "X-STRINGS"), nullptr);
+    EXPECT_EQ(entries.size(), 1u);
+}
+
+TEST(CMakeCache, EntryWithoutStringsHasNone) {
+    const auto entries = read_text("X:STRING=Debug\nY:STRING=a;b\nX-STRINGS:INTERNAL=Debug;Release\n");
+    const auto* y = find_entry(entries, "Y");
+    ASSERT_NE(y, nullptr);
+    EXPECT_TRUE(y->strings.empty());
+}
+
 TEST(CMakeCache, MissingFileGivesErrorNamingPath) {
     const auto path = std::filesystem::temp_directory_path() / "agentic_cmake_no_such_dir" / "CMakeCache.txt";
     const auto entries = read_cmake_cache(path);

@@ -9,10 +9,9 @@
       "title": "Editable variables model with cache strings",
       "file": "tasks/T1.md",
       "depends_on": [],
-      "status": "real-testing",
+      "status": "done",
       "rejections": 0,
       "note": "",
-      "worktree": ".worktrees/edit-variables/T1",
       "history": [
         {
           "status": "dev",
@@ -25,9 +24,14 @@
         {
           "status": "real-testing",
           "time": "2026-12-02T22:43:59Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-02T22:47:31Z"
         }
       ],
-      "review": "APPROVED\n- CMakeCache.ReadsTheStringsProperty\n- CMakeCache.EntryWithoutStringsHasNone\n- VariablesModel.BoolValueIsCheckableNotEditable\n- VariablesModel.BoolCheckStateFollowsCMakeTruth\n- VariablesModel.CheckingABoolWritesOnAndOff\n- VariablesModel.TextValueIsEditableAndSetDataChangesIt\n- VariablesModel.NameTypeAndInternalEntriesAreNotEditable\n- VariablesModel.ChangedRowIsBoldAndListedInCacheOrder\n- VariablesModel.SettingBackTheOriginalValueRemovesTheChange\n- VariablesModel.DiscardChangesRestoresTheValues\n- VariablesModel.NewEntriesHaveNoPendingChange\n- VariablesModel.ChoicesRoleGivesTheStrings\n- VariablesModel.ChangesKeepWorkingWithAFilter"
+      "review": "APPROVED\n- CMakeCache.ReadsTheStringsProperty\n- CMakeCache.EntryWithoutStringsHasNone\n- VariablesModel.BoolValueIsCheckableNotEditable\n- VariablesModel.BoolCheckStateFollowsCMakeTruth\n- VariablesModel.CheckingABoolWritesOnAndOff\n- VariablesModel.TextValueIsEditableAndSetDataChangesIt\n- VariablesModel.NameTypeAndInternalEntriesAreNotEditable\n- VariablesModel.ChangedRowIsBoldAndListedInCacheOrder\n- VariablesModel.SettingBackTheOriginalValueRemovesTheChange\n- VariablesModel.DiscardChangesRestoresTheValues\n- VariablesModel.NewEntriesHaveNoPendingChange\n- VariablesModel.ChoicesRoleGivesTheStrings\n- VariablesModel.ChangesKeepWorkingWithAFilter",
+      "real_testing": "PASSED\n- B1: real cache (cmake 4.5.1) with option, STRING with STRINGS Debug/Release/MinSizeRel, PATH -> strings in order, no -STRINGS entry listed.\n- B4: BOOL Value UserCheckable not Editable; truth table OK; Checked->ON, Unchecked->OFF.\n- B5: PATH editable via EditRole; Name/Type and CMAKE_COMMAND/CMAKE_HOME_DIRECTORY not editable.\n- B6: changed rows FontRole true on all cells, changes in cache order, back to original leaves changes, discard restores, set_entries clears; edit through filter OK.\n- B7: ChoicesRole gives the strings, empty otherwise.\n- A1/A2: OK, ASan+UBSan clean.\nEvidence: specs/edit-variables/real-testing/T1/"
     },
     {
       "id": "T2",
