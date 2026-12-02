@@ -54,6 +54,10 @@ Keep every UI simple and split into small pieces:
   placed in it (docks or splitters). It holds no panel content itself.
 - When a `.ui` file grows, split it into smaller panels instead of nesting more
   widgets in it.
+- Never use the item-based convenience widgets `QListWidget`, `QTreeWidget` or
+  `QTableWidget`. Always use a view (`QListView`, `QTreeView`, `QTableView`)
+  on a real model (`QAbstractItemModel` subclass) that exposes the data
+  instead of copying it into widget items.
 
 ## AI prompt panel
 
