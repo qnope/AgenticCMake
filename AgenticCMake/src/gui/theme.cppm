@@ -1,13 +1,10 @@
 module;
 
-#include <QColor>
-#include <QPalette>
-#include <QString>
-
 // Turns a palette into the QPalette and the stylesheet the application applies.
 export module agentic_cmake.gui.theme;
 
 import std;
+import agentic_cmake.qt.widgets;
 import agentic_cmake.gui.palette;
 
 export {
@@ -91,7 +88,7 @@ QString to_stylesheet(const Palette& palette) {
 }
 
 QString application_style() {
-    return QStringLiteral("Fusion");
+    return QString::fromLatin1("Fusion");
 }
 
 }  // namespace agentic_cmake::gui

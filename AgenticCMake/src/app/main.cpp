@@ -1,6 +1,4 @@
-#include <QApplication>
-#include <QSettings>
-
+import agentic_cmake.qt.widgets;
 import agentic_cmake.gui.main_window;
 
 int main(int argc, char* argv[]) {

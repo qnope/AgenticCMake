@@ -2,21 +2,10 @@ module;
 
 #include "ui_cmake_file_view.h"
 
-#include <QColor>
-#include <QCoreApplication>
-#include <QEvent>
-#include <QFile>
-#include <QFontDatabase>
-#include <QPainter>
-#include <QPalette>
-#include <QPlainTextEdit>
-#include <QScrollBar>
-#include <QTextBlock>
-#include <QWidget>
-
 export module agentic_cmake.gui.cmake_file_view;
 
 import std;
+import agentic_cmake.qt.widgets;
 
 import agentic_cmake.gui.cmake_highlighter;
 

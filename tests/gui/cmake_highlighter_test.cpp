@@ -1,9 +1,7 @@
 #include <gtest/gtest.h>
 
-#include <QString>
-#include <QTextCharFormat>
-
 import std;
+import agentic_cmake.qt.widgets;
 import agentic_cmake.gui.cmake_highlighter;
 
 using namespace agentic_cmake::gui;

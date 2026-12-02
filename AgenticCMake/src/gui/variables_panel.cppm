@@ -1,18 +1,11 @@
 module;
 
-#include <QCheckBox>
-#include <QHeaderView>
-#include <QLineEdit>
-#include <QResizeEvent>
-#include <QShowEvent>
-#include <QTableView>
-#include <QWidget>
-
 #include "ui_variables_panel.h"
 
 export module agentic_cmake.gui.variables_panel;
 
 import std;
+import agentic_cmake.qt.widgets;
 
 import agentic_cmake.cmake.cmake_cache;
 import agentic_cmake.model.variables_model;

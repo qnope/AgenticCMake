@@ -1,8 +1,7 @@
 #include <gtest/gtest.h>
 
-#include <QString>
-
 import std;
+import agentic_cmake.qt.widgets;
 import agentic_cmake.model.project;
 import agentic_cmake.gui.main_window;
 
@@ -48,9 +47,6 @@ TEST(MainWindowTest, SelectingATargetShowsItsDefinitionLine) {
 TEST(MainWindowTest, AnUnknownTargetHasNoLocation) {
     EXPECT_EQ(gui::definition_location(project(), "/dev/MyEngine", "nope"), std::nullopt);
 }
-
-#include <QSettings>
-#include <QTemporaryDir>
 
 import agentic_cmake.gui.palette;
 import agentic_cmake.settings.theme_setting;

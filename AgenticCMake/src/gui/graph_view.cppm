@@ -1,11 +1,8 @@
 module;
 
-#include <QEvent>
-#include <QGraphicsView>
-#include <QObject>
-#include <QWheelEvent>
-
 export module agentic_cmake.gui.graph_view;
+
+import agentic_cmake.qt.widgets;
 
 export namespace agentic_cmake::gui {
 

@@ -1,12 +1,9 @@
 module;
 
-#include <QAbstractTableModel>
-#include <QCoreApplication>
-#include <QVariant>
-
 export module agentic_cmake.model.table_model;
 
 import std;
+import agentic_cmake.qt.core;
 
 export namespace agentic_cmake::model {
 

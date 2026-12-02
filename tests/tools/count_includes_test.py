@@ -28,6 +28,11 @@ class CountIncludesTest(unittest.TestCase):
                        "nlohmann/json.hpp", "unistd.h"):
             self.assertIn(header, result.stdout)
 
+    def test_errno_header_is_allowed(self):
+        result = count_includes("errno_allowed")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("errno.h", result.stdout)
+
     def test_qt_header_in_gui_module_exits_1_naming_the_file(self):
         result = count_includes("qt_in_gui")
         self.assertEqual(result.returncode, 1)

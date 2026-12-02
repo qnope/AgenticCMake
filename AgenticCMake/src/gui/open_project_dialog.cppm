@@ -1,19 +1,11 @@
 module;
 
-#include <QCoreApplication>
-#include <QDialog>
-#include <QDialogButtonBox>
-#include <QFileDialog>
-#include <QLineEdit>
-#include <QPushButton>
-
 #include "ui_open_project_dialog.h"
-
-#include <QLayout>
 
 export module agentic_cmake.gui.open_project_dialog;
 
 import std;
+import agentic_cmake.qt.widgets;
 
 import agentic_cmake.cmake.build_folder;
 import agentic_cmake.gui.build_folder_filter;

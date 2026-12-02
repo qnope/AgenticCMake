@@ -1,17 +1,9 @@
 module;
 
-#include <QBrush>
-#include <QColor>
-#include <QFont>
-#include <QRegularExpression>
-#include <QString>
-#include <QSyntaxHighlighter>
-#include <QTextCharFormat>
-#include <QTextDocument>
-
 export module agentic_cmake.gui.cmake_highlighter;
 
 import std;
+import agentic_cmake.qt.widgets;
 
 export namespace agentic_cmake::gui {
 

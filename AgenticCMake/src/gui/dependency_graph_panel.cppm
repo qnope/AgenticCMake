@@ -1,14 +1,11 @@
 module;
 
-#include <QGraphicsScene>
-#include <QGraphicsView>
-#include <QWidget>
-
 #include "ui_dependency_graph_panel.h"
 
 export module agentic_cmake.gui.dependency_graph_panel;
 
 import std;
+import agentic_cmake.qt.widgets;
 
 import agentic_cmake.model.project;
 import agentic_cmake.gui.dependency_graph_scene;

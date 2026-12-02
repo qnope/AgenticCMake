@@ -1,11 +1,7 @@
 #include <gtest/gtest.h>
 
-#include <QColor>
-#include <QLineF>
-#include <QPen>
-#include <QRectF>
-
 import std;
+import agentic_cmake.qt.widgets;
 import agentic_cmake.model.project;
 import agentic_cmake.gui.dependency_graph_scene;
 import agentic_cmake.gui.graph_view;

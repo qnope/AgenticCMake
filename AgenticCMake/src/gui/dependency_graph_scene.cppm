@@ -1,21 +1,9 @@
 module;
 
-#include <QBrush>
-#include <QColor>
-#include <QGraphicsLineItem>
-#include <QGraphicsPolygonItem>
-#include <QGraphicsRectItem>
-#include <QGraphicsScene>
-#include <QGraphicsSimpleTextItem>
-#include <QLineF>
-#include <QPen>
-#include <QPolygonF>
-#include <QRectF>
-#include <QSizeF>
-
 export module agentic_cmake.gui.dependency_graph_scene;
 
 import std;
+import agentic_cmake.qt.widgets;
 
 import agentic_cmake.model.project;
 import agentic_cmake.model.graph_layout;

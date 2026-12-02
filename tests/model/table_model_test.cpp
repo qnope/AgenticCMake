@@ -1,10 +1,7 @@
 #include <gtest/gtest.h>
 
-#include <QAbstractItemModel>
-#include <QString>
-#include <QVariant>
-
 import std;
+import agentic_cmake.qt.core;
 
 import agentic_cmake.model.table_model;
 

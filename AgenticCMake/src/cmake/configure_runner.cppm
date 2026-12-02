@@ -3,8 +3,7 @@ module;
 // POSIX implementation here; configure_runner_windows.cppm holds the Windows one.
 #ifndef _WIN32
 
-#include <cerrno>
-#include <cstring>
+#include <errno.h>
 
 #include <spawn.h>
 #include <sys/wait.h>
