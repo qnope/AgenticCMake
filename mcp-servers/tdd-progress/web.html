@@ -64,8 +64,8 @@ body {
   padding: 20px max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px));
 }
 .mono { font-family: var(--mono); font-size: .93em; }
-h1, h2, h3, h4, p { margin: 0; }
-h2, .rejections h4 {
+h1, h2, h3, h4, h5, h6, p { margin: 0; }
+h2, .fold h4 {
   font-size: 12px;
   font-weight: 600;
   letter-spacing: .08em;
@@ -282,9 +282,9 @@ h2, .rejections h4 {
 .card pre + .label { margin-top: 8px; }
 .card .label { display: block; margin-top: 6px; font-weight: 600; }
 
-/* Why the tasks were rejected: under the pipeline of a feature, one block per task, oldest rejection first. */
-.rejections { margin-top: 20px; }
-.rejections > summary {
+/* The summary of a feature, then why the tasks were rejected: under the pipeline of a feature, each can be folded. */
+.fold { margin-top: 20px; }
+.fold > summary {
   list-style: none;
   cursor: pointer;
   display: flex;
@@ -294,11 +294,36 @@ h2, .rejections h4 {
   width: fit-content;
   border-radius: 6px;
 }
-.rejections > summary::-webkit-details-marker { display: none; }
-.rejections > summary:focus-visible { outline: 2px solid var(--dev); outline-offset: 3px; }
-.rejections > summary .chevron { align-self: center; font-size: 12px; color: var(--ink-2); transition: transform .15s; }
-.rejections[open] > summary .chevron { transform: rotate(90deg); }
-.rejections > summary .hint { color: var(--ink-2); font-size: 13px; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary:focus-visible { outline: 2px solid var(--dev); outline-offset: 3px; }
+.fold > summary .chevron { align-self: center; font-size: 12px; color: var(--ink-2); transition: transform .15s; }
+.fold[open] > summary .chevron { transform: rotate(90deg); }
+.fold > summary .hint { color: var(--ink-2); font-size: 13px; }
+/* The summary file, drawn from its Markdown. */
+.md {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 1040px;
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+.md h5 { font-size: 16px; font-weight: 650; }
+.md h6 { margin-top: 6px; font-size: 13px; font-weight: 650; }
+.md ul, .md ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.md code { padding: 1px 4px; border-radius: 4px; background: var(--well); font: .92em var(--mono); }
+.md pre { margin: 0; padding: 8px 10px; border-radius: 6px; background: var(--well); font: 12px/1.5 var(--mono); white-space: pre-wrap; }
+.md .table { overflow-x: auto; }
+.md table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.md th, .md td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: normal; }
+.md th, .md td { white-space: nowrap; }  /* A number or a time stays on one line: the table scrolls on a phone. */
+.md th { color: var(--ink-2); font-weight: 600; }
+.md td.wide { min-width: 14em; white-space: normal; }  /* A long text, such as the title of a task, wraps. */
+.feature-name .open-runs { --agent: var(--ink-2); }
 .rejected-tasks {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
@@ -470,13 +495,24 @@ h2, .rejections h4 {
 .drawer pre.failed { box-shadow: inset 3px 0 0 var(--critical); }
 .drawer .part { display: block; margin-top: 10px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
 .drawer .empty { margin-top: 4px; }
+.run-summary {
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--agent) 40%, var(--line));
+  background: color-mix(in srgb, var(--agent) 7%, var(--surface));
+}
+.run-summary .label { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
+.run-summary .label .hint { color: var(--ink-2); font-weight: 400; }
+.run-summary pre { background: var(--surface); }
+.run-summary.waiting { border-style: dashed; background: transparent; color: var(--ink-2); font-size: 13px; }
 
 @keyframes turn { to { transform: rotate(360deg); } }
 @keyframes ripple { from { transform: scale(1); opacity: .55; } to { transform: scale(3.2); opacity: 0; } }
 @keyframes beat { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--good) 55%, transparent); } 100% { box-shadow: 0 0 0 8px transparent; } }
 @media (prefers-reduced-motion: reduce) {
   .avatar.busy::after, .pulse::after, .live.on .dot, .tool .spin { animation: none; }
-  .feature-name .chevron, .drawer details > summary .icon.chevron, .rejections > summary .chevron { transition: none; }
+  .feature-name .chevron, .drawer details > summary .icon.chevron, .fold > summary .chevron { transition: none; }
 }
 @media (max-width: 900px) {
   .board { grid-template-columns: minmax(0, 1fr); gap: 8px; }
@@ -559,6 +595,7 @@ const ICONS = {  // Constants of this page: the only HTML that is not built from
   alert: '<path d="M8 2.2 14.3 13H1.7z"/><path d="M8 6.5v3M8 11.4v.1"/>',
   close: '<path d="m4 4 8 8M12 4l-8 8"/>',
   think: '<path d="M5.6 12.2h4.8M6.4 14.2h3.2"/><path d="M8 1.8a4.2 4.2 0 0 0-2.4 7.6c.5.4.8.9.8 1.5v.3h3.2v-.3c0-.6.3-1.1.8-1.5A4.2 4.2 0 0 0 8 1.8z"/>',
+  doc: '<path d="M4 1.8h5.2l3.3 3.3v9.1H4z"/><path d="M9 1.8v3.4h3.5M6 8.2h4.5M6 10.8h4.5"/>',
 };
 const ROLE = {"tdd-developer": "Developer", "tdd-reviewer": "Reviewer", "tdd-real-tester": "Real tester"};
 const stillMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -693,7 +730,16 @@ function featureBlock(feature) {
   parts.root.open = feature.status !== "closed";
   parts.name = el("h3", "mono");
   parts.pill = el("span", "pill");
-  parts.ago = el("span", "ago");
+  parts.created = el("span");
+  parts.changed = el("span");
+  parts.ago = el("span", "ago", parts.created, parts.changed);
+  parts.read = el("button", "open-runs", icon("doc"), "Summary");
+  parts.read.type = "button";
+  parts.read.addEventListener("click", event => {  // Opens the feature and its summary, and shows it.
+    event.preventDefault();
+    parts.root.open = parts.digest.open = true;
+    parts.digest.scrollIntoView({behavior: stillMotion.matches ? "auto" : "smooth", block: "start"});
+  });
   parts.count = el("span", "count");
   parts.bar = el("span", "bar");
   parts.bar.setAttribute("role", "img");
@@ -708,16 +754,22 @@ function featureBlock(feature) {
          el("span", "status mono", column.status), parts.numbers[column.key]),
       parts.lists[column.key]));
   }
+  parts.summary = el("div", "md");
+  parts.summaryFile = el("span", "hint mono");
+  parts.digest = el("details", "fold",
+    el("summary", "", el("span", "chevron", icon("chevron")), el("h4", "", "Summary"), parts.summaryFile),
+    parts.summary);
+  parts.digest.open = true;
   parts.rejected = el("div", "rejected-tasks");
   parts.rejectedCount = el("span", "hint");
-  parts.rejections = el("details", "rejections",
+  parts.rejections = el("details", "fold",
     el("summary", "", el("span", "chevron", icon("chevron")), el("h4", "", "Why tasks were rejected"), parts.rejectedCount),
     parts.rejected);
   parts.rejections.open = true;
   parts.root.append(
-    el("summary", "", el("div", "feature-name", el("span", "chevron", icon("chevron")), parts.name, parts.pill), parts.ago,
-       parts.meter = el("div", "meter", parts.count, parts.bar), parts.command),
-    parts.problem, parts.board, parts.rejections);
+    el("summary", "", el("div", "feature-name", el("span", "chevron", icon("chevron")), parts.name, parts.pill, parts.read),
+       parts.ago, parts.meter = el("div", "meter", parts.count, parts.bar), parts.command),
+    parts.problem, parts.board, parts.digest, parts.rejections);
   return parts;
 }
 
@@ -777,8 +829,16 @@ function drawFeature(feature) {
   parts.name.textContent = feature.feature;
   parts.pill.textContent = feature.error ? "not readable" : feature.status;
   parts.pill.className = "pill " + (feature.status || "");
-  if (feature.updated) parts.ago.dataset.updated = feature.updated;
-  else { delete parts.ago.dataset.updated; parts.ago.textContent = ""; }
+  fill(parts.created, feature.created && "created ", feature.created && moment(feature.created),
+       feature.created && feature.updated && " · ");
+  if (feature.updated) parts.changed.dataset.updated = feature.updated;
+  else { delete parts.changed.dataset.updated; parts.changed.textContent = ""; }
+  parts.read.hidden = parts.digest.hidden = !feature.summary;
+  parts.summaryFile.textContent = `specs/${feature.feature}/summary.md`;
+  if (parts.summary.dataset.text !== (feature.summary || "")) {  // Redrawn only when it changes: a selection stays.
+    parts.summary.dataset.text = feature.summary || "";
+    fill(parts.summary, ...markdown(feature.summary || ""));
+  }
   parts.problem.hidden = !feature.error;
   fill(parts.problem, icon("alert"), el("span", "", feature.error || ""));
   parts.board.hidden = parts.meter.hidden = Boolean(feature.error);
@@ -821,6 +881,56 @@ function drawFeature(feature) {
     fill(parts.rejected, ...rejectedTasks.map(task => rejectedTask(feature.feature, task)));
   }
   return parts.root;
+}
+
+/* A summary file is Markdown. The page draws what the agent tdd-summarizer writes: headings, tables, lists, paragraphs,
+   code blocks, `code` and **bold**. Every text is a text node: the file cannot add HTML to the page. */
+const ITEM = /^\s*(?:[-*]|\d+\.)\s+(.*)$/;
+const startsBlock = line => /^(#{1,6}\s|```|\s*\|)/.test(line) || ITEM.test(line);
+function inline(text) {
+  return text.split(/(`[^`]+`|\*\*[^*]+\*\*)/).filter(Boolean).map(part =>
+    /^`[^`]+`$/.test(part) ? el("code", "", part.slice(1, -1))
+      : /^\*\*[^*]+\*\*$/.test(part) ? el("strong", "", part.slice(2, -2)) : part);
+}
+function markdown(text) {
+  const lines = text.replace(/\r/g, "").split("\n"), blocks = [];
+  const cells = row => row.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(cell => cell.trim());
+  for (let i = 0; i < lines.length;) {
+    const line = lines[i], heading = /^(#{1,6})\s+(.*)$/.exec(line);
+    if (!line.trim()) {
+      i += 1;
+    } else if (line.startsWith("```")) {
+      const code = [];
+      for (i += 1; i < lines.length && !lines[i].startsWith("```"); i += 1) code.push(lines[i]);
+      i += 1;
+      blocks.push(el("pre", "", code.join("\n")));
+    } else if (heading) {
+      blocks.push(el(heading[1].length === 1 ? "h5" : "h6", "", ...inline(heading[2])));
+      i += 1;
+    } else if (line.trim().startsWith("|")) {
+      const rows = [];
+      for (; i < lines.length && lines[i].trim().startsWith("|"); i += 1) rows.push(cells(lines[i]));
+      const head = rows.length > 1 && rows[1].every(cell => /^:?-+:?$/.test(cell)) ? rows.splice(0, 2)[0] : null;
+      blocks.push(el("div", "table", el("table", "",
+        head && el("thead", "", el("tr", "", ...head.map(cell => el("th", "", ...inline(cell))))),
+        el("tbody", "", ...rows.map(row => el("tr", "",
+          ...row.map(cell => el("td", cell.length > 24 ? "wide" : "", ...inline(cell)))))))));
+    } else if (ITEM.test(line)) {
+      const ordered = /^\s*\d/.test(line), items = [];
+      for (; i < lines.length && lines[i].trim(); i += 1) {
+        const item = ITEM.exec(lines[i]);
+        if (item) items.push(item[1]);
+        else if (startsBlock(lines[i])) break;
+        else items[items.length - 1] += " " + lines[i].trim();  // The next line of an item.
+      }
+      blocks.push(el(ordered ? "ol" : "ul", "", ...items.map(item => el("li", "", ...inline(item)))));
+    } else {
+      const words = [];
+      for (; i < lines.length && lines[i].trim() && !(words.length && startsBlock(lines[i])); i += 1) words.push(lines[i].trim());
+      blocks.push(el("p", "", ...inline(words.join(" "))));
+    }
+  }
+  return blocks;
 }
 
 function drawEvents(events) {
@@ -870,9 +980,7 @@ function draw(snapshot) {
   $("project").textContent = snapshot.project;
   $("project").title = snapshot.root;
   drawAgents(snapshot);
-  const busy = new Set(snapshot.agents.map(agent => agent.feature));
-  const rank = feature => feature.status === "closed" ? 2 : busy.has(feature.feature) ? 0 : 1;
-  const blocks = [...snapshot.features].sort((a, b) => rank(a) - rank(b)).map(drawFeature);
+  const blocks = snapshot.features.map(drawFeature);  // The newest feature first: the server gives this order.
   for (const [key, card] of cards) if (card.round !== round) { card.remove(); cards.delete(key); }
   const names = new Set(snapshot.features.map(feature => feature.feature));
   for (const name of [...features.keys()]) if (!names.has(name)) features.delete(name);
@@ -1005,13 +1113,25 @@ function step(item, running) {
   return node;
 }
 
+function drawSummary(node, run, data) {  // The summary of a run: the last message of its agent, once it has finished.
+  const summary = data && run.finished ? data.summary : null;
+  const waiting = Boolean(data) && !run.finished;
+  node.hidden = !summary && !waiting;
+  node.classList.toggle("waiting", waiting);
+  if (node.dataset.text === (summary || String(waiting))) return;  // Unchanged: a text being selected stays selected.
+  node.dataset.text = summary || String(waiting);
+  if (summary) fill(node, el("div", "label", icon("doc"), "Summary", el("span", "hint", "the last message of the agent")),
+                    el("pre", "", summary));
+  else fill(node, "The summary comes when this agent has finished: it is its last message.");
+}
+
 function drawRun(run, data) {
   const body = $("drawer-body"), kind = AGENTS[run.agent]?.style || "";
   const fresh = body.dataset.run !== run.id;
   const atEnd = body.scrollHeight - body.scrollTop - body.clientHeight < 40;
   if (fresh) {
     body.dataset.run = run.id;
-    fill(body, el("div", "run-info " + kind), el("ol", "steps " + kind));
+    fill(body, el("div", "run-info " + kind), el("section", "run-summary " + kind), el("ol", "steps " + kind));
     body.scrollTop = 0;
   }
   const steps = data?.steps || [];
@@ -1024,6 +1144,7 @@ function drawRun(run, data) {
     .filter(Boolean).join(" · ");
   fill(body.querySelector(".run-info"), avatar(kind || "think", run.finished ? "small" : "small busy"),
     el("strong", "mono", run.agent || "Cursor subagent"), facts);
+  drawSummary(body.querySelector(".run-summary"), run, data);
   const list = body.querySelector(".steps");
   if (!data) {
     fill(list, el("li", "step", el("time", ""), el("div", "", el("span", "say", "Reading the transcript..."))));

@@ -29,6 +29,7 @@ specs/<feature>/
 {
   "feature": "login",
   "status": "open",
+  "created": "2026-12-01T09:50:00Z",
   "test_command": "cmake --build build && ctest --test-dir build",
   "tasks": [
     {"id": "T1", "title": "Reject an empty password", "file": "tasks/T1.md",
@@ -57,6 +58,7 @@ specs/<feature>/
 - `review -> real-testing` needs the reviewer output as note: its first line is `APPROVED`. It is kept in the field `review` of the task.
 - `real-testing -> done` needs the real tester output as note: its first line is `PASSED`. It is kept in the field `real_testing` of the task. The move then runs `test_command` from the project root. It is refused while the command fails.
 - `review -> dev` and `real-testing -> dev` need a note (the remarks). It is kept in the field `note` of the task and adds 1 to `rejections`. There is no limit: a task can be rejected any number of times.
+- `create` keeps its time (UTC, to the second) in the field `created` of the feature.
 - Each move adds its status and its time (UTC, to the second) to the field `history` of the task. A refused move adds nothing.
 - Why a task was rejected is kept in two lists of the file. `review_comments`: what the reviewer said when it rejected a task. `user_comments`: what the user said when it rejected a task; the user is the real tester, which uses the product as a real user. Each entry has the task, the time and the comment. The workflow adds an entry at each rejection, with `progress_review_comment` or `progress_user_comment`. A comment is refused when it is empty, when it is not a rejection (the first line of a review comment is `REJECTED`, the first line of a user comment is `FAILED`), when the task is unknown and when the feature is closed.
 - `create` refuses a duplicate id, an unknown dependency, a dependency cycle, and a feature that has already started.
@@ -205,17 +207,20 @@ TDD progress of /home/me/my-project: http://127.0.0.1:8765/ (Ctrl+C stops it)
 The page shows, from top to bottom:
 
 - **At work now.** One card per agent that works on a task: `tdd-developer` for a task in `dev`, `tdd-reviewer` for a task in `review`, `tdd-real-tester` for a task in `real-testing`. The card gives the feature, the task, its rejections, its worktree and the time since the task got this status.
-- **One block per feature.** Its status, the number of tasks done, the test command, and one column per step: `To do` (`new`), `Developer`, `Reviewer`, `Real tester`, `Done`. A task is a card in the column of its status. A card moves to the next column when the task changes status. A card in `To do` says which tasks it waits for. A card can show the remarks to fix, the review and the real test.
-- **Why tasks were rejected.** Under the columns of a feature, one block per task that was rejected at least once. The block lists the comments of this task in `review_comments` and `user_comments`, oldest first. Each comment shows who rejected the task (`Reviewer` or `Real tester`), the attempt it rejected (`rejected attempt 2`), its time and its whole text. When the task has more rejections than comments (a merge conflict, or a rejection made before the comments were kept), the block says how many have no comment. A click on the title `Why tasks were rejected` folds or unfolds the list. The button `Reasoning` of a block opens the panel of its task.
+- **One block per feature.** The newest feature comes first: the features are in the order of their creation, newest first. A block gives its status, when it was created, when it last changed, the number of tasks done, the test command, and one column per step: `To do` (`new`), `Developer`, `Reviewer`, `Real tester`, `Done`. A task is a card in the column of its status. A card moves to the next column when the task changes status. A card in `To do` says which tasks it waits for. A card can show the remarks to fix, the review and the real test.
+- **Summary.** Under the columns of a feature, the file `specs/<feature>/summary.md` that the skill `tdd-summary` wrote at the end of the feature: the time and the attempts of each task, and why the tasks were rejected. Its tables, headings and lists are drawn. The block is shown only when the file exists. A click on the title `Summary` folds or unfolds it. The button `Summary` next to the name of the feature opens the feature and shows its summary: a closed feature is folded.
+- **Why tasks were rejected.** Under the summary of a feature, one block per task that was rejected at least once. The block lists the comments of this task in `review_comments` and `user_comments`, oldest first. Each comment shows who rejected the task (`Reviewer` or `Real tester`), the attempt it rejected (`rejected attempt 2`), its time and its whole text. When the task has more rejections than comments (a merge conflict, or a rejection made before the comments were kept), the block says how many have no comment. A click on the title `Why tasks were rejected` folds or unfolds the list. The button `Reasoning` of a block opens the panel of its task.
 - **What changed.** Each status change, newest first, with its time.
 - **The reasoning of the agents.** A click on a card of a task, or on its button `Reasoning`, opens a panel on the right side. The panel has one tab per run of an agent on this task, oldest first: for example `Developer 1`, `Reviewer 2`, `Developer 3`. A tab shows, in order and with the time of each step: the prompt that the main agent gave, each message of the agent, its reasoning, and each tool call (a command, a file read or changed) with its input and its output. A failed tool call is marked. The tab of an agent that works now shows its new steps every second. `Escape` or the button `×` closes the panel.
+- **The summary of each agent.** At the top of the tab of a finished run, the block `Summary` gives the last message of the agent: the output it gave back to the main agent. For example `Task`, `RED`, `GREEN`, `REFACTOR` and `Files` for the developer, `APPROVED` or `REJECTED` and the remarks for the reviewer, `PASSED` or `FAILED` for the real tester. While the agent works, the block says that the summary comes when it has finished.
 
 Rules:
 
-- The page reads `/api/progress` every second. Each answer reads `specs/*/progress.json` again: the page is never older than one second. The program changes no file.
+- The page reads `/api/progress` every second. Each answer reads `specs/*/progress.json` and `specs/*/summary.md` again: the page is never older than one second. The program changes no file.
 - The agent of a task comes from its status. The tool does not know if the agent really runs: a task in `review` shows `tdd-reviewer` until its status changes, even if the session stopped.
 - The time of a status and the list `What changed` start when `web.py` starts: a change made before has no time and is not in the list. The time of a change is the time of the last write of its `progress.json`.
 - The attempt of a comment comes from the `history` of its task: it is the number of moves to `review` made before the time of the comment. Each attempt of the developer goes to the reviewer once, so the first attempt is 1. A task with no move to `review` in its `history` gives no attempt: the comment shows `rejected an attempt`.
+- The time of creation of a feature is its field `created`. A `progress.json` written before this field has none: the time is then the first move of its tasks in `history`, else the time of the last write of the file. Two features created at the same second are in the order of their names.
 - A `progress.json` that cannot be read is shown as `not readable`, with the reason. The other features are still shown.
 - When the server stops, the page says so and shows the last data it has. Start `web.py` again: the page goes on alone.
 
@@ -224,6 +229,7 @@ Rules of the reasoning:
 - The panel reads the transcripts that Claude Code writes for each subagent: `~/.claude/projects/<project>/<session>/subagents/agent-<id>.jsonl`, and its metadata `agent-<id>.meta.json`. `<project>` is the path of the project root, each character that is not a letter or a digit replaced by `-`. When `CLAUDE_CONFIG_DIR` is set, the folder is `$CLAUDE_CONFIG_DIR/projects/` instead of `~/.claude/projects/`. Start `web.py` with the same `CLAUDE_CONFIG_DIR` as Claude Code.
 - A transcript is a run of a task when its agent is `tdd-developer`, `tdd-reviewer` or `tdd-real-tester`, and the prompt of the agent names the task file `specs/<feature>/tasks/<task id>.md`. The skill `tdd-implement` gives this path to each agent. The run of an agent that got no task path is not shown.
 - A run is `finished` when the metadata of Claude Code says so. Until then, its tab shows a dot that pulses.
+- The summary of a run is its last message, when no tool call comes after it. A run that is not finished, or that ends on a tool call, has no summary.
 - The reasoning is the text that Claude Code keeps. When the model gives no text of its reasoning (`thinkingDisplay: omitted` in the transcript), the panel shows only that the agent thought, and for how long. The messages and the tool calls of the agent are always shown.
 - A message is cut after 20,000 characters, a tool input or output after 6,000 characters.
 - `/api/transcript/<agent id>` gives only a run of this project. Any other id gets `404`.

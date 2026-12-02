@@ -341,8 +341,8 @@ def create(root, feature, test_command, tasks):
             "id": task_id, "title": title, "file": f"tasks/{task_id}.md",
             "depends_on": list(task.get("depends_on") or []), "status": "new", "rejections": 0, "note": "",
         })
-    data = {"feature": feature, "status": "open", "test_command": test_command.strip(), "tasks": entries,
-            **{key: [] for key in COMMENTS.values()}}
+    data = {"feature": feature, "status": "open", "created": _now(), "test_command": test_command.strip(),
+            "tasks": entries, **{key: [] for key in COMMENTS.values()}}
     for entry in entries:
         for dependency in entry["depends_on"]:
             if dependency != entry["id"]:
