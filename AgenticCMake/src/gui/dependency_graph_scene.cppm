@@ -19,6 +19,7 @@ import std;
 
 import agentic_cmake.model.project;
 import agentic_cmake.model.graph_layout;
+import agentic_cmake.gui.palette;
 
 namespace agentic_cmake::gui {
 
@@ -29,18 +30,20 @@ constexpr qreal RowSpacing = 100;
 constexpr qreal ArrowHeadSize = 8;
 const QColor SelectionColor(0xff, 0x6a, 0x00);
 
-// Saturated mid-tone colors, readable with dark text in light and dark palettes.
-QColor color_of(model::TargetType type) {
-    switch (type) {
-        case model::TargetType::Executable: return QColor(0x6f, 0xb7, 0xff);
-        case model::TargetType::StaticLibrary: return QColor(0x7d, 0xd8, 0x8a);
-        case model::TargetType::SharedLibrary: return QColor(0xff, 0xc1, 0x5e);
-        case model::TargetType::ModuleLibrary: return QColor(0xd9, 0x9c, 0xff);
-        case model::TargetType::ObjectLibrary: return QColor(0x5e, 0xd6, 0xcf);
-        case model::TargetType::InterfaceLibrary: return QColor(0xff, 0x8f, 0x8f);
-        case model::TargetType::Utility: return QColor(0xc8, 0xc8, 0xc8);
-    }
-    return Qt::gray;
+QColor to_qcolor(Color color) { return QColor(color.red, color.green, color.blue); }
+
+constexpr double ReadableContrast = 4.5;
+
+// Of the two colors, the one that stands out more on the fill.
+Color more_contrasted(Color first, Color second, Color fill) {
+    return contrast_ratio(first, fill) >= contrast_ratio(second, fill) ? first : second;
+}
+
+// The palette's text or window color, whichever stands out more on the fill,
+// or black or white when neither is readable on it.
+Color label_color(const Palette& palette, Color fill) {
+    const auto best = more_contrasted(palette.text, palette.window, fill);
+    return contrast_ratio(best, fill) >= ReadableContrast ? best : more_contrasted(hex(0x000000), hex(0xffffff), fill);
 }
 
 QPointF position_of(const model::NodePlacement& placement, int top_row) {
@@ -67,10 +70,11 @@ struct NodeBox {
     std::string name;
     QRectF rect;
     QColor color;
+    QColor text_color;
 };
 
 // One box per target, the targets of higher layout rows above the lower ones.
-std::vector<NodeBox> node_boxes(const model::Project& project) {
+std::vector<NodeBox> node_boxes(const Palette& palette, const model::Project& project) {
     const auto layout = model::layout_graph(project);
     int top_row = 0;
     for (const auto& placement : layout) {
@@ -78,9 +82,11 @@ std::vector<NodeBox> node_boxes(const model::Project& project) {
     }
     std::vector<NodeBox> boxes;
     for (const auto& placement : layout) {
+        const auto fill = type_color(palette, project.find_target(placement.name)->type);
         boxes.push_back({.name = placement.name,
                          .rect = QRectF(position_of(placement, top_row), QSizeF(NodeWidth, NodeHeight)),
-                         .color = color_of(project.find_target(placement.name)->type)});
+                         .color = to_qcolor(fill),
+                         .text_color = to_qcolor(label_color(palette, fill))});
     }
     return boxes;
 }
@@ -118,7 +124,7 @@ public:
     void show_project(const model::Project& project) {
         nodes_.clear();
         clear();
-        const auto boxes = node_boxes(project);
+        const auto boxes = node_boxes(palette_, project);
         for (const auto& box : boxes) {
             add_node(box);
         }
@@ -149,6 +155,9 @@ public:
         return {};
     }
 
+    // The palette of the next show_project().
+    void set_palette(const Palette& palette) { palette_ = palette; }
+
 private:
     void add_node(const NodeBox& box) {
         auto* node = addRect(0, 0, NodeWidth, NodeHeight, node_pen(false), QBrush(box.color));
@@ -156,7 +165,7 @@ private:
         node->setFlag(QGraphicsItem::ItemIsSelectable);
         node->setZValue(1);
         auto* label = new QGraphicsSimpleTextItem(QString::fromStdString(box.name), node);
-        label->setBrush(Qt::black);
+        label->setBrush(box.text_color);
         label->setPos((NodeWidth - label->boundingRect().width()) / 2,
                       (NodeHeight - label->boundingRect().height()) / 2);
         nodes_[box.name] = node;
@@ -171,6 +180,7 @@ private:
     }
 
     std::map<std::string, QGraphicsRectItem*> nodes_;
+    Palette palette_ = palette_by_id("dark");
 };
 
 }  // namespace agentic_cmake::gui

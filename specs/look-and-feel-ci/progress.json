@@ -82,10 +82,9 @@
       "depends_on": [
         "T1"
       ],
-      "status": "real-testing",
+      "status": "done",
       "rejections": 1,
       "note": "Real tester: node labels are unreadable on the type-colored fills (Dark: 1.74:1 on #e0a030, 1.94:1 on #3fb68b; Light: 2.7-3.2:1). Keep the fill = palette type color (B11), but choose each label's color as whichever of palette.text and palette.window has the higher contrast with that node's fill (reuse contrast_ratio from the palette module). Test first: for every built-in palette and every target type, the label/fill contrast is >= 4.5:1. Re-render Dark and Light scenes to check visually.",
-      "worktree": ".worktrees/look-and-feel-ci/T3",
       "history": [
         {
           "status": "dev",
@@ -110,9 +109,14 @@
         {
           "status": "real-testing",
           "time": "2026-12-02T11:58:05Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-02T12:00:31Z"
         }
       ],
-      "review": "APPROVED\n- DependencyGraphSceneTest.FillsNodesWithDarkTypeColors\n- DependencyGraphSceneTest.FillsNodesWithLightTypeColors\n- DependencyGraphSceneTest.NodeTextIsPaletteTextOrWindowColorWhenReadable\n- DependencyGraphSceneTest.NodeTextIsReadableOnItsFill"
+      "review": "APPROVED\n- DependencyGraphSceneTest.FillsNodesWithDarkTypeColors\n- DependencyGraphSceneTest.FillsNodesWithLightTypeColors\n- DependencyGraphSceneTest.NodeTextIsPaletteTextOrWindowColorWhenReadable\n- DependencyGraphSceneTest.NodeTextIsReadableOnItsFill",
+      "real_testing": "PASSED\n- B11: scratch project with executable, static, shared, module, interface and utility targets rendered through the real DependencyGraphScene under Dark, Light and High contrast (cocoa) -> each node has its palette type color. Labels: Dark #1e1f22 (black on the gray utility node); Light #f7f8fa; High contrast black. Every label/fill contrast between 4.67 and 14.54 (>= 4.5:1). Labels readable, layout intact, edges visible.\n- A1: exe/static/interface fills Dark (#4c8dff, #3fb68b, #a77bf3) vs Light (#1f5fcf, #1a7f5a, #7a4fd0) -> each palette gives its own type colors. Note: labels use palette text or window color chosen by contrast with the fill, not always the palette text color.\nEvidence: specs/look-and-feel-ci/real-testing/T3/"
     },
     {
       "id": "T4",
