@@ -15,7 +15,7 @@ static void dump(QTableView* t, const char* tag, const QString& shot, QWidget* w
         for (int c = 0; c < 3; ++c) cells << m->index(r, c).data().toString();
         std::printf("  %s\n", qPrintable(cells.join(" | ")));
     }
-    w->grab().save(shot);
+    auto px = w->grab(); std::printf("grab %dx%d saved=%d\n", px.width(), px.height(), px.save(QString(shot).replace(".png", ".ppm"), "PPM"));
 }
 int main(int argc, char** argv) {
     QApplication app(argc, argv);
@@ -38,7 +38,7 @@ int main(int argc, char** argv) {
     int editable = 0;
     for (int r = 0; r < m->rowCount(); ++r) for (int c = 0; c < 3; ++c) if (m->flags(m->index(r,c)) & Qt::ItemIsEditable) ++editable;
     t->edit(m->index(0,1)); app.processEvents();
-    std::printf("editable cells: %d, editor open after edit(): %d\n", editable, t->indexWidget(m->index(0,1)) != nullptr || t->state()==QAbstractItemView::EditingState);
+    std::printf("editable cells: %d, editor open after edit(): %d\n", editable, QApplication::focusWidget() && QApplication::focusWidget()->inherits("QLineEdit") && QApplication::focusWidget() != f);
     f->setText("cxx"); app.processEvents();
     dump(t, "filter cxx", argv[2] + QString("/2_filter_cxx.png"), &panel);
     a->setChecked(true); app.processEvents();

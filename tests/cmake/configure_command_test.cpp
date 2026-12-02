@@ -1,0 +1,32 @@
+#include <gtest/gtest.h>
+
+#include <filesystem>
+#include <string>
+#include <vector>
+
+import agentic_cmake.cmake.cmake_cache;
+import agentic_cmake.cmake.configure_command;
+
+namespace {
+
+using agentic_cmake::cmake::CacheEntry;
+using agentic_cmake::cmake::configure_command_for_build;
+using agentic_cmake::cmake::configure_command_for_source;
+
+TEST(ConfigureCommand, ReconfiguresBuildFolderWithCacheCMake) {
+    const std::vector<CacheEntry> cache{
+        {.name = "CMAKE_BUILD_TYPE", .type = "STRING", .value = "Debug"},
+        {.name = "CMAKE_COMMAND", .type = "INTERNAL", .value = "/opt/cmake/bin/cmake"}};
+    const auto command = configure_command_for_build("/b", cache);
+    EXPECT_EQ(command.program, "/opt/cmake/bin/cmake");
+    EXPECT_EQ(command.arguments, (std::vector<std::string>{"/b"}));
+}
+
+TEST(ConfigureCommand, ConfiguresSourceIntoDefaultBuildFolder) {
+    const auto command = configure_command_for_source("/s");
+    EXPECT_EQ(command.program, "cmake");
+    const auto build = (std::filesystem::path("/s") / "build").string();
+    EXPECT_EQ(command.arguments, (std::vector<std::string>{"-S", "/s", "-B", build}));
+}
+
+} // namespace

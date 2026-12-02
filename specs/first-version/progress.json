@@ -305,10 +305,9 @@
       "depends_on": [
         "T2"
       ],
-      "status": "real-testing",
+      "status": "done",
       "rejections": 0,
       "note": "",
-      "worktree": ".worktrees/first-version/T8",
       "history": [
         {
           "status": "dev",
@@ -321,9 +320,14 @@
         {
           "status": "real-testing",
           "time": "2026-12-02T09:32:25Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-02T09:34:01Z"
         }
       ],
-      "review": "APPROVED\n- ConfigureCommand.ReconfiguresBuildFolderWithCacheCMake\n- ConfigureCommand.ConfiguresSourceIntoDefaultBuildFolder\n- ConfigureRunner.NonZeroExitIsFailureWithOutput\n- ConfigureRunner.MissingProgramIsStartErrorNamingIt\n- ConfigureRunner.ZeroExitIsSuccessWithOutput\n- ConfigureRunner.RealCMakeConfiguresSourceWithoutBuildFolder"
+      "review": "APPROVED\n- ConfigureCommand.ReconfiguresBuildFolderWithCacheCMake\n- ConfigureCommand.ConfiguresSourceIntoDefaultBuildFolder\n- ConfigureRunner.NonZeroExitIsFailureWithOutput\n- ConfigureRunner.MissingProgramIsStartErrorNamingIt\n- ConfigureRunner.ZeroExitIsSuccessWithOutput\n- ConfigureRunner.RealCMakeConfiguresSourceWithoutBuildFolder",
+      "real_testing": "PASSED\n- B12: built a small driver that links AgenticCMake::model (pulled in with add_subdirectory) and called configure_command_for_build on the build folder of a real project, with CMAKE_COMMAND=/opt/homebrew/bin/cmake, then ran the command -> program [/opt/homebrew/bin/cmake], arguments [<build>], it ran and reported SUCCESS with CMake's \"Build files have been written\" output.\n- B13: called configure_command_for_source on a project with no build folder -> program [cmake], arguments [-S, <source>, -B, <source>/build].\n- B14: ran a fake script that prints \"boom\" and exits 1 -> FAILURE, output \"boom\". Ran /no/such/cmake and nosuchcmake_xyz -> FAILURE, \"Cannot start <program>: No such file or directory\". A fake script that exits 0 -> SUCCESS, output \"fine\" kept.\n- A1: ran the source configure on a tiny valid project -> SUCCESS, and <source>/build/CMakeCache.txt exists. Ran it on a project with a missing \")\" -> FAILURE, output contains \"CMake Error at CMakeLists.txt:3: Parse error. Function missing ending \")\"\" and \"Configuring incomplete, errors occurred!\".\nEvidence: specs/first-version/real-testing/T8/"
     },
     {
       "id": "T9",
