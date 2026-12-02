@@ -44,6 +44,17 @@ that package from `vcpkg.json` (and the now-unused `find_package`).
 - **Sanitizers** enabled (ASan + UBSan), always for tests
 - **GoogleTest** for tests
 
+## UI
+
+Keep every UI simple and split into small pieces:
+
+- Each panel (target list, dependency graph, file list, prompt panel, ...) is
+  its own small `.ui` file and its own widget class in `gui/`.
+- `main_window.ui` stays simple: a menu bar, a central widget, and the panels
+  placed in it (docks or splitters). It holds no panel content itself.
+- When a `.ui` file grows, split it into smaller panels instead of nesting more
+  widgets in it.
+
 ## AI prompt panel
 
 - The user picks the AI provider (Claude, GPT, or any other); never hard-code one.
@@ -55,7 +66,15 @@ that package from `vcpkg.json` (and the now-unused `find_package`).
 ```
 /
 ├── AgenticCMake/
-│   ├── src/        application and library sources
+│   ├── src/
+│   │   ├── app/      entry point (main), wiring of the other modules
+│   │   ├── cmake/    CMake language: lexer, parser, writer that keeps formatting
+│   │   ├── model/    project model: targets, sources, dependency graph
+│   │   ├── vcpkg/    reading and updating vcpkg.json
+│   │   ├── ai/       prompt panel logic, provider abstraction, providers
+│   │   ├── settings/ user settings, provider configuration, API key storage
+│   │   ├── ui/       Qt Designer .ui files only
+│   │   └── gui/      widgets and windows built on the .ui files of ui/
 │   └── assets/     icons, translations, other resources
 ├── tests/
 ├── prototype/      throwaway prototypes (see the prototype skill)
@@ -67,6 +86,10 @@ that package from `vcpkg.json` (and the now-unused `find_package`).
 
 Add other top-level directories only when needed.
 
+Dependencies between `src/` folders go one way: `cmake`, `vcpkg` and `model`
+know nothing about the UI or the AI, `ai` drives changes through `model`, and
+only `gui` (and `app`) depend on Qt Widgets. `tests/` mirrors the `src/` folders.
+
 ## Code style
 
 - Prefer value semantics over pointers and references.
@@ -74,6 +97,7 @@ Add other top-level directories only when needed.
 - Aim for at most 40 lines per function and 300 lines per file.
 - `PascalCase`: types, enumerators, constants.
 - `snake_case`: functions, variables, data members.
+- Prefer `std::` containers instead of Qt ones
 
 ## Development workflow
 
