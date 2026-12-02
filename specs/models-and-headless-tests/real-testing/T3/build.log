@@ -1,0 +1,55 @@
+[0/2] Re-checking globbed directories...
+[1/45] Automatic UIC for target agentic_cmake_model
+[2/45] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/models-and-headless-tests/T3/AgenticCMake/src/cmake/configure_runner.cppm for CXX dependencies
+[3/45] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/models-and-headless-tests/T3/AgenticCMake/src/cmake/file_api_query.cppm for CXX dependencies
+[4/45] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/models-and-headless-tests/T3/AgenticCMake/src/model/graph_layout.cppm for CXX dependencies
+[5/45] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/models-and-headless-tests/T3/AgenticCMake/src/model/project.cppm for CXX dependencies
+[6/45] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/models-and-headless-tests/T3/AgenticCMake/src/cmake/build_folder.cppm for CXX dependencies
+[7/45] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/models-and-headless-tests/T3/AgenticCMake/src/cmake/configure_command.cppm for CXX dependencies
+[8/45] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/models-and-headless-tests/T3/AgenticCMake/src/cmake/build_folder.cppm for CXX dependencies
+[9/45] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/models-and-headless-tests/T3/AgenticCMake/src/model/project_loader.cppm for CXX dependencies
+[10/45] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/models-and-headless-tests/T3/AgenticCMake/src/cmake/cmake_cache.cppm for CXX dependencies
+[11/45] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/models-and-headless-tests/T3/AgenticCMake/src/cmake/cmake_cache.cppm for CXX dependencies
+[12/45] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/models-and-headless-tests/T3/AgenticCMake/src/cmake/file_api_reply.cppm for CXX dependencies
+[13/45] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/models-and-headless-tests/T3/AgenticCMake/src/model/tree_model.cppm for CXX dependencies
+[14/45] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/models-and-headless-tests/T3/AgenticCMake/src/model/table_model.cppm for CXX dependencies
+[15/45] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/models-and-headless-tests/T3/AgenticCMake/src/model/project_tree_model.cppm for CXX dependencies
+[16/45] Generating CXX dyndep file agentic/AgenticCMake/CMakeFiles/agentic_cmake_model.dir/CXX.dd
+[17/45] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/models-and-headless-tests/T3/AgenticCMake/src/cmake/file_api_query.cppm for CXX dependencies
+[18/45] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/models-and-headless-tests/T3/AgenticCMake/src/cmake/configure_runner.cppm for CXX dependencies
+[19/45] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/models-and-headless-tests/T3/AgenticCMake/src/model/project.cppm for CXX dependencies
+[20/45] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/models-and-headless-tests/T3/AgenticCMake/src/model/graph_layout.cppm for CXX dependencies
+[21/45] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/models-and-headless-tests/T3/AgenticCMake/src/model/project_loader.cppm for CXX dependencies
+[22/45] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/models-and-headless-tests/T3/AgenticCMake/src/cmake/configure_command.cppm for CXX dependencies
+[23/45] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/models-and-headless-tests/T3/AgenticCMake/src/cmake/file_api_reply.cppm for CXX dependencies
+[24/45] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/models-and-headless-tests/T3/AgenticCMake/src/model/project_tree_model.cppm for CXX dependencies
+[25/45] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/models-and-headless-tests/T3/AgenticCMake/src/model/table_model.cppm for CXX dependencies
+[26/45] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/models-and-headless-tests/T3/AgenticCMake/src/model/tree_model.cppm for CXX dependencies
+[27/45] Generating CXX dyndep file 'agentic/AgenticCMake/CMakeFiles/agentic_cmake_model@synth_0.dir/CXX.dd'
+[28/45] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/models-and-headless-tests/T3/specs/models-and-headless-tests/real-testing/T3/host/walk.cpp for CXX dependencies
+[29/45] Generating CXX dyndep file CMakeFiles/walk.dir/CXX.dd
+[30/55] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_model.dir/src/model/project.cppm.o
+[31/55] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_model.dir/src/cmake/file_api_query.cppm.o
+[32/55] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_model.dir/src/cmake/cmake_cache.cppm.o
+[33/55] Building CXX object 'agentic/AgenticCMake/CMakeFiles/agentic_cmake_model@synth_0.dir/b9b9210bd7f7.bmi'
+[34/55] Building CXX object 'agentic/AgenticCMake/CMakeFiles/agentic_cmake_model@synth_0.dir/a55d3b27687e.bmi'
+[35/55] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_model.dir/src/model/graph_layout.cppm.o
+[36/55] Building CXX object 'agentic/AgenticCMake/CMakeFiles/agentic_cmake_model@synth_0.dir/cbd469fc2c36.bmi'
+[37/55] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_model.dir/src/model/table_model.cppm.o
+[38/55] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_model.dir/src/model/tree_model.cppm.o
+[39/55] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_model.dir/src/cmake/build_folder.cppm.o
+[40/55] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_model.dir/src/cmake/configure_command.cppm.o
+[41/55] Building CXX object 'agentic/AgenticCMake/CMakeFiles/agentic_cmake_model@synth_0.dir/89168e26d4e9.bmi'
+[42/55] Building CXX object 'agentic/AgenticCMake/CMakeFiles/agentic_cmake_model@synth_0.dir/f451d149f68d.bmi'
+[43/55] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_model.dir/src/cmake/configure_runner.cppm.o
+[44/55] Building CXX object 'agentic/AgenticCMake/CMakeFiles/agentic_cmake_model@synth_0.dir/168c78b540b5.bmi'
+[45/55] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_model.dir/src/cmake/file_api_reply.cppm.o
+[46/55] Building CXX object 'agentic/AgenticCMake/CMakeFiles/agentic_cmake_model@synth_0.dir/3230d797c609.bmi'
+[47/55] Building CXX object 'agentic/AgenticCMake/CMakeFiles/agentic_cmake_model@synth_0.dir/2b7dbb0a712f.bmi'
+[48/55] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_model.dir/src/model/project_tree_model.cppm.o
+[49/55] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_model.dir/src/model/project_loader.cppm.o
+[50/55] Linking CXX static library agentic/AgenticCMake/libagentic_cmake_model.a
+[51/55] Building CXX object 'agentic/AgenticCMake/CMakeFiles/agentic_cmake_model@synth_0.dir/284555854454.bmi'
+[52/55] Building CXX object 'agentic/AgenticCMake/CMakeFiles/agentic_cmake_model@synth_0.dir/9eef627bf26b.bmi'
+[53/55] Building CXX object CMakeFiles/walk.dir/walk.cpp.o
+[54/55] Linking CXX executable walk
