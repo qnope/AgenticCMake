@@ -121,10 +121,9 @@
       "depends_on": [
         "T1"
       ],
-      "status": "dev",
+      "status": "done",
       "rejections": 4,
       "note": "- AgenticCMake/src/cmake/file_api_reply.cppm: a target whose `directoryIndex` is out of range makes `directories.at(target.directory)` (line 185) throw `std::out_of_range`. The outer catch (line 223) catches it and returns \"Malformed File API reply in <reply folder>: <raw exception text>\". That message names the reply folder, not the malformed target file, so it breaks B11 -> check `directoryIndex` against the directory count while reading the target, return \"Malformed File API file <target json path>\", and add a test with a fixture target whose `directoryIndex` is out of range.",
-      "worktree": ".worktrees/first-version/T4",
       "history": [
         {
           "status": "dev",
@@ -165,9 +164,22 @@
         {
           "status": "dev",
           "time": "2026-12-02T09:26:15Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T09:28:38Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-02T09:28:53Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-02T09:29:54Z"
         }
       ],
-      "review": "APPROVED\n- FileApiReply.DirectoriesHaveSourceParentAndSubdirectoriesInOrder\n- FileApiReply.TargetsHaveNameTypeAndDirectory\n- FileApiReply.TargetsHaveTheirDependencies\n- FileApiReply.DefinitionIsTheAddCallOfTheTarget\n- FileApiReply.NewestIndexIsRead\n- FileApiReply.MissingReplyNamesTheReplyFolder\n- FileApiReply.MalformedTargetNamesTheFile"
+      "review": "APPROVED\n- FileApiReply.DirectoriesHaveSourceParentAndSubdirectoriesInOrder\n- FileApiReply.TargetsHaveNameTypeAndDirectory\n- FileApiReply.TargetsHaveTheirDependencies\n- FileApiReply.DefinitionIsTheAddCallOfTheTarget\n- FileApiReply.NewestIndexIsRead\n- FileApiReply.MissingReplyNamesTheReplyFolder\n- FileApiReply.MalformedTargetNamesTheFile",
+      "real_testing": "PASSED\n- B9: configured the sample project (root + lib + app, app links static core, core links INTERFACE headers, custom target docs) with query client-agentic-cmake/query.json, read it with a small consumer program -> dirs `.`(subdirs 1 2), `lib`(parent 0), `app`(parent 0); targets app EXECUTABLE deps=core, core STATIC_LIBRARY deps=headers, docs UTILITY, headers INTERFACE_LIBRARY\n- B10: same run -> app/CMakeLists.txt:3, lib/CMakeLists.txt:2 (core), lib/CMakeLists.txt:4 (headers), CMakeLists.txt:6 (docs), each the line of its add_* call\n- B11: empty build folder -> \"No File API reply in empty-build/.cmake/api/v1/reply\"; target JSON of wrong shape and of bad JSON -> \"Malformed File API file .../target-....json\"; deleted codemodel -> \"Cannot open File API file .../codemodel-v2-....json\"; bad-JSON index -> names the index file; index with no codemodel -> \"No codemodel in File API reply <reply folder>\"; all exit 1, no raw library text\n- A1: same as B9/B10 on the real configured project -> every directory, target, type, dependency and definition line correct\nEvidence: specs/first-version/real-testing/T4/"
     },
     {
       "id": "T5",

@@ -1,0 +1,4 @@
+ERROR: No codemodel in File API reply idx-wrong/.cmake/api/v1/reply
+exit=1
+ERROR: Malformed File API file idx-bad/.cmake/api/v1/reply/index-2026-12-02T09-29-04-0726.json
+exit=1
