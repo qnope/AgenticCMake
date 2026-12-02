@@ -1,6 +1,6 @@
 {
   "feature": "fix-windows-tests",
-  "status": "open",
+  "status": "closed",
   "test_command": "cmake --workflow --preset test",
   "tasks": [
     {
