@@ -31,6 +31,14 @@ Sources are listed by name, never globbed:
   by name with `target_sources`; a file that is not listed is not built
 - Each `src/` folder is its own target
 
+In this repo, the build settings shared by every target (C++26, warnings as
+errors, the sanitizers behind the option `AGENTIC_CMAKE_SANITIZERS`) live in
+the INTERFACE target `AgenticCMake::options` of
+`AgenticCMake/config/CMakeLists.txt`. Every target links it `PRIVATE`, so a
+parent project's targets never get these flags; a new build setting goes in
+that target, never in a target of its own, in `CMakePresets.json` or in a
+`CMAKE_*_FLAGS*` variable. Compiler differences use generator expressions.
+
 Any change the app writes into a user's `CMakeLists.txt` must follow the same
 target-oriented rules.
 
@@ -55,7 +63,7 @@ that package from `vcpkg.json` (and the now-unused `find_package`).
 - **Qt6** – every user-visible string goes through `tr()` for translation
 - **Qt Designer** – all UI is defined in `.ui` files; no widget layout in code
 - **vcpkg** for dependencies
-- **Sanitizers** enabled (ASan + UBSan), always for tests
+- **Sanitizers** (ASan + UBSan) behind `AGENTIC_CMAKE_SANITIZERS`, always ON for tests (test presets)
 - **GoogleTest** for tests
 
 ## Tests

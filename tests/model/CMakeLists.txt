@@ -8,8 +8,7 @@ target_sources(agentic_cmake_model_tests PRIVATE
     tree_model_test.cpp
     variables_model_test.cpp)
 target_link_libraries(agentic_cmake_model_tests PRIVATE AgenticCMake::model GTest::gtest)
-target_compile_features(agentic_cmake_model_tests PRIVATE cxx_std_26)
+agentic_cmake_apply_options(agentic_cmake_model_tests)
 target_precompile_headers(agentic_cmake_model_tests REUSE_FROM agentic_cmake_pch_core)
-set_target_properties(agentic_cmake_model_tests PROPERTIES CXX_EXTENSIONS OFF)
 # Each test runs in under 1 ms: none is labelled "slow".
 gtest_discover_tests(agentic_cmake_model_tests)

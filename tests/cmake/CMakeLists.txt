@@ -9,9 +9,8 @@ target_sources(agentic_cmake_cmake_tests PRIVATE
     configure_runner_test.cpp
     file_api_query_test.cpp)
 target_link_libraries(agentic_cmake_cmake_tests PRIVATE AgenticCMake::cmake nlohmann_json::nlohmann_json GTest::gtest)
-target_compile_features(agentic_cmake_cmake_tests PRIVATE cxx_std_26)
+agentic_cmake_apply_options(agentic_cmake_cmake_tests)
 target_precompile_headers(agentic_cmake_cmake_tests REUSE_FROM agentic_cmake_pch_core)
-set_target_properties(agentic_cmake_cmake_tests PROPERTIES CXX_EXTENSIONS OFF)
 # Each test runs in under 1 ms, except these, labelled "slow" (measured with ASan + UBSan, Debug):
 # - ConfigureRunner.*: starts a real process, cmake or a shell (3-55 ms).
 # - FileApiQuery.*: writes the File API query files on disk (1-6 ms).
