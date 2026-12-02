@@ -2,6 +2,8 @@ module;
 
 export module agentic_cmake.gui.graph_view;
 
+// MSVC needs std::partial_ordering visible to instantiate the Qt containers.
+import std;
 import agentic_cmake.qt.widgets;
 
 export namespace agentic_cmake::gui {
