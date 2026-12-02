@@ -101,11 +101,22 @@ std::vector<std::string> read_dependencies(const json& reply_target, const std::
     return dependencies;
 }
 
+// Utility targets that Visual Studio and Xcode add on their own; they are not the project's.
+bool is_generator_target(const json& entry) {
+    static const std::vector<std::string> Names{"ALL_BUILD", "ZERO_CHECK", "INSTALL", "install",
+                                                "RUN_TESTS", "PACKAGE", "package"};
+    return std::ranges::find(Names, entry.value("name", "")) != Names.end();
+}
+
 // Interface libraries are listed apart, as abstract targets.
 std::vector<json> target_entries(const json& configuration) {
-    std::vector<json> entries = configuration.value("targets", json::array());
-    for (const auto& entry : configuration.value("abstractTargets", json::array())) {
-        entries.push_back(entry);
+    std::vector<json> entries;
+    for (const auto* key : {"targets", "abstractTargets"}) {
+        for (const auto& entry : configuration.value(key, json::array())) {
+            if (!is_generator_target(entry)) {
+                entries.push_back(entry);
+            }
+        }
     }
     return entries;
 }
@@ -235,7 +246,8 @@ Result<model::Project> read_reply(const fs::path& reply) {
 }  // namespace
 
 std::expected<model::Project, std::string> read_file_api_reply(const std::filesystem::path& build_folder) {
-    const auto reply = build_folder / ".cmake/api/v1/reply";
+    // Composed part by part, so that every path it names has only native separators.
+    const auto reply = fs::path{build_folder}.make_preferred() / ".cmake" / "api" / "v1" / "reply";
     try {
         return read_reply(reply);
     } catch (const std::exception& error) {
