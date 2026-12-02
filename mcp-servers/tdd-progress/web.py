@@ -2,7 +2,8 @@
 """Web view of the progress of the tdd-loop workflow: which agent works on which task now. Standard library only.
 
 Start it from the project root: `python3 mcp-servers/tdd-progress/web.py`, then open the address it prints.
-The page `web.html` asks `/api/progress` every second: the answer is read again from `specs/<feature>/progress.json`.
+The page `web.html` asks `/api/progress` every second: the answer is read again from `specs/<feature>/progress.json`
+and `specs/<feature>/summary.md`.
 `/api/transcript/<agent id>` gives what one agent said, thought and did. Claude Code writes it in its own folder,
 `~/.claude/projects/<project>/<session>/subagents/agent-<agent id>.jsonl`, and Cursor in
 `~/.cursor/projects/<project>/agent-transcripts/<conversation>/subagents/<agent id>.jsonl`.
@@ -181,11 +182,29 @@ def _comments(data, task):
     return sorted(found, key=lambda comment: comment["time"] or 0)
 
 
-def _feature(root, path):
-    """Read one progress file. Return the feature as the page shows it, or with `error` when the file cannot be used."""
-    feature = {"feature": path.parent.name, "updated": None}
+def _created(data, updated):
+    """When a feature was created: its field `created`. A file written before this field has the first move of its
+    tasks instead, and a file with no move has the time of its last write."""
+    times = [_time(entry["time"]) for task in data["tasks"] for entry in task.get("history", [])]
+    return _time(data.get("created")) or min(filter(None, times), default=None) or updated
+
+
+def _summary_file(path):
+    """The text of `summary.md` next to a progress file: the summary that the skill tdd-summary wrote. None when
+    there is none."""
     try:
-        feature["updated"] = path.stat().st_mtime
+        return _cut(path.with_name("summary.md").read_text(encoding="utf-8", errors="replace"), MAX_TEXT)
+    except OSError:
+        return None
+
+
+def _feature(root, path):
+    """Read one progress file. Return the feature as the page shows it, or with `error` when the file cannot be used.
+
+    `created` is when the feature was created: the page shows the newest feature first. `summary` is its summary file."""
+    feature = {"feature": path.parent.name, "updated": None, "created": None, "summary": _summary_file(path)}
+    try:
+        feature["updated"] = feature["created"] = path.stat().st_mtime
         data = json.loads(path.read_text())
         tasks = []
         for task in data["tasks"]:
@@ -198,7 +217,8 @@ def _feature(root, path):
                 "real_testing": task.get("real_testing", ""), "worktree": task.get("worktree"), "since": None,
                 "comments": _comments(data, task),
             })
-        return {**feature, "status": data["status"], "test_command": data["test_command"], "tasks": tasks}
+        return {**feature, "status": data["status"], "test_command": data["test_command"], "tasks": tasks,
+                "created": _created(data, feature["updated"])}
     except (OSError, ValueError, LookupError, TypeError, AttributeError, progress.ProgressError) as error:
         reason = f"{type(error).__name__}: {error}"
         return {**feature, "error": f"{path.relative_to(root).as_posix()} cannot be used ({reason})"}
@@ -299,7 +319,10 @@ class View:
         return {run["id"]: run for run in sorted(filter(None, runs), key=lambda run: run["started"] or run["updated"] or 0)}
 
     def transcript(self, agent_id):
-        """What one agent was told, said, thought and did. None when it is not a run of this project."""
+        """What one agent was told, said, thought and did, and its summary. None when it is not a run of this project.
+
+        The summary of a finished run is its last message, when no tool call comes after it: the output that the agent
+        gives back to the main agent. It is None while the agent works."""
         if not isinstance(agent_id, str) or not AGENT_ID.fullmatch(agent_id):
             return None
         with self.lock:
@@ -310,7 +333,9 @@ class View:
             steps = _steps(run["transcript"])
         except OSError:
             return None
-        return {**{key: value for key, value in run.items() if key != "transcript"}, "steps": steps}
+        last = next((step for step in reversed(steps) if step["kind"] in ("text", "tool")), None)
+        summary = last["text"] if run["finished"] and last and last["kind"] == "text" else None
+        return {**{key: value for key, value in run.items() if key != "transcript"}, "steps": steps, "summary": summary}
 
     def _compare(self, feature):
         """Record what changed in a feature since the last look. The time of a change is the time of the file."""
@@ -329,7 +354,8 @@ class View:
     def snapshot(self):
         """Read every feature of the project. Return the features, the agents at work and the changes seen."""
         with self.lock:
-            features = [_feature(self.root, path) for path in sorted((self.root / "specs").glob("*/progress.json"))]
+            paths = sorted((self.root / "specs").glob("*/progress.json"))  # Two features of the same time: by name.
+            features = sorted((_feature(self.root, path) for path in paths), key=lambda feature: -(feature["created"] or 0))
             runs = {}
             for run in self._runs().values():
                 runs.setdefault((run["feature"], run["task"]), []).append(
