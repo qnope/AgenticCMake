@@ -1,6 +1,6 @@
 {
   "feature": "fix-browse-dialogs",
-  "status": "open",
+  "status": "closed",
   "created": "2026-12-02T21:51:22Z",
   "test_command": "bash /home/claude/sync.sh && cmake --build /home/claude/build && cd /home/claude/build && QT_QPA_PLATFORM=offscreen ctest --output-on-failure",
   "tasks": [
