@@ -262,9 +262,37 @@
         "T5",
         "T6"
       ],
-      "status": "new",
-      "rejections": 0,
-      "note": ""
+      "status": "done",
+      "rejections": 1,
+      "note": "Reviewer: (1) remove the ctest `count_includes_project` from tests/CMakeLists.txt (it checks a convention; the ci.yml step enforces it and tools.count_includes tests the checker); (2) in configure_runner.cppm replace `#include <sys/errno.h>` with `#include <errno.h>` (still under #ifndef _WIN32). Re-run the test command and `python3 tools/count_includes.py .`.",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-02T12:09:40Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T12:13:40Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-02T12:14:22Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T12:16:26Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-02T12:16:53Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-02T12:18:21Z"
+        }
+      ],
+      "review": "APPROVED\n- test_errno_header_is_allowed (tests/tools/count_includes_test.py)",
+      "real_testing": "PASSED\n- A1: `python3 tools/count_includes.py .` -> exit 0, 118 includes. Every Qt header is in src/qt/core.cppm (23), gui.cppm (22) or widgets.cppm (35); others: 6 ui_*.h, 25 gtest/gtest.h, 2 nlohmann/json.hpp, OS headers errno.h, spawn.h, sys/wait.h, unistd.h, windows.h. None outside the allowed list. CI runs the checker (ci.yml line 40).\n- A1: `cmake --workflow --preset test` -> exit 0, 158/158 including tools.count_includes (the project-wide ctest was removed per review; the CI step enforces it).\n- A1 (real app): AgenticCMake.app opens in the dark theme with File/View menus and the Project, central, Dependency graph and Variables panels; no crash.\n- A1 (reusability): scratch parent project with add_subdirectory(AgenticCMake) + vcpkg toolchain configured and built the full app, exit 0.\nEvidence: specs/look-and-feel-ci/real-testing/T7/"
     }
   ],
   "review_comments": [
@@ -272,6 +300,11 @@
       "task": "T5",
       "time": "2026-12-02T11:45:00Z",
       "comment": "REJECTED\n- .github/workflows/release.yml: the workflow can't work as delivered. No install() or include(CPack) exists anywhere, so build/release/CPackConfig.cmake is never generated. The \"Package with CPack\" step fails, and `if-no-files-found: error` fails the upload too. No `v*` tag can produce a Release (A1 fails). -> Add install(TARGETS ...) for the app and include(CPack) with per-OS generators (ZIP/NSIS on Windows, DragNDrop or TGZ on macOS, TGZ/DEB on Linux). Put them in the root CMakeLists.txt to avoid T4's AgenticCMake/CMakeLists.txt. Run `cpack` locally to confirm a package is made.\n- CMakePresets.json / .github/workflows/ci.yml: Windows sanitizer flags are not handled. The `test` preset passes `-fsanitize=address,undefined -fno-sanitize-recover=undefined` to every compiler; MSVC does not accept them and has no UBSan. The Windows CI job will fail at configure or build, and B15's tests never run on Windows (A1 fails). -> Add a Windows test preset (or a hostSystemName condition) with `/fsanitize=address` and no UBSan flags, or use clang-cl/clang on Windows; make ci.yml run the right preset per OS.\n- tests/cmake/configure_runner_test.cpp: the only test line is checked only by the Windows CI job, which has never run and can't pass as delivered. B15 is not shown to work. -> After the fixes above, run the CI on GitHub and show the Windows job green.\nNote: `cmake --workflow --preset test` passes locally on macOS (38 tests)."
+    },
+    {
+      "task": "T7",
+      "time": "2026-12-02T12:14:22Z",
+      "comment": "REJECTED\n- tests/CMakeLists.txt: the ctest `count_includes_project` runs the checker on the real project tree, so it checks a convention and the file structure, not a result of the code. The CI step in .github/workflows/ci.yml already enforces the rule, and `tools.count_includes` already tests the checker on fixture trees -> remove `count_includes_project` (lines 45-49) and keep the ci.yml step as the enforcement.\n- AgenticCMake/src/cmake/configure_runner.cppm: `#include <sys/errno.h>` is a non-standard path. The POSIX header is `<errno.h>` (errno/EINTR are macros import std cannot export). The include is inside `#ifndef _WIN32`, so Windows is not affected -> replace it with `#include <errno.h>`.\nOther checks: of the 118 includes, 80 are in the three wrapper modules (core 23, gui 22, widgets 35, only classes used), 29 gtest/gtest.h (one per test file, macros), 6 generated ui_*.h, 2 nlohmann/json.hpp, 5 OS headers. Apart from sys/errno.h -> errno.h none can still go. CMake follows the target rules; model and settings link only AgenticCMake::qt_core. 159/159 tests pass."
     }
   ],
   "user_comments": [

@@ -1,12 +1,10 @@
 module;
 
-#include <QSettings>
-#include <QString>
-
 // The palette the user picked, kept in the user settings.
 export module agentic_cmake.settings.theme_setting;
 
 import std;
+import agentic_cmake.qt.core;
 
 namespace {
 

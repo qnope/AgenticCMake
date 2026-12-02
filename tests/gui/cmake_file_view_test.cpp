@@ -1,9 +1,7 @@
 #include <gtest/gtest.h>
 
-#include <QColor>
-#include <QString>
-
 import std;
+import agentic_cmake.qt.widgets;
 import agentic_cmake.gui.cmake_file_view;
 
 using namespace agentic_cmake::gui;

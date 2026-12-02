@@ -1,9 +1,7 @@
 #include <gtest/gtest.h>
 
-#include <QModelIndex>
-#include <QString>
-
 import std;
+import agentic_cmake.qt.core;
 
 import agentic_cmake.cmake.cmake_cache;
 import agentic_cmake.model.variables_model;

@@ -1,20 +1,11 @@
 module;
 
-#include <QAction>
-#include <QActionGroup>
-#include <QApplication>
-#include <QCoreApplication>
-#include <QDialog>
-#include <QMainWindow>
-#include <QMessageBox>
-#include <QSettings>
-#include <QStatusBar>
-
 #include "ui_main_window.h"
 
 export module agentic_cmake.gui.main_window;
 
 import std;
+import agentic_cmake.qt.widgets;
 
 import agentic_cmake.model.project;
 import agentic_cmake.model.project_loader;
@@ -102,7 +93,7 @@ Palette startup_palette(const QSettings& settings) { return palette_by_id(settin
 void apply_to_application(const Palette& palette) {
     QApplication::setStyle(application_style());
     QApplication::setPalette(to_qpalette(palette));
-    qApp->setStyleSheet(to_stylesheet(palette));
+    static_cast<QApplication*>(QCoreApplication::instance())->setStyleSheet(to_stylesheet(palette));
 }
 
 // Loads a project from its source folder and an optional build folder.

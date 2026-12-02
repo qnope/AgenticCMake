@@ -2,8 +2,8 @@
 """Lists the #include of a source tree and fails on any include outside the allowed list.
 
 Allowed everywhere: generated ui_*.h, gtest/gtest.h, nlohmann/json.hpp and OS
-headers (POSIX / Win32). Qt headers are allowed only under src/qt/.
-Build folders, specs/, prototype/, .worktrees/, .git/ and tests/tools/data
+headers (POSIX such as errno.h / Win32). Qt headers are allowed only under src/qt/.
+Build folders, specs/, prototype/, .worktrees/, .git/, .venv/ and tests/tools/data
 are not scanned.
 Usage: count_includes.py <tree>
 """
@@ -16,7 +16,7 @@ SOURCE_SUFFIXES = {".cpp", ".cppm", ".h", ".hpp", ".ixx", ".cxx", ".cc"}
 INCLUDE = re.compile(r'^\s*#\s*include\s*[<"]([^>"]+)[>"]', re.MULTILINE)
 ALLOWED = {"gtest/gtest.h", "nlohmann/json.hpp"}
 OS_HEADERS = {"unistd.h", "fcntl.h", "spawn.h", "signal.h", "pthread.h", "dlfcn.h",
-              "poll.h", "windows.h", "Windows.h", "process.h", "io.h"}
+              "poll.h", "errno.h", "windows.h", "Windows.h", "process.h", "io.h"}
 OS_PREFIXES = ("sys/",)
 
 
@@ -33,7 +33,7 @@ def is_allowed(header, path):
     return is_qt_header(header) and "src/qt/" in path.as_posix()
 
 
-SKIPPED_DIRS = {"specs", "prototype", ".worktrees", ".git"}
+SKIPPED_DIRS = {"specs", "prototype", ".worktrees", ".git", ".venv"}
 SKIPPED_PATHS = {("tests", "tools", "data")}
 
 

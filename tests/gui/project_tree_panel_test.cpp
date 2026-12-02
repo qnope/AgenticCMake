@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
 
-#include <QStyle>
+import agentic_cmake.qt.widgets;
 
 import agentic_cmake.model.project_tree_model;
 import agentic_cmake.gui.project_tree_panel;

@@ -1,8 +1,7 @@
 #include <gtest/gtest.h>
 
-#include <QString>
-
 import std;
+import agentic_cmake.qt.widgets;
 import agentic_cmake.gui.open_project_dialog;
 
 using namespace agentic_cmake::gui;
