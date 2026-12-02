@@ -17,6 +17,7 @@ One feature is one folder in the project that uses the workflow:
 specs/<feature>/
 ├── spec.md
 ├── progress.json
+├── summary.md     the summary of the feature: time and attempts per task, why the tasks were rejected
 ├── tasks/
 │   ├── T1.md
 │   └── T2.md
@@ -31,12 +32,21 @@ specs/<feature>/
   "test_command": "cmake --build build && ctest --test-dir build",
   "tasks": [
     {"id": "T1", "title": "Reject an empty password", "file": "tasks/T1.md",
-     "depends_on": [], "status": "done", "rejections": 0, "note": "",
+     "depends_on": [], "status": "done", "rejections": 1,
+     "note": "REJECTED\n- tests/test_login.py: no test for B1 -> add a test with an empty password",
+     "history": [{"status": "dev", "time": "2026-12-01T10:00:00Z"}, {"status": "review", "time": "2026-12-01T10:10:00Z"},
+                 {"status": "dev", "time": "2026-12-01T10:12:00Z"}, {"status": "review", "time": "2026-12-01T10:20:00Z"},
+                 {"status": "real-testing", "time": "2026-12-01T10:25:00Z"}, {"status": "done", "time": "2026-12-01T10:30:00Z"}],
      "review": "APPROVED\n- test_rejects_empty_password",
      "real_testing": "PASSED\n- B1: ran the program with an empty password -> it printed 'password required'"},
     {"id": "T2", "title": "Lock after 3 failures", "file": "tasks/T2.md",
      "depends_on": ["T1"], "status": "new", "rejections": 0, "note": ""}
-  ]
+  ],
+  "review_comments": [
+    {"task": "T1", "time": "2026-12-01T10:11:00Z",
+     "comment": "REJECTED\n- tests/test_login.py: no test for B1 -> add a test with an empty password"}
+  ],
+  "user_comments": []
 }
 ```
 
@@ -46,7 +56,9 @@ specs/<feature>/
 - `new -> dev` is refused while a task of `depends_on` is not `done`.
 - `review -> real-testing` needs the reviewer output as note: its first line is `APPROVED`. It is kept in the field `review` of the task.
 - `real-testing -> done` needs the real tester output as note: its first line is `PASSED`. It is kept in the field `real_testing` of the task. The move then runs `test_command` from the project root. It is refused while the command fails.
-- `review -> dev` and `real-testing -> dev` need a note (the remarks). It is kept in the field `note` of the task and adds 1 to `rejections`. At 3 rejections the task is escalated: the human partner decides.
+- `review -> dev` and `real-testing -> dev` need a note (the remarks). It is kept in the field `note` of the task and adds 1 to `rejections`. There is no limit: a task can be rejected any number of times.
+- Each move adds its status and its time (UTC, to the second) to the field `history` of the task. A refused move adds nothing.
+- Why a task was rejected is kept in two lists of the file. `review_comments`: what the reviewer said when it rejected a task. `user_comments`: what the user said when it rejected a task; the user is the real tester, which uses the product as a real user. Each entry has the task, the time and the comment. The workflow adds an entry at each rejection, with `progress_review_comment` or `progress_user_comment`. A comment is refused when it is empty, when it is not a rejection (the first line of a review comment is `REJECTED`, the first line of a user comment is `FAILED`), when the task is unknown and when the feature is closed.
 - `create` refuses a duplicate id, an unknown dependency, a dependency cycle, and a feature that has already started.
 - `verify` looks at every feature that is `open` and has at least one task out of `new`. It fails while a task is not `done` or the test command fails. When both checks pass, the feature becomes `closed`.
 
@@ -59,7 +71,7 @@ These rules apply when the project root is the top folder of a git repository an
 - **No build folder in a commit.** Before a task starts and before each commit, the tool makes git ignore the build folders. A build folder is a folder named `build`, `cmake-build-*`, `out`, `dist`, `target`, `node_modules`, `__pycache__`, `.venv` or `venv`, at any depth, or a folder that holds a file `CMakeCache.txt`, whatever its name. The tool writes them in `.git/info/exclude`: git ignores them in this clone only, and no file of the project changes. What `.gitignore` names is not committed either. Two limits:
   - A folder that holds a tracked file is never ignored. So a build folder that is already committed stays in git: remove it with `git rm -r --cached <folder>`, then commit.
   - A new folder with one of these names is not committed. To commit it, run `git add -f <folder>` once: it then holds a tracked file.
-- **One commit for the end.** When a feature becomes `closed`, the tool commits `progress.json` alone, with the message `<feature>: closed`.
+- **One commit for the end.** When a feature becomes `closed`, the tool commits the folder `specs/<feature>/` alone (`progress.json` and `summary.md`), with the message `<feature>: closed`.
 - **One pull request per feature.** `pr` closes the feature as `verify` does, pushes its branch to `origin`, then opens the pull request with the GitHub command line: `gh pr create`. The title is the feature name. The body lists the tasks and the test command. It is refused when a task is not `done`, the test command fails, the branch is the default branch of `origin`, the push fails or `gh` fails. When only `gh` fails, the branch is pushed: open the pull request by hand.
 
 ## Parallel tasks
@@ -91,8 +103,11 @@ Limits:
 | Tool | Does |
 |---|---|
 | `progress_create(feature, test_command, tasks)` | Creates `progress.json`, every task `new`. |
-| `progress_next(feature)` | Lists the `ready` tasks (new, all dependencies done), the tasks in `dev`, `review` and `real-testing`, the `escalated` and `waiting` ones, `finished` and the `test_command`. |
+| `progress_next(feature)` | Lists the `ready` tasks (new, all dependencies done), the tasks in `dev`, `review` and `real-testing`, the `waiting` ones, `finished` and the `test_command`. |
 | `progress_update(feature, task_id, status, note)` | Moves one task to its next status. `note` is the output of the reviewer or of the real tester: required for `real-testing`, for `done` and for a rejection. Creates and merges the worktree of a parallel task. |
+| `progress_review_comment(feature, task_id, comment)` | Adds why the reviewer rejected the task to `review_comments`. |
+| `progress_user_comment(feature, task_id, comment)` | Adds why the user (the real tester) rejected the task to `user_comments`. |
+| `progress_summary(feature)` | Gives, for each task, its attempts, its time and its comments, and the same as a table (see `## Summary`). |
 | `progress_pull_request(feature)` | Closes a finished feature, pushes its branch and opens its pull request. The result has `branch` and `url`. |
 | `progress_status(feature)` | Gives the summary and the dashboard (see below) of one feature. With no name: of every feature. |
 
@@ -118,6 +133,9 @@ Same operations, same rules, no dependency. The stop hook `hooks/tdd_gate.py` ru
 python3 mcp-servers/tdd-progress/progress.py create <feature> --test-command "<command>" --tasks tasks.json
 python3 mcp-servers/tdd-progress/progress.py next <feature>
 python3 mcp-servers/tdd-progress/progress.py update <feature> <task> <dev|review|real-testing|done> [--note "<agent output>"]
+python3 mcp-servers/tdd-progress/progress.py review-comment <feature> <task> "<REJECTED output of the reviewer>"
+python3 mcp-servers/tdd-progress/progress.py user-comment <feature> <task> "<FAILED output of the real tester>"
+python3 mcp-servers/tdd-progress/progress.py summary <feature>
 python3 mcp-servers/tdd-progress/progress.py status [<feature>] [--json]
 python3 mcp-servers/tdd-progress/progress.py verify
 python3 mcp-servers/tdd-progress/progress.py pr <feature>
@@ -132,10 +150,10 @@ python3 mcp-servers/tdd-progress/progress.py pr <feature>
 ```
 $ python3 mcp-servers/tdd-progress/progress.py status
 login (open): 1 of 3 tasks done
-  TASK  STATUS          REJECTIONS  TITLE
-  T1    done            0           Reject an empty password
-  T2    dev, escalated  3           Hash the password
-  T3    new             0           Lock after 3 failures
+  TASK  STATUS  REJECTIONS  TITLE
+  T1    done    0           Reject an empty password
+  T2    dev     3           Hash the password
+  T3    new     0           Lock after 3 failures
 
 signup (closed): 1 of 1 tasks done
   TASK  STATUS  REJECTIONS  TITLE
@@ -144,7 +162,6 @@ signup (closed): 1 of 1 tasks done
 
 - The first line of a block is the feature, `open` or `closed`, and its number of tasks that are `done`.
 - `REJECTIONS` is the number of times the task was sent back to `dev`, by the review or by the real test.
-- `dev, escalated` is a task rejected 3 times: the workflow waits for the human partner.
 - With no feature in `specs/`, the command prints `No feature: specs/ holds no progress.json.`
 
 The summary is the same data for a program: `status --json` prints it, and `progress_status` returns it with the dashboard under the key `dashboard`.
@@ -155,6 +172,25 @@ The summary is the same data for a program: `status --json` prints it, and `prog
  "tasks": {"T1": "done", "T2": "dev", "T3": "new"},
  "rejections": {"T1": 0, "T2": 3, "T3": 0},
  "remaining": ["T2", "T3"], "finished": false}
+```
+
+## Summary
+
+`summary` (the MCP tool `progress_summary`) gives the numbers of a feature. The skill `tdd-summary` puts them in `specs/<feature>/summary.md` with the reasons of the rejections.
+
+- `attempts`: the runs of the developer on the task: 1, plus 1 for each rejection. A task that is `new` has 0.
+- `seconds`: from the first move to `dev` to the move to `done`. `seconds_by_status`: the time of the task in `dev`, `review` and `real-testing`. Both come from `history`. They are `null` while the task is not done, or when its history misses a move to `dev` (a task started before the tool kept the times).
+- `review_comments`, `user_comments`: the comments of the task, oldest first.
+- `seconds` of the feature: from the first move of a task to the last one, `null` while a task has no time. With tasks at the same time, it is less than the sum of the tasks.
+- `table`: the same numbers as a Markdown table, `unknown` for `null`.
+
+```
+| Task | Title | Attempts | Time | Developer | Reviewer | Real tester |
+|---|---|---|---|---|---|---|
+| T1 | Reject an empty password | 2 | 30m 00s | 18m 00s | 7m 00s | 5m 00s |
+| T2 | Lock after 3 failures | 1 | 12m 00s | 8m 00s | 2m 00s | 2m 00s |
+
+Total time: 42m 00s, from the first start to the last done.
 ```
 
 ## Web view
@@ -168,7 +204,7 @@ TDD progress of /home/me/my-project: http://127.0.0.1:8765/ (Ctrl+C stops it)
 
 The page shows, from top to bottom:
 
-- **At work now.** One card per agent that works on a task: `tdd-developer` for a task in `dev`, `tdd-reviewer` for a task in `review`, `tdd-real-tester` for a task in `real-testing`. The card gives the feature, the task, its rejections, its worktree and the time since the task got this status. A task rejected 3 times has no agent: its card is `Human partner`, with the last remarks, because the workflow waits for you.
+- **At work now.** One card per agent that works on a task: `tdd-developer` for a task in `dev`, `tdd-reviewer` for a task in `review`, `tdd-real-tester` for a task in `real-testing`. The card gives the feature, the task, its rejections, its worktree and the time since the task got this status.
 - **One block per feature.** Its status, the number of tasks done, the test command, and one column per step: `To do` (`new`), `Developer`, `Reviewer`, `Real tester`, `Done`. A task is a card in the column of its status. A card moves to the next column when the task changes status. A card in `To do` says which tasks it waits for. A card can show the remarks to fix, the review and the real test.
 - **What changed.** Each status change, newest first, with its time.
 - **The reasoning of the agents.** A click on a card of a task, or on its button `Reasoning`, opens a panel on the right side. The panel has one tab per run of an agent on this task, oldest first: for example `Developer 1`, `Reviewer 2`, `Developer 3`. A tab shows, in order and with the time of each step: the prompt that the main agent gave, each message of the agent, its reasoning, and each tool call (a command, a file read or changed) with its input and its output. A failed tool call is marked. The tab of an agent that works now shows its new steps every second. `Escape` or the button `×` closes the panel.

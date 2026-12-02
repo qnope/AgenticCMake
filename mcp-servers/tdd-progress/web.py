@@ -157,9 +157,7 @@ def _last_line(path):
 
 
 def _state(data, task):
-    """What the page shows for a task: its status, `waiting` or `ready` for a new task, `escalated` after 3 rejections."""
-    if progress._escalated(task):
-        return "escalated"
+    """What the page shows for a task: its status, or `waiting` or `ready` for a new task."""
     if task["status"] == "new":
         return "waiting" if progress._unfinished_dependencies(data, task) else "ready"
     return task["status"]
@@ -326,8 +324,7 @@ class View:
                        "rejections": task["rejections"], "worktree": task["worktree"], "since": task["since"]}
                       for feature in features for task in feature.get("tasks", ()) if task["agent"]]
             return {"project": self.root.name, "root": str(self.root), "time": time.time(),
-                    "max_rejections": progress.MAX_REJECTIONS, "features": features, "agents": agents,
-                    "events": list(self.events)}
+                    "features": features, "agents": agents, "events": list(self.events)}
 
 
 def server(root, host, port):
