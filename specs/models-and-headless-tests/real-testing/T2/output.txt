@@ -1,0 +1,20 @@
+== all, no advanced: rows=2 cols=3
+ H0=Name H1=Value H2=Type
+ [CMAKE_BUILD_TYPE] [Debug] [STRING] tip=[Build type] tip(col2)=[Build type]
+ [MY_OPTION] [ON] [BOOL] tip=[My option] tip(col2)=[My option]
+== filter cmake_b: rows=1 cols=3
+ H0=Name H1=Value H2=Type
+ [CMAKE_BUILD_TYPE] [Debug] [STRING] tip=[Build type] tip(col2)=[Build type]
+== filter cmake_b + advanced: rows=2 cols=3
+ H0=Name H1=Value H2=Type
+ [CMAKE_BUILD_TYPE] [Debug] [STRING] tip=[Build type] tip(col2)=[Build type]
+ [cmake_build_parallel] [8] [STRING] tip=[Parallel jobs] tip(col2)=[Parallel jobs]
+== advanced off again: rows=1 cols=3
+ H0=Name H1=Value H2=Type
+ [CMAKE_BUILD_TYPE] [Debug] [STRING] tip=[Build type] tip(col2)=[Build type]
+== no filter + advanced: rows=4 cols=3
+ H0=Name H1=Value H2=Type
+ [CMAKE_BUILD_TYPE] [Debug] [STRING] tip=[Build type] tip(col2)=[Build type]
+ [cmake_build_parallel] [8] [STRING] tip=[Parallel jobs] tip(col2)=[Parallel jobs]
+ [CMAKE_CXX_COMPILER] [/usr/bin/c++] [FILEPATH] tip=[C++ compiler] tip(col2)=[C++ compiler]
+ [MY_OPTION] [ON] [BOOL] tip=[My option] tip(col2)=[My option]

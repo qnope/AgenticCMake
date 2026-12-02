@@ -47,9 +47,29 @@
       "depends_on": [
         "T1"
       ],
-      "status": "new",
+      "status": "done",
       "rejections": 0,
-      "note": ""
+      "note": "",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-02T10:35:30Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T10:37:36Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-02T10:38:19Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-02T10:40:26Z"
+        }
+      ],
+      "review": "APPROVED\n- VariablesModel.HidesAdvancedEntriesAndHasNameValueTypeHeaders\n- VariablesModel.ShowsEachColumnAndTheHelpAsTooltip\n- VariablesModel.FiltersByNameIgnoringCaseAndShowsAdvancedWhenAsked",
+      "real_testing": "PASSED\n- A1: Wrote a scratch consumer CMake project that pulls in the repo with add_subdirectory and links only AgenticCMake::model (Qt Core only, QCoreApplication, so no widget is created). It loads 4 cache entries (2 advanced, one named in lower case), then sets the filter \"cmake_b\", turns advanced on, then off, then clears the filter with advanced on. Built with ASan+UBSan -> headers are Name/Value/Type in every state. With no filter and advanced off there are 2 rows (the advanced entries are hidden). With \"cmake_b\" there is 1 row (CMAKE_BUILD_TYPE): the match ignores case. Turning advanced on adds cmake_build_parallel (2 rows), and turning it off brings back 1 row. With no filter and advanced on there are all 4 rows. The Name/Value/Type cells hold the right values, and the tooltip is the entry's help in every column. Exit code 0, with no sanitizer report or other error.\nEvidence: specs/models-and-headless-tests/real-testing/T2/"
     },
     {
       "id": "T3",
@@ -58,9 +78,24 @@
       "depends_on": [
         "T1"
       ],
-      "status": "new",
-      "rejections": 0,
-      "note": ""
+      "status": "dev",
+      "rejections": 1,
+      "note": "1) Add a gui test on ProjectTreeIcons (or the panel's model) checking a directory and a target get different DecorationRole icons. 2) Port SubdirectoriesKeepTheModelOrder to tests/model/project_tree_model_test.cpp (two or more subdirectories keep the model order).",
+      "worktree": ".worktrees/models-and-headless-tests/T3",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-02T10:35:30Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T10:37:54Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-02T10:38:43Z"
+        }
+      ]
     },
     {
       "id": "T4",
@@ -80,6 +115,11 @@
       "task": "T1",
       "time": "2026-12-02T10:31:58Z",
       "comment": "REJECTED\n- tests/ (agentic_cmake_gui_tests): `cmake --workflow --preset test` fails on `MainWindowTest.AtNormalSizeEveryGraphNodeIsVisible` in both full runs. The test body passes, then ASan reports a SEGV at exit in `qAccessibleCleanup()`, called from `QApplication::~QApplication()` during `exit`. It passes when run alone with `ctest -R`, and T1's code is not on the crash path (only `model/` changed), so it is probably not caused by T1. -> Make the test command pass: either fix the gui test fixture so `QApplication` is torn down before static destruction, or confirm the failure is already there on the base commit and have it handled by the spec's headless-tests task before T1 is approved. The T1 code and tests are otherwise correct: every line of `## Tests to write` has a test that would fail without its behavior."
+    },
+    {
+      "task": "T3",
+      "time": "2026-12-02T10:38:43Z",
+      "comment": "REJECTED\n- tests/gui/project_tree_model_test.cpp: the test `DirectoryAndTargetNodesAreDistinguishable` checked a result of the code: directory and target nodes get different `Qt::DecorationRole` icons. It was removed, and nothing replaced it, so the new `ProjectTreeIcons` proxy in AgenticCMake/src/gui/project_tree_panel.cppm has no test. -> Add a gui test on ProjectTreeIcons (or the panel's model) that checks a directory and a target get different icons.\n- tests/gui/project_tree_model_test.cpp: the test `SubdirectoriesKeepTheModelOrder` was removed, and tests/model/project_tree_model_test.cpp has no test with two or more subdirectories. That ordering behavior is no longer tested. -> Port `SubdirectoriesKeepTheModelOrder` to tests/model/project_tree_model_test.cpp."
     }
   ],
   "user_comments": []
