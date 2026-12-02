@@ -127,9 +127,41 @@
         "T2",
         "T3"
       ],
-      "status": "new",
-      "rejections": 0,
-      "note": ""
+      "status": "done",
+      "rejections": 1,
+      "note": "Real tester: with a saved light / high-contrast theme in the app's settings (defaults write com.agenticcmake.agentic-cmake appearance.theme light), the real app still starts dark. Find out why: check the QSettings organization/domain/application names main.cpp sets vs the plist domain actually read (print QSettings().fileName() and the value read at startup), check startup_palette is applied before/after the window is built and that the window's checked action matches. Fix so a saved id is applied at startup, verified by launching the real app with a saved light id and screenshotting (screencapture). Also make the result checkable without a mouse: e.g. a test-only way is not needed, but confirm with the real app. Add a test for any bug found (e.g. settings domain).",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-02T12:00:33Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T12:03:16Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-02T12:03:50Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-02T12:05:06Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T12:07:00Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-02T12:07:34Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-02T12:09:37Z"
+        }
+      ],
+      "review": "APPROVED\n- ThemeSetting.ReadsTheSavedPaletteId\n- ThemeSetting.ReadsDarkWhenNothingIsSaved\n- ThemeMenu.ListsTheThreePalettesExclusiveWithTheCurrentChecked\n- ThemeChoice.ReturnsThePaletteAndSavesItsId\n- ThemeChoice.StartupPaletteIsTheSavedOne\n- ThemeChoice.StartupPaletteIsDarkWithoutSavedId",
+      "real_testing": "PASSED\n- B10: through the real app: with appearance.theme light or high-contrast in `com.agenticcmake.Agentic CMake`, the app started in that palette; no value -> Dark. After picking Light from the menu, `defaults read` showed appearance.theme = light.\n- B12: real MainWindow in a scratch program: View > Theme lists Dark, Light, High contrast, checkable, one exclusive group; at startup with no saved value only Dark is checked.\n- B13: triggered Light, High contrast, Dark, Light with QAction::trigger -> each time only the picked entry checked, plist held light at the end. Live switch not seen on screen (window grabs not written); checked states, saved value and startup screenshots only.\n- B14: real app with light, high-contrast, no value -> white window and graph; black with yellow borders; dark grey. Remark outside this task: in High contrast the \"Filter by name\" placeholder and the \"Advanced\" check box are not visible on black.\n- Convention: main_window.ui defines action_theme_dark/light/high_contrast under menu_theme (\"&Theme\").\n- A1: picked Light through the menu, restarted the real app -> opens white with Light checked. Settings key deleted at the end.\nEvidence: specs/look-and-feel-ci/real-testing/T4/"
     },
     {
       "id": "T5",
@@ -262,6 +294,11 @@
       "task": "T3",
       "time": "2026-12-02T11:54:20Z",
       "comment": "FAILED\n- other (readability, Dark): scratch project with app (executable), core (static), shared_lib (shared), iface (interface), plugin (module) rendered in a real DependencyGraphScene -> every node has the right Dark type color, but labels use #dfe1e5, very low contrast on the bright fills: 1.74:1 on shared_lib #e0a030, 1.94:1 on core #3fb68b, 2.35 to 2.92:1 on the others. \"shared_lib\" and \"core\" are hard to read.\n- other (readability, Light): set_palette(Light) -> fills #1f5fcf, #1a7f5a, #9a6100, #7a4fd0, #b8306e with text #1f2328 reach only 2.71 to 3.18:1; \"app\", \"plugin\" and \"iface\" are hard to read.\n- B11 / A1 (functional part, no defect): node brush colors match the palettes under Dark and Light.\n- other (limit): the real app opens without errors, but File > Open could not be driven (macOS refused osascript keystrokes); in-app graph checked through a QGraphicsView showing the real scene.\nEvidence: specs/look-and-feel-ci/real-testing/T3/"
+    },
+    {
+      "task": "T4",
+      "time": "2026-12-02T12:05:06Z",
+      "comment": "FAILED\n- A1/B14: saved `appearance.theme = light` with `defaults write com.agenticcmake.agentic-cmake appearance.theme light` (the key QSettings writes for \"appearance/theme\"); started build/test/AgenticCMake/AgenticCMake.app -> window, Dependency graph and Variables panels all still dark (startup_light2.png). The spec expects the app to start in Light.\n- B14: same with `high-contrast` -> still the dark theme (startup_hc.png). Binary up to date (\"appearance/theme\" string present). Also tried a nested dict `appearance = {theme = light}`: still dark.\n- A1/B12/B13: clicking View > Theme > Light through System Events failed (osascript not allowed assistive access, -1719); menu, live change and checked item not checked. No command-line way to open a project, so no graph content shown.\n- other: user's plist backed up and restored.\nEvidence: specs/look-and-feel-ci/real-testing/T4/"
     }
   ]
 }

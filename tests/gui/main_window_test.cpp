@@ -48,3 +48,43 @@ TEST(MainWindowTest, SelectingATargetShowsItsDefinitionLine) {
 TEST(MainWindowTest, AnUnknownTargetHasNoLocation) {
     EXPECT_EQ(gui::definition_location(project(), "/dev/MyEngine", "nope"), std::nullopt);
 }
+
+#include <QSettings>
+#include <QTemporaryDir>
+
+import agentic_cmake.gui.palette;
+import agentic_cmake.settings.theme_setting;
+
+TEST(ThemeMenu, ListsTheThreePalettesExclusiveWithTheCurrentChecked) {
+    const auto menu = gui::theme_menu("light");
+    EXPECT_TRUE(menu.exclusive);
+    ASSERT_EQ(menu.entries.size(), 3u);
+    EXPECT_EQ(menu.entries[0].id, "dark");
+    EXPECT_EQ(menu.entries[1].id, "light");
+    EXPECT_EQ(menu.entries[2].id, "high-contrast");
+    EXPECT_EQ(menu.entries[1].name, QString("Light"));
+    EXPECT_FALSE(menu.entries[0].checked);
+    EXPECT_TRUE(menu.entries[1].checked);
+    EXPECT_FALSE(menu.entries[2].checked);
+}
+
+TEST(ThemeChoice, ReturnsThePaletteAndSavesItsId) {
+    QTemporaryDir dir;
+    QSettings settings(dir.filePath("settings.ini"), QSettings::IniFormat);
+    const auto palette = gui::choose_palette(settings, "light");
+    EXPECT_EQ(palette.id, "light");
+    EXPECT_EQ(settings::read_theme_id(settings), "light");
+}
+
+TEST(ThemeChoice, StartupPaletteIsTheSavedOne) {
+    QTemporaryDir dir;
+    QSettings settings(dir.filePath("settings.ini"), QSettings::IniFormat);
+    settings::write_theme_id(settings, "high-contrast");
+    EXPECT_EQ(gui::startup_palette(settings).id, "high-contrast");
+}
+
+TEST(ThemeChoice, StartupPaletteIsDarkWithoutSavedId) {
+    QTemporaryDir dir;
+    QSettings settings(dir.filePath("settings.ini"), QSettings::IniFormat);
+    EXPECT_EQ(gui::startup_palette(settings).id, "dark");
+}

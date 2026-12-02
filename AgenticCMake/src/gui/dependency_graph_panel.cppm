@@ -13,6 +13,7 @@ import std;
 import agentic_cmake.model.project;
 import agentic_cmake.gui.dependency_graph_scene;
 import agentic_cmake.gui.graph_view;
+import agentic_cmake.gui.palette;
 
 export namespace agentic_cmake::gui {
 
@@ -38,6 +39,9 @@ public:
         scene_.show_project(project);
         silent_ = false;
     }
+
+    // The colors of the nodes, used from the next show_project().
+    void set_palette(const Palette& palette) { scene_.set_palette(palette); }
 
     // Shows the whole graph in the view, keeping its aspect ratio and never enlarging it.
     void fit_graph() {
