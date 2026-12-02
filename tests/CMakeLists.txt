@@ -10,19 +10,24 @@ target_link_libraries(agentic_cmake_model_tests PRIVATE AgenticCMake::model GTes
 target_compile_definitions(agentic_cmake_model_tests PRIVATE
     AGENTIC_CMAKE_TESTS_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_features(agentic_cmake_model_tests PRIVATE cxx_std_26)
-set_target_properties(agentic_cmake_model_tests PROPERTIES CXX_EXTENSIONS OFF)
-gtest_discover_tests(agentic_cmake_model_tests)
+set_target_properties(agentic_cmake_model_tests PROPERTIES CXX_EXTENSIONS OFF CXX_MODULE_STD ON)
+# Each test runs in under 1 ms, except these, labelled "slow" (measured with ASan + UBSan, Debug):
+# - ProjectLoader.*: runs a real cmake configure (300-420 ms), or a failing one (15 ms).
+# - ConfigureRunner.*: starts a real process, cmake or a shell (3-55 ms).
+# - FileApiReply.*, FileApiQuery.*: write and read the File API JSON files on disk (1-6 ms).
+set(agentic_cmake_slow_tests "ProjectLoader.*:ConfigureRunner.*:FileApiReply.*:FileApiQuery.*")
+gtest_discover_tests(agentic_cmake_model_tests TEST_FILTER "-${agentic_cmake_slow_tests}")
+gtest_discover_tests(agentic_cmake_model_tests TEST_FILTER "${agentic_cmake_slow_tests}"
+    PROPERTIES LABELS slow TIMEOUT 60)
 
 file(GLOB agentic_cmake_gui_tests CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/gui/*.cpp)
 add_executable(agentic_cmake_gui_tests ${agentic_cmake_gui_tests})
 target_link_libraries(agentic_cmake_gui_tests PRIVATE AgenticCMake::gui GTest::gtest)
 target_compile_features(agentic_cmake_gui_tests PRIVATE cxx_std_26)
-set_target_properties(agentic_cmake_gui_tests PROPERTIES CXX_EXTENSIONS OFF)
-# vcpkg's Qt on macOS ships only the cocoa platform plugin; elsewhere run without a display.
-if(APPLE)
-    gtest_discover_tests(agentic_cmake_gui_tests DISCOVERY_MODE PRE_TEST)
-else()
-    gtest_discover_tests(agentic_cmake_gui_tests
-        PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
-        DISCOVERY_MODE PRE_TEST)
-endif()
+set_target_properties(agentic_cmake_gui_tests PROPERTIES CXX_EXTENSIONS OFF CXX_MODULE_STD ON)
+# Headless: one QCoreApplication in gui/main.cpp, no widget, no display needed.
+# OpenProjectDialog.* and BuildFolderFilter.* create folders on disk: about 1 ms, labelled "slow".
+set(agentic_cmake_slow_gui_tests "OpenProjectDialog.*:BuildFolderFilter.*")
+gtest_discover_tests(agentic_cmake_gui_tests TEST_FILTER "-${agentic_cmake_slow_gui_tests}" DISCOVERY_MODE PRE_TEST)
+gtest_discover_tests(agentic_cmake_gui_tests TEST_FILTER "${agentic_cmake_slow_gui_tests}"
+    PROPERTIES LABELS slow TIMEOUT 60 DISCOVERY_MODE PRE_TEST)

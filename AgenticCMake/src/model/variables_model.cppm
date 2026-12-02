@@ -3,11 +3,9 @@ module;
 #include <QString>
 #include <QVariant>
 
-#include <string>
-#include <utility>
-#include <vector>
-
 export module agentic_cmake.model.variables_model;
+
+import std;
 
 import agentic_cmake.cmake.cmake_cache;
 import agentic_cmake.model.table_model;

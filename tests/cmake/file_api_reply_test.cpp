@@ -1,11 +1,6 @@
 #include <gtest/gtest.h>
 
-#include <filesystem>
-#include <fstream>
-#include <iterator>
-#include <optional>
-#include <string>
-#include <vector>
+import std;
 
 import agentic_cmake.model.project;
 import agentic_cmake.cmake.file_api_reply;

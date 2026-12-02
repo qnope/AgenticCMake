@@ -1,8 +1,6 @@
 #include <gtest/gtest.h>
 
-#include <filesystem>
-#include <fstream>
-#include <string>
+import std;
 
 import agentic_cmake.cmake.configure_command;
 import agentic_cmake.cmake.configure_runner;

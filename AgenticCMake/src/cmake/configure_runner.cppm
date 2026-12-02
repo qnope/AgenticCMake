@@ -2,9 +2,6 @@ module;
 
 #include <cerrno>
 #include <cstring>
-#include <expected>
-#include <string>
-#include <vector>
 
 #if defined(_WIN32)
 #include <cstdio>
@@ -16,6 +13,8 @@ extern char** environ;
 #endif
 
 export module agentic_cmake.cmake.configure_runner;
+
+import std;
 
 import agentic_cmake.cmake.configure_command;
 

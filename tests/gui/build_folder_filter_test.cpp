@@ -1,7 +1,6 @@
 #include <gtest/gtest.h>
 
-#include <filesystem>
-#include <fstream>
+import std;
 
 import agentic_cmake.gui.build_folder_filter;
 

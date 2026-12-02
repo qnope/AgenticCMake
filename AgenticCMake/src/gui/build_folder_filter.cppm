@@ -6,11 +6,9 @@ module;
 #include <QSortFilterProxyModel>
 #include <QStringList>
 
-#include <filesystem>
-#include <system_error>
-#include <utility>
-
 export module agentic_cmake.gui.build_folder_filter;
+
+import std;
 
 import agentic_cmake.cmake.build_folder;
 

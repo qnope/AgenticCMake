@@ -1,27 +1,19 @@
 #include <gtest/gtest.h>
 
-#include <QGraphicsLineItem>
-#include <QGraphicsRectItem>
-#include <QGraphicsSimpleTextItem>
+#include <QColor>
+#include <QLineF>
+#include <QPen>
+#include <QRectF>
 
-#include <string>
-#include <vector>
-
-#include "test_application.h"
-
+import std;
 import agentic_cmake.model.project;
 import agentic_cmake.gui.dependency_graph_scene;
+import agentic_cmake.gui.graph_view;
 
 using namespace agentic_cmake::model;
-using agentic_cmake::gui::DependencyGraphScene;
+using namespace agentic_cmake::gui;
 
 namespace {
-
-struct ApplicationEnvironment : testing::Environment {
-    void SetUp() override { test_application(); }
-};
-[[maybe_unused]] testing::Environment* const application_environment =
-    testing::AddGlobalTestEnvironment(new ApplicationEnvironment);
 
 Target target(std::string name, TargetType type, std::vector<std::string> dependencies = {}) {
     return Target{.name = std::move(name), .type = type, .dependencies = std::move(dependencies)};
@@ -29,69 +21,62 @@ Target target(std::string name, TargetType type, std::vector<std::string> depend
 
 Project project(std::vector<Target> targets) { return Project{{Directory{.source_path = "."}}, std::move(targets)}; }
 
-QString label_of(const QGraphicsItem* node) {
-    for (const auto* child : node->childItems()) {
-        if (const auto* text = dynamic_cast<const QGraphicsSimpleTextItem*>(child)) {
-            return text->text();
-        }
-    }
-    return {};
+const NodeBox& box(const std::vector<NodeBox>& boxes, const std::string& name) {
+    const auto found = std::ranges::find(boxes, name, &NodeBox::name);
+    EXPECT_NE(found, boxes.end()) << name;
+    return *found;
 }
 
-QColor color_of(const QGraphicsRectItem* node) { return node->brush().color(); }
+bool touches(const QRectF& rect, QPointF point) { return rect.adjusted(-1, -1, 1, 1).contains(point); }
+
+}  // namespace
 
 TEST(DependencyGraphSceneTest, HasOneNamedNodePerTarget) {
-    DependencyGraphScene scene;
-    scene.show_project(project({target("app", TargetType::Executable), target("core", TargetType::StaticLibrary),
-                                target("util", TargetType::InterfaceLibrary)}));
-    ASSERT_EQ(scene.nodes().size(), 3u);
-    EXPECT_EQ(label_of(scene.node("app")), "app");
-    EXPECT_EQ(label_of(scene.node("core")), "core");
-    EXPECT_EQ(label_of(scene.node("util")), "util");
+    const auto boxes = node_boxes(project({target("app", TargetType::Executable),
+                                           target("core", TargetType::StaticLibrary),
+                                           target("util", TargetType::InterfaceLibrary)}));
+    ASSERT_EQ(boxes.size(), 3u);
+    std::vector<std::string> names;
+    for (const auto& node : boxes) names.push_back(node.name);
+    std::ranges::sort(names);
+    EXPECT_EQ(names, (std::vector<std::string>{"app", "core", "util"}));
 }
 
 TEST(DependencyGraphSceneTest, ColorsNodesByTargetType) {
-    DependencyGraphScene scene;
-    scene.show_project(project({target("app", TargetType::Executable), target("tool", TargetType::Executable),
-                                target("core", TargetType::SharedLibrary)}));
-    EXPECT_EQ(color_of(scene.node("app")), color_of(scene.node("tool")));
-    EXPECT_NE(color_of(scene.node("app")), color_of(scene.node("core")));
+    const auto boxes = node_boxes(project({target("app", TargetType::Executable),
+                                           target("tool", TargetType::Executable),
+                                           target("core", TargetType::SharedLibrary)}));
+    EXPECT_EQ(box(boxes, "app").color, box(boxes, "tool").color);
+    EXPECT_NE(box(boxes, "app").color, box(boxes, "core").color);
 }
 
 TEST(DependencyGraphSceneTest, PlacesHigherRowsAbove) {
-    DependencyGraphScene scene;
-    scene.show_project(project({target("app", TargetType::Executable, {"core"}),
-                                target("core", TargetType::StaticLibrary)}));
-    EXPECT_LT(scene.node("app")->sceneBoundingRect().center().y(),
-              scene.node("core")->sceneBoundingRect().center().y());
+    const auto boxes = node_boxes(project({target("app", TargetType::Executable, {"core"}),
+                                           target("core", TargetType::StaticLibrary)}));
+    EXPECT_LT(box(boxes, "app").rect.center().y(), box(boxes, "core").rect.center().y());
 }
 
-TEST(DependencyGraphSceneTest, DrawsOneArrowPerDependency) {
-    DependencyGraphScene scene;
-    scene.show_project(project({target("app", TargetType::Executable, {"core", "util"}),
-                                target("core", TargetType::StaticLibrary), target("util", TargetType::StaticLibrary)}));
-    const auto arrows = scene.arrows();
-    ASSERT_EQ(arrows.size(), 2u);
-    const auto app = scene.node("app")->sceneBoundingRect().adjusted(-1, -1, 1, 1);
-    for (const auto* arrow : arrows) {
-        const auto line = arrow->mapToScene(arrow->line().p1());
-        const auto end = arrow->mapToScene(arrow->line().p2());
-        EXPECT_TRUE(app.contains(line));
-        const bool at_core = scene.node("core")->sceneBoundingRect().adjusted(-1, -1, 1, 1).contains(end);
-        const bool at_util = scene.node("util")->sceneBoundingRect().adjusted(-1, -1, 1, 1).contains(end);
-        EXPECT_TRUE(at_core || at_util);
+TEST(DependencyGraphSceneTest, DrawsOneArrowPerDependencyFromTheTargetToItsDependency) {
+    const auto graph = project({target("app", TargetType::Executable, {"core", "util"}),
+                                target("core", TargetType::StaticLibrary), target("util", TargetType::StaticLibrary)});
+    const auto boxes = node_boxes(graph);
+    const auto lines = dependency_lines(graph, boxes);
+    ASSERT_EQ(lines.size(), 2u);
+    for (const auto& line : lines) {
+        EXPECT_TRUE(touches(box(boxes, "app").rect, line.p1()));
+        EXPECT_TRUE(touches(box(boxes, "core").rect, line.p2()) || touches(box(boxes, "util").rect, line.p2()));
     }
 }
 
-TEST(DependencyGraphSceneTest, NewProjectReplacesAllItems) {
-    DependencyGraphScene scene;
-    scene.show_project(project({target("app", TargetType::Executable, {"core"}),
-                                target("core", TargetType::StaticLibrary)}));
-    scene.show_project(project({target("other", TargetType::Utility)}));
-    ASSERT_EQ(scene.nodes().size(), 1u);
-    EXPECT_EQ(label_of(scene.node("other")), "other");
-    EXPECT_EQ(scene.node("app"), nullptr);
-    EXPECT_TRUE(scene.arrows().empty());
+TEST(DependencyGraphSceneTest, SelectedNodeIsVisiblyMarked) {
+    const auto selected = node_pen(true);
+    const auto other = node_pen(false);
+    EXPECT_GE(selected.widthF(), 3.0);
+    EXPECT_NE(selected.color(), other.color());
 }
 
-}  // namespace
+TEST(GraphView, WheelUpZoomsInAndDownZoomsOut) {
+    EXPECT_GT(zoom_factor(120), 1.0);
+    EXPECT_LT(zoom_factor(-120), 1.0);
+    EXPECT_DOUBLE_EQ(zoom_factor(0), 1.0);
+}

@@ -9,16 +9,9 @@ module;
 
 #include "ui_main_window.h"
 
-#include <expected>
-#include <filesystem>
-#include <functional>
-#include <memory>
-#include <optional>
-#include <string>
-#include <thread>
-#include <utility>
-
 export module agentic_cmake.gui.main_window;
+
+import std;
 
 import agentic_cmake.model.project;
 import agentic_cmake.model.project_loader;
@@ -35,6 +28,37 @@ QString window_tr(const char* text) { return QCoreApplication::translate("MainWi
 }  // namespace agentic_cmake::gui
 
 export namespace agentic_cmake::gui {
+
+// A line of a file to show in the CMakeLists view.
+struct FileLocation {
+    std::filesystem::path file;
+    int line = 1;
+    friend bool operator==(const FileLocation&, const FileLocation&) = default;
+};
+
+QString window_title(const std::filesystem::path& source) {
+    return window_tr("%1 - Agentic CMake").arg(QString::fromStdString(source.filename().string()));
+}
+
+QString load_error_text(const std::filesystem::path& source, const std::string& error) {
+    return window_tr("Cannot open the project in %1:\n\n%2")
+        .arg(QString::fromStdString(source.string()), QString::fromStdString(error));
+}
+
+// The CMakeLists.txt of a directory of the project, from its top.
+FileLocation directory_location(const std::filesystem::path& source, const std::string& directory) {
+    return {.file = source / directory / "CMakeLists.txt", .line = 1};
+}
+
+// Where the target is defined, or nothing for an unknown target.
+std::optional<FileLocation> definition_location(const model::Project& project, const std::filesystem::path& source,
+                                                const std::string& name) {
+    const auto target = project.find_target(name);
+    if (!target) {
+        return std::nullopt;
+    }
+    return FileLocation{.file = source / target->definition_file, .line = target->definition_line};
+}
 
 // Loads a project from its source folder and an optional build folder.
 using LoadResult = std::expected<model::LoadedProject, std::string>;
@@ -119,29 +143,26 @@ private:
         graph_panel_->fit_graph();
         variables_panel_->show_entries(result->cache);
         file_view_->load_file(source_ / "CMakeLists.txt");
-        setWindowTitle(window_tr("%1 - Agentic CMake").arg(QString::fromStdString(source_.filename().string())));
+        setWindowTitle(window_title(source_));
     }
 
     void show_error(const std::filesystem::path& source, const std::string& error) {
         auto* box = new QMessageBox(QMessageBox::Critical, window_tr("Cannot open project"),
-                                    window_tr("Cannot open the project in %1:\n\n%2")
-                                        .arg(QString::fromStdString(source.string()), QString::fromStdString(error)),
+                                    load_error_text(source, error),
                                     QMessageBox::Ok, this);
         box->setAttribute(Qt::WA_DeleteOnClose);
         box->open();
     }
 
     void show_directory(const std::string& path) {
-        file_view_->load_file(source_ / path / "CMakeLists.txt");
+        file_view_->load_file(directory_location(source_, path).file);
     }
 
     void show_definition(const std::string& name) {
-        const auto target = project_.find_target(name);
-        if (!target) {
-            return;
+        if (const auto location = definition_location(project_, source_, name)) {
+            file_view_->load_file(location->file);
+            file_view_->show_line(location->line);
         }
-        file_view_->load_file(source_ / target->definition_file);
-        file_view_->show_line(target->definition_line);
     }
 
     Ui::MainWindow ui_;

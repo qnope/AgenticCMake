@@ -1,0 +1,361 @@
+Executing workflow step 1 of 3: configure preset "test"
+
+-- Running vcpkg install
+Detecting compiler hash for triplet arm64-osx...
+Compiler found: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/c++
+The following packages are already installed:
+  * double-conversion:arm64-osx@3.4.0
+  * egl-registry:arm64-osx@2026-11-06
+    gtest:arm64-osx@1.18.0
+  * libb2:arm64-osx@0.98.1#7
+  * md4c:arm64-osx@0.6.0
+    nlohmann-json:arm64-osx@3.12.0#2
+  * opengl:arm64-osx@2022-12-04#3
+  * opengl-registry:arm64-osx@2026-08-03
+  * pcre2[core,platform-default-features,jit]:arm64-osx@10.49#2
+    qtbase[core,widgets,thread,opengl,gui,doubleconversion,cups]:arm64-osx@6.11.3#1
+  * vcpkg-cmake:arm64-osx@2026-11-09
+  * vcpkg-cmake-config:arm64-osx@2026-07-21
+  * vcpkg-cmake-get-vars:arm64-osx@2025-05-29
+  * vcpkg-make:arm64-osx@2026-07-09#2
+  * zlib:arm64-osx@1.4
+The package gtest is compatible with built-in CMake targets:
+
+    enable_testing()
+    
+    find_package(GTest CONFIG REQUIRED)
+    target_link_libraries(main PRIVATE GTest::gtest GTest::gtest_main GTest::gmock GTest::gmock_main)
+    
+    add_test(AllTestsInMain main)
+
+The package nlohmann-json provides CMake targets:
+
+    find_package(nlohmann_json CONFIG REQUIRED)
+    target_link_libraries(main PRIVATE nlohmann_json::nlohmann_json)
+
+The package nlohmann-json can be configured to not provide implicit conversions via a custom triplet file:
+
+    set(nlohmann-json_IMPLICIT_CONVERSIONS OFF)
+
+For more information, see the docs here:
+    
+    https://json.nlohmann.me/api/macros/json_use_implicit_conversions/
+
+qtbase provides CMake targets:
+
+  # this is heuristically generated, and may not be correct
+  find_package(Qt6 CONFIG REQUIRED)
+  # note: 39 additional targets are not displayed.
+  target_link_libraries(main PRIVATE DB2::DB2 PPS::PPS Oracle::OCI Libb2::Libb2)
+
+  find_package(Qt6Core CONFIG REQUIRED)
+  # note: 9 additional targets are not displayed.
+  target_link_libraries(main PRIVATE Qt6::Core Qt6::QDarwinCameraPermissionPlugin Qt6::QDarwinCalendarPermissionPlugin Qt6::QDarwinContactsPermissionPlugin)
+
+  find_package(Qt6CorePrivate CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE Qt6::CorePrivate)
+
+  find_package(Qt6DeviceDiscoverySupportPrivate CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE Qt6::DeviceDiscoverySupportPrivate)
+
+  find_package(Qt6FbSupportPrivate CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE Qt6::FbSupportPrivate)
+
+  find_package(Qt6Gui CONFIG REQUIRED)
+  # note: 8 additional targets are not displayed.
+  target_link_libraries(main PRIVATE Qt6::Gui Qt6::QGifPlugin Qt6::QICOPlugin Qt6::Gui_resources_1)
+
+  find_package(Qt6GuiPrivate CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE Qt6::GuiPrivate)
+
+  find_package(Qt6OpenGL CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE Qt6::OpenGL)
+
+  find_package(Qt6OpenGLPrivate CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE Qt6::OpenGLPrivate)
+
+  find_package(Qt6OpenGLWidgets CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE Qt6::OpenGLWidgets)
+
+  find_package(Qt6PrintSupport CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE Qt6::PrintSupport Qt6::PrintSupport_resources_1 Qt6::PrintSupport_resources_2)
+
+  find_package(Qt6PrintSupportPrivate CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE Qt6::PrintSupportPrivate)
+
+  find_package(Qt6Widgets CONFIG REQUIRED)
+  # note: 3 additional targets are not displayed.
+  target_link_libraries(main PRIVATE Qt6::Widgets Qt6::QMacStylePlugin Qt6::Widgets_resources_1 Qt6::Widgets_resources_2)
+
+  find_package(Qt6WidgetsPrivate CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE Qt6::WidgetsPrivate)
+
+  find_package(Qt6Xml CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE Qt6::Xml)
+
+  find_package(Qt6XmlPrivate CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE Qt6::XmlPrivate)
+
+All requested installations completed successfully in: 124 us
+-- Running vcpkg install - done
+-- Using system ZLIB.
+-- Using system PCRE2.
+-- Configuring done (0.9s)
+-- Generating done (0.1s)
+-- Build files have been written to: /Users/amorrier/Programmation/AgenticCMake/build/test
+
+Executing workflow step 2 of 3: build preset "test"
+
+[0/2] Re-checking globbed directories...
+[1/61] Generating CXX dyndep file 'AgenticCMake/CMakeFiles/@cmake_cxx_std@synth_0.dir/CXX.dd'
+[2/61] Generating CXX dyndep file AgenticCMake/CMakeFiles/agentic_cmake_model.dir/CXX.dd
+[3/47] Generating CXX dyndep file AgenticCMake/CMakeFiles/agentic_cmake_gui.dir/CXX.dd
+[4/36] Generating CXX dyndep file tests/CMakeFiles/agentic_cmake_model_tests.dir/CXX.dd
+[5/21] Generating CXX dyndep file AgenticCMake/CMakeFiles/AgenticCMake.dir/CXX.dd
+[6/18] Generating CXX dyndep file tests/CMakeFiles/agentic_cmake_gui_tests.dir/CXX.dd
+
+Executing workflow step 3 of 3: test preset "test"
+
+Test project /Users/amorrier/Programmation/AgenticCMake/build/test
+        Start   1: BuildFolder.ValidWhenCacheHomeIsTheSource
+  1/117 Test   #1: BuildFolder.ValidWhenCacheHomeIsTheSource .........................................   Passed    0.11 sec
+        Start   2: BuildFolder.ValidWithTrailingSlashOnSource
+  2/117 Test   #2: BuildFolder.ValidWithTrailingSlashOnSource ........................................   Passed    0.08 sec
+        Start   3: BuildFolder.ValidWithSourceThroughSymlink
+  3/117 Test   #3: BuildFolder.ValidWithSourceThroughSymlink .........................................   Passed    0.09 sec
+        Start   4: BuildFolder.InvalidWithoutCache
+  4/117 Test   #4: BuildFolder.InvalidWithoutCache ...................................................   Passed    0.08 sec
+        Start   5: BuildFolder.InvalidWhenCacheHomeIsAnotherSource
+  5/117 Test   #5: BuildFolder.InvalidWhenCacheHomeIsAnotherSource ...................................   Passed    0.08 sec
+        Start   6: BuildFolder.DefaultIsSourceBuildWhenValid
+  6/117 Test   #6: BuildFolder.DefaultIsSourceBuildWhenValid .........................................   Passed    0.08 sec
+        Start   7: BuildFolder.NoDefaultWhenSourceBuildIsMissing
+  7/117 Test   #7: BuildFolder.NoDefaultWhenSourceBuildIsMissing .....................................   Passed    0.08 sec
+        Start   8: BuildFolder.NoDefaultWhenSourceBuildIsInvalid
+  8/117 Test   #8: BuildFolder.NoDefaultWhenSourceBuildIsInvalid .....................................   Passed    0.09 sec
+        Start   9: CMakeCache.ReadsNameTypeValueAndHelp
+  9/117 Test   #9: CMakeCache.ReadsNameTypeValueAndHelp ..............................................   Passed    0.08 sec
+        Start  10: CMakeCache.JoinsMultiLineHelp
+ 10/117 Test  #10: CMakeCache.JoinsMultiLineHelp .....................................................   Passed    0.08 sec
+        Start  11: CMakeCache.HelpBelongsOnlyToTheNextEntry
+ 11/117 Test  #11: CMakeCache.HelpBelongsOnlyToTheNextEntry ..........................................   Passed    0.08 sec
+        Start  12: CMakeCache.ReadsEmptyValue
+ 12/117 Test  #12: CMakeCache.ReadsEmptyValue ........................................................   Passed    0.08 sec
+        Start  13: CMakeCache.KeepsEqualSignsInValue
+ 13/117 Test  #13: CMakeCache.KeepsEqualSignsInValue .................................................   Passed    0.08 sec
+        Start  14: CMakeCache.IgnoresHashCommentsAndBlankLines
+ 14/117 Test  #14: CMakeCache.IgnoresHashCommentsAndBlankLines .......................................   Passed    0.08 sec
+        Start  15: CMakeCache.MarksAdvancedEntries
+ 15/117 Test  #15: CMakeCache.MarksAdvancedEntries ...................................................   Passed    0.08 sec
+        Start  16: CMakeCache.OmitsInternalEntries
+ 16/117 Test  #16: CMakeCache.OmitsInternalEntries ...................................................   Passed    0.08 sec
+        Start  17: CMakeCache.KeepsCMakeCommandAndHomeDirectoryAsInternal
+ 17/117 Test  #17: CMakeCache.KeepsCMakeCommandAndHomeDirectoryAsInternal ............................   Passed    0.08 sec
+        Start  18: CMakeCache.MissingFileGivesErrorNamingPath
+ 18/117 Test  #18: CMakeCache.MissingFileGivesErrorNamingPath ........................................   Passed    0.08 sec
+        Start  19: ConfigureCommand.ReconfiguresBuildFolderWithCacheCMake
+ 19/117 Test  #19: ConfigureCommand.ReconfiguresBuildFolderWithCacheCMake ............................   Passed    0.08 sec
+        Start  20: ConfigureCommand.ConfiguresSourceIntoDefaultBuildFolder
+ 20/117 Test  #20: ConfigureCommand.ConfiguresSourceIntoDefaultBuildFolder ...........................   Passed    0.07 sec
+        Start  21: GraphLayout.TargetWithNoDependencyIsOnBottomRow
+ 21/117 Test  #21: GraphLayout.TargetWithNoDependencyIsOnBottomRow ...................................   Passed    0.08 sec
+        Start  22: GraphLayout.DependentIsOneRowAboveItsDependency
+ 22/117 Test  #22: GraphLayout.DependentIsOneRowAboveItsDependency ...................................   Passed    0.08 sec
+        Start  23: GraphLayout.TargetIsJustAboveItsHighestDependency
+ 23/117 Test  #23: GraphLayout.TargetIsJustAboveItsHighestDependency .................................   Passed    0.08 sec
+        Start  24: GraphLayout.IndependentTargetsShareBottomRowAtDifferentPositions
+ 24/117 Test  #24: GraphLayout.IndependentTargetsShareBottomRowAtDifferentPositions ..................   Passed    0.07 sec
+        Start  25: GraphLayout.AcceptanceExampleHasExpectedRowsAndDistinctPlaces
+ 25/117 Test  #25: GraphLayout.AcceptanceExampleHasExpectedRowsAndDistinctPlaces .....................   Passed    0.08 sec
+        Start  26: GraphLayout.EveryArrowPointsDownInFixedGraph
+ 26/117 Test  #26: GraphLayout.EveryArrowPointsDownInFixedGraph ......................................   Passed    0.08 sec
+        Start  27: GraphLayout.CycleStillGivesEveryTargetARow
+ 27/117 Test  #27: GraphLayout.CycleStillGivesEveryTargetARow ........................................   Passed    0.09 sec
+        Start  28: GraphLayout.SelfDependencyStillGivesARow
+ 28/117 Test  #28: GraphLayout.SelfDependencyStillGivesARow ..........................................   Passed    0.08 sec
+        Start  29: GraphLayout.DependencyOnUnknownNameIsIgnored
+ 29/117 Test  #29: GraphLayout.DependencyOnUnknownNameIsIgnored ......................................   Passed    0.07 sec
+        Start  30: ProjectModel.DirectoriesKnowTheirParentAndSubdirectories
+ 30/117 Test  #30: ProjectModel.DirectoriesKnowTheirParentAndSubdirectories ..........................   Passed    0.08 sec
+        Start  31: ProjectModel.TargetFieldsAreReturnedAsGiven
+ 31/117 Test  #31: ProjectModel.TargetFieldsAreReturnedAsGiven .......................................   Passed    0.07 sec
+        Start  32: ProjectModel.FindTargetByName
+ 32/117 Test  #32: ProjectModel.FindTargetByName .....................................................   Passed    0.08 sec
+        Start  33: ProjectTreeModel.RootIsNamedAfterTheSourceFolder
+ 33/117 Test  #33: ProjectTreeModel.RootIsNamedAfterTheSourceFolder ..................................   Passed    0.08 sec
+        Start  34: ProjectTreeModel.SubdirectoryIsNamedAfterItsDirectory
+ 34/117 Test  #34: ProjectTreeModel.SubdirectoryIsNamedAfterItsDirectory .............................   Passed    0.08 sec
+        Start  35: ProjectTreeModel.SubdirectoriesKeepTheModelOrder
+ 35/117 Test  #35: ProjectTreeModel.SubdirectoriesKeepTheModelOrder ..................................   Passed    0.08 sec
+        Start  36: ProjectTreeModel.DirectoriesComeFirstThenTargetsSortedByName
+ 36/117 Test  #36: ProjectTreeModel.DirectoriesComeFirstThenTargetsSortedByName ......................   Passed    0.08 sec
+        Start  37: ProjectTreeModel.NestedTargetsBelongToTheirDirectory
+ 37/117 Test  #37: ProjectTreeModel.NestedTargetsBelongToTheirDirectory ..............................   Passed    0.07 sec
+        Start  38: ProjectTreeModel.TargetNodeHasTargetKindAndItsName
+ 38/117 Test  #38: ProjectTreeModel.TargetNodeHasTargetKindAndItsName ................................   Passed    0.08 sec
+        Start  39: ProjectTreeModel.DirectoryNodeHasDirectoryKindAndItsSourcePath
+ 39/117 Test  #39: ProjectTreeModel.DirectoryNodeHasDirectoryKindAndItsSourcePath ....................   Passed    0.07 sec
+        Start  40: ProjectTreeModel.FindTargetGivesTheTargetNode
+ 40/117 Test  #40: ProjectTreeModel.FindTargetGivesTheTargetNode .....................................   Passed    0.08 sec
+        Start  41: ProjectTreeModel.FindTargetGivesAnInvalidIndexForAnUnknownName
+ 41/117 Test  #41: ProjectTreeModel.FindTargetGivesAnInvalidIndexForAnUnknownName ....................   Passed    0.08 sec
+        Start  42: TableModel.MovedRowsAreCountedAndNotCopied
+ 42/117 Test  #42: TableModel.MovedRowsAreCountedAndNotCopied ........................................   Passed    0.08 sec
+        Start  43: TableModel.DisplayGivesColumnValueAndHeaderGivesTitle
+ 43/117 Test  #43: TableModel.DisplayGivesColumnValueAndHeaderGivesTitle .............................   Passed    0.08 sec
+        Start  44: TableModel.ExtraRoleGivesAccessorValueAndOtherRolesAreInvalid
+ 44/117 Test  #44: TableModel.ExtraRoleGivesAccessorValueAndOtherRolesAreInvalid .....................   Passed    0.08 sec
+        Start  45: TableModel.FilterShowsMatchingRowsAndResetsOnce
+ 45/117 Test  #45: TableModel.FilterShowsMatchingRowsAndResetsOnce ...................................   Passed    0.08 sec
+        Start  46: TableModel.SetRowsResetsOnceAndShowsNewRows
+ 46/117 Test  #46: TableModel.SetRowsResetsOnceAndShowsNewRows .......................................   Passed    0.07 sec
+        Start  47: TreeModel.RowCountAndParentAreConsistentAndNodesNotCopied
+ 47/117 Test  #47: TreeModel.RowCountAndParentAreConsistentAndNodesNotCopied .........................   Passed    0.08 sec
+        Start  48: TreeModel.DataGivesNodeAccessorValue
+ 48/117 Test  #48: TreeModel.DataGivesNodeAccessorValue ..............................................   Passed    0.07 sec
+        Start  49: TreeModel.FindGivesFirstMatchOrInvalid
+ 49/117 Test  #49: TreeModel.FindGivesFirstMatchOrInvalid ............................................   Passed    0.07 sec
+        Start  50: VariablesModel.HidesAdvancedEntriesAndHasNameValueTypeHeaders
+ 50/117 Test  #50: VariablesModel.HidesAdvancedEntriesAndHasNameValueTypeHeaders .....................   Passed    0.07 sec
+        Start  51: VariablesModel.ShowsEachColumnAndTheHelpAsTooltip
+ 51/117 Test  #51: VariablesModel.ShowsEachColumnAndTheHelpAsTooltip .................................   Passed    0.07 sec
+        Start  52: VariablesModel.FiltersByNameIgnoringCaseAndShowsAdvancedWhenAsked
+ 52/117 Test  #52: VariablesModel.FiltersByNameIgnoringCaseAndShowsAdvancedWhenAsked .................   Passed    0.08 sec
+        Start  53: VariablesModel.SettingNewEntriesReplacesTheRows
+ 53/117 Test  #53: VariablesModel.SettingNewEntriesReplacesTheRows ...................................   Passed    0.07 sec
+        Start  54: ConfigureRunner.NonZeroExitIsFailureWithOutput
+ 54/117 Test  #54: ConfigureRunner.NonZeroExitIsFailureWithOutput ....................................   Passed    0.08 sec
+        Start  55: ConfigureRunner.KeepsErrorStreamInOutput
+ 55/117 Test  #55: ConfigureRunner.KeepsErrorStreamInOutput ..........................................   Passed    0.08 sec
+        Start  56: ConfigureRunner.MissingProgramIsStartErrorNamingIt
+ 56/117 Test  #56: ConfigureRunner.MissingProgramIsStartErrorNamingIt ................................   Passed    0.07 sec
+        Start  57: ConfigureRunner.ZeroExitIsSuccessWithOutput
+ 57/117 Test  #57: ConfigureRunner.ZeroExitIsSuccessWithOutput .......................................   Passed    0.08 sec
+        Start  58: ConfigureRunner.RealCMakeConfiguresSourceWithoutBuildFolder
+ 58/117 Test  #58: ConfigureRunner.RealCMakeConfiguresSourceWithoutBuildFolder .......................   Passed    0.13 sec
+        Start  59: ConfigureRunner.RealCMakeSyntaxErrorIsFailureWithCMakeMessage
+ 59/117 Test  #59: ConfigureRunner.RealCMakeSyntaxErrorIsFailureWithCMakeMessage .....................   Passed    0.09 sec
+        Start  60: FileApiQuery.WritesCodemodelQueryInEmptyBuildFolder
+ 60/117 Test  #60: FileApiQuery.WritesCodemodelQueryInEmptyBuildFolder ...............................   Passed    0.08 sec
+        Start  61: FileApiQuery.WritingTwiceKeepsOneValidFile
+ 61/117 Test  #61: FileApiQuery.WritingTwiceKeepsOneValidFile ........................................   Passed    0.07 sec
+        Start  62: FileApiReply.DirectoriesHaveSourceParentAndSubdirectoriesInOrder
+ 62/117 Test  #62: FileApiReply.DirectoriesHaveSourceParentAndSubdirectoriesInOrder ..................   Passed    0.08 sec
+        Start  63: FileApiReply.TargetsHaveNameTypeAndDirectory
+ 63/117 Test  #63: FileApiReply.TargetsHaveNameTypeAndDirectory ......................................   Passed    0.08 sec
+        Start  64: FileApiReply.TargetsHaveTheirDependencies
+ 64/117 Test  #64: FileApiReply.TargetsHaveTheirDependencies .........................................   Passed    0.08 sec
+        Start  65: FileApiReply.DefinitionIsTheAddCallOfTheTarget
+ 65/117 Test  #65: FileApiReply.DefinitionIsTheAddCallOfTheTarget ....................................   Passed    0.08 sec
+        Start  66: FileApiReply.NewestIndexIsRead
+ 66/117 Test  #66: FileApiReply.NewestIndexIsRead ....................................................   Passed    0.08 sec
+        Start  67: FileApiReply.MissingReplyNamesTheReplyFolder
+ 67/117 Test  #67: FileApiReply.MissingReplyNamesTheReplyFolder ......................................   Passed    0.08 sec
+        Start  68: FileApiReply.MalformedTargetNamesTheFile
+ 68/117 Test  #68: FileApiReply.MalformedTargetNamesTheFile ..........................................   Passed    0.08 sec
+        Start  69: FileApiReply.TargetOfWrongShapeNamesTheFileWithoutRawException
+ 69/117 Test  #69: FileApiReply.TargetOfWrongShapeNamesTheFileWithoutRawException ....................   Passed    0.08 sec
+        Start  70: FileApiReply.CodemodelOfWrongShapeNamesTheFileWithoutRawException
+ 70/117 Test  #70: FileApiReply.CodemodelOfWrongShapeNamesTheFileWithoutRawException .................   Passed    0.08 sec
+        Start  71: FileApiReply.IndexOfWrongShapeNamesTheFileWithoutRawException
+ 71/117 Test  #71: FileApiReply.IndexOfWrongShapeNamesTheFileWithoutRawException .....................   Passed    0.08 sec
+        Start  72: FileApiReply.TargetWithDirectoryOutOfRangeNamesTheTargetFile
+ 72/117 Test  #72: FileApiReply.TargetWithDirectoryOutOfRangeNamesTheTargetFile ......................   Passed    0.08 sec
+        Start  73: FileApiReply.DirectoryWithParentOutOfRangeNamesTheCodemodelFile
+ 73/117 Test  #73: FileApiReply.DirectoryWithParentOutOfRangeNamesTheCodemodelFile ...................   Passed    0.08 sec
+        Start  74: FileApiReply.DirectoryWithChildOutOfRangeNamesTheCodemodelFile
+ 74/117 Test  #74: FileApiReply.DirectoryWithChildOutOfRangeNamesTheCodemodelFile ....................   Passed    0.08 sec
+        Start  75: ProjectLoader.ValidBuildFolderGiven
+ 75/117 Test  #75: ProjectLoader.ValidBuildFolderGiven ...............................................   Passed    0.38 sec
+        Start  76: ProjectLoader.NoBuildFolderReusesValidDefault
+ 76/117 Test  #76: ProjectLoader.NoBuildFolderReusesValidDefault .....................................   Passed    0.38 sec
+        Start  77: ProjectLoader.NoBuildFolderReusesDefaultWithItsCMake
+ 77/117 Test  #77: ProjectLoader.NoBuildFolderReusesDefaultWithItsCMake ..............................   Passed    0.41 sec
+        Start  78: ProjectLoader.NoBuildFolderConfiguresSourceBuild
+ 78/117 Test  #78: ProjectLoader.NoBuildFolderConfiguresSourceBuild ..................................   Passed    0.35 sec
+        Start  79: ProjectLoader.SyntaxErrorReturnsCMakeOutput
+ 79/117 Test  #79: ProjectLoader.SyntaxErrorReturnsCMakeOutput .......................................   Passed    0.09 sec
+        Start  80: ProjectLoader.MissingReplyAfterConfigureNamesIt
+ 80/117 Test  #80: ProjectLoader.MissingReplyAfterConfigureNamesIt ...................................   Passed    0.09 sec
+        Start  81: CMakeFileView.ReadsTheFileContent
+ 81/117 Test  #81: CMakeFileView.ReadsTheFileContent .................................................   Passed    0.17 sec
+        Start  82: CMakeFileView.MissingFileGivesAnErrorNamingIt
+ 82/117 Test  #82: CMakeFileView.MissingFileGivesAnErrorNamingIt .....................................   Passed    0.11 sec
+        Start  83: CMakeFileView.GutterDigitsGrowWithLineCount
+ 83/117 Test  #83: CMakeFileView.GutterDigitsGrowWithLineCount .......................................   Passed    0.11 sec
+        Start  84: CMakeFileView.HighlightColorDiffersFromLightBase
+ 84/117 Test  #84: CMakeFileView.HighlightColorDiffersFromLightBase ..................................   Passed    0.11 sec
+        Start  85: CMakeFileView.HighlightColorDiffersFromDarkBase
+ 85/117 Test  #85: CMakeFileView.HighlightColorDiffersFromDarkBase ...................................   Passed    0.11 sec
+        Start  86: CMakeHighlighter.CommandNameIsACommand
+ 86/117 Test  #86: CMakeHighlighter.CommandNameIsACommand ............................................   Passed    0.11 sec
+        Start  87: CMakeHighlighter.VariableReferenceIsAVariable
+ 87/117 Test  #87: CMakeHighlighter.VariableReferenceIsAVariable .....................................   Passed    0.10 sec
+        Start  88: CMakeHighlighter.QuotedStringIsAString
+ 88/117 Test  #88: CMakeHighlighter.QuotedStringIsAString ............................................   Passed    0.11 sec
+        Start  89: CMakeHighlighter.CommentIsAComment
+ 89/117 Test  #89: CMakeHighlighter.CommentIsAComment ................................................   Passed    0.11 sec
+        Start  90: CMakeHighlighter.HashInsideStringIsNotComment
+ 90/117 Test  #90: CMakeHighlighter.HashInsideStringIsNotComment .....................................   Passed    0.11 sec
+        Start  91: CMakeHighlighter.TheFourFormatsAreDifferent
+ 91/117 Test  #91: CMakeHighlighter.TheFourFormatsAreDifferent .......................................   Passed    0.11 sec
+        Start  92: DependencyGraphSceneTest.HasOneNamedNodePerTarget
+ 92/117 Test  #92: DependencyGraphSceneTest.HasOneNamedNodePerTarget .................................   Passed    0.11 sec
+        Start  93: DependencyGraphSceneTest.ColorsNodesByTargetType
+ 93/117 Test  #93: DependencyGraphSceneTest.ColorsNodesByTargetType ..................................   Passed    0.11 sec
+        Start  94: DependencyGraphSceneTest.PlacesHigherRowsAbove
+ 94/117 Test  #94: DependencyGraphSceneTest.PlacesHigherRowsAbove ....................................   Passed    0.11 sec
+        Start  95: DependencyGraphSceneTest.DrawsOneArrowPerDependencyFromTheTargetToItsDependency
+ 95/117 Test  #95: DependencyGraphSceneTest.DrawsOneArrowPerDependencyFromTheTargetToItsDependency ...   Passed    0.10 sec
+        Start  96: DependencyGraphSceneTest.SelectedNodeIsVisiblyMarked
+ 96/117 Test  #96: DependencyGraphSceneTest.SelectedNodeIsVisiblyMarked ..............................   Passed    0.10 sec
+        Start  97: GraphView.WheelUpZoomsInAndDownZoomsOut
+ 97/117 Test  #97: GraphView.WheelUpZoomsInAndDownZoomsOut ...........................................   Passed    0.11 sec
+        Start  98: MainWindowTest.TitleNamesTheSourceFolder
+ 98/117 Test  #98: MainWindowTest.TitleNamesTheSourceFolder ..........................................   Passed    0.11 sec
+        Start  99: MainWindowTest.LoadErrorTextHasTheCMakeError
+ 99/117 Test  #99: MainWindowTest.LoadErrorTextHasTheCMakeError ......................................   Passed    0.11 sec
+        Start 100: MainWindowTest.SelectingADirectoryShowsItsCMakeListsFromTheTop
+100/117 Test #100: MainWindowTest.SelectingADirectoryShowsItsCMakeListsFromTheTop ....................   Passed    0.10 sec
+        Start 101: MainWindowTest.SelectingATargetShowsItsDefinitionLine
+101/117 Test #101: MainWindowTest.SelectingATargetShowsItsDefinitionLine .............................   Passed    0.10 sec
+        Start 102: MainWindowTest.AnUnknownTargetHasNoLocation
+102/117 Test #102: MainWindowTest.AnUnknownTargetHasNoLocation .......................................   Passed    0.10 sec
+        Start 103: ProjectTreePanelTest.DirectoryAndTargetNodesHaveDifferentIcons
+103/117 Test #103: ProjectTreePanelTest.DirectoryAndTargetNodesHaveDifferentIcons ....................   Passed    0.11 sec
+        Start 104: VariablesPanel.NameIsNotElidedWhenTheValueKeepsItsMinimalWidth
+104/117 Test #104: VariablesPanel.NameIsNotElidedWhenTheValueKeepsItsMinimalWidth ....................   Passed    0.11 sec
+        Start 105: VariablesPanel.NameShrinksToLeaveTheValueItsMinimalWidth
+105/117 Test #105: VariablesPanel.NameShrinksToLeaveTheValueItsMinimalWidth ..........................   Passed    0.11 sec
+        Start 106: VariablesPanel.NameNeverGoesBelowItsMinimalWidth
+106/117 Test #106: VariablesPanel.NameNeverGoesBelowItsMinimalWidth ..................................   Passed    0.10 sec
+        Start 107: BuildFolderFilter.ValidBuildFolderOfTheSourceIsSelectable
+107/117 Test #107: BuildFolderFilter.ValidBuildFolderOfTheSourceIsSelectable .........................   Passed    0.11 sec
+        Start 108: BuildFolderFilter.BuildFolderOfAnotherSourceIsRejected
+108/117 Test #108: BuildFolderFilter.BuildFolderOfAnotherSourceIsRejected ............................   Passed    0.11 sec
+        Start 109: BuildFolderFilter.PlainFolderIsBrowsableButNotSelectable
+109/117 Test #109: BuildFolderFilter.PlainFolderIsBrowsableButNotSelectable ..........................   Passed    0.10 sec
+        Start 110: OpenProjectDialog.EmptyCMakeListsPathDisablesOk
+110/117 Test #110: OpenProjectDialog.EmptyCMakeListsPathDisablesOk ...................................   Passed    0.11 sec
+        Start 111: OpenProjectDialog.MissingCMakeListsPathDisablesOk
+111/117 Test #111: OpenProjectDialog.MissingCMakeListsPathDisablesOk .................................   Passed    0.11 sec
+        Start 112: OpenProjectDialog.ValidDefaultBuildFolderIsPrefilled
+112/117 Test #112: OpenProjectDialog.ValidDefaultBuildFolderIsPrefilled ..............................   Passed    0.11 sec
+        Start 113: OpenProjectDialog.NoDefaultBuildFolderLeavesFieldEmpty
+113/117 Test #113: OpenProjectDialog.NoDefaultBuildFolderLeavesFieldEmpty ............................   Passed    0.10 sec
+        Start 114: OpenProjectDialog.BuildFolderWithoutCacheDisablesOkWithMessage
+114/117 Test #114: OpenProjectDialog.BuildFolderWithoutCacheDisablesOkWithMessage ....................   Passed    0.11 sec
+        Start 115: OpenProjectDialog.BuildFolderOfAnotherProjectDisablesOkWithReason
+115/117 Test #115: OpenProjectDialog.BuildFolderOfAnotherProjectDisablesOkWithReason .................   Passed    0.10 sec
+        Start 116: OpenProjectDialog.ClearedBuildFolderIsAccepted
+116/117 Test #116: OpenProjectDialog.ClearedBuildFolderIsAccepted ....................................   Passed    0.11 sec
+        Start 117: OpenProjectDialog.BuildFolderTextIsThePath
+117/117 Test #117: OpenProjectDialog.BuildFolderTextIsThePath ........................................   Passed    0.11 sec
+
+100% tests passed out of 117
+
+Label Time Summary:
+slow    =   4.60 sec*proc (38 tests)
+
+Total Test time (real) =  11.65 sec
+cmake --workflow --preset test  3,97s user 7,42s system 88% cpu 12,868 total

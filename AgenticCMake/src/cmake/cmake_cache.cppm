@@ -1,16 +1,8 @@
 module;
 
-#include <algorithm>
-#include <expected>
-#include <filesystem>
-#include <fstream>
-#include <optional>
-#include <set>
-#include <string>
-#include <string_view>
-#include <vector>
-
 export module agentic_cmake.cmake.cmake_cache;
+
+import std;
 
 export namespace agentic_cmake::cmake {
 

@@ -1,11 +1,8 @@
 module;
 
-#include <algorithm>
-#include <map>
-#include <string>
-#include <vector>
-
 export module agentic_cmake.model.graph_layout;
+
+import std;
 
 import agentic_cmake.model.project;
 

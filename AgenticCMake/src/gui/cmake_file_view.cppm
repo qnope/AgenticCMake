@@ -14,13 +14,46 @@ module;
 #include <QTextBlock>
 #include <QWidget>
 
-#include <algorithm>
-#include <filesystem>
-#include <memory>
-
 export module agentic_cmake.gui.cmake_file_view;
 
+import std;
+
 import agentic_cmake.gui.cmake_highlighter;
+
+namespace agentic_cmake::gui {
+
+QString tr(const char* text) { return QCoreApplication::translate("CMakeFileView", text); }
+
+}  // namespace agentic_cmake::gui
+
+export namespace agentic_cmake::gui {
+
+// The text of a file, or why it cannot be read.
+struct FileText {
+    QString text;
+    QString error;
+};
+
+FileText read_cmake_file(const std::filesystem::path& path) {
+    QFile file{QString::fromStdString(path.string())};
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        return {.text = {}, .error = tr("Cannot open %1").arg(file.fileName())};
+    }
+    return {.text = QString::fromUtf8(file.readAll()), .error = {}};
+}
+
+// The number of digits of the largest line number.
+int line_number_digits(int line_count) {
+    return static_cast<int>(QString::number(std::max(1, line_count)).size());
+}
+
+// A soft yellow, light on a light background and dark on a dark one, so it always
+// stands out from the base color whatever the platform's highlight color is.
+QColor line_highlight_color(const QColor& base) {
+    return base.lightness() >= 128 ? QColor{255, 236, 140} : QColor{96, 84, 24};
+}
+
+}  // namespace agentic_cmake::gui
 
 namespace agentic_cmake::gui {
 
@@ -30,8 +63,7 @@ public:
     explicit LineNumberGutter(QPlainTextEdit* editor) : editor_{editor} {}
 
     int width_for_lines() const {
-        const int digits = static_cast<int>(QString::number(std::max(1, editor_->blockCount())).size());
-        return 8 + editor_->fontMetrics().horizontalAdvance(u'9') * digits;
+        return 8 + editor_->fontMetrics().horizontalAdvance(u'9') * line_number_digits(editor_->blockCount());
     }
 
     void update_geometry() {
@@ -79,8 +111,6 @@ private:
     LineNumberGutter* gutter_;
 };
 
-QString tr(const char* text) { return QCoreApplication::translate("CMakeFileView", text); }
-
 }  // namespace agentic_cmake::gui
 
 export namespace agentic_cmake::gui {
@@ -101,16 +131,10 @@ public:
     }
 
     void load_file(const std::filesystem::path& path) {
-        QFile file{QString::fromStdString(path.string())};
-        if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-            ui_.text_edit->clear();
-            ui_.error_label->setText(tr("Cannot open %1").arg(file.fileName()));
-            ui_.error_label->setVisible(true);
-        } else {
-            ui_.text_edit->setPlainText(QString::fromUtf8(file.readAll()));
-            ui_.error_label->clear();
-            ui_.error_label->setVisible(false);
-        }
+        const auto file = read_cmake_file(path);
+        ui_.text_edit->setPlainText(file.text);
+        ui_.error_label->setText(file.error);
+        ui_.error_label->setVisible(!file.error.isEmpty());
         ui_.text_edit->setExtraSelections({});
         gutter_->update_geometry();
     }
@@ -124,47 +148,16 @@ public:
         ui_.text_edit->setTextCursor(QTextCursor{block});
         ui_.text_edit->centerCursor();
         QTextEdit::ExtraSelection selection;
-        selection.format.setBackground(line_highlight_color());
+        selection.format.setBackground(line_highlight_color(ui_.text_edit->palette().color(QPalette::Base)));
         selection.format.setProperty(QTextFormat::FullWidthSelection, true);
         selection.cursor = QTextCursor{block};
         ui_.text_edit->setExtraSelections({selection});
-        highlighted_line_ = line;
-    }
-
-    // The background of the highlighted line, or an invalid color when no line is highlighted.
-    QColor highlight_color() const {
-        const auto selections = ui_.text_edit->extraSelections();
-        return selections.isEmpty() ? QColor{} : selections.first().format.background().color();
-    }
-
-    QString text() const { return ui_.text_edit->toPlainText(); }
-    bool is_read_only() const { return ui_.text_edit->isReadOnly(); }
-    QFont text_font() const { return ui_.text_edit->font(); }
-    int gutter_width() const { return gutter_->width_for_lines(); }
-    int highlighted_line() const { return ui_.text_edit->extraSelections().isEmpty() ? 0 : highlighted_line_; }
-    QString error_message() const { return ui_.error_label->text(); }
-
-    // A soft yellow, light on a light background and dark on a dark one, so it always
-    // stands out from the base color whatever the platform's highlight color is.
-    QColor line_highlight_color() const {
-        const bool light_base = ui_.text_edit->palette().color(QPalette::Base).lightness() >= 128;
-        return light_base ? QColor{255, 236, 140} : QColor{96, 84, 24};
-    }
-
-    bool is_line_visible(int line) const {
-        const QTextBlock block = ui_.text_edit->document()->findBlockByNumber(line - 1);
-        if (!block.isValid()) {
-            return false;
-        }
-        const QRect rect = ui_.text_edit->cursorRect(QTextCursor{block});
-        return ui_.text_edit->viewport()->rect().contains(rect);
     }
 
 private:
     Ui::CMakeFileView ui_;
     CMakeHighlighter* highlighter_ = nullptr;
     LineNumberGutter* gutter_ = nullptr;
-    int highlighted_line_ = 0;
 };
 
 }  // namespace agentic_cmake::gui

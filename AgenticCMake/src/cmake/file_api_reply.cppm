@@ -1,19 +1,10 @@
 module;
 
-#include <cstddef>
-#include <expected>
-#include <filesystem>
-#include <fstream>
-#include <algorithm>
-#include <map>
-#include <optional>
-#include <string>
-#include <utility>
-#include <vector>
-
 #include <nlohmann/json.hpp>
 
 export module agentic_cmake.cmake.file_api_reply;
+
+import std;
 
 import agentic_cmake.model.project;
 

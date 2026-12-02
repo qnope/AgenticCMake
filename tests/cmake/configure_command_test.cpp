@@ -1,8 +1,6 @@
 #include <gtest/gtest.h>
 
-#include <filesystem>
-#include <string>
-#include <vector>
+import std;
 
 import agentic_cmake.cmake.cmake_cache;
 import agentic_cmake.cmake.configure_command;

@@ -3,9 +3,7 @@
 #include <QModelIndex>
 #include <QString>
 
-#include <cstddef>
-#include <string>
-#include <utility>
+import std;
 
 import agentic_cmake.model.project;
 import agentic_cmake.model.project_tree_model;

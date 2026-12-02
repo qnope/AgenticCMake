@@ -1,8 +1,9 @@
-#include <QApplication>
+#include <QCoreApplication>
 #include <gtest/gtest.h>
 
+// The tests are headless: one QCoreApplication, never a QApplication or a widget.
 int main(int argc, char** argv) {
     testing::InitGoogleTest(&argc, argv);
-    QApplication app{argc, argv};
+    QCoreApplication app{argc, argv};
     return RUN_ALL_TESTS();
 }

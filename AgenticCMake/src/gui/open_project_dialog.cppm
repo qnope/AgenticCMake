@@ -11,18 +11,63 @@ module;
 
 #include <QLayout>
 
-#include <algorithm>
-#include <filesystem>
-#include <optional>
-#include <string>
-#include <system_error>
-
 export module agentic_cmake.gui.open_project_dialog;
+
+import std;
 
 import agentic_cmake.cmake.build_folder;
 import agentic_cmake.gui.build_folder_filter;
 
 export namespace agentic_cmake::gui {
+
+// Whether the dialog may be accepted, and why not.
+struct OpenProjectCheck {
+    bool ok = false;
+    QString message;  // empty unless the build folder cannot be used
+};
+
+// The build folder typed in the field, or none when it is blank.
+std::optional<std::filesystem::path> parse_build_folder(const QString& text) {
+    const auto trimmed = text.trimmed();
+    if (trimmed.isEmpty()) {
+        return std::nullopt;
+    }
+    return std::filesystem::path(trimmed.toStdString());
+}
+
+bool cmake_lists_exists(const QString& cmake_lists) {
+    std::error_code error;
+    return !cmake_lists.isEmpty() && std::filesystem::is_regular_file(cmake_lists.toStdString(), error);
+}
+
+// The text the build folder field gets when the CMakeLists.txt path changes: the default build folder of
+// its source, or empty when it has none; nothing when the CMakeLists.txt does not exist.
+std::optional<QString> prefilled_build_folder(const QString& cmake_lists) {
+    if (!cmake_lists_exists(cmake_lists)) {
+        return std::nullopt;
+    }
+    const auto folder = cmake::default_build_folder(std::filesystem::path(cmake_lists.toStdString()).parent_path());
+    return folder ? QString::fromStdString(folder->string()) : QString();
+}
+
+// Accepts an existing CMakeLists.txt with no build folder or a usable build folder of its source.
+OpenProjectCheck open_project_check(const QString& cmake_lists, const QString& build_text) {
+    if (!cmake_lists_exists(cmake_lists)) {
+        return {};
+    }
+    const auto folder = parse_build_folder(build_text);
+    if (!folder) {
+        return {.ok = true, .message = {}};
+    }
+    const auto source = std::filesystem::path(cmake_lists.toStdString()).parent_path();
+    const auto checked = cmake::check_build_folder(*folder, source);
+    if (checked) {
+        return {.ok = true, .message = {}};
+    }
+    return {.ok = false,
+            .message = QCoreApplication::translate("OpenProjectDialog", "This build folder cannot be used: %1")
+                           .arg(QString::fromStdString(checked.error()))};
+}
 
 // Asks for a CMakeLists.txt and an optional build folder of its source.
 class OpenProjectDialog : public QDialog {
@@ -41,52 +86,24 @@ public:
 
     std::filesystem::path cmake_lists_path() const { return ui_.cmake_lists_path->text().toStdString(); }
 
-    std::optional<std::filesystem::path> build_folder() const {
-        const auto text = ui_.build_folder->text().trimmed();
-        if (text.isEmpty()) {
-            return std::nullopt;
-        }
-        return std::filesystem::path(text.toStdString());
-    }
+    std::optional<std::filesystem::path> build_folder() const { return parse_build_folder(ui_.build_folder->text()); }
 
 private:
     std::filesystem::path source() const { return cmake_lists_path().parent_path(); }
 
-    bool cmake_lists_exists() const {
-        std::error_code error;
-        return !ui_.cmake_lists_path->text().isEmpty() &&
-               std::filesystem::is_regular_file(cmake_lists_path(), error);
-    }
-
     void on_cmake_lists_changed() {
-        if (cmake_lists_exists()) {
-            const auto folder = cmake::default_build_folder(source());
-            ui_.build_folder->setText(folder ? QString::fromStdString(folder->string()) : QString());
+        if (const auto folder = prefilled_build_folder(ui_.cmake_lists_path->text())) {
+            ui_.build_folder->setText(*folder);
         }
         validate();
     }
 
-    // Empty when the build folder is usable, else why not.
-    QString build_folder_problem() const {
-        const auto folder = build_folder();
-        if (!folder) {
-            return {};
-        }
-        const auto checked = cmake::check_build_folder(*folder, source());
-        if (checked) {
-            return {};
-        }
-        return QCoreApplication::translate("OpenProjectDialog", "This build folder cannot be used: %1")
-            .arg(QString::fromStdString(checked.error()));
-    }
-
     void validate() {
-        const bool cmake_ok = cmake_lists_exists();
-        const QString problem = cmake_ok ? build_folder_problem() : QString();
-        ui_.message->setText(problem);
-        ui_.message->setVisible(!problem.isEmpty());
+        const auto check = open_project_check(ui_.cmake_lists_path->text(), ui_.build_folder->text());
+        ui_.message->setText(check.message);
+        ui_.message->setVisible(!check.message.isEmpty());
         grow_to_fit();
-        ui_.buttons->button(QDialogButtonBox::Ok)->setEnabled(cmake_ok && problem.isEmpty());
+        ui_.buttons->button(QDialogButtonBox::Ok)->setEnabled(check.ok);
     }
 
     // Grows the dialog so the shown message and the fields are never clipped.

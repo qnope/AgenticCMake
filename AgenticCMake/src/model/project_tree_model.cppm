@@ -4,15 +4,9 @@ module;
 #include <QString>
 #include <QVariant>
 
-#include <algorithm>
-#include <cstddef>
-#include <filesystem>
-#include <optional>
-#include <string>
-#include <utility>
-#include <vector>
-
 export module agentic_cmake.model.project_tree_model;
+
+import std;
 
 import agentic_cmake.model.project;
 import agentic_cmake.model.tree_model;
