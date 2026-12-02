@@ -50,7 +50,7 @@ std::string file_text(const fs::path& path) {
 agentic_cmake::loader::ConfigureRunner rewriting_cache(const fs::path& cache,
                                                        std::expected<std::string, std::string> result) {
     return [cache, result](const ConfigureCommand&) {
-        std::ofstream(cache, std::ios::app) << "DEMO_LEVEL:STRING=fail\n";
+        std::ofstream(cache, std::ios::app | std::ios::binary) << "DEMO_LEVEL:STRING=fail\n";
         return result;
     };
 }
