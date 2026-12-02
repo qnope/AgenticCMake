@@ -41,3 +41,9 @@ TEST(BuildFolderFilter, PlainFolderIsBrowsableButNotSelectable) {
     fs::create_directories(dir / "plain");
     EXPECT_EQ(build_folder_choice(dir / "plain", dir / "source"), FolderChoice::BrowseOnly);
 }
+
+TEST(BuildFolderFilter, AnyBuildFolderIsSelectableWithoutSource) {
+    const auto dir = test_dir();
+    write_cache(dir / "build", dir / "source");
+    EXPECT_EQ(build_folder_choice(dir / "build", {}), FolderChoice::Selectable);
+}

@@ -26,6 +26,9 @@ bool cmake_lists_exists(const QString& cmake_lists);
 // its source, or empty when it has none; nothing when the CMakeLists.txt does not exist.
 std::optional<QString> prefilled_build_folder(const QString& cmake_lists);
 
+// The CMakeLists.txt of the source of the build folder `folder`, or nothing when it has no readable cache.
+std::optional<QString> cmake_lists_of_build_folder(const QString& folder);
+
 // Accepts an existing CMakeLists.txt with no build folder or a usable build folder of its source.
 OpenProjectCheck open_project_check(const QString& cmake_lists, const QString& build_text);
 
