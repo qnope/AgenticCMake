@@ -1,9 +1,16 @@
+#include <memory>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include <QAbstractItemModel>
+#include <QModelIndex>
+#include <QObject>
+#include <QString>
+#include <QVariant>
 #include <gtest/gtest.h>
 
-import std;
-
-import agentic_cmake.qt.core;
-import agentic_cmake.model.tree_model;
+#include "model/tree_model.h"
 
 using namespace agentic_cmake::model;
 

@@ -1,8 +1,11 @@
+#include <filesystem>
+#include <fstream>
+#include <optional>
+#include <string>
+
 #include <gtest/gtest.h>
 
-import std;
-
-import agentic_cmake.cmake.build_folder;
+#include "cmake/build_folder.h"
 
 namespace {
 

@@ -1,10 +1,10 @@
+#include <vector>
+
+#include <QString>
 #include <gtest/gtest.h>
 
-import std;
-import agentic_cmake.qt.core;
-
-import agentic_cmake.cmake.cmake_cache;
-import agentic_cmake.model.variables_model;
+#include "cmake/cmake_cache.h"
+#include "model/variables_model.h"
 
 using agentic_cmake::cmake::CacheEntry;
 using agentic_cmake::model::VariablesModel;

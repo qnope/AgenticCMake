@@ -1,8 +1,9 @@
+#include <QSettings>
+#include <QString>
+#include <QTemporaryDir>
 #include <gtest/gtest.h>
 
-import std;
-import agentic_cmake.qt.core;
-import agentic_cmake.settings.theme_setting;
+#include "settings/theme_setting.h"
 
 using namespace agentic_cmake;
 

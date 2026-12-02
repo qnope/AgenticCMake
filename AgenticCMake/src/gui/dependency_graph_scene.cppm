@@ -1,12 +1,13 @@
 module;
 
+#include "model/project.h"
+#include "model/graph_layout.h"
+
 export module agentic_cmake.gui.dependency_graph_scene;
 
 import std;
 import agentic_cmake.qt.widgets;
 
-import agentic_cmake.model.project;
-import agentic_cmake.model.graph_layout;
 import agentic_cmake.gui.palette;
 
 namespace agentic_cmake::gui {

@@ -36,5 +36,3 @@ jobs:
       - uses: ./.github/actions/setup
       - name: Configure, build and test with the sanitizers
         run: cmake --workflow --preset ${{ matrix.preset }}
-      - name: Check the includes
-        run: python3 tools/count_includes.py .

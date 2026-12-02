@@ -1,5 +1,7 @@
 module;
 
+#include "cmake/build_folder.h"
+
 #include "ui_open_project_dialog.h"
 
 export module agentic_cmake.gui.open_project_dialog;
@@ -7,7 +9,6 @@ export module agentic_cmake.gui.open_project_dialog;
 import std;
 import agentic_cmake.qt.widgets;
 
-import agentic_cmake.cmake.build_folder;
 import agentic_cmake.gui.build_folder_filter;
 
 export namespace agentic_cmake::gui {

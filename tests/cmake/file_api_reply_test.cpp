@@ -1,9 +1,15 @@
+#include <cstddef>
+#include <filesystem>
+#include <fstream>
+#include <iterator>
+#include <optional>
+#include <string>
+#include <vector>
+
 #include <gtest/gtest.h>
 
-import std;
-
-import agentic_cmake.model.project;
-import agentic_cmake.cmake.file_api_reply;
+#include "model/project.h"
+#include "cmake/file_api_reply.h"
 
 using namespace agentic_cmake;
 using model::TargetType;

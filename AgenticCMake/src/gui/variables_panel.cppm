@@ -1,5 +1,8 @@
 module;
 
+#include "cmake/cmake_cache.h"
+#include "model/variables_model.h"
+
 #include "ui_variables_panel.h"
 
 export module agentic_cmake.gui.variables_panel;
@@ -7,8 +10,6 @@ export module agentic_cmake.gui.variables_panel;
 import std;
 import agentic_cmake.qt.widgets;
 
-import agentic_cmake.cmake.cmake_cache;
-import agentic_cmake.model.variables_model;
 
 export namespace agentic_cmake::gui {
 

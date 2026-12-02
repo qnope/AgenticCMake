@@ -1,11 +1,12 @@
 module;
 
+#include "model/project.h"
+
 // The built-in color palettes of the application, as pure data.
 export module agentic_cmake.gui.palette;
 
 import std;
 import agentic_cmake.qt.core;
-import agentic_cmake.model.project;
 
 export namespace agentic_cmake::gui {
 

@@ -1,9 +1,12 @@
+#include <set>
+#include <string>
+#include <utility>
+#include <vector>
+
 #include <gtest/gtest.h>
 
-import std;
-
-import agentic_cmake.model.project;
-import agentic_cmake.model.graph_layout;
+#include "model/project.h"
+#include "model/graph_layout.h"
 
 using namespace agentic_cmake::model;
 

@@ -1,10 +1,13 @@
-#include <gtest/gtest.h>
+#include <algorithm>
+#include <filesystem>
+#include <fstream>
+#include <iterator>
+#include <string>
 
+#include <gtest/gtest.h>
 #include <nlohmann/json.hpp>
 
-import std;
-
-import agentic_cmake.cmake.file_api_query;
+#include "cmake/file_api_query.h"
 
 namespace {
 
