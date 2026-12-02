@@ -9,3 +9,9 @@ if(CMAKE_CXX_COMPILER STREQUAL /opt/homebrew/opt/llvm/bin/clang++
    AND EXISTS /opt/homebrew/opt/llvm/lib/c++/libc++.modules.json)
     set(CMAKE_CXX_STDLIB_MODULES_JSON /opt/homebrew/opt/llvm/lib/c++/libc++.modules.json)
 endif()
+# apt.llvm.org (Linux): clang++-N finds a libc++.modules.json whose relative paths
+# do not resolve; use the one of /usr/lib/llvm-N.
+if(CMAKE_HOST_LINUX AND "$ENV{CXX}" MATCHES "clang\\+\\+-([0-9]+)$"
+   AND EXISTS /usr/lib/llvm-${CMAKE_MATCH_1}/lib/libc++.modules.json)
+    set(CMAKE_CXX_STDLIB_MODULES_JSON /usr/lib/llvm-${CMAKE_MATCH_1}/lib/libc++.modules.json)
+endif()
