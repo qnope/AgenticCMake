@@ -29,6 +29,7 @@ jobs:
           -DAGENTIC_CMAKE_BUILD_TESTS=OFF
           -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
           -DVCPKG_CHAINLOAD_TOOLCHAIN_FILE="$PWD/cmake/toolchain.cmake"
+          -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR"
       - name: Build Release
         run: cmake --build build/release --config Release
       - name: Package with CPack

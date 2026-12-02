@@ -19,6 +19,12 @@ include(GNUInstallDirs)
 install(TARGETS AgenticCMake
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
     BUNDLE DESTINATION .)
+# Qt is a prebuilt shared install: copy its libraries and plugins into the package.
+find_package(Qt6 REQUIRED COMPONENTS Core Widgets)
+qt_generate_deploy_app_script(TARGET AgenticCMake
+    OUTPUT_SCRIPT agentic_cmake_deploy_script
+    NO_UNSUPPORTED_PLATFORM_ERROR)
+install(SCRIPT ${agentic_cmake_deploy_script})
 
 # One package per OS for the release workflow.
 if(WIN32)
