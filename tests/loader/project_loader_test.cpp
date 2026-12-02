@@ -104,4 +104,24 @@ TEST(ProjectLoader, MissingReplyAfterConfigureNamesIt) {
     EXPECT_NE(loaded.error().find("reply"), std::string::npos);
 }
 
+TEST(ProjectLoader, ChangesReachTheConfigureCommand) {
+    const auto source = copy_fixture("fixture_project", "changes");
+    ASSERT_TRUE(load_project(source, std::nullopt).has_value());
+    const auto build = source / "build";
+    const std::vector<CacheEntry> changes{{.name = "AGENTIC_TEST_FLAG", .type = "BOOL", .value = "ON"},
+                                          {.name = "AGENTIC_TEST_TEXT", .type = "STRING", .value = "a b"}};
+    ConfigureCommand seen;
+    const auto loaded = load_project(source, build, changes, [&](const ConfigureCommand& command) {
+        seen = command;
+        return agentic_cmake::cmake::run_configure(command);
+    });
+    ASSERT_TRUE(loaded.has_value()) << loaded.error();
+    EXPECT_EQ(seen.arguments,
+              (std::vector<std::string>{"-DAGENTIC_TEST_FLAG:BOOL=ON", "-DAGENTIC_TEST_TEXT:STRING=a b", build.string()}));
+    const auto flag = std::ranges::find(loaded->cache, std::string("AGENTIC_TEST_FLAG"), &CacheEntry::name);
+    ASSERT_NE(flag, loaded->cache.end());
+    EXPECT_EQ(flag->value, "ON");
+    expect_fixture(*loaded);
+}
+
 }  // namespace

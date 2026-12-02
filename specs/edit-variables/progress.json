@@ -9,7 +9,7 @@
       "title": "Editable variables model with cache strings",
       "file": "tasks/T1.md",
       "depends_on": [],
-      "status": "review",
+      "status": "real-testing",
       "rejections": 0,
       "note": "",
       "worktree": ".worktrees/edit-variables/T1",
@@ -21,18 +21,22 @@
         {
           "status": "review",
           "time": "2026-12-02T22:42:07Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-02T22:43:59Z"
         }
-      ]
+      ],
+      "review": "APPROVED\n- CMakeCache.ReadsTheStringsProperty\n- CMakeCache.EntryWithoutStringsHasNone\n- VariablesModel.BoolValueIsCheckableNotEditable\n- VariablesModel.BoolCheckStateFollowsCMakeTruth\n- VariablesModel.CheckingABoolWritesOnAndOff\n- VariablesModel.TextValueIsEditableAndSetDataChangesIt\n- VariablesModel.NameTypeAndInternalEntriesAreNotEditable\n- VariablesModel.ChangedRowIsBoldAndListedInCacheOrder\n- VariablesModel.SettingBackTheOriginalValueRemovesTheChange\n- VariablesModel.DiscardChangesRestoresTheValues\n- VariablesModel.NewEntriesHaveNoPendingChange\n- VariablesModel.ChoicesRoleGivesTheStrings\n- VariablesModel.ChangesKeepWorkingWithAFilter"
     },
     {
       "id": "T2",
       "title": "Configure with changes",
       "file": "tasks/T2.md",
       "depends_on": [],
-      "status": "review",
+      "status": "done",
       "rejections": 1,
       "note": "REJECTED\n- AgenticCMake/src/cmake/configure_command.{h,cpp}: the new overload configure_command_for_source(source, changes) adds -D arguments to a fresh configure of a source. The spec and task (B2, B3) cover only an existing build folder -> remove the overload and keep configure_command_for_source(source) unchanged.\n- AgenticCMake/src/loader/project_loader.cpp: plan_configure passes changes to configure_command_for_source when there is no build folder, not in the spec -> call configure_command_for_source(source) without the changes.\n- tests/cmake/configure_command_test.cpp: ConfigureCommand.ConfigureSourceWithChangesPutsDefinesFirst tests behavior outside the spec -> remove it along with the overload.",
-      "worktree": ".worktrees/edit-variables/T2",
       "history": [
         {
           "status": "dev",
@@ -49,8 +53,18 @@
         {
           "status": "review",
           "time": "2026-12-02T22:42:29Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-02T22:43:59Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-02T22:46:11Z"
         }
-      ]
+      ],
+      "review": "APPROVED\n- ConfigureCommand.ReconfigureWithChangesAddsDefineArguments\n- ConfigureCommand.ReconfigureWithoutChangesHasOnlyTheBuildFolder\n- ProjectLoader.ChangesReachTheConfigureCommand",
+      "real_testing": "PASSED\n- B2: real project with option(FOO) and BAR STRING; configure_command_for_build(build, cache, {FOO:BOOL=ON, BAR:STRING=a b}) -> program = cache CMAKE_COMMAND, args -DFOO:BOOL=ON, -DBAR:STRING=a b, <build>; without changes only <build>.\n- B3: load_project(source, build, changes, recording runner -> run_configure) -> runner got both -D before build; real cmake ran; reloaded cache has FOO=ON, BAR=a b; CMakeCache.txt on disk updated.\n- A1: reconfigure through load_project -> -D arguments before the build folder, cache read again, ASan/UBSan clean.\nEvidence: specs/edit-variables/real-testing/T2/"
     },
     {
       "id": "T3",

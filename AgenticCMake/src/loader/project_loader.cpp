@@ -15,7 +15,8 @@ using LoadResult = std::expected<LoadedProject, std::string>;
 
 // The build folder and the command that configures it: B12 for an existing build folder, else B13.
 std::expected<std::pair<std::filesystem::path, cmake::ConfigureCommand>, std::string> plan_configure(
-    const std::filesystem::path& source, const std::optional<std::filesystem::path>& build) {
+    const std::filesystem::path& source, const std::optional<std::filesystem::path>& build,
+    const std::vector<cmake::CacheEntry>& changes) {
     const auto existing = build ? build : cmake::default_build_folder(source);
     if (!existing) {
         return std::pair{source / "build", cmake::configure_command_for_source(source)};
@@ -27,7 +28,7 @@ std::expected<std::pair<std::filesystem::path, cmake::ConfigureCommand>, std::st
     if (!cache) {
         return std::unexpected(cache.error());
     }
-    return std::pair{*existing, cmake::configure_command_for_build(*existing, *cache)};
+    return std::pair{*existing, cmake::configure_command_for_build(*existing, *cache, changes)};
 }
 
 LoadResult read_build_folder(const std::filesystem::path& build) {
@@ -46,7 +47,12 @@ LoadResult read_build_folder(const std::filesystem::path& build) {
 
 LoadResult load_project(const std::filesystem::path& source, const std::optional<std::filesystem::path>& build,
                         const ConfigureRunner& run) {
-    const auto plan = plan_configure(source, build);
+    return load_project(source, build, {}, run);
+}
+
+LoadResult load_project(const std::filesystem::path& source, const std::optional<std::filesystem::path>& build,
+                        const std::vector<cmake::CacheEntry>& changes, const ConfigureRunner& run) {
+    const auto plan = plan_configure(source, build, changes);
     if (!plan) {
         return std::unexpected(plan.error());
     }

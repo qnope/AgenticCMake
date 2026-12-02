@@ -29,4 +29,10 @@ std::expected<LoadedProject, std::string> load_project(const std::filesystem::pa
                                                        const std::optional<std::filesystem::path>& build,
                                                        const ConfigureRunner& run = cmake::run_configure);
 
+// The same, configuring with one -D NAME:TYPE=VALUE argument per change.
+std::expected<LoadedProject, std::string> load_project(const std::filesystem::path& source,
+                                                       const std::optional<std::filesystem::path>& build,
+                                                       const std::vector<cmake::CacheEntry>& changes,
+                                                       const ConfigureRunner& run = cmake::run_configure);
+
 }  // namespace agentic_cmake::loader
