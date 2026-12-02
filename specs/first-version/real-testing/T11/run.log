@@ -1,0 +1,32 @@
+[empty] build='' ok_enabled=0 msg_visible=0 msg=''
+  clipped=0
+  saved 1_empty.png ok=0 size=640x180
+[missing] build='' ok_enabled=0 msg_visible=0 msg=''
+  clipped=0
+  saved 2_missing.png ok=0 size=640x180
+[projA] build='/private/tmp/claude-501/-Users-amorrier-Programmation-AgenticCMake/0399c4bc-bd9c-45ff-9bbb-8cf9caec727d/scratchpad/t11/projA/build' ok_enabled=1 msg_visible=0 msg=''
+  clipped=0
+  saved 3_prefilled.png ok=0 size=640x180
+[other] build='/private/tmp/claude-501/-Users-amorrier-Programmation-AgenticCMake/0399c4bc-bd9c-45ff-9bbb-8cf9caec727d/scratchpad/t11/projB/build' ok_enabled=0 msg_visible=1 msg='This build folder cannot be used: The folder /private/tmp/claude-501/-Users-amorrier-Programmation-AgenticCMake/0399c4bc-bd9c-45ff-9bbb-8cf9caec727d/scratchpad/t11/projB/build is the build folder of another source: /private/tmp/claude-501/-Users-amorrier-Programmation-AgenticCMake/0399c4bc-bd9c-45ff-9bbb-8cf9caec727d/scratchpad/t11/projB'
+  clipped=0
+  saved 4_other_project.png ok=0 size=640x274
+[nocache] build='/private/tmp/claude-501/-Users-amorrier-Programmation-AgenticCMake/0399c4bc-bd9c-45ff-9bbb-8cf9caec727d/scratchpad/t11/projA' ok_enabled=0 msg_visible=1 msg='This build folder cannot be used: The folder /private/tmp/claude-501/-Users-amorrier-Programmation-AgenticCMake/0399c4bc-bd9c-45ff-9bbb-8cf9caec727d/scratchpad/t11/projA has no CMakeCache.txt'
+  clipped=0
+  saved 5_no_cache.png ok=0 size=640x274
+[cleared] build='' ok_enabled=1 msg_visible=0 msg=''
+  clipped=0
+  saved 6_cleared.png ok=0 size=640x274
+[sub folder as cmakelists] ok=0
+[nobuild] build='' ok_enabled=1 msg_visible=0 msg=''
+  clipped=0
+  saved 7_no_default_build.png ok=0 size=640x274
+[A1 accept] result=1 cmake='/private/tmp/claude-501/-Users-amorrier-Programmation-AgenticCMake/0399c4bc-bd9c-45ff-9bbb-8cf9caec727d/scratchpad/t11/projA/CMakeLists.txt' build=<none>
+  saved 8_browse.png ok=0 size=655x459
+[choice for projA] projA/build -> 0 (0=Selectable 1=BrowseOnly 2=Rejected)
+[choice for projA] projB/build -> 2 (0=Selectable 1=BrowseOnly 2=Rejected)
+[choice for projA] projA -> 1 (0=Selectable 1=BrowseOnly 2=Rejected)
+[choice for projA] projB/sub -> 1 (0=Selectable 1=BrowseOnly 2=Rejected)
+  saved 9_browse_projA.png ok=0 size=655x459
+[accept in dialog] projA -> accepted=0 visible=1
+[accept in dialog] projB/build -> accepted=0 visible=1
+[accept in dialog] projA/build -> accepted=1 visible=0
