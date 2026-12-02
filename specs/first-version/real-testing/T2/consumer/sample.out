@@ -1,0 +1,7 @@
+[CMAKE_BUILD_TYPE] type=STRING adv=0 value=<Debug> help=<Choose the type of build.>
+[TWO] type=STRING adv=0 value=<x> help=<line one
+line two>
+[EMPTY] type=STRING adv=0 value=<> help=<>
+[EQ] type=STRING adv=0 value=<a=b> help=<>
+[X] type=BOOL adv=1 value=<ON> help=<>
+count=5

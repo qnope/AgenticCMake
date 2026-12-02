@@ -1,0 +1,100 @@
+AgenticCMake_BINARY_DIR|STATIC|/Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T2/specs/first-version/real-testing/T2/consumer/build/agentic|adv=0|help=Value Computed by CMake
+AgenticCMake_IS_TOP_LEVEL|STATIC|OFF|adv=0|help=Value Computed by CMake
+AgenticCMake_SOURCE_DIR|STATIC|/Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T2|adv=0|help=Value Computed by CMake
+CMAKE_ADDR2LINE|FILEPATH|/opt/homebrew/opt/llvm/bin/llvm-addr2line|adv=1|help=Path to a program.
+CMAKE_AR|FILEPATH|/usr/bin/ar|adv=1|help=Path to a program.
+CMAKE_BUILD_TYPE|STRING|Debug|adv=0|help=Choose the type of build, options are: None Debug Release RelWithDebInfo
+ MinSizeRel ...
+CMAKE_CXX_COMPILER_AR|FILEPATH|/opt/homebrew/Cellar/llvm/23.1.6/bin/llvm-ar|adv=1|help=LLVM archiver
+CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS|FILEPATH|/opt/homebrew/Cellar/llvm/23.1.6/bin/clang-scan-deps|adv=1|help=`clang-scan-deps` dependency scanner
+CMAKE_CXX_COMPILER_RANLIB|FILEPATH|/opt/homebrew/Cellar/llvm/23.1.6/bin/llvm-ranlib|adv=1|help=Generate index for LLVM archive
+CMAKE_CXX_FLAGS|STRING||adv=1|help=Flags used by the CXX compiler during all build types.
+CMAKE_CXX_FLAGS_DEBUG|STRING|-g|adv=1|help=Flags used by the CXX compiler during DEBUG builds.
+CMAKE_CXX_FLAGS_MINSIZEREL|STRING|-Os -DNDEBUG|adv=1|help=Flags used by the CXX compiler during MINSIZEREL builds.
+CMAKE_CXX_FLAGS_RELEASE|STRING|-O3 -DNDEBUG|adv=1|help=Flags used by the CXX compiler during RELEASE builds.
+CMAKE_CXX_FLAGS_RELWITHDEBINFO|STRING|-O2 -g -DNDEBUG|adv=1|help=Flags used by the CXX compiler during RELWITHDEBINFO builds.
+CMAKE_DLLTOOL|FILEPATH|/opt/homebrew/opt/llvm/bin/llvm-dlltool|adv=1|help=Path to a program.
+CMAKE_EXE_LINKER_FLAGS|STRING||adv=1|help=Flags used by the linker during all build types.
+CMAKE_EXE_LINKER_FLAGS_DEBUG|STRING||adv=1|help=Flags used by the linker during DEBUG builds.
+CMAKE_EXE_LINKER_FLAGS_MINSIZEREL|STRING||adv=1|help=Flags used by the linker during MINSIZEREL builds.
+CMAKE_EXE_LINKER_FLAGS_RELEASE|STRING||adv=1|help=Flags used by the linker during RELEASE builds.
+CMAKE_EXE_LINKER_FLAGS_RELWITHDEBINFO|STRING||adv=1|help=Flags used by the linker during RELWITHDEBINFO builds.
+CMAKE_EXPORT_BUILD_DATABASE|BOOL||adv=1|help=Enable/Disable output of build database during the build.
+CMAKE_EXPORT_COMPILE_COMMANDS|BOOL||adv=1|help=Enable/Disable output of compile commands during generation.
+CMAKE_FIND_PACKAGE_REDIRECTS_DIR|STATIC|/Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T2/specs/first-version/real-testing/T2/consumer/build/CMakeFiles/pkgRedirects|adv=0|help=Value Computed by CMake.
+CMAKE_INSTALL_NAME_TOOL|FILEPATH|/usr/bin/install_name_tool|adv=1|help=Path to a program.
+CMAKE_INSTALL_PREFIX|PATH|/usr/local|adv=0|help=Install path prefix, prepended onto install directories.
+CMAKE_LINKER|FILEPATH|/usr/bin/ld|adv=1|help=Path to a program.
+CMAKE_MAKE_PROGRAM|FILEPATH|/opt/homebrew/bin/ninja|adv=1|help=Program used to build from build.ninja files.
+CMAKE_MODULE_LINKER_FLAGS|STRING||adv=1|help=Flags used by the linker during the creation of modules during
+ all build types.
+CMAKE_MODULE_LINKER_FLAGS_DEBUG|STRING||adv=1|help=Flags used by the linker during the creation of modules during
+ DEBUG builds.
+CMAKE_MODULE_LINKER_FLAGS_MINSIZEREL|STRING||adv=1|help=Flags used by the linker during the creation of modules during
+ MINSIZEREL builds.
+CMAKE_MODULE_LINKER_FLAGS_RELEASE|STRING||adv=1|help=Flags used by the linker during the creation of modules during
+ RELEASE builds.
+CMAKE_MODULE_LINKER_FLAGS_RELWITHDEBINFO|STRING||adv=1|help=Flags used by the linker during the creation of modules during
+ RELWITHDEBINFO builds.
+CMAKE_NM|FILEPATH|/opt/homebrew/opt/llvm/bin/llvm-nm|adv=1|help=Path to a program.
+CMAKE_OBJCOPY|FILEPATH|/opt/homebrew/opt/llvm/bin/llvm-objcopy|adv=1|help=Path to a program.
+CMAKE_OBJDUMP|FILEPATH|/opt/homebrew/opt/llvm/bin/llvm-objdump|adv=1|help=Path to a program.
+CMAKE_OSX_ARCHITECTURES|STRING||adv=0|help=Build architectures for OSX
+CMAKE_OSX_DEPLOYMENT_TARGET|STRING||adv=0|help=Minimum OS X version to target for deployment (at runtime); newer
+ APIs weak linked. Set to empty string for default value.
+CMAKE_OSX_SYSROOT|STRING||adv=0|help=The product will be built against the headers and libraries located
+ inside the indicated SDK.
+CMAKE_PROJECT_COMPAT_VERSION|STATIC||adv=0|help=Value Computed by CMake
+CMAKE_PROJECT_DESCRIPTION|STATIC||adv=0|help=Value Computed by CMake
+CMAKE_PROJECT_HOMEPAGE_URL|STATIC||adv=0|help=Value Computed by CMake
+CMAKE_PROJECT_NAME|STATIC|cache_consumer|adv=0|help=Value Computed by CMake
+CMAKE_PROJECT_SPDX_LICENSE|STATIC||adv=0|help=Value Computed by CMake
+CMAKE_PROJECT_VERSION|STATIC|0.1.0|adv=0|help=Value Computed by CMake
+CMAKE_PROJECT_VERSION_MAJOR|STATIC|0|adv=0|help=Value Computed by CMake
+CMAKE_PROJECT_VERSION_MINOR|STATIC|1|adv=0|help=Value Computed by CMake
+CMAKE_PROJECT_VERSION_PATCH|STATIC|0|adv=0|help=Value Computed by CMake
+CMAKE_PROJECT_VERSION_TWEAK|STATIC||adv=0|help=Value Computed by CMake
+CMAKE_RANLIB|FILEPATH|/opt/homebrew/opt/llvm/bin/llvm-ranlib|adv=1|help=Path to a program.
+CMAKE_READELF|FILEPATH|/opt/homebrew/opt/llvm/bin/llvm-readelf|adv=1|help=Path to a program.
+CMAKE_SHARED_LINKER_FLAGS|STRING||adv=1|help=Flags used by the linker during the creation of shared libraries
+ during all build types.
+CMAKE_SHARED_LINKER_FLAGS_DEBUG|STRING||adv=1|help=Flags used by the linker during the creation of shared libraries
+ during DEBUG builds.
+CMAKE_SHARED_LINKER_FLAGS_MINSIZEREL|STRING||adv=1|help=Flags used by the linker during the creation of shared libraries
+ during MINSIZEREL builds.
+CMAKE_SHARED_LINKER_FLAGS_RELEASE|STRING||adv=1|help=Flags used by the linker during the creation of shared libraries
+ during RELEASE builds.
+CMAKE_SHARED_LINKER_FLAGS_RELWITHDEBINFO|STRING||adv=1|help=Flags used by the linker during the creation of shared libraries
+ during RELWITHDEBINFO builds.
+CMAKE_SKIP_INSTALL_RPATH|BOOL|NO|adv=1|help=If set, runtime paths are not added when installing shared libraries,
+ but are added when building.
+CMAKE_SKIP_RPATH|BOOL|NO|adv=1|help=If set, runtime paths are not added when using shared libraries.
+CMAKE_STATIC_LINKER_FLAGS|STRING||adv=1|help=Flags used by the archiver during the creation of static libraries
+ during all build types.
+CMAKE_STATIC_LINKER_FLAGS_DEBUG|STRING||adv=1|help=Flags used by the archiver during the creation of static libraries
+ during DEBUG builds.
+CMAKE_STATIC_LINKER_FLAGS_MINSIZEREL|STRING||adv=1|help=Flags used by the archiver during the creation of static libraries
+ during MINSIZEREL builds.
+CMAKE_STATIC_LINKER_FLAGS_RELEASE|STRING||adv=1|help=Flags used by the archiver during the creation of static libraries
+ during RELEASE builds.
+CMAKE_STATIC_LINKER_FLAGS_RELWITHDEBINFO|STRING||adv=1|help=Flags used by the archiver during the creation of static libraries
+ during RELWITHDEBINFO builds.
+CMAKE_STRIP|FILEPATH|/usr/bin/strip|adv=1|help=Path to a program.
+CMAKE_TAPI|FILEPATH|/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/tapi|adv=1|help=Path to a program.
+CMAKE_TOOLCHAIN_FILE|UNINITIALIZED|/Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T2/cmake/toolchain.cmake|adv=0|help=Path to a CMake toolchain file, read early in the CMake run,
+ that specifies the compilers, toolchain utilities, and target-platform
+ information used when cross-compiling.
+CMAKE_VERBOSE_MAKEFILE|BOOL|FALSE|adv=1|help=If this value is on, makefiles will be generated without the
+ .SILENT directive, and all commands will be echoed to the console
+ during the make.  This is useful for debugging only. With Visual
+ Studio IDE projects all commands are done without /nologo.
+REPO|UNINITIALIZED|/Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T2|adv=0|help=No help, variable specified on the command line.
+cache_consumer_BINARY_DIR|STATIC|/Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T2/specs/first-version/real-testing/T2/consumer/build|adv=0|help=Value Computed by CMake
+cache_consumer_IS_TOP_LEVEL|STATIC|ON|adv=0|help=Value Computed by CMake
+cache_consumer_SOURCE_DIR|STATIC|/Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T2/specs/first-version/real-testing/T2/consumer|adv=0|help=Value Computed by CMake
+consumer_BINARY_DIR|STATIC|/Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T2/specs/first-version/real-testing/T2/consumer/build|adv=0|help=Value Computed by CMake
+consumer_IS_TOP_LEVEL|STATIC|ON|adv=0|help=Value Computed by CMake
+consumer_SOURCE_DIR|STATIC|/Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T2/specs/first-version/real-testing/T2/consumer|adv=0|help=Value Computed by CMake
+CMAKE_COMMAND|INTERNAL|/opt/homebrew/bin/cmake|adv=0|help=Path to CMake executable.
+CMAKE_HOME_DIRECTORY|INTERNAL|/Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T2/specs/first-version/real-testing/T2/consumer|adv=0|help=Source directory with the top level CMakeLists.txt file for this
+ project

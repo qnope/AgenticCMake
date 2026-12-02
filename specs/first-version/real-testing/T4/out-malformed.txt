@@ -1,0 +1,1 @@
+ERROR: Malformed File API file /Users/amorrier/Programmation/AgenticCMake/specs/first-version/real-testing/T4/bad-build/.cmake/api/v1/reply/target-core-1374fb524635bd27ea3e.json

@@ -1,0 +1,1 @@
+ERROR: Cannot open File API file /Users/amorrier/Programmation/AgenticCMake/specs/first-version/real-testing/T4/bad-build2/.cmake/api/v1/reply/codemodel-v2-0805cb8c0110eb6d57a3.json
