@@ -53,7 +53,8 @@ std::optional<std::filesystem::path> source_of_build_folder(const std::filesyste
     if (home == entries->end()) {
         return std::nullopt;
     }
-    return std::filesystem::path(home->value);
+    // CMake writes the path with "/": give it the separators of the platform, like the other fields.
+    return std::filesystem::path(home->value).make_preferred();
 }
 
 FolderChoice build_folder_choice(const std::filesystem::path& folder, const std::filesystem::path& source) {
