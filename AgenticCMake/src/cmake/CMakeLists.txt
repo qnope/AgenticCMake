@@ -17,6 +17,6 @@ target_sources(agentic_cmake_cmake PRIVATE
     fwd_decls.h)
 target_link_libraries(agentic_cmake_cmake PUBLIC Qt6::Core AgenticCMake::pch_core)
 target_include_directories(agentic_cmake_cmake PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
-target_compile_features(agentic_cmake_cmake PUBLIC cxx_std_26)
+agentic_cmake_apply_options(agentic_cmake_cmake)
 target_precompile_headers(agentic_cmake_cmake REUSE_FROM agentic_cmake_pch_core)
-set_target_properties(agentic_cmake_cmake PROPERTIES CXX_EXTENSIONS OFF AUTOMOC OFF)
+set_target_properties(agentic_cmake_cmake PROPERTIES AUTOMOC OFF)

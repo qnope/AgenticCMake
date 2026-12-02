@@ -22,20 +22,21 @@ enum class TargetType {
 };
 
 // A directory of the project; parent and subdirectories are indices in Project::directories().
+// The {} initializers let designated initializers omit fields without -Wmissing-field-initializers.
 struct Directory {
-    std::string source_path;
-    std::optional<std::size_t> parent;
-    std::vector<std::size_t> subdirectories;
-    std::vector<std::string> targets;
+    std::string source_path{};
+    std::optional<std::size_t> parent{};
+    std::vector<std::size_t> subdirectories{};
+    std::vector<std::string> targets{};
 };
 
 // A target of the project; directory is an index in Project::directories().
 struct Target {
-    std::string name;
+    std::string name{};
     TargetType type = TargetType::Utility;
     std::size_t directory = 0;
-    std::vector<std::string> dependencies;
-    std::string definition_file;
+    std::vector<std::string> dependencies{};
+    std::string definition_file{};
     int definition_line = 0;
 };
 

@@ -8,11 +8,12 @@
 namespace agentic_cmake::cmake {
 
 // A variable of a CMakeCache.txt.
+// The {} initializers let designated initializers omit fields without -Wmissing-field-initializers.
 struct CacheEntry {
-    std::string name;
-    std::string type;
-    std::string value;
-    std::string help;
+    std::string name{};
+    std::string type{};
+    std::string value{};
+    std::string help{};
     bool advanced = false;
 };
 

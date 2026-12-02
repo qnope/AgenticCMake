@@ -5,6 +5,7 @@ project(AgenticCMake VERSION 0.1.0 LANGUAGES CXX)
 include(cmake/msvc_cxx26.cmake)
 
 option(AGENTIC_CMAKE_BUILD_TESTS "Build the Agentic CMake tests" ${PROJECT_IS_TOP_LEVEL})
+option(AGENTIC_CMAKE_SANITIZERS "Build Agentic CMake with ASan + UBSan (ASan only with MSVC)" OFF)
 
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTOUIC ON)
