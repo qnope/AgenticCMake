@@ -411,10 +411,9 @@
       "depends_on": [
         "T7"
       ],
-      "status": "real-testing",
-      "rejections": 0,
-      "note": "",
-      "worktree": ".worktrees/first-version/T11",
+      "status": "done",
+      "rejections": 1,
+      "note": "- B22 layout: when the error message appears, the dialog keeps its size: the path fields and Browse buttons are squashed and clipped, and the message's third line is cut in half. The dialog must grow (or reserve room) so nothing is clipped; add a test that the dialog's size is at least its sizeHint after the message shows.\n- Build (reusability rule of CLAUDE.md): a consumer that add_subdirectory()s the repo with default CXX_EXTENSIONS (gnu++26) fails: the synthesized gui module BMI is scanned before uic generates the ui_*.h headers. Make the gui target build for consumers regardless of their CXX_EXTENSIONS (e.g. make the generated ui headers a dependency that is produced before module scanning), and check it with a consumer project.",
       "history": [
         {
           "status": "dev",
@@ -427,9 +426,26 @@
         {
           "status": "real-testing",
           "time": "2026-12-02T09:40:09Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-02T09:41:51Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T09:44:34Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-02T09:45:10Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-02T09:48:09Z"
         }
       ],
-      "review": "APPROVED\n- OpenProjectDialog.EmptyCMakeListsPathDisablesOk\n- OpenProjectDialog.MissingCMakeListsPathDisablesOk\n- OpenProjectDialog.ValidDefaultBuildFolderIsPrefilled\n- OpenProjectDialog.NoDefaultBuildFolderLeavesFieldEmpty\n- OpenProjectDialog.BuildFolderWithoutCacheDisablesOkWithMessage\n- OpenProjectDialog.BuildFolderOfAnotherProjectDisablesOkWithReason\n- OpenProjectDialog.ClearedBuildFolderIsAccepted\n- OpenProjectDialog.AcceptedDialogReturnsBothPaths\n- BuildFolderFilter.ValidBuildFolderOfTheSourceIsSelectable\n- BuildFolderFilter.BuildFolderOfAnotherSourceIsRejected\n- BuildFolderFilter.PlainFolderIsBrowsableButNotSelectable"
+      "review": "APPROVED\n- OpenProjectDialog.EmptyCMakeListsPathDisablesOk\n- OpenProjectDialog.MissingCMakeListsPathDisablesOk\n- OpenProjectDialog.ValidDefaultBuildFolderIsPrefilled\n- OpenProjectDialog.NoDefaultBuildFolderLeavesFieldEmpty\n- OpenProjectDialog.BuildFolderWithoutCacheDisablesOkWithMessage\n- OpenProjectDialog.BuildFolderOfAnotherProjectDisablesOkWithReason\n- OpenProjectDialog.ClearedBuildFolderIsAccepted\n- OpenProjectDialog.AcceptedDialogReturnsBothPaths\n- BuildFolderFilter.ValidBuildFolderOfTheSourceIsSelectable\n- BuildFolderFilter.BuildFolderOfAnotherSourceIsRejected\n- BuildFolderFilter.PlainFolderIsBrowsableButNotSelectable",
+      "real_testing": "PASSED\n- B20: in the dialog, left the CMakeLists path empty, then typed a CMakeLists path that does not exist -> OK disabled both times (1_empty.png, 2_missing.png).\n- B21: picked projA/CMakeLists.txt, where projA was configured in projA/build by a real cmake run -> the build field filled with <projA>/build and OK was enabled (3_prefilled.png). Then picked nobuild/CMakeLists.txt, which has no build folder -> the build field stayed empty and OK was enabled (7_no_default_build.png).\n- B22: typed projB/build, the build folder of another project -> OK disabled, with the message \"This build folder cannot be used: The folder ... is the build folder of another source: ...\". Typed projA, a folder with no cache -> OK disabled, with the message \"... has no CMakeCache.txt\". Cleared the field -> OK enabled and the message hidden. When the message appears the dialog grows from 640x180 to 640x274, and nothing is clipped (4_other_project.png, 5_no_cache.png).\n- B23: opened the \"Choose the build folder\" dialog with source projA -> it lists only \"build\" (9_browse_projA.png). Accepting projA (no cache) or projB/build (another source) keeps the dialog open; accepting projA/build closes it as accepted. Filter results: projA/build Selectable, projB/build Rejected, projA and projB/sub BrowseOnly.\n- Convention: open_project_dialog.ui and its own OpenProjectDialog class exist; the strings shown on screen come from the .ui file or from translate().\n- A1: picked projA/CMakeLists.txt (build field projA/build, OK enabled), typed projB/build (OK disabled, message shown), cleared it, clicked OK -> exec() returned Accepted, cmake_lists_path() was projA/CMakeLists.txt and build_folder() was empty.\n- other (consumer build): a consumer project in scratch using add_subdirectory on the worktree with default CXX_EXTENSIONS configured and built successfully; ui_*.h headers generated first, no errors. No CMakeCache.txt or CMakeFiles/ left in the worktree root.\nEvidence: specs/first-version/real-testing/T11/"
     },
     {
       "id": "T12",
@@ -525,6 +541,11 @@
       "task": "T9",
       "time": "2026-12-02T09:34:13Z",
       "comment": "FAILED\n- other (B29, A1): built a small program that uses the panel through a consumer CMake project (add_subdirectory of the worktree). It loads the real `build/test/CMakeCache.txt` into `VariablesPanel`, sets the window to 900x700 and takes a screenshot (1_default.png, 3_cxx_advanced.png) -> the Name and Value columns stay at their default narrow width and every name and most values are cut off with \"...\". The rows read \"CMAKE_CX...\", \"CMAKE_PR...\", \"AgenticCMa...\", \"/Users/...\", \"/opt/...\", so the 9 rows of `cxx` + Advanced look the same and none of the 13 CMAKE_PR... rows can be told apart. The Type column takes all the remaining width (about 1400 px) for words like \"STRING\" -> A1 expects the user to see each entry's Name / Value / Type in the table. The names and values must be readable, for example with the Name column sized to its contents and the last column (Value) stretched instead of Type.\n- Checked, no remark: the headers are Name | Value | Type. The placeholder \"Filter by name\" and the \"Advanced\" checkbox show, and Advanced is unchecked by default (60 rows). The tooltip on all 3 cells of row 0 is the help string \"Build the Agentic CMake tests\". No cell has the editable flag, and calling edit() opens no editor (Qt prints \"edit: editing failed\"). The filter `cxx` keeps only CMAKE_CXX_FLAGS_INIT while Advanced is unchecked. Checking Advanced adds the 8 advanced CMAKE_CXX_* entries. The filter `BUILD` (in capitals) matches without regard to case.\nEvidence: specs/first-version/real-testing/T9/"
+    },
+    {
+      "task": "T11",
+      "time": "2026-12-02T09:41:51Z",
+      "comment": "FAILED\n- other (B22 layout): I opened the dialog with `a/CMakeLists.txt`, then typed the build folder of another project (`fixtures/b/build`) -> the message appears, but the dialog keeps its size. The two path fields and both \"Browse\u2026\" buttons get squashed and their text is cut off at the top and bottom, and the third line of the message is cut in half (screenshot 3_other.png; 4_nocache.png shows the same) -> the spec expects \"a message says why\" in a readable layout: the dialog should grow, or keep room for the message, so nothing is clipped.\n- (no problem, for reference) B20: empty path and a missing path -> OK disabled. B21/A1: `a/CMakeLists.txt` -> build field set to `a/build`, OK enabled. B22: another project's folder -> OK disabled with a message naming the other source. A folder with no cache -> OK disabled, message \"has no CMakeCache.txt\". Cleared field -> OK enabled, message hidden. Accepting returns the CMakeLists path and no build folder (`build=<none>`). B23: `build_folder_choice` gives Selectable for `a/build`, Rejected for `b/build` and BrowseOnly for a plain folder. The Browse dialog opens on the source, folders only (6_browse.png).\n- other (build, not caused by T11): a consumer project that uses `add_subdirectory(AgenticCMake)` with the default `CXX_EXTENSIONS` (gnu++26) fails to build. The synthesized gui module BMI is scanned before uic has generated the `ui_*.h` headers. It worked after I set `CXX_EXTENSIONS OFF` on the consumer target. This goes against the reusability rule in CLAUDE.md.\nEvidence: specs/first-version/real-testing/T11/"
     }
   ]
 }
