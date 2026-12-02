@@ -1,0 +1,41 @@
+good status after open: ''
+shot good_loading ok=0
+good title='proj_good - Agentic CMake' status=''
+shot 02_good_loaded ok=0
+shot 03_tree_expanded ok=0
+clicked tree 'core' current='core'
+shot 04_tree_target_core ok=0
+graph item type=9 text='utils' selected=0
+graph item type=3 text='' selected=0
+graph item type=9 text='demo_app' selected=0
+graph item type=3 text='' selected=0
+graph item type=9 text='core' selected=0
+graph item type=3 text='' selected=0
+graph item type=5 text='' selected=0
+graph item type=6 text='' selected=0
+graph item type=5 text='' selected=0
+graph item type=6 text='' selected=0
+graph item type=5 text='' selected=0
+graph item type=6 text='' selected=0
+after graph click tree current='demo_app'
+shot 05_graph_click_demo_app ok=0
+clicked tree 'core' current='core'
+tree item lib/core not found
+shot 06_tree_dir_lib ok=0
+clicked tree 'core' current='core'
+clicked tree 'app' current='app'
+shot 07_tree_dir_app ok=0
+bad status after open: ''
+shot bad_loading ok=0
+bad title='proj_good - Agentic CMake' status=''
+error box title=''
+text=Cannot open the project in /Users/amorrier/Programmation/AgenticCMake/specs/first-version/real-testing/T13/proj_bad:
+
+CMake Error at CMakeLists.txt:3:
+  Parse error.  Function missing ending ")".  End of file reached.
+
+
+-- Configuring incomplete, errors occurred!
+
+after bad title='proj_good - Agentic CMake'
+shot 09_after_bad ok=0
