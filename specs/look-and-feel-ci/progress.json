@@ -1,0 +1,172 @@
+{
+  "feature": "look-and-feel-ci",
+  "status": "open",
+  "test_command": "cmake --workflow --preset test",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Built-in palettes",
+      "file": "tasks/T1.md",
+      "depends_on": [],
+      "status": "done",
+      "rejections": 0,
+      "note": "",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-02T11:40:47Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T11:45:15Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-02T11:45:48Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-02T11:47:56Z"
+        }
+      ],
+      "review": "APPROVED\n- Palette.BuiltInPalettesAreDarkLightAndHighContrastInThisOrder\n- Palette.DarkHasThePrototypeUiColors\n- Palette.DarkHasThePrototypeTargetTypeColors\n- Palette.LightHasALightWindowAndReadableDarkText\n- Palette.HighContrastHasWhiteOnBlackAndDistinctTypeColors\n- Palette.EveryPaletteHasDistinctTypeColorsReadableOnItsWindow\n- Palette.LookupByIdFallsBackToDark",
+      "real_testing": "PASSED\n- B1: listed built_in_palettes() from a consumer program linking AgenticCMake::gui -> dark/\"Dark\", light/\"Light\", high-contrast/\"High contrast\", in that order\n- B2: Dark UI colors -> window #1e1f22, base #2b2d30, text #dfe1e5, muted #8c9096, border #3c3f44, accent #4c8dff, selection #2e436e\n- B3: Dark type_color -> exe #4c8dff, static #3fb68b, shared #e0a030, interface #a77bf3, module #e06c9f, utility/unknown #7d838c\n- B4: Light -> window #f7f8fa, text #1f2328, contrast 14.87:1\n- B5: High contrast -> window #000000, text #ffffff, contrast 21:1, 6 distinct type colors\n- B6: 6 distinct colors per palette, lowest contrast 4.31, all >= 3:1; swatches readable on all three palettes\n- B9: each id returns its palette; \"nope\", \"\" and \"LIGHT\" return dark (case-sensitive)\n- A1: all as expected; exit 0 in a sanitized build\nEvidence: specs/look-and-feel-ci/real-testing/T1/"
+    },
+    {
+      "id": "T2",
+      "title": "Theme rendering",
+      "file": "tasks/T2.md",
+      "depends_on": [
+        "T1"
+      ],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T3",
+      "title": "Graph nodes colored by target type",
+      "file": "tasks/T3.md",
+      "depends_on": [
+        "T1"
+      ],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T4",
+      "title": "Theme menu, saved setting and startup",
+      "file": "tasks/T4.md",
+      "depends_on": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T5",
+      "title": "Windows configure runner and CI/CD",
+      "file": "tasks/T5.md",
+      "depends_on": [],
+      "status": "review",
+      "rejections": 1,
+      "note": "Reviewer: (1) add install(TARGETS AgenticCMake ...) and include(CPack) with per-OS generators in the root CMakeLists.txt (not AgenticCMake/CMakeLists.txt), confirm a package locally with cpack; (2) Windows sanitizers: add a Windows test preset (or hostSystemName condition) with /fsanitize=address and no UBSan, or use clang-cl; ci.yml runs the right preset per OS; (3) the Windows CI run on GitHub is needed to show B15 \u2014 do NOT push yourself, list it as pending a CI run.",
+      "worktree": ".worktrees/look-and-feel-ci/T5",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-02T11:40:47Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T11:44:20Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-02T11:45:00Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T11:46:58Z"
+        }
+      ]
+    },
+    {
+      "id": "T6",
+      "title": "Include checker",
+      "file": "tasks/T6.md",
+      "depends_on": [],
+      "status": "dev",
+      "rejections": 2,
+      "note": "Real tester: `python3 tools/count_includes.py .` on the project root scans build/ (6338 lines), specs/ and tests/tools/data fixtures, so it can never pass. When run on the project root, scan only the project sources: AgenticCMake/ and tests/, skipping build folders (build*, any dir with CMakeCache.txt), specs/, prototype/, .worktrees/, and tests/tools/data. Add a test: a tree with a forbidden include under build/ and specs/ and tests/tools/data still exits 0.",
+      "worktree": ".worktrees/look-and-feel-ci/T6",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-02T11:40:48Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T11:42:41Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-02T11:43:13Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-02T11:43:38Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T11:45:09Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-02T11:45:39Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-02T11:46:05Z"
+        }
+      ],
+      "review": "APPROVED\n- test_clean_tree_exits_0_and_lists_each_file\n- test_qt_header_in_gui_module_exits_1_naming_the_file\n- test_standard_header_in_test_exits_1_naming_the_file"
+    },
+    {
+      "id": "T7",
+      "title": "Reduce includes to the minimum",
+      "file": "tasks/T7.md",
+      "depends_on": [
+        "T4",
+        "T5",
+        "T6"
+      ],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    }
+  ],
+  "review_comments": [
+    {
+      "task": "T5",
+      "time": "2026-12-02T11:45:00Z",
+      "comment": "REJECTED\n- .github/workflows/release.yml: the workflow can't work as delivered. No install() or include(CPack) exists anywhere, so build/release/CPackConfig.cmake is never generated. The \"Package with CPack\" step fails, and `if-no-files-found: error` fails the upload too. No `v*` tag can produce a Release (A1 fails). -> Add install(TARGETS ...) for the app and include(CPack) with per-OS generators (ZIP/NSIS on Windows, DragNDrop or TGZ on macOS, TGZ/DEB on Linux). Put them in the root CMakeLists.txt to avoid T4's AgenticCMake/CMakeLists.txt. Run `cpack` locally to confirm a package is made.\n- CMakePresets.json / .github/workflows/ci.yml: Windows sanitizer flags are not handled. The `test` preset passes `-fsanitize=address,undefined -fno-sanitize-recover=undefined` to every compiler; MSVC does not accept them and has no UBSan. The Windows CI job will fail at configure or build, and B15's tests never run on Windows (A1 fails). -> Add a Windows test preset (or a hostSystemName condition) with `/fsanitize=address` and no UBSan flags, or use clang-cl/clang on Windows; make ci.yml run the right preset per OS.\n- tests/cmake/configure_runner_test.cpp: the only test line is checked only by the Windows CI job, which has never run and can't pass as delivered. B15 is not shown to work. -> After the fixes above, run the CI on GitHub and show the Windows job green.\nNote: `cmake --workflow --preset test` passes locally on macOS (38 tests)."
+    }
+  ],
+  "user_comments": [
+    {
+      "task": "T6",
+      "time": "2026-12-02T11:43:38Z",
+      "comment": "FAILED\n- other: ran `python3 tools/count_includes.py /nonexistent` (a mistyped or missing tree) -> it printed `total: 0` and exited 0, with no error. The script is the include gate that CI runs; a wrong path, or a tree with no sources, should give an error and a non-zero exit. Right now it passes the gate without checking anything.\nNote: the rest works as the task file expects (clean tree exit 0 with per-file list; <vector> and <QString> in src/gui give exit 1 naming the file; no argument gives usage and exit 2; real project exits 1 as expected until T7)."
+    },
+    {
+      "task": "T6",
+      "time": "2026-12-02T11:46:05Z",
+      "comment": "FAILED\n- other: ran `python3 tools/count_includes.py .` on the worktree root (the project, as the CI would) -> about 6 500 \"forbidden include\" lines. 6338 come from the generated build folder `build/test/...`, others from `specs/*` (prototypes and real-testing scratch trees) and from `tests/tools` (the script's own fixture data). The output is unreadable and could never reach exit 0, even after T7. The script must list the includes \"of the project\" and the CI runs it, so build output, specs and fixture trees should not be scanned (or there should be a documented way to scan only `AgenticCMake/` + `tests/`).\n- B16 / A1 (rechecked, OK): clean tree exit 0 with per-file list; <vector> in src/gui and <QString> in tests give exit 1 naming the file.\n- previous failure (rechecked, fixed): missing path and tree with no source files give an error and exit 2."
+    }
+  ]
+}

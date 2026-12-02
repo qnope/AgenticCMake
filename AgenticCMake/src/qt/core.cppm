@@ -1,6 +1,7 @@
 module;
 
 #include <QAbstractItemModel>
+#include <QCoreApplication>
 #include <QModelIndex>
 #include <QObject>
 #include <QString>
@@ -11,6 +12,7 @@ export module agentic_cmake.qt.core;
 
 export {
     using ::QAbstractItemModel;
+    using ::QCoreApplication;
     using ::QModelIndex;
     using ::QObject;
     using ::QString;

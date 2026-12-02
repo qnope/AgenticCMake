@@ -1,0 +1,36 @@
+id=dark name=Dark
+  by_id same: true
+  window #1e1f22 base #2b2d30 text #dfe1e5 muted #8c9096 border #3c3f44 accent #4c8dff selection #2e436e
+  text/window contrast 12.59
+  exe #4c8dff contrast 5.15
+  static #3fb68b contrast 6.49
+  shared #e0a030 contrast 7.25
+  iface #a77bf3 contrast 5.31
+  module #e06c9f contrast 5.35
+  unknown #7d838c contrast 4.31
+  distinct type colors: 6
+id=light name=Light
+  by_id same: true
+  window #f7f8fa base #ffffff text #1f2328 muted #5f6670 border #d0d4da accent #1f5fcf selection #cfe0ff
+  text/window contrast 14.87
+  exe #1f5fcf contrast 5.50
+  static #1a7f5a contrast 4.67
+  shared #9a6100 contrast 4.84
+  iface #7a4fd0 contrast 5.12
+  module #b8306e contrast 5.36
+  unknown #5f6670 contrast 5.46
+  distinct type colors: 6
+id=high-contrast name=High contrast
+  by_id same: true
+  window #000000 base #000000 text #ffffff muted #d0d0d0 border #ffffff accent #ffd23f selection #1a3a8f
+  text/window contrast 21.00
+  exe #5fa8ff contrast 8.53
+  static #4ee0a0 contrast 12.49
+  shared #ffd23f contrast 14.54
+  iface #c9a0ff contrast 9.96
+  module #ff7ab8 contrast 8.73
+  unknown #c0c0c0 contrast 11.54
+  distinct type colors: 6
+by_id('nope') -> dark
+by_id('') -> dark
+by_id('LIGHT') -> dark
