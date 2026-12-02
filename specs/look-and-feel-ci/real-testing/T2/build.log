@@ -1,0 +1,13 @@
+[0/2] Re-checking globbed directories...
+[1/26] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/look-and-feel-ci/T2/AgenticCMake/src/gui/theme.cppm for CXX dependencies
+[2/26] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/look-and-feel-ci/T2/AgenticCMake/src/gui/theme.cppm for CXX dependencies
+[3/26] Generating CXX dyndep file agentic/AgenticCMake/CMakeFiles/agentic_cmake_gui.dir/CXX.dd
+[4/14] Generating CXX dyndep file 'agentic/AgenticCMake/CMakeFiles/agentic_cmake_gui@synth_0.dir/CXX.dd'
+[5/14] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_gui.dir/src/gui/theme.cppm.o
+[6/14] Linking CXX static library agentic/AgenticCMake/libagentic_cmake_gui.a
+[7/14] Automatic MOC for target theme_check
+[8/13] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/look-and-feel-ci/T2/specs/look-and-feel-ci/real-testing/T2/main.cpp for CXX dependencies
+[9/13] Generating CXX dyndep file CMakeFiles/theme_check.dir/CXX.dd
+[10/13] Building CXX object 'agentic/AgenticCMake/CMakeFiles/agentic_cmake_gui@synth_0.dir/d77f4eba209f.bmi'
+[11/13] Building CXX object CMakeFiles/theme_check.dir/main.cpp.o
+[12/13] Linking CXX executable theme_check
