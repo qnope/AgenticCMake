@@ -3,7 +3,7 @@ description: CMake 4.5, Ninja, a C++26 compiler with `import std`, vcpkg with a 
 runs:
   using: composite
   steps:
-    - uses: lukka/get-cmake@v4
+    - uses: lukka/get-cmake@latest
       with:
         cmakeVersion: "~4.5.0"
         ninjaVersion: "^1.12.0"
