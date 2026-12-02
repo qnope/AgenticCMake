@@ -11,6 +11,7 @@ target_sources(agentic_cmake_gui_tests PRIVATE
     palette_test.cpp
     project_tree_panel_test.cpp
     theme_test.cpp
+    variable_delegate_test.cpp
     variables_panel_test.cpp)
 target_link_libraries(agentic_cmake_gui_tests PRIVATE AgenticCMake::gui GTest::gtest)
 agentic_cmake_apply_options(agentic_cmake_gui_tests)

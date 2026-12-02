@@ -27,6 +27,8 @@ target_sources(agentic_cmake_gui PRIVATE
     project_tree_panel.h
     theme.cpp
     theme.h
+    variable_delegate.cpp
+    variable_delegate.h
     variables_panel.cpp
     variables_panel.h)
 target_include_directories(agentic_cmake_gui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)

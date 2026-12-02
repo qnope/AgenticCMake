@@ -1,5 +1,8 @@
 #include "loader/project_loader.h"
 
+#include <fstream>
+#include <iterator>
+#include <optional>
 #include <utility>
 
 #include "cmake/build_folder.h"
@@ -31,6 +34,22 @@ std::expected<std::pair<std::filesystem::path, cmake::ConfigureCommand>, std::st
     return std::pair{*existing, cmake::configure_command_for_build(*existing, *cache, changes)};
 }
 
+// The bytes of a file, or nothing when it cannot be read.
+std::optional<std::string> saved_file(const std::filesystem::path& path) {
+    std::ifstream file(path, std::ios::binary);
+    if (!file) {
+        return std::nullopt;
+    }
+    return std::string(std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>());
+}
+
+// Writes the saved bytes back: cmake stores the -D values in the cache even when the configure fails.
+void restore_file(const std::filesystem::path& path, const std::optional<std::string>& saved) {
+    if (saved) {
+        std::ofstream(path, std::ios::binary | std::ios::trunc) << *saved;
+    }
+}
+
 LoadResult read_build_folder(const std::filesystem::path& build) {
     auto project = read_file_api_reply(build);
     if (!project) {
@@ -60,7 +79,10 @@ LoadResult load_project(const std::filesystem::path& source, const std::optional
     if (const auto query = cmake::write_file_api_query(folder); !query) {
         return std::unexpected(query.error());
     }
+    const auto cache = folder / "CMakeCache.txt";
+    const auto saved_cache = saved_file(cache);
     if (const auto output = run(command); !output) {
+        restore_file(cache, saved_cache);
         return std::unexpected(output.error());
     }
     return read_build_folder(folder);

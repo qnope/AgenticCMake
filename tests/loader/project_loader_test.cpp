@@ -1,6 +1,7 @@
 #include <algorithm>
 #include <expected>
 #include <filesystem>
+#include <fstream>
 #include <iterator>
 #include <optional>
 #include <string>
@@ -38,6 +39,20 @@ void expect_fixture(const LoadedProject& loaded) {
     EXPECT_EQ(project.directories().size(), 2U);
     EXPECT_NE(std::ranges::find(loaded.cache, std::string("CMAKE_HOME_DIRECTORY"), &CacheEntry::name),
               loaded.cache.end());
+}
+
+std::string file_text(const fs::path& path) {
+    std::ifstream file(path, std::ios::binary);
+    return {std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
+}
+
+// A runner that rewrites the cache as cmake does with -D, then gives `result`.
+agentic_cmake::loader::ConfigureRunner rewriting_cache(const fs::path& cache,
+                                                       std::expected<std::string, std::string> result) {
+    return [cache, result](const ConfigureCommand&) {
+        std::ofstream(cache, std::ios::app) << "DEMO_LEVEL:STRING=fail\n";
+        return result;
+    };
 }
 
 bool has_query(const fs::path& build) {
@@ -122,6 +137,29 @@ TEST(ProjectLoader, ChangesReachTheConfigureCommand) {
     ASSERT_NE(flag, loaded->cache.end());
     EXPECT_EQ(flag->value, "ON");
     expect_fixture(*loaded);
+}
+
+TEST(ProjectLoader, FailedConfigureWithChangesRestoresTheCache) {
+    const auto source = copy_fixture("fixture_project", "restore");
+    ASSERT_TRUE(load_project(source, std::nullopt).has_value());
+    const auto cache = source / "build/CMakeCache.txt";
+    const auto before = file_text(cache);
+    const std::vector<CacheEntry> changes{{.name = "DEMO_LEVEL", .type = "STRING", .value = "fail"}};
+    const auto loaded = load_project(source, source / "build", changes,
+                                     rewriting_cache(cache, std::unexpected("CMake Error: fail")));
+    ASSERT_FALSE(loaded.has_value());
+    EXPECT_EQ(file_text(cache), before);
+}
+
+TEST(ProjectLoader, SuccessfulConfigureWithChangesKeepsTheNewCache) {
+    const auto source = copy_fixture("fixture_project", "keep");
+    ASSERT_TRUE(load_project(source, std::nullopt).has_value());
+    const auto cache = source / "build/CMakeCache.txt";
+    const auto before = file_text(cache);
+    const std::vector<CacheEntry> changes{{.name = "DEMO_LEVEL", .type = "STRING", .value = "fail"}};
+    const auto loaded = load_project(source, source / "build", changes, rewriting_cache(cache, "configured"));
+    ASSERT_TRUE(loaded.has_value()) << loaded.error();
+    EXPECT_EQ(file_text(cache), before + "DEMO_LEVEL:STRING=fail\n");
 }
 
 }  // namespace

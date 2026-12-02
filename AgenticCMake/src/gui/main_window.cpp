@@ -74,6 +74,13 @@ void apply_to_application(const Palette& palette) {
     static_cast<QApplication*>(QCoreApplication::instance())->setStyleSheet(to_stylesheet(palette));
 }
 
+ReconfigureRequest reconfigure_request(const std::filesystem::path& source, const std::filesystem::path& build,
+                                       std::vector<cmake::CacheEntry> changes) {
+    return {.source = source, .build = build, .changes = std::move(changes)};
+}
+
+bool keeps_pending_changes(const LoadResult& result) { return !result.has_value(); }
+
 MainWindow::MainWindow(ProjectLoader loader, QWidget* parent)
     : QMainWindow(parent),
       loader_(std::move(loader)),
@@ -101,16 +108,22 @@ MainWindow::MainWindow(ProjectLoader loader, QWidget* parent)
         tree_panel_->select_target(name);
         show_definition(name);
     });
+    variables_panel_->on_configure([this](std::vector<cmake::CacheEntry> changes) { reconfigure(std::move(changes)); });
 }
 
 void MainWindow::open_project(const std::filesystem::path& source, const std::optional<std::filesystem::path>& build) {
+    load(source, build, {});
+}
+
+void MainWindow::load(const std::filesystem::path& source, const std::optional<std::filesystem::path>& build,
+                      std::vector<cmake::CacheEntry> changes) {
     if (worker_.joinable()) {
         worker_.join();
     }
     ui_.action_open->setEnabled(false);
     statusBar()->showMessage(window_tr("Configuring…"));
-    worker_ = std::jthread([this, source, build] {
-        auto result = std::make_shared<LoadResult>(loader_(source, build));
+    worker_ = std::jthread([this, source, build, changes = std::move(changes)] {
+        auto result = std::make_shared<LoadResult>(loader_(source, build, changes));
         QMetaObject::invokeMethod(
             this, [this, source, result] { finish_loading(source, *result); }, Qt::QueuedConnection);
     });
@@ -132,9 +145,8 @@ VariablesPanel& MainWindow::variables_panel() const { return *variables_panel_; 
 CMakeFileView& MainWindow::file_view() const { return *file_view_; }
 
 ProjectLoader MainWindow::default_loader() {
-    return [](const std::filesystem::path& source, const std::optional<std::filesystem::path>& build) {
-        return loader::load_project(source, build);
-    };
+    return [](const std::filesystem::path& source, const std::optional<std::filesystem::path>& build,
+              const std::vector<cmake::CacheEntry>& changes) { return loader::load_project(source, build, changes); };
 }
 
 std::array<QAction*, 3> MainWindow::theme_actions() const {
@@ -161,14 +173,20 @@ void MainWindow::ask_project() {
     }
 }
 
+void MainWindow::reconfigure(std::vector<cmake::CacheEntry> changes) {
+    auto request = reconfigure_request(source_, build_folder_, std::move(changes));
+    load(request.source, request.build, std::move(request.changes));
+}
+
 void MainWindow::finish_loading(const std::filesystem::path& source, const LoadResult& result) {
     statusBar()->clearMessage();
     ui_.action_open->setEnabled(true);
-    if (!result) {
+    if (keeps_pending_changes(result)) {
         show_error(source, result.error());
         return;
     }
     source_ = source;
+    build_folder_ = result->build_folder;
     project_ = result->project;
     tree_panel_->show_project(project_, source_);
     graph_panel_->show_project(project_);

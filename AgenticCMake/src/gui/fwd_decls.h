@@ -1,12 +1,16 @@
 #pragma once
 
 // The types of gui/ and the Qt classes it uses, declared without their definitions.
+class QAbstractItemModel;
+class QComboBox;
 class QGraphicsItem;
 class QGraphicsRectItem;
 class QGraphicsView;
+class QModelIndex;
 class QPlainTextEdit;
 class QSettings;
 class QString;
+class QStyleOptionViewItem;
 class QTextDocument;
 class QWidget;
 
@@ -26,6 +30,7 @@ struct ColumnWidths;
 struct TokenSpan;
 enum class CMakeToken;
 enum class FolderChoice;
+enum class EditorKind;
 class BuildFolderDialog;
 class CMakeFileView;
 class CMakeHighlighter;
@@ -36,6 +41,7 @@ class LineNumberGutter;
 class MainWindow;
 class OpenProjectDialog;
 class ProjectTreePanel;
+class VariableDelegate;
 class VariablesPanel;
 
 }  // namespace agentic_cmake::gui

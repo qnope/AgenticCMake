@@ -108,9 +108,41 @@
         "T2",
         "T3"
       ],
-      "status": "new",
-      "rejections": 0,
-      "note": ""
+      "status": "done",
+      "rejections": 1,
+      "note": "FAILED\n- B10 / A3 (other): DEMO_LEVEL 7 -> \"fail\", Configure: error box shown, change stays pending (OK). Then OK and Cancel -> panel shows DEMO_LEVEL = 7, not bold, buttons disabled, but the build folder CMakeCache.txt has DEMO_LEVEL:STRING=fail, because cmake writes the -D value to the cache even when configuring fails. Typing 7 again is \"no change\" so Configure stays disabled; reopening the project fails with the same error. -> A failed Configure must not leave a cache the panel does not show and the user cannot fix from the app.\nEvidence: specs/edit-variables/real-testing/T4/",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-02T22:47:33Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T22:52:38Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-02T22:53:54Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-02T22:57:22Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T22:58:26Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-02T22:58:52Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-02T23:01:12Z"
+        }
+      ],
+      "review": "APPROVED\n- VariableDelegate.EditorKindFollowsTheEntry\n- VariablesPanel.ButtonsAreEnabledOnlyWithPendingChanges\n- MainWindowTest.ReconfigureRequestKeepsSourceBuildAndChanges\n- MainWindowTest.PendingChangesAreKeptOnlyWhenTheReconfigureFails\n- ProjectLoader.FailedConfigureWithChangesRestoresTheCache\n- ProjectLoader.SuccessfulConfigureWithChangesKeepsTheNewCache",
+      "real_testing": "PASSED\n- B9: checkbox toggles in place; DEMO_LEVEL opens a line edit; CMAKE_BUILD_TYPE opens a combo with checkable entries, only the value checked; bold rows; Configure/Cancel enabled only with pending changes; Cancel discards.\n- B10: Configure reloads with same source/build, new values, no pending change; on cmake failure error box and change stays pending.\n- A1: WITH_DEMO=ON, DEMO_LEVEL=7, CMAKE_BUILD_TYPE=Release written to CMakeCache.txt and shown not bold.\n- A2: Cancel restores values, buttons disabled.\n- A3: fail -> error box, change pending, CMakeCache.txt unchanged byte for byte; Cancel -> panel matches cache; reopen works; good value then Configure works.\nEvidence: specs/edit-variables/real-testing/T4/"
     }
   ],
   "review_comments": [
@@ -120,5 +152,11 @@
       "comment": "REJECTED\n- AgenticCMake/src/cmake/configure_command.{h,cpp}: the new overload configure_command_for_source(source, changes) adds -D arguments to a fresh configure of a source. The spec and task (B2, B3) cover only an existing build folder -> remove the overload and keep configure_command_for_source(source) unchanged.\n- AgenticCMake/src/loader/project_loader.cpp: plan_configure passes changes to configure_command_for_source when there is no build folder, not in the spec -> call configure_command_for_source(source) without the changes.\n- tests/cmake/configure_command_test.cpp: ConfigureCommand.ConfigureSourceWithChangesPutsDefinesFirst tests behavior outside the spec -> remove it along with the overload."
     }
   ],
-  "user_comments": []
+  "user_comments": [
+    {
+      "task": "T4",
+      "time": "2026-12-02T22:57:22Z",
+      "comment": "FAILED\n- B10 / A3 (other): DEMO_LEVEL 7 -> \"fail\", Configure: error box shown, change stays pending (OK). Then OK and Cancel -> panel shows DEMO_LEVEL = 7, not bold, buttons disabled, but the build folder CMakeCache.txt has DEMO_LEVEL:STRING=fail, because cmake writes the -D value to the cache even when configuring fails. Typing 7 again is \"no change\" so Configure stays disabled; reopening the project fails with the same error. -> A failed Configure must not leave a cache the panel does not show and the user cannot fix from the app.\nEvidence: specs/edit-variables/real-testing/T4/"
+    }
+  ]
 }
