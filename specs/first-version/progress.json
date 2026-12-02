@@ -183,10 +183,9 @@
       "depends_on": [
         "T1"
       ],
-      "status": "real-testing",
+      "status": "done",
       "rejections": 0,
       "note": "",
-      "worktree": ".worktrees/first-version/T6",
       "history": [
         {
           "status": "dev",
@@ -199,9 +198,14 @@
         {
           "status": "real-testing",
           "time": "2026-12-02T09:21:53Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-02T09:23:38Z"
         }
       ],
-      "review": "APPROVED\n- ProjectTreeModel.RootIsNamedAfterTheSourceFolder\n- ProjectTreeModel.SubdirectoryIsNamedAfterItsDirectory\n- ProjectTreeModel.SubdirectoriesKeepTheModelOrder\n- ProjectTreeModel.TargetsComeAfterSubdirectoriesSortedByName\n- ProjectTreeModel.DirectoryAndTargetNodesAreDistinguishable\n- ProjectTreePanelTest.SelectingATargetNodeEmitsItsName\n- ProjectTreePanelTest.SelectingADirectoryNodeEmitsItsPath\n- ProjectTreePanelTest.SelectTargetSelectsTheNodeWithoutEmitting"
+      "review": "APPROVED\n- ProjectTreeModel.RootIsNamedAfterTheSourceFolder\n- ProjectTreeModel.SubdirectoryIsNamedAfterItsDirectory\n- ProjectTreeModel.SubdirectoriesKeepTheModelOrder\n- ProjectTreeModel.TargetsComeAfterSubdirectoriesSortedByName\n- ProjectTreeModel.DirectoryAndTargetNodesAreDistinguishable\n- ProjectTreePanelTest.SelectingATargetNodeEmitsItsName\n- ProjectTreePanelTest.SelectingADirectoryNodeEmitsItsPath\n- ProjectTreePanelTest.SelectTargetSelectsTheNodeWithoutEmitting",
+      "real_testing": "PASSED\n- B24: built a demo program against AgenticCMake::gui that shows a model with source folder ~/dev/MyEngine (directories \".\", \"math\", \"core\", \"core/render\"), then printed the tree and took a screenshot -> root is \"MyEngine\", the other directories are \"math\", \"core\", \"render\", and no node is named CMakeLists.txt.\n- B25: same run, with root targets declared as zz_app, editor and render targets declared as render_gl, render -> each directory shows its subdirectories first, in declared order (math, core), then its targets sorted by name (editor, zz_app; render, render_gl). A model where core/render sits directly under the root shows \"render\" directly under MyEngine, in model order.\n- Convention: read project_tree_panel.ui and project_tree_panel.cppm -> the panel is its own .ui file (a QTreeView on a real model, no header) and its own widget class. The only text, the window title \"Project\", is in the .ui file, so it is translated.\n- A1: selected each child of the root, then called select_target(\"render\") -> printed \"directory-selected math\", \"directory-selected core\", \"target-selected editor\", \"target-selected zz_app\". select_target emitted nothing and set the current node to \"render\". In the screenshot nested.png, MyEngine > math, core > render, each directory has a folder icon and its target nodes come after its subdirectories with a file icon, and \"render\" is highlighted. The layout is clean and readable.\nEvidence: specs/first-version/real-testing/T6/"
     },
     {
       "id": "T7",
