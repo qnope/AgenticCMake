@@ -37,3 +37,9 @@ add_dependencies(agentic_cmake_gui agentic_cmake_gui_forms)
 target_link_libraries(agentic_cmake_gui PUBLIC AgenticCMake::model Qt6::Widgets)
 target_compile_features(agentic_cmake_gui PUBLIC cxx_std_26)
 set_target_properties(agentic_cmake_gui PROPERTIES CXX_EXTENSIONS OFF AUTOMOC OFF AUTOUIC OFF)
+
+# The application.
+add_executable(AgenticCMake src/app/main.cpp)
+target_link_libraries(AgenticCMake PRIVATE AgenticCMake::gui)
+target_compile_features(AgenticCMake PRIVATE cxx_std_26)
+set_target_properties(AgenticCMake PROPERTIES CXX_EXTENSIONS OFF MACOSX_BUNDLE ON)

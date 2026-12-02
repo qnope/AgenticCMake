@@ -27,13 +27,26 @@ public:
         ui_.setupUi(this);
         ui_.view->setScene(&scene_);
         new GraphViewNavigation(*ui_.view);
-        connect(&scene_, &QGraphicsScene::selectionChanged, this, [this] { notify(); });
+        connect(&scene_, &QGraphicsScene::selectionChanged, this, [this] {
+            scene_.mark_selection();
+            notify();
+        });
     }
+
+    ~DependencyGraphPanel() override { disconnect(&scene_, nullptr, this, nullptr); }
 
     void show_project(const model::Project& project) {
         silent_ = true;
         scene_.show_project(project);
         silent_ = false;
+    }
+
+    // Shows the whole graph in the view, keeping its aspect ratio and never enlarging it.
+    void fit_graph() {
+        ui_.view->fitInView(scene_.sceneRect(), Qt::KeepAspectRatio);
+        if (ui_.view->transform().m11() > 1) {
+            ui_.view->resetTransform();
+        }
     }
 
     void on_target_clicked(Listener listener) { listener_ = std::move(listener); }

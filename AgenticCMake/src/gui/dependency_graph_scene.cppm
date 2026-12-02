@@ -28,6 +28,7 @@ constexpr qreal NodeHeight = 40;
 constexpr qreal ColumnSpacing = 180;
 constexpr qreal RowSpacing = 100;
 constexpr qreal ArrowHeadSize = 8;
+const QColor SelectionColor(0xff, 0x6a, 0x00);
 
 // Saturated mid-tone colors, readable with dark text in light and dark palettes.
 QColor color_of(model::TargetType type) {
@@ -68,8 +69,8 @@ public:
     using QGraphicsScene::QGraphicsScene;
 
     void show_project(const model::Project& project) {
-        clear();
         nodes_.clear();
+        clear();
         arrows_.clear();
         add_nodes(project);
         for (const auto& target : project.targets()) {
@@ -94,6 +95,13 @@ public:
     }
 
     [[nodiscard]] const std::vector<QGraphicsLineItem*>& arrows() const { return arrows_; }
+
+    // Gives the selected nodes a thick highlight outline and the others a thin black one.
+    void mark_selection() {
+        for (const auto& [name, node] : nodes_) {
+            node->setPen(node->isSelected() ? QPen(SelectionColor, 4) : QPen(Qt::black));
+        }
+    }
 
     // The target name of a node, or an empty string for another item.
     [[nodiscard]] std::string name_of(const QGraphicsItem* item) const {
