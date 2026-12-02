@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>CMakeFileView</class>
+ <widget class="QWidget" name="CMakeFileView">
+  <property name="geometry">
+   <rect><x>0</x><y>0</y><width>600</width><height>400</height></rect>
+  </property>
+  <layout class="QVBoxLayout" name="layout">
+   <property name="leftMargin"><number>0</number></property>
+   <property name="topMargin"><number>0</number></property>
+   <property name="rightMargin"><number>0</number></property>
+   <property name="bottomMargin"><number>0</number></property>
+   <item>
+    <widget class="QLabel" name="error_label">
+     <property name="visible"><bool>false</bool></property>
+     <property name="wordWrap"><bool>true</bool></property>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="editor_layout">
+     <property name="spacing"><number>0</number></property>
+     <item>
+    <widget class="QPlainTextEdit" name="text_edit">
+     <property name="readOnly"><bool>true</bool></property>
+     <property name="lineWrapMode"><enum>QPlainTextEdit::NoWrap</enum></property>
+    </widget>
+     </item>
+    </layout>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

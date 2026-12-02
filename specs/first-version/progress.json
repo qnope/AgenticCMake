@@ -121,9 +121,9 @@
       "depends_on": [
         "T1"
       ],
-      "status": "real-testing",
-      "rejections": 1,
-      "note": "- AgenticCMake/CMakeLists.txt: `find_package(nlohmann_json CONFIG REQUIRED)` and `target_link_libraries(agentic_cmake_model PUBLIC nlohmann_json::nlohmann_json)` are both added twice, one pair right after the other -> keep one pair and delete the other.",
+      "status": "dev",
+      "rejections": 4,
+      "note": "- AgenticCMake/src/cmake/file_api_reply.cppm: a target whose `directoryIndex` is out of range makes `directories.at(target.directory)` (line 185) throw `std::out_of_range`. The outer catch (line 223) catches it and returns \"Malformed File API reply in <reply folder>: <raw exception text>\". That message names the reply folder, not the malformed target file, so it breaks B11 -> check `directoryIndex` against the directory count while reading the target, return \"Malformed File API file <target json path>\", and add a test with a fixture target whose `directoryIndex` is out of range.",
       "worktree": ".worktrees/first-version/T4",
       "history": [
         {
@@ -145,6 +145,26 @@
         {
           "status": "real-testing",
           "time": "2026-12-02T09:22:31Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-02T09:23:46Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T09:24:47Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-02T09:25:12Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T09:25:56Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-02T09:26:15Z"
         }
       ],
       "review": "APPROVED\n- FileApiReply.DirectoriesHaveSourceParentAndSubdirectoriesInOrder\n- FileApiReply.TargetsHaveNameTypeAndDirectory\n- FileApiReply.TargetsHaveTheirDependencies\n- FileApiReply.DefinitionIsTheAddCallOfTheTarget\n- FileApiReply.NewestIndexIsRead\n- FileApiReply.MissingReplyNamesTheReplyFolder\n- FileApiReply.MalformedTargetNamesTheFile"
@@ -156,10 +176,9 @@
       "depends_on": [
         "T1"
       ],
-      "status": "real-testing",
-      "rejections": 0,
-      "note": "",
-      "worktree": ".worktrees/first-version/T5",
+      "status": "done",
+      "rejections": 2,
+      "note": "AgenticCMake/CMakeLists.txt, tests/CMakeLists.txt: merge conflict with the last commit of the project root -> in the worktree .worktrees/first-version/T5, run `git merge dd4becce6f439a98fe3964eee53cde3464e592a8`, keep the work of both sides and make the tests pass",
       "history": [
         {
           "status": "dev",
@@ -172,9 +191,38 @@
         {
           "status": "real-testing",
           "time": "2026-12-02T09:22:00Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-02T09:24:02Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T09:24:57Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-02T09:25:18Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-02T09:25:46Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T09:26:51Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-02T09:27:19Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-02T09:28:32Z"
         }
       ],
-      "review": "APPROVED\n- CMakeFileView.ShowsFileContentReadOnly\n- CMakeFileView.FontIsFixedPitch\n- CMakeFileView.GutterGrowsWithLineCount\n- CMakeHighlighter.CommandNameHasCommandFormat\n- CMakeHighlighter.VariableReferenceHasVariableFormat\n- CMakeHighlighter.QuotedStringHasStringFormat\n- CMakeHighlighter.CommentHasCommentFormat\n- CMakeHighlighter.HashInsideStringIsNotComment\n- CMakeHighlighter.TheFourFormatsAreDifferent\n- CMakeFileView.ShowLineScrollsToAndHighlightsLine\n- CMakeFileView.MissingFileShowsErrorWithoutCrash"
+      "review": "APPROVED\n- CMakeFileView.ShowsFileContentReadOnly\n- CMakeFileView.FontIsFixedPitch\n- CMakeFileView.GutterGrowsWithLineCount\n- CMakeHighlighter.CommandNameHasCommandFormat\n- CMakeHighlighter.VariableReferenceHasVariableFormat\n- CMakeHighlighter.QuotedStringHasStringFormat\n- CMakeHighlighter.CommentHasCommentFormat\n- CMakeHighlighter.HashInsideStringIsNotComment\n- CMakeHighlighter.TheFourFormatsAreDifferent\n- CMakeFileView.ShowLineScrollsToAndHighlightsLine\n- CMakeFileView.MissingFileShowsErrorWithoutCrash",
+      "real_testing": "PASSED\n- B32: wrote a 200-line CMakeLists.txt, opened it in CMakeFileView (harness that links AgenticCMake::gui) and took screenshots -> read_only=1, Menlo font that is fixed-pitch, 200 lines, line-number gutter 1..N visible in view_top.png\n- B33: looked at view_top.png and view_line150.png -> commands are bold blue, ${...} purple, quoted strings green, # comments grey italic; the \"#\" inside a string stays green (not shown as a comment)\n- B34: called show_line(150) -> visible150=1, highlighted_line=150; view_line150.png shows line 150 with a yellow full-width highlight, in the middle of the visible lines 130-170\n- Convention / missing file: load_file on a file that does not exist -> no crash, the text \"Cannot open <path>\" is shown above an empty view (view_missing.png)\n- A1: same 200-line file -> read-only, monospace, line numbers, the 4 syntax colors, and the scroll to line 150 with its highlight all seen in the screenshots\n- T6 coexistence: `cmake --preset test` + `cmake --build --preset test` built the whole project with no error (project_tree_model/project_tree_panel included), and the harness gui library also compiled project_tree_panel.cppm.o alongside cmake_file_view\nEvidence: specs/first-version/real-testing/T5/"
     },
     {
       "id": "T6",
@@ -305,6 +353,16 @@
       "task": "T4",
       "time": "2026-12-02T09:22:00Z",
       "comment": "REJECTED\n- /Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T4/AgenticCMake/CMakeLists.txt: `find_package(nlohmann_json CONFIG REQUIRED)` and `target_link_libraries(agentic_cmake_model PUBLIC nlohmann_json::nlohmann_json)` are both added twice, one pair right after the other -> keep one pair and delete the other."
+    },
+    {
+      "task": "T4",
+      "time": "2026-12-02T09:25:12Z",
+      "comment": "REJECTED\n- AgenticCMake/src/cmake/file_api_reply.cppm: B11 says the error must name the malformed file. When the index or codemodel file is valid JSON of the wrong shape (for example a codemodel with no `configurations`, or an index whose codemodel object has no `jsonFile`), the error comes from the catch in `read_file_api_reply`. That catch names only the reply folder and adds the raw nlohmann text. -> Catch `json::exception` inside `read_reply` / `read_codemodel` around the use of each file, and return \"Malformed File API file <path>\" for the index file or the codemodel file. Do the same for `entry.at(...)` in `read_targets` / `read_target`, which reads the codemodel.\n- tests/cmake/file_api_reply_test.cpp: no test covers an index or codemodel file of the wrong shape. -> Add a test that writes valid JSON of the wrong shape into the codemodel file. Check that the error contains that file's path and no `json.exception` text."
+    },
+    {
+      "task": "T4",
+      "time": "2026-12-02T09:26:15Z",
+      "comment": "REJECTED\n- AgenticCMake/src/cmake/file_api_reply.cppm: a target whose `directoryIndex` is out of range makes `directories.at(target.directory)` (line 185) throw `std::out_of_range`. The outer catch (line 223) catches it and returns \"Malformed File API reply in <reply folder>: <raw exception text>\". That message names the reply folder, not the malformed target file, so it breaks B11 -> check `directoryIndex` against the directory count while reading the target, return \"Malformed File API file <target json path>\", and add a test with a fixture target whose `directoryIndex` is out of range."
     }
   ],
   "user_comments": [
@@ -312,6 +370,16 @@
       "task": "T2",
       "time": "2026-12-02T09:15:17Z",
       "comment": "FAILED\n- A1: configured a real CMake project (a consumer project that links AgenticCMake::model), then read its build/CMakeCache.txt with `read_cmake_cache` -> `CMAKE_BUILD_TYPE` is present (type STRING, help \"Choose the type of build, options are: ...\"), `CMAKE_AR` is marked advanced, and no INTERNAL entry appears (69 entries). But `CMAKE_COMMAND` and `CMAKE_HOME_DIRECTORY` are missing. In a real cache they are written as `CMAKE_COMMAND:INTERNAL=/opt/homebrew/bin/cmake` and `CMAKE_HOME_DIRECTORY:INTERNAL=...`, so the B4 rule drops them. -> A1 expects `CMAKE_COMMAND` and `CMAKE_HOME_DIRECTORY` with their values. Spec B5 and B12 also need these two values. B4 and A1 contradict each other as they are written, so the spec or the rule has to change.\n- other: B2, B3, B4, the error for a missing file, multi-line help, an empty value and a value containing `=` all behaved as the spec expects on a hand-written cache (see sample.txt and sample.out).\nEvidence: specs/first-version/real-testing/T2/"
+    },
+    {
+      "task": "T4",
+      "time": "2026-12-02T09:23:46Z",
+      "comment": "FAILED\n- A1 / B9: I configured a sample project with the query `client-agentic-cmake/query.json`. The root has the custom target `docs`. `lib` has `core` (STATIC), which links the INTERFACE library `headers` through `target_link_libraries(core PUBLIC headers)`. `app` has the executable `app`, which links `core`. I read the build folder with a small program that uses `cmake::read_file_api_reply` -> the directories `.`, `lib` and `app` are correct (parents right, subdirectories in order 1 then 2), and all four targets have the right name, type and directory. But `core` shows `deps=` (empty): its link to `headers` is missing. The File API target JSON of `core` has no `dependencies` key, and the reader takes the dependencies only from that key, so links to interface libraries are lost. -> A1 expects reading the build folder to give \"every ... dependency\". B27 then needs one arrow per dependency, so the graph would be missing core -> headers.\n- B11: I replaced the target JSON of `app` with valid JSON of the wrong shape (`{\"x\":1}`) -> the error was `Malformed File API reply in <build>/.cmake/api/v1/reply: [json.exception.out_of_range.403] key 'type' not found`. It names the reply folder, not the malformed file, and shows a raw nlohmann exception text. -> B11 expects an error that names the malformed file. For comparison, the other error cases worked: a missing reply folder gave an error naming the reply folder, a target file that is not JSON gave an error naming that file, and a deleted codemodel file gave an error naming that file.\n- B10: no remark. The definition lines matched the `add_*` calls: `app/CMakeLists.txt:3`, `lib/CMakeLists.txt:2` (core), `lib/CMakeLists.txt:4` (headers), `CMakeLists.txt:6` (docs, a multi-line `add_custom_target`).\nEvidence: specs/first-version/real-testing/T4/"
+    },
+    {
+      "task": "T5",
+      "time": "2026-12-02T09:24:02Z",
+      "comment": "FAILED\n- B34 / A1: Built a small Qt program (harness/main.cpp) that uses the public CMakeFileView. It opens a 200-line CMakeLists.txt, calls show_line(150) and takes a screenshot of the widget (out/view_line150.png) -> The view does scroll: line 150 sits in the middle of the view. The API also reports highlighted_line()=150 and is_line_visible(150)=1. But nothing on screen marks the line. Its background is pure white (ffffff), the same as every other line. Pixel scan at x=1200: every pixel between the top and bottom borders is ffffff. The cause: on macOS, `palette().highlight().color().lighter(160)` comes out white -> The spec expects line 150 to be visibly highlighted.\n- other: QPixmap::save to .png returned false with this Qt build, so the harness saved .bmp files and converted them with sips. This is in the test setup, not in the task.\n- Checked and OK (no remark): B32: the view is read-only, the font is Menlo with fixedPitch=1, all 200 lines are loaded and the gutter shows line numbers. B33: the screenshots show commands in bold blue, ${...} in purple, strings in green and # comments in grey italic, and a '#' inside a string is not a comment. Missing file: the view shows \"Cannot open <path>\" and does not crash.\nEvidence: specs/first-version/real-testing/T5/"
     }
   ]
 }
