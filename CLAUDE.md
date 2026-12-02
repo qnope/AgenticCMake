@@ -24,6 +24,13 @@ Only two exceptions are allowed as globals:
 - `CMAKE_AUTOMOC` (and `AUTOUIC` / `AUTORCC` if needed)
 - User-facing `option()` switches
 
+Sources are listed by name, never globbed:
+
+- No `file(GLOB)` or `file(GLOB_RECURSE)`, with or without `CONFIGURE_DEPENDS`
+- One `CMakeLists.txt` per directory, which lists the files of that directory
+  by name with `target_sources`; a file that is not listed is not built
+- Each `src/` folder is its own target
+
 Any change the app writes into a user's `CMakeLists.txt` must follow the same
 target-oriented rules.
 
@@ -41,7 +48,7 @@ that package from `vcpkg.json` (and the now-unused `find_package`).
     and the Qt classes it uses; a header includes it instead of a full header
     wherever a declaration is enough, full headers go in the `.cpp` files
   - two precompiled headers, each its own small target reused with
-    `target_precompile_headers(REUSE_FROM)`: standard + Qt Core (`cmake`,
+    `target_precompile_headers(REUSE_FROM)`: standard + Qt Core (`cmake`, `loader`,
     `model`, `settings` and their tests), and standard + Qt Core + Qt Widgets
     (`gui`, `app` and the gui tests)
 - **CMake 4.5**
@@ -93,6 +100,7 @@ Keep every UI simple and split into small pieces:
 │   │   ├── app/      entry point (main), wiring of the other modules
 │   │   ├── cmake/    CMake language: lexer, parser, writer that keeps formatting
 │   │   ├── model/    project model: targets, sources, dependency graph
+│   │   ├── loader/   loads a project: runs cmake, reads its File API reply into the model
 │   │   ├── vcpkg/    reading and updating vcpkg.json
 │   │   ├── ai/       prompt panel logic, provider abstraction, providers
 │   │   ├── settings/ user settings, provider configuration, API key storage
@@ -109,8 +117,9 @@ Keep every UI simple and split into small pieces:
 
 Add other top-level directories only when needed.
 
-Dependencies between `src/` folders go one way: `cmake`, `vcpkg` and `model`
-know nothing about the UI or the AI, `ai` drives changes through `model`, and
+Dependencies between `src/` folders go one way: `model` uses `cmake`, `loader`
+uses both, and `cmake` knows nothing about `model` or `loader`; `cmake`,
+`vcpkg`, `model` and `loader` know nothing about the UI or the AI, `ai` drives changes through `model`, and
 only `gui` (and `app`) depend on Qt Widgets. `tests/` mirrors the `src/` folders.
 
 ## Code style

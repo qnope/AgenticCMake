@@ -1,0 +1,17 @@
+# Loads a project: runs cmake, reads its File API reply into the model.
+find_package(nlohmann_json CONFIG REQUIRED)
+add_library(agentic_cmake_loader STATIC)
+add_library(AgenticCMake::loader ALIAS agentic_cmake_loader)
+target_sources(agentic_cmake_loader PRIVATE
+    file_api_reply.cpp
+    file_api_reply.h
+    fwd_decls.h
+    project_loader.cpp
+    project_loader.h)
+target_link_libraries(agentic_cmake_loader
+    PUBLIC AgenticCMake::cmake AgenticCMake::model AgenticCMake::pch_core
+    PRIVATE nlohmann_json::nlohmann_json)
+target_include_directories(agentic_cmake_loader PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
+target_compile_features(agentic_cmake_loader PUBLIC cxx_std_26)
+target_precompile_headers(agentic_cmake_loader REUSE_FROM agentic_cmake_pch_core)
+set_target_properties(agentic_cmake_loader PROPERTIES CXX_EXTENSIONS OFF AUTOMOC OFF)

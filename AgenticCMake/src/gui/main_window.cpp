@@ -133,7 +133,7 @@ CMakeFileView& MainWindow::file_view() const { return *file_view_; }
 
 ProjectLoader MainWindow::default_loader() {
     return [](const std::filesystem::path& source, const std::optional<std::filesystem::path>& build) {
-        return model::load_project(source, build);
+        return loader::load_project(source, build);
     };
 }
 

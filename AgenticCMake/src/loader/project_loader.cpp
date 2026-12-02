@@ -1,13 +1,13 @@
-#include "model/project_loader.h"
+#include "loader/project_loader.h"
 
 #include <utility>
 
 #include "cmake/build_folder.h"
 #include "cmake/configure_command.h"
 #include "cmake/file_api_query.h"
-#include "cmake/file_api_reply.h"
+#include "loader/file_api_reply.h"
 
-namespace agentic_cmake::model {
+namespace agentic_cmake::loader {
 
 namespace {
 
@@ -31,7 +31,7 @@ std::expected<std::pair<std::filesystem::path, cmake::ConfigureCommand>, std::st
 }
 
 LoadResult read_build_folder(const std::filesystem::path& build) {
-    auto project = cmake::read_file_api_reply(build);
+    auto project = read_file_api_reply(build);
     if (!project) {
         return std::unexpected(project.error());
     }
@@ -60,4 +60,4 @@ LoadResult load_project(const std::filesystem::path& source, const std::optional
     return read_build_folder(folder);
 }
 
-}  // namespace agentic_cmake::model
+}  // namespace agentic_cmake::loader

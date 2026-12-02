@@ -12,11 +12,11 @@
 #include "cmake/fwd_decls.h"
 #include "model/project.h"
 
-namespace agentic_cmake::model {
+namespace agentic_cmake::loader {
 
 // A loaded project: its model, the entries of its CMakeCache.txt and its build folder.
 struct LoadedProject {
-    Project project;
+    model::Project project;
     std::vector<cmake::CacheEntry> cache;
     std::filesystem::path build_folder;
 };
@@ -29,4 +29,4 @@ std::expected<LoadedProject, std::string> load_project(const std::filesystem::pa
                                                        const std::optional<std::filesystem::path>& build,
                                                        const ConfigureRunner& run = cmake::run_configure);
 
-}  // namespace agentic_cmake::model
+}  // namespace agentic_cmake::loader
