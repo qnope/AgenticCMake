@@ -1,5 +1,5 @@
 name: Set up the toolchain
-description: CMake 4.5, Ninja, a C++26 compiler with `import std`, prebuilt Qt, vcpkg with a binary cache.
+description: CMake 4.5, Ninja, a C++26 compiler, prebuilt Qt, vcpkg with a binary cache.
 runs:
   using: composite
   steps:

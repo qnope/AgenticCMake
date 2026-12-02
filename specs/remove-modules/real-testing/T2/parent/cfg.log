@@ -1,0 +1,68 @@
+-- Running vcpkg install
+Detecting compiler hash for triplet arm64-osx...
+Compiler found: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/c++
+The following packages will be built and installed:
+    gtest:arm64-osx@1.18.0
+    nlohmann-json:arm64-osx@3.12.0#2
+  * vcpkg-cmake:arm64-osx@2026-11-09
+  * vcpkg-cmake-config:arm64-osx@2026-07-21
+Additional packages (*) will be modified to complete this operation.
+Restored 4 package(s) from /Users/amorrier/.cache/vcpkg/archives in 58.1 ms. Use --debug to see more details.
+Installing 1/4 vcpkg-cmake-config:arm64-osx@2026-07-21...
+vcpkg-cmake-config:arm64-osx@2026-07-21 package ABI: 87d7a199c85027953eb2ee7ca9a115adf3f3cb47dc1fc0d831f8a5e16c248806
+Elapsed time to handle vcpkg-cmake-config:arm64-osx: 1.61 ms
+Installing 2/4 vcpkg-cmake:arm64-osx@2026-11-09...
+vcpkg-cmake:arm64-osx@2026-11-09 package ABI: 7deebf91e2e7afa4cc8b019c8faf41864a1f568e1c7391ae367f283000e08086
+Elapsed time to handle vcpkg-cmake:arm64-osx: 1.48 ms
+Installing 3/4 gtest:arm64-osx@1.18.0...
+gtest:arm64-osx@1.18.0 package ABI: 816f3c2bd7928df8c0aafae447a861cf09bd78a34d182f0d694e3145c93abbda
+Elapsed time to handle gtest:arm64-osx: 9.57 ms
+Installing 4/4 nlohmann-json:arm64-osx@3.12.0#2...
+nlohmann-json:arm64-osx@3.12.0#2 package ABI: 2498ffacc3e5cad7d509090dc28c8b90489e8c957bda58b1d1aa9528d7d3d61c
+Elapsed time to handle nlohmann-json:arm64-osx: 7.35 ms
+Installed contents are licensed to you by owners. Microsoft is not responsible for, nor does it grant any licenses to, third-party packages.
+Packages installed in this vcpkg installation declare the following licenses:
+BSD-3-Clause
+MIT
+The package gtest is compatible with built-in CMake targets:
+
+    enable_testing()
+    
+    find_package(GTest CONFIG REQUIRED)
+    target_link_libraries(main PRIVATE GTest::gtest GTest::gtest_main GTest::gmock GTest::gmock_main)
+    
+    add_test(AllTestsInMain main)
+
+The package nlohmann-json provides CMake targets:
+
+    find_package(nlohmann_json CONFIG REQUIRED)
+    target_link_libraries(main PRIVATE nlohmann_json::nlohmann_json)
+
+The package nlohmann-json can be configured to not provide implicit conversions via a custom triplet file:
+
+    set(nlohmann-json_IMPLICIT_CONVERSIONS OFF)
+
+For more information, see the docs here:
+    
+    https://json.nlohmann.me/api/macros/json_use_implicit_conversions/
+
+All requested installations completed successfully in: 20.8 ms
+-- Running vcpkg install - done
+-- The CXX compiler identification is Clang 23.1.6
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /opt/homebrew/opt/llvm/bin/clang++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Performing Test HAVE_STDATOMIC
+-- Performing Test HAVE_STDATOMIC - Success
+-- Found WrapAtomic: TRUE
+-- Found nlohmann_json: /Users/amorrier/Programmation/AgenticCMake/specs/remove-modules/real-testing/T2/parent/build/vcpkg_installed/arm64-osx/share/nlohmann_json/nlohmann_jsonConfig.cmake (found version "3.12.0")
+-- Found OpenGL: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/OpenGL.framework
+-- Found WrapOpenGL: TRUE
+-- Configuring done (2.2s)
+-- Generating done (0.1s)
+-- Build files have been written to: /Users/amorrier/Programmation/AgenticCMake/specs/remove-modules/real-testing/T2/parent/build

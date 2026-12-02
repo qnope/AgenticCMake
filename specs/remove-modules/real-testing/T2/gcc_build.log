@@ -1,0 +1,695 @@
+[0/2] Re-checking globbed directories...
+[1/144] Automatic UIC for target agentic_cmake_pch_core
+[2/144] Automatic UIC for target agentic_cmake_pch_widgets
+[3/144] Building CXX object AgenticCMake/CMakeFiles/agentic_cmake_pch_core.dir/cmake_pch.hxx.pch
+[4/144] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/pch/core_pch.cpp for CXX dependencies
+[5/144] Generating CXX dyndep file AgenticCMake/CMakeFiles/agentic_cmake_pch_core.dir/CXX.dd
+[6/144] Building CXX object AgenticCMake/CMakeFiles/agentic_cmake_pch_core.dir/src/pch/core_pch.cpp.o
+[7/144] Linking CXX static library AgenticCMake/libagentic_cmake_pch_core.a
+[8/144] Automatic UIC for target agentic_cmake_model
+[9/144] Automatic UIC for target agentic_cmake_settings
+[10/144] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/model/graph_layout.cpp for CXX dependencies
+[11/144] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/model/variables_model.cpp for CXX dependencies
+[12/144] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/cmake/cmake_cache.cpp for CXX dependencies
+[13/144] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/cmake/configure_command.cpp for CXX dependencies
+[14/144] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/cmake/configure_runner_windows.cpp for CXX dependencies
+[15/144] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/cmake/build_folder.cpp for CXX dependencies
+[16/144] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/model/project.cpp for CXX dependencies
+[17/144] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/settings/theme_setting.cpp for CXX dependencies
+[18/144] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/cmake/file_api_query.cpp for CXX dependencies
+[19/144] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/model/project_loader.cpp for CXX dependencies
+[20/144] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/model/project_tree_model.cpp for CXX dependencies
+[21/144] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/cmake/file_api_reply.cpp for CXX dependencies
+[22/144] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/cmake/configure_runner.cpp for CXX dependencies
+[23/144] Generating CXX dyndep file AgenticCMake/CMakeFiles/agentic_cmake_settings.dir/CXX.dd
+[24/144] Generating CXX dyndep file AgenticCMake/CMakeFiles/agentic_cmake_model.dir/CXX.dd
+[25/144] Building CXX object AgenticCMake/CMakeFiles/agentic_cmake_model.dir/src/cmake/configure_runner_windows.cpp.o
+[26/144] Building CXX object AgenticCMake/CMakeFiles/agentic_cmake_settings.dir/src/settings/theme_setting.cpp.o
+[27/144] Building CXX object AgenticCMake/CMakeFiles/agentic_cmake_model.dir/src/cmake/file_api_query.cpp.o
+[28/144] Building CXX object AgenticCMake/CMakeFiles/agentic_cmake_model.dir/src/cmake/configure_command.cpp.o
+[29/144] Building CXX object AgenticCMake/CMakeFiles/agentic_cmake_model.dir/src/cmake/build_folder.cpp.o
+[30/144] Building CXX object AgenticCMake/CMakeFiles/agentic_cmake_model.dir/src/model/project.cpp.o
+[31/144] Building CXX object AgenticCMake/CMakeFiles/agentic_cmake_pch_widgets.dir/cmake_pch.hxx.pch
+[32/144] Building CXX object AgenticCMake/CMakeFiles/agentic_cmake_model.dir/src/model/project_loader.cpp.o
+[33/144] Linking CXX static library AgenticCMake/libagentic_cmake_settings.a
+[34/144] Building CXX object AgenticCMake/CMakeFiles/agentic_cmake_model.dir/src/cmake/configure_runner.cpp.o
+[35/144] Building CXX object AgenticCMake/CMakeFiles/agentic_cmake_model.dir/src/model/variables_model.cpp.o
+[36/144] Building CXX object AgenticCMake/CMakeFiles/agentic_cmake_model.dir/src/cmake/cmake_cache.cpp.o
+[37/144] Building CXX object AgenticCMake/CMakeFiles/agentic_cmake_model.dir/src/model/graph_layout.cpp.o
+[38/144] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/pch/widgets_pch.cpp for CXX dependencies
+[39/144] Generating CXX dyndep file AgenticCMake/CMakeFiles/agentic_cmake_pch_widgets.dir/CXX.dd
+[40/144] Building CXX object AgenticCMake/CMakeFiles/agentic_cmake_model.dir/src/model/project_tree_model.cpp.o
+[41/144] Building CXX object AgenticCMake/CMakeFiles/agentic_cmake_pch_widgets.dir/src/pch/widgets_pch.cpp.o
+[42/144] Linking CXX static library AgenticCMake/libagentic_cmake_pch_widgets.a
+[43/144] Building CXX object AgenticCMake/CMakeFiles/agentic_cmake_model.dir/src/cmake/file_api_reply.cpp.o
+[44/144] Linking CXX static library AgenticCMake/libagentic_cmake_model.a
+[45/144] Generating ui_cmake_file_view.h
+[46/144] Generating ui_dependency_graph_panel.h
+[47/144] Generating ui_main_window.h
+[48/144] Generating ui_variables_panel.h
+[49/144] Generating ui_project_tree_panel.h
+[50/144] Generating ui_open_project_dialog.h
+[51/144] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/gui/build_folder_filter.cpp for CXX dependencies
+[52/144] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/gui/cmake_highlighter.cpp for CXX dependencies
+[53/144] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/gui/dependency_graph_panel.cpp for CXX dependencies
+[54/144] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/gui/graph_view.cpp for CXX dependencies
+[55/144] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/gui/project_tree_panel.cpp for CXX dependencies
+[56/144] Automatic MOC and UIC for target agentic_cmake_model_tests
+[57/144] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/gui/cmake_file_view.cpp for CXX dependencies
+[58/144] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/gui/main_window.cpp for CXX dependencies
+[59/144] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/gui/palette.cpp for CXX dependencies
+[60/144] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/gui/theme.cpp for CXX dependencies
+[61/144] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/gui/variables_panel.cpp for CXX dependencies
+[62/144] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/gui/open_project_dialog.cpp for CXX dependencies
+[63/144] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/gui/dependency_graph_scene.cpp for CXX dependencies
+[64/144] Generating CXX dyndep file AgenticCMake/CMakeFiles/agentic_cmake_gui.dir/CXX.dd
+[65/144] Scanning /Users/amorrier/Programmation/AgenticCMake/specs/remove-modules/real-testing/T2/gcc-build/tests/agentic_cmake_model_tests_autogen/mocs_compilation.cpp for CXX dependencies
+[66/144] Scanning /Users/amorrier/Programmation/AgenticCMake/tests/model/graph_layout_test.cpp for CXX dependencies
+[67/144] Scanning /Users/amorrier/Programmation/AgenticCMake/tests/cmake/configure_command_test.cpp for CXX dependencies
+[68/144] Scanning /Users/amorrier/Programmation/AgenticCMake/tests/cmake/configure_runner_test.cpp for CXX dependencies
+[69/144] Scanning /Users/amorrier/Programmation/AgenticCMake/tests/model/project_test.cpp for CXX dependencies
+[70/144] Scanning /Users/amorrier/Programmation/AgenticCMake/tests/cmake/file_api_reply_test.cpp for CXX dependencies
+[71/144] Scanning /Users/amorrier/Programmation/AgenticCMake/tests/cmake/cmake_cache_test.cpp for CXX dependencies
+[72/144] Scanning /Users/amorrier/Programmation/AgenticCMake/tests/cmake/build_folder_test.cpp for CXX dependencies
+[73/144] Scanning /Users/amorrier/Programmation/AgenticCMake/tests/model/project_loader_test.cpp for CXX dependencies
+[74/144] Scanning /Users/amorrier/Programmation/AgenticCMake/tests/model/table_model_test.cpp for CXX dependencies
+[75/144] Scanning /Users/amorrier/Programmation/AgenticCMake/tests/model/project_tree_model_test.cpp for CXX dependencies
+[76/144] Scanning /Users/amorrier/Programmation/AgenticCMake/tests/cmake/file_api_query_test.cpp for CXX dependencies
+[77/144] Scanning /Users/amorrier/Programmation/AgenticCMake/tests/model/tree_model_test.cpp for CXX dependencies
+[78/144] Building CXX object AgenticCMake/CMakeFiles/agentic_cmake_gui.dir/src/gui/graph_view.cpp.o
+[79/144] Scanning /Users/amorrier/Programmation/AgenticCMake/tests/model/variables_model_test.cpp for CXX dependencies
+[80/144] Building CXX object AgenticCMake/CMakeFiles/agentic_cmake_gui.dir/src/gui/build_folder_filter.cpp.o
+[81/144] Scanning /Users/amorrier/Programmation/AgenticCMake/tests/settings/theme_setting_test.cpp for CXX dependencies
+[82/144] Generating CXX dyndep file tests/CMakeFiles/agentic_cmake_model_tests.dir/CXX.dd
+[83/144] Building CXX object AgenticCMake/CMakeFiles/agentic_cmake_gui.dir/src/gui/cmake_highlighter.cpp.o
+[84/144] Building CXX object AgenticCMake/CMakeFiles/agentic_cmake_gui.dir/src/gui/cmake_file_view.cpp.o
+[85/144] Building CXX object AgenticCMake/CMakeFiles/agentic_cmake_gui.dir/src/gui/theme.cpp.o
+[86/144] Building CXX object AgenticCMake/CMakeFiles/agentic_cmake_gui.dir/src/gui/dependency_graph_panel.cpp.o
+[87/144] Building CXX object AgenticCMake/CMakeFiles/agentic_cmake_gui.dir/src/gui/palette.cpp.o
+[88/144] Building CXX object AgenticCMake/CMakeFiles/agentic_cmake_gui.dir/src/gui/variables_panel.cpp.o
+[89/144] Building CXX object AgenticCMake/CMakeFiles/agentic_cmake_gui.dir/src/gui/open_project_dialog.cpp.o
+[90/144] Building CXX object AgenticCMake/CMakeFiles/agentic_cmake_gui.dir/src/gui/project_tree_panel.cpp.o
+[91/144] Building CXX object tests/CMakeFiles/agentic_cmake_model_tests.dir/agentic_cmake_model_tests_autogen/mocs_compilation.cpp.o
+[92/144] Building CXX object AgenticCMake/CMakeFiles/agentic_cmake_gui.dir/src/gui/dependency_graph_scene.cpp.o
+[93/144] Building CXX object tests/CMakeFiles/agentic_cmake_model_tests.dir/cmake/configure_runner_test.cpp.o
+[94/144] Building CXX object tests/CMakeFiles/agentic_cmake_model_tests.dir/cmake/configure_command_test.cpp.o
+[95/144] Building CXX object AgenticCMake/CMakeFiles/agentic_cmake_gui.dir/src/gui/main_window.cpp.o
+[96/144] Building CXX object tests/CMakeFiles/agentic_cmake_model_tests.dir/cmake/build_folder_test.cpp.o
+[97/144] Building CXX object tests/CMakeFiles/agentic_cmake_model_tests.dir/cmake/cmake_cache_test.cpp.o
+[98/144] Building CXX object tests/CMakeFiles/agentic_cmake_model_tests.dir/model/variables_model_test.cpp.o
+[99/144] Linking CXX static library AgenticCMake/libagentic_cmake_gui.a
+[100/144] Building CXX object tests/CMakeFiles/agentic_cmake_model_tests.dir/model/graph_layout_test.cpp.o
+[101/144] Building CXX object tests/CMakeFiles/agentic_cmake_model_tests.dir/model/project_test.cpp.o
+[102/144] Building CXX object tests/CMakeFiles/agentic_cmake_model_tests.dir/model/table_model_test.cpp.o
+[103/144] Building CXX object tests/CMakeFiles/agentic_cmake_model_tests.dir/cmake/file_api_reply_test.cpp.o
+[104/144] Building CXX object tests/CMakeFiles/agentic_cmake_model_tests.dir/model/project_loader_test.cpp.o
+[105/144] Building CXX object tests/CMakeFiles/agentic_cmake_model_tests.dir/model/project_tree_model_test.cpp.o
+[106/144] Automatic MOC and UIC for target AgenticCMake
+[107/144] Automatic MOC and UIC for target agentic_cmake_gui_tests
+[108/144] Scanning /Users/amorrier/Programmation/AgenticCMake/AgenticCMake/src/app/main.cpp for CXX dependencies
+[109/144] Scanning /Users/amorrier/Programmation/AgenticCMake/specs/remove-modules/real-testing/T2/gcc-build/AgenticCMake/AgenticCMake_autogen/mocs_compilation.cpp for CXX dependencies
+[110/144] Scanning /Users/amorrier/Programmation/AgenticCMake/specs/remove-modules/real-testing/T2/gcc-build/tests/agentic_cmake_gui_tests_autogen/mocs_compilation.cpp for CXX dependencies
+[111/144] Scanning /Users/amorrier/Programmation/AgenticCMake/tests/gui/main.cpp for CXX dependencies
+[112/144] Scanning /Users/amorrier/Programmation/AgenticCMake/tests/gui/cmake_highlighter_test.cpp for CXX dependencies
+[113/144] Scanning /Users/amorrier/Programmation/AgenticCMake/tests/gui/dependency_graph_scene_test.cpp for CXX dependencies
+[114/144] Scanning /Users/amorrier/Programmation/AgenticCMake/tests/gui/cmake_file_view_test.cpp for CXX dependencies
+[115/144] Generating CXX dyndep file AgenticCMake/CMakeFiles/AgenticCMake.dir/CXX.dd
+[116/144] Scanning /Users/amorrier/Programmation/AgenticCMake/tests/gui/open_project_dialog_test.cpp for CXX dependencies
+[117/144] Scanning /Users/amorrier/Programmation/AgenticCMake/tests/gui/main_window_test.cpp for CXX dependencies
+[118/144] Scanning /Users/amorrier/Programmation/AgenticCMake/tests/gui/build_folder_filter_test.cpp for CXX dependencies
+[119/144] Scanning /Users/amorrier/Programmation/AgenticCMake/tests/gui/palette_test.cpp for CXX dependencies
+[120/144] Scanning /Users/amorrier/Programmation/AgenticCMake/tests/gui/project_tree_panel_test.cpp for CXX dependencies
+[121/144] Scanning /Users/amorrier/Programmation/AgenticCMake/tests/gui/variables_panel_test.cpp for CXX dependencies
+[122/144] Scanning /Users/amorrier/Programmation/AgenticCMake/tests/gui/theme_test.cpp for CXX dependencies
+[123/144] Building CXX object tests/CMakeFiles/agentic_cmake_model_tests.dir/model/tree_model_test.cpp.o
+[124/144] Building CXX object AgenticCMake/CMakeFiles/AgenticCMake.dir/AgenticCMake_autogen/mocs_compilation.cpp.o
+[125/144] Generating CXX dyndep file tests/CMakeFiles/agentic_cmake_gui_tests.dir/CXX.dd
+[126/144] Building CXX object tests/CMakeFiles/agentic_cmake_model_tests.dir/settings/theme_setting_test.cpp.o
+[127/144] Building CXX object tests/CMakeFiles/agentic_cmake_gui_tests.dir/agentic_cmake_gui_tests_autogen/mocs_compilation.cpp.o
+[128/144] Building CXX object AgenticCMake/CMakeFiles/AgenticCMake.dir/src/app/main.cpp.o
+[129/144] Linking CXX executable AgenticCMake/AgenticCMake.app/Contents/MacOS/AgenticCMake
+[130/144] Building CXX object tests/CMakeFiles/agentic_cmake_gui_tests.dir/gui/cmake_highlighter_test.cpp.o
+[131/144] Building CXX object tests/CMakeFiles/agentic_cmake_gui_tests.dir/gui/main.cpp.o
+[132/144] Building CXX object tests/CMakeFiles/agentic_cmake_gui_tests.dir/gui/project_tree_panel_test.cpp.o
+[133/144] Building CXX object tests/CMakeFiles/agentic_cmake_gui_tests.dir/gui/build_folder_filter_test.cpp.o
+[134/144] Building CXX object tests/CMakeFiles/agentic_cmake_gui_tests.dir/gui/theme_test.cpp.o
+[135/144] Building CXX object tests/CMakeFiles/agentic_cmake_gui_tests.dir/gui/open_project_dialog_test.cpp.o
+[136/144] Building CXX object tests/CMakeFiles/agentic_cmake_gui_tests.dir/gui/cmake_file_view_test.cpp.o
+[137/144] Building CXX object tests/CMakeFiles/agentic_cmake_gui_tests.dir/gui/variables_panel_test.cpp.o
+[138/144] Building CXX object tests/CMakeFiles/agentic_cmake_gui_tests.dir/gui/palette_test.cpp.o
+[139/144] Building CXX object tests/CMakeFiles/agentic_cmake_model_tests.dir/cmake/file_api_query_test.cpp.o
+[140/144] Building CXX object tests/CMakeFiles/agentic_cmake_gui_tests.dir/gui/main_window_test.cpp.o
+[141/144] Building CXX object tests/CMakeFiles/agentic_cmake_gui_tests.dir/gui/dependency_graph_scene_test.cpp.o
+[142/144] Linking CXX executable tests/agentic_cmake_model_tests
+FAILED: [code=1] tests/agentic_cmake_model_tests tests/agentic_cmake_model_tests_9d5ae596_tests.cmake tests/agentic_cmake_model_tests_cbf9dcb2_tests.cmake /Users/amorrier/Programmation/AgenticCMake/specs/remove-modules/real-testing/T2/gcc-build/tests/agentic_cmake_model_tests_9d5ae596_tests.cmake /Users/amorrier/Programmation/AgenticCMake/specs/remove-modules/real-testing/T2/gcc-build/tests/agentic_cmake_model_tests_cbf9dcb2_tests.cmake 
+: && /opt/homebrew/opt/llvm/bin/clang++ -arch arm64 -Wl,-search_paths_first -Wl,-headerpad_max_install_names tests/CMakeFiles/agentic_cmake_model_tests.dir/agentic_cmake_model_tests_autogen/mocs_compilation.cpp.o tests/CMakeFiles/agentic_cmake_model_tests.dir/cmake/build_folder_test.cpp.o tests/CMakeFiles/agentic_cmake_model_tests.dir/cmake/cmake_cache_test.cpp.o tests/CMakeFiles/agentic_cmake_model_tests.dir/cmake/configure_command_test.cpp.o tests/CMakeFiles/agentic_cmake_model_tests.dir/cmake/configure_runner_test.cpp.o tests/CMakeFiles/agentic_cmake_model_tests.dir/cmake/file_api_query_test.cpp.o tests/CMakeFiles/agentic_cmake_model_tests.dir/cmake/file_api_reply_test.cpp.o tests/CMakeFiles/agentic_cmake_model_tests.dir/model/graph_layout_test.cpp.o tests/CMakeFiles/agentic_cmake_model_tests.dir/model/project_loader_test.cpp.o tests/CMakeFiles/agentic_cmake_model_tests.dir/model/project_test.cpp.o tests/CMakeFiles/agentic_cmake_model_tests.dir/model/project_tree_model_test.cpp.o tests/CMakeFiles/agentic_cmake_model_tests.dir/model/table_model_test.cpp.o tests/CMakeFiles/agentic_cmake_model_tests.dir/model/tree_model_test.cpp.o tests/CMakeFiles/agentic_cmake_model_tests.dir/model/variables_model_test.cpp.o tests/CMakeFiles/agentic_cmake_model_tests.dir/settings/theme_setting_test.cpp.o -o tests/agentic_cmake_model_tests -F/Users/amorrier/Qt/6.12.1/macos/lib -Wl,-rpath,/Users/amorrier/Qt/6.12.1/macos/lib  AgenticCMake/libagentic_cmake_model.a  AgenticCMake/libagentic_cmake_settings.a  vcpkg_installed/arm64-osx/debug/lib/manual-link/libgtest_main.a  AgenticCMake/libagentic_cmake_pch_core.a  /Users/amorrier/Qt/6.12.1/macos/lib/QtCore.framework/Versions/A/QtCore  -framework IOKit  -framework DiskArbitration  -framework UniformTypeIdentifiers  vcpkg_installed/arm64-osx/debug/lib/libgtest.a && cd /Users/amorrier/Programmation/AgenticCMake/specs/remove-modules/real-testing/T2/gcc-build/tests && /opt/homebrew/bin/cmake -P /Users/amorrier/Programmation/AgenticCMake/specs/remove-modules/real-testing/T2/gcc-build/tests/agentic_cmake_model_tests_9d5ae596_discovery.cmake --  && cd /Users/amorrier/Programmation/AgenticCMake/specs/remove-modules/real-testing/T2/gcc-build/tests && /opt/homebrew/bin/cmake -P /Users/amorrier/Programmation/AgenticCMake/specs/remove-modules/real-testing/T2/gcc-build/tests/agentic_cmake_model_tests_cbf9dcb2_discovery.cmake --
+Undefined symbols for architecture arm64:
+  "testing::internal::AssertHelper::AssertHelper(testing::TestPartResult::Type, std::__1::basic_string_view<char, std::__1::char_traits<char>>, int, std::__1::basic_string_view<char, std::__1::char_traits<char>>)", referenced from:
+      (anonymous namespace)::BuildFolder_ValidWhenCacheHomeIsTheSource_Test::TestBody() in build_folder_test.cpp.o
+      (anonymous namespace)::BuildFolder_ValidWithTrailingSlashOnSource_Test::TestBody() in build_folder_test.cpp.o
+      (anonymous namespace)::BuildFolder_ValidWithSourceThroughSymlink_Test::TestBody() in build_folder_test.cpp.o
+      (anonymous namespace)::BuildFolder_InvalidWithoutCache_Test::TestBody() in build_folder_test.cpp.o
+      (anonymous namespace)::BuildFolder_InvalidWhenCacheHomeIsAnotherSource_Test::TestBody() in build_folder_test.cpp.o
+      (anonymous namespace)::CMakeCache_ReadsNameTypeValueAndHelp_Test::TestBody() in cmake_cache_test.cpp.o
+      (anonymous namespace)::read_text(std::__1::basic_string_view<char, std::__1::char_traits<char>>) in cmake_cache_test.cpp.o
+      ...
+  "testing::internal::PrintStringTo(std::__1::basic_string_view<char, std::__1::char_traits<char>>, std::__1::basic_ostream<char, std::__1::char_traits<char>>*)", referenced from:
+      testing::internal::PrintTo(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::basic_ostream<char, std::__1::char_traits<char>>*) in cmake_cache_test.cpp.o
+  "testing::internal::PrintBytesInObjectTo(unsigned char const*, unsigned long, std::__1::basic_ostream<char, std::__1::char_traits<char>>*)", referenced from:
+      void testing::internal::RawBytesPrinter::PrintValue<nlohmann::json_abi_v3_12_0::detail::iter_impl<nlohmann::json_abi_v3_12_0::basic_json<std::__1::map, std::__1::vector, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, bool, long long, unsigned long long, double, std::__1::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>, void> const>, 32ul>(nlohmann::json_abi_v3_12_0::detail::iter_impl<nlohmann::json_abi_v3_12_0::basic_json<std::__1::map, std::__1::vector, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, bool, long long, unsigned long long, double, std::__1::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>, void> const> const&, std::__1::basic_ostream<char, std::__1::char_traits<char>>*) in file_api_query_test.cpp.o
+      void testing::internal::RawBytesPrinter::PrintValue<agentic_cmake::model::TargetType, 4ul>(agentic_cmake::model::TargetType const&, std::__1::basic_ostream<char, std::__1::char_traits<char>>*) in file_api_reply_test.cpp.o
+      void testing::internal::RawBytesPrinter::PrintValue<std::__1::__wrap_iter<agentic_cmake::cmake::CacheEntry const*>, 8ul>(std::__1::__wrap_iter<agentic_cmake::cmake::CacheEntry const*> const&, std::__1::basic_ostream<char, std::__1::char_traits<char>>*) in project_loader_test.cpp.o
+      void testing::internal::RawBytesPrinter::PrintValue<QChar, 2ul>(QChar const&, std::__1::basic_ostream<char, std::__1::char_traits<char>>*) in project_tree_model_test.cpp.o
+      void testing::internal::RawBytesPrinter::PrintValue<QModelIndex, 24ul>(QModelIndex const&, std::__1::basic_ostream<char, std::__1::char_traits<char>>*) in project_tree_model_test.cpp.o
+      void testing::internal::RawBytesPrinter::PrintValue<agentic_cmake::model::NodeKind, 4ul>(agentic_cmake::model::NodeKind const&, std::__1::basic_ostream<char, std::__1::char_traits<char>>*) in project_tree_model_test.cpp.o
+      void testing::internal::RawBytesPrinter::PrintValue<(anonymous namespace)::Rows, 32ul>((anonymous namespace)::Rows const&, std::__1::basic_ostream<char, std::__1::char_traits<char>>*) in tree_model_test.cpp.o
+      ...
+  "testing::internal::MakeAndRegisterTestInfo(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, char const*, char const*, char const*, testing::internal::CodeLocation, void const*, void (*)(), void (*)(), testing::internal::TestFactoryBase*)", referenced from:
+      ___cxx_global_var_init in build_folder_test.cpp.o
+      ___cxx_global_var_init.3 in build_folder_test.cpp.o
+      ___cxx_global_var_init.5 in build_folder_test.cpp.o
+      ___cxx_global_var_init.7 in build_folder_test.cpp.o
+      ___cxx_global_var_init.9 in build_folder_test.cpp.o
+      ___cxx_global_var_init.11 in build_folder_test.cpp.o
+      ___cxx_global_var_init.13 in build_folder_test.cpp.o
+      ...
+  "testing::internal::GetBoolAssertionFailureMessage(testing::AssertionResult const&, char const*, char const*, char const*)", referenced from:
+      (anonymous namespace)::BuildFolder_ValidWhenCacheHomeIsTheSource_Test::TestBody() in build_folder_test.cpp.o
+      (anonymous namespace)::BuildFolder_ValidWithTrailingSlashOnSource_Test::TestBody() in build_folder_test.cpp.o
+      (anonymous namespace)::BuildFolder_ValidWithSourceThroughSymlink_Test::TestBody() in build_folder_test.cpp.o
+      (anonymous namespace)::BuildFolder_InvalidWithoutCache_Test::TestBody() in build_folder_test.cpp.o
+      (anonymous namespace)::BuildFolder_InvalidWhenCacheHomeIsAnotherSource_Test::TestBody() in build_folder_test.cpp.o
+      (anonymous namespace)::CMakeCache_ReadsNameTypeValueAndHelp_Test::TestBody() in cmake_cache_test.cpp.o
+      (anonymous namespace)::read_text(std::__1::basic_string_view<char, std::__1::char_traits<char>>) in cmake_cache_test.cpp.o
+      ...
+  "testing::internal::EqFailure(char const*, char const*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, bool)", referenced from:
+      testing::AssertionResult testing::internal::CmpHelperEQFailure<std::__1::optional<std::__1::__fs::filesystem::path>, std::__1::optional<std::__1::__fs::filesystem::path>>(char const*, char const*, std::__1::optional<std::__1::__fs::filesystem::path> const&, std::__1::optional<std::__1::__fs::filesystem::path> const&) in build_folder_test.cpp.o
+      testing::AssertionResult testing::internal::CmpHelperEQFailure<std::__1::optional<std::__1::__fs::filesystem::path>, std::__1::nullopt_t>(char const*, char const*, std::__1::optional<std::__1::__fs::filesystem::path> const&, std::__1::nullopt_t const&) in build_folder_test.cpp.o
+      testing::AssertionResult testing::internal::CmpHelperEQFailure<unsigned long, unsigned int>(char const*, char const*, unsigned long const&, unsigned int const&) in cmake_cache_test.cpp.o
+      testing::AssertionResult testing::internal::CmpHelperEQFailure<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, char [17]>(char const*, char const*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, char const (&) [17]) in cmake_cache_test.cpp.o
+      testing::AssertionResult testing::internal::CmpHelperEQFailure<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, char [7]>(char const*, char const*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, char const (&) [7]) in cmake_cache_test.cpp.o
+      testing::AssertionResult testing::internal::CmpHelperEQFailure<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, char [6]>(char const*, char const*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, char const (&) [6]) in cmake_cache_test.cpp.o
+      testing::AssertionResult testing::internal::CmpHelperEQFailure<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, char [26]>(char const*, char const*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, char const (&) [26]) in cmake_cache_test.cpp.o
+      ...
+  "testing::Message::GetString() const", referenced from:
+      testing::AssertionResult::AppendMessage(testing::Message const&) in build_folder_test.cpp.o
+  "std::__cxx11::basic_stringstream<char, std::char_traits<char>, std::allocator<char>>::str() const &", referenced from:
+      testing::internal::edit_distance::CreateUnifiedDiff(std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>> const&, std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>> const&, unsigned long) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::String::FormatIntWidthN[abi:cxx11](int, int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::String::FormatHexUInt32[abi:cxx11](unsigned int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::String::FormatByte[abi:cxx11](unsigned char) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::StringStreamToString(std::__cxx11::basic_stringstream<char, std::char_traits<char>, std::allocator<char>>*) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::FormatTimeInMillisAsSeconds[abi:cxx11](long long) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::FormatTimeInMillisAsDuration(long long) in libgtest.a[2](gtest-all.cc.o)
+      ...
+  "std::__cxx11::basic_ostringstream<char, std::char_traits<char>, std::allocator<char>>::str() const &", referenced from:
+      testing::internal::DeathTestImpl::Passed(bool) in libgtest.a[2](gtest-all.cc.o)
+  "std::__detail::_Prime_rehash_policy::_M_need_rehash(unsigned long, unsigned long, unsigned long) const", referenced from:
+      std::_Hashtable<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>, std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const, testing::TestSuite*>, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const, testing::TestSuite*>>, std::__detail::_Select1st, std::equal_to<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>, std::hash<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits<true, false, true>>::_M_insert_unique_node(unsigned long, unsigned long, std::__detail::_Hash_node<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const, testing::TestSuite*>, true>*, unsigned long) in libgtest.a[2](gtest-all.cc.o)
+      std::_Hashtable<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>, std::__detail::_Identity, std::equal_to<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>, std::hash<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits<true, true, true>>::_M_insert_unique_node(unsigned long, unsigned long, std::__detail::_Hash_node<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>, true>*, unsigned long) in libgtest.a[2](gtest-all.cc.o)
+  "std::ostream::write(char const*, long)", referenced from:
+      testing::internal::XmlUnitTestResultPrinter::OutputXmlCDataSection(std::ostream*, char const*) in libgtest.a[2](gtest-all.cc.o)
+  "std::ostream::operator<<(std::ostream& (*)(std::ostream&))", referenced from:
+      testing::internal::GTestLog::GTestLog(testing::internal::GTestLogSeverity, char const*, int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::GTestLog::GTestLog(testing::internal::GTestLogSeverity, char const*, int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::GTestLog::~GTestLog() in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::GTestLog::~GTestLog() in libgtest.a[2](gtest-all.cc.o)
+      testing::operator<<(std::ostream&, testing::TestPartResult const&) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::(anonymous namespace)::FailureTest::TestBody() in libgtest.a[2](gtest-all.cc.o)
+  "std::ostream::operator<<(std::ios_base& (*)(std::ios_base&))", referenced from:
+      testing::internal::PrintTo(char32_t, std::ostream*) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::PrintTo(char32_t, std::ostream*) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::String::FormatHexUInt32[abi:cxx11](unsigned int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::String::FormatHexUInt32[abi:cxx11](unsigned int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::String::FormatByte[abi:cxx11](unsigned char) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::String::FormatByte[abi:cxx11](unsigned char) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::FormatTimeInMillisAsSeconds[abi:cxx11](long long) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::FormatTimeInMillisAsSeconds[abi:cxx11](long long) in libgtest.a[2](gtest-all.cc.o)
+      ...
+  "std::ostream::operator<<(void const*)", referenced from:
+      void testing::internal::(anonymous namespace)::PrintCStringTo<char>(char const*, std::ostream*) in libgtest.a[2](gtest-all.cc.o)
+      void testing::internal::(anonymous namespace)::PrintCStringTo<char8_t>(char8_t const*, std::ostream*) in libgtest.a[2](gtest-all.cc.o)
+      void testing::internal::(anonymous namespace)::PrintCStringTo<char16_t>(char16_t const*, std::ostream*) in libgtest.a[2](gtest-all.cc.o)
+      void testing::internal::(anonymous namespace)::PrintCStringTo<char32_t>(char32_t const*, std::ostream*) in libgtest.a[2](gtest-all.cc.o)
+      void testing::internal::(anonymous namespace)::PrintCStringTo<wchar_t>(wchar_t const*, std::ostream*) in libgtest.a[2](gtest-all.cc.o)
+  "std::ostream::operator<<(double)", referenced from:
+      testing::internal::FormatTimeInMillisAsSeconds[abi:cxx11](long long) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::FormatTimeInMillisAsDuration(long long) in libgtest.a[2](gtest-all.cc.o)
+      testing::AssertionResult testing::internal::FloatingPointLE<double>(char const*, char const*, double, double) in libgtest.a[2](gtest-all.cc.o)
+      testing::AssertionResult testing::internal::FloatingPointLE<double>(char const*, char const*, double, double) in libgtest.a[2](gtest-all.cc.o)
+      testing::Message& testing::Message::operator<<<double>(double const&) in libgtest.a[2](gtest-all.cc.o)
+  "std::ostream::operator<<(float)", referenced from:
+      testing::AssertionResult testing::internal::FloatingPointLE<float>(char const*, char const*, float, float) in libgtest.a[2](gtest-all.cc.o)
+      testing::AssertionResult testing::internal::FloatingPointLE<float>(char const*, char const*, float, float) in libgtest.a[2](gtest-all.cc.o)
+  "std::ostream::operator<<(int)", referenced from:
+      testing::internal::MutexBase::lock() in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::MutexBase::unlock() in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::Mutex::Mutex() in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::Mutex::~Mutex() in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::GetNextRandomSeed(int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::GetNextRandomSeed(int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::FailFromInternalError(int) in libgtest.a[2](gtest-all.cc.o)
+      ...
+  "std::ostream::operator<<(unsigned int)", referenced from:
+      testing::internal::DeathTestImpl::ReadAndInterpretStatusByte() in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::PrintTo(char32_t, std::ostream*) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::Random::Generate(unsigned int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::Random::Generate(unsigned int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::String::FormatHexUInt32[abi:cxx11](unsigned int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::String::FormatByte[abi:cxx11](unsigned char) in libgtest.a[2](gtest-all.cc.o)
+  "std::ostream::operator<<(unsigned long)", referenced from:
+      testing::(anonymous namespace)::PrintBytesInObjectToImpl(unsigned char const*, unsigned long, std::ostream*) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::edit_distance::(anonymous namespace)::Hunk::PrintHeader(std::ostream*) const in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::edit_distance::(anonymous namespace)::Hunk::PrintHeader(std::ostream*) const in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::edit_distance::(anonymous namespace)::Hunk::PrintHeader(std::ostream*) const in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::edit_distance::(anonymous namespace)::Hunk::PrintHeader(std::ostream*) const in libgtest.a[2](gtest-all.cc.o)
+      testing::Message& testing::Message::operator<<<unsigned long>(unsigned long const&) in libgtest.a[2](gtest-all.cc.o)
+  "std::ostream::operator<<(long long)", referenced from:
+      testing::Message& testing::Message::operator<<<long long>(long long const&) in libgtest.a[2](gtest-all.cc.o)
+  "std::chrono::_V2::steady_clock::now()", referenced from:
+      testing::internal::Timer::Timer() in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::Timer::Elapsed() in libgtest.a[2](gtest-all.cc.o)
+  "std::chrono::_V2::system_clock::now()", referenced from:
+      testing::internal::GetTimeInMillis() in libgtest.a[2](gtest-all.cc.o)
+  "std::__cxx11::basic_stringstream<char, std::char_traits<char>, std::allocator<char>>::basic_stringstream()", referenced from:
+      testing::Message::Message(testing::Message const&) in libgtest.a[2](gtest-all.cc.o)
+      testing::Message::Message() in libgtest.a[2](gtest-all.cc.o)
+      testing::Message::Message() in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::edit_distance::CreateUnifiedDiff(std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>> const&, std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>> const&, unsigned long) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::WideStringToUtf8[abi:cxx11](wchar_t const*, int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::String::FormatIntWidthN[abi:cxx11](int, int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::String::FormatHexUInt32[abi:cxx11](unsigned int) in libgtest.a[2](gtest-all.cc.o)
+      ...
+  "std::__cxx11::basic_stringstream<char, std::char_traits<char>, std::allocator<char>>::~basic_stringstream()", referenced from:
+      testing::internal::edit_distance::CreateUnifiedDiff(std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>> const&, std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>> const&, unsigned long) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::edit_distance::CreateUnifiedDiff(std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>> const&, std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>> const&, unsigned long) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::WideStringToUtf8[abi:cxx11](wchar_t const*, int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::WideStringToUtf8[abi:cxx11](wchar_t const*, int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::String::FormatIntWidthN[abi:cxx11](int, int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::String::FormatIntWidthN[abi:cxx11](int, int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::String::FormatHexUInt32[abi:cxx11](unsigned int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::String::FormatHexUInt32[abi:cxx11](unsigned int) in libgtest.a[2](gtest-all.cc.o)
+      ...
+  "std::__cxx11::basic_ostringstream<char, std::char_traits<char>, std::allocator<char>>::basic_ostringstream()", referenced from:
+      testing::internal::DeathTestImpl::Passed(bool) in libgtest.a[2](gtest-all.cc.o)
+  "std::__cxx11::basic_ostringstream<char, std::char_traits<char>, std::allocator<char>>::~basic_ostringstream()", referenced from:
+      testing::internal::DeathTestImpl::Passed(bool) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::DeathTestImpl::Passed(bool) in libgtest.a[2](gtest-all.cc.o)
+  "std::__detail::_List_node_base::_M_transfer(std::__detail::_List_node_base*, std::__detail::_List_node_base*)", referenced from:
+      std::__cxx11::list<std::pair<char, char const*>, std::allocator<std::pair<char, char const*>>>::_M_transfer(std::_List_iterator<std::pair<char, char const*>>, std::_List_iterator<std::pair<char, char const*>>, std::_List_iterator<std::pair<char, char const*>>) in libgtest.a[2](gtest-all.cc.o)
+  "std::__detail::_List_node_base::_M_hook(std::__detail::_List_node_base*)", referenced from:
+      void std::__cxx11::list<std::pair<char, char const*>, std::allocator<std::pair<char, char const*>>>::_M_insert<std::pair<char, char const*>>(std::_List_iterator<std::pair<char, char const*>>, std::pair<char, char const*>&&) in libgtest.a[2](gtest-all.cc.o)
+  "std::ios_base::Init::Init()", referenced from:
+      __static_initialization_and_destruction_0() in libgtest_main.a[2](gtest_main.cc.o)
+      __static_initialization_and_destruction_0() in libgtest.a[2](gtest-all.cc.o)
+  "std::ios_base::Init::~Init()", referenced from:
+      __static_initialization_and_destruction_0() in libgtest_main.a[2](gtest_main.cc.o)
+      __static_initialization_and_destruction_0() in libgtest.a[2](gtest-all.cc.o)
+  "std::_Hash_bytes(void const*, unsigned long, unsigned long)", referenced from:
+      std::_Hash_impl::hash(void const*, unsigned long, unsigned long) in libgtest.a[2](gtest-all.cc.o)
+  "std::basic_ostream<char, std::char_traits<char>>& std::__ostream_insert<char, std::char_traits<char>>(std::basic_ostream<char, std::char_traits<char>>&, char const*, long)", referenced from:
+      std::basic_ostream<char, std::char_traits<char>>& std::operator<<<char, std::char_traits<char>>(std::basic_ostream<char, std::char_traits<char>>&, std::basic_string_view<char, std::char_traits<char>>) in libgtest.a[2](gtest-all.cc.o)
+  "std::_Rb_tree_decrement(std::_Rb_tree_node_base*)", referenced from:
+      std::_Rb_tree_iterator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>::operator--() in libgtest.a[2](gtest-all.cc.o)
+      std::_Rb_tree_iterator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const, testing::internal::TypeParameterizedTestSuiteRegistry::TypeParameterizedTestSuiteInfo>>::operator--() in libgtest.a[2](gtest-all.cc.o)
+      std::_Rb_tree_iterator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const, unsigned long>>::operator--() in libgtest.a[2](gtest-all.cc.o)
+  "std::_Rb_tree_increment(std::_Rb_tree_node_base*)", referenced from:
+      std::_Rb_tree_const_iterator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const, testing::internal::CodeLocation>>::operator++() in libgtest.a[2](gtest-all.cc.o)
+      std::_Rb_tree_iterator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const, testing::internal::TypeParameterizedTestSuiteRegistry::TypeParameterizedTestSuiteInfo>>::operator++() in libgtest.a[2](gtest-all.cc.o)
+      std::_Rb_tree_iterator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const, unsigned long>>::operator++() in libgtest.a[2](gtest-all.cc.o)
+  "std::__throw_logic_error(char const*)", referenced from:
+      std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>::basic_string<std::allocator<char>>(char const*, std::allocator<char> const&) in libgtest.a[2](gtest-all.cc.o)
+      std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>::basic_string(char const*, unsigned long, std::allocator<char> const&) in libgtest.a[2](gtest-all.cc.o)
+      std::__cxx11::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t>>::basic_string<std::allocator<wchar_t>>(wchar_t const*, std::allocator<wchar_t> const&) in libgtest.a[2](gtest-all.cc.o)
+  "std::__throw_length_error(char const*)", referenced from:
+      std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>::_M_create(unsigned long&, unsigned long) in libgtest.a[2](gtest-all.cc.o)
+      std::vector<char*, std::allocator<char*>>::reserve(unsigned long) in libgtest.a[2](gtest-all.cc.o)
+      std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>>::reserve(unsigned long) in libgtest.a[2](gtest-all.cc.o)
+      std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>::_M_check_length(unsigned long, unsigned long, char const*) const in libgtest.a[2](gtest-all.cc.o)
+      std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>>::_M_check_len(unsigned long, char const*) const in libgtest.a[2](gtest-all.cc.o)
+      std::vector<testing::TestPartResult, std::allocator<testing::TestPartResult>>::_M_check_len(unsigned long, char const*) const in libgtest.a[2](gtest-all.cc.o)
+      std::vector<double, std::allocator<double>>::_S_check_init_len(unsigned long, std::allocator<double> const&) in libgtest.a[2](gtest-all.cc.o)
+      ...
+  "std::__glibcxx_assert_fail(char const*, int, char const*, char const*)", referenced from:
+      std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>>::front() in libgtest.a[2](gtest-all.cc.o)
+      std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>>::operator[](unsigned long) in libgtest.a[2](gtest-all.cc.o)
+      std::unique_ptr<std::__cxx11::basic_stringstream<char, std::char_traits<char>, std::allocator<char>>, std::default_delete<std::__cxx11::basic_stringstream<char, std::char_traits<char>, std::allocator<char>>>>::operator*() const requires requires { *declval<std::__uniq_ptr_impl<T, T0>::pointer>(); } in libgtest.a[2](gtest-all.cc.o)
+      std::unique_ptr<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>, std::default_delete<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>>::operator*() const requires requires { *declval<std::__uniq_ptr_impl<T, T0>::pointer>(); } in libgtest.a[2](gtest-all.cc.o)
+      std::vector<testing::TestSuite*, std::allocator<testing::TestSuite*>>::operator[](unsigned long) const in libgtest.a[2](gtest-all.cc.o)
+      std::vector<testing::TestSuite*, std::allocator<testing::TestSuite*>>::operator[](unsigned long) in libgtest.a[2](gtest-all.cc.o)
+      std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>::operator[](unsigned long) in libgtest.a[2](gtest-all.cc.o)
+      ...
+  "std::__throw_out_of_range_fmt(char const*, ...)", referenced from:
+      std::__sv_check(unsigned long, unsigned long, char const*) in libgtest.a[2](gtest-all.cc.o)
+      std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>::_M_check(unsigned long, char const*) const in libgtest.a[2](gtest-all.cc.o)
+      std::vector<testing::TestPartResult, std::allocator<testing::TestPartResult>>::_M_range_check(unsigned long) const in libgtest.a[2](gtest-all.cc.o)
+      std::vector<testing::TestProperty, std::allocator<testing::TestProperty>>::_M_range_check(unsigned long) const in libgtest.a[2](gtest-all.cc.o)
+  "std::__throw_bad_array_new_length()", referenced from:
+      std::__new_allocator<char*>::allocate(unsigned long, void const*) in libgtest.a[2](gtest-all.cc.o)
+      std::__new_allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>::allocate(unsigned long, void const*) in libgtest.a[2](gtest-all.cc.o)
+      std::__new_allocator<testing::TestPartResult>::allocate(unsigned long, void const*) in libgtest.a[2](gtest-all.cc.o)
+      std::__new_allocator<testing::internal::edit_distance::EditType>::allocate(unsigned long, void const*) in libgtest.a[2](gtest-all.cc.o)
+      std::__new_allocator<testing::TestProperty>::allocate(unsigned long, void const*) in libgtest.a[2](gtest-all.cc.o)
+      std::__new_allocator<testing::TestInfo*>::allocate(unsigned long, void const*) in libgtest.a[2](gtest-all.cc.o)
+      std::__new_allocator<testing::TestEventListener*>::allocate(unsigned long, void const*) in libgtest.a[2](gtest-all.cc.o)
+      ...
+  "std::_Rb_tree_insert_and_rebalance(bool, std::_Rb_tree_node_base*, std::_Rb_tree_node_base*, std::_Rb_tree_node_base&)", referenced from:
+      std::__rb_tree::_Node_traits<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>*>::_S_insert_and_rebalance(bool, std::_Rb_tree_node_base*, std::_Rb_tree_node_base*, std::_Rb_tree_node_base&) in libgtest.a[2](gtest-all.cc.o)
+      std::__rb_tree::_Node_traits<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const, testing::internal::TypeParameterizedTestSuiteRegistry::TypeParameterizedTestSuiteInfo>, std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const, testing::internal::TypeParameterizedTestSuiteRegistry::TypeParameterizedTestSuiteInfo>*>::_S_insert_and_rebalance(bool, std::_Rb_tree_node_base*, std::_Rb_tree_node_base*, std::_Rb_tree_node_base&) in libgtest.a[2](gtest-all.cc.o)
+      std::__rb_tree::_Node_traits<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const, unsigned long>, std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const, unsigned long>*>::_S_insert_and_rebalance(bool, std::_Rb_tree_node_base*, std::_Rb_tree_node_base*, std::_Rb_tree_node_base&) in libgtest.a[2](gtest-all.cc.o)
+  "std::cerr", referenced from:
+      /Users/amorrier/Programmation/AgenticCMake/specs/remove-modules/real-testing/T2/gcc-build/vcpkg_installed/arm64-osx/debug/lib/libgtest.a[2](gtest-all.cc.o)
+  "std::cout", referenced from:
+      testing::internal::(anonymous namespace)::FailureTest::TestBody() in libgtest.a[2](gtest-all.cc.o)
+  "std::basic_ostream<char, std::char_traits<char>>& std::endl<char, std::char_traits<char>>(std::basic_ostream<char, std::char_traits<char>>&)", referenced from:
+      testing::internal::GTestLog::GTestLog(testing::internal::GTestLogSeverity, char const*, int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::GTestLog::GTestLog(testing::internal::GTestLogSeverity, char const*, int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::GTestLog::~GTestLog() in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::GTestLog::~GTestLog() in libgtest.a[2](gtest-all.cc.o)
+      testing::operator<<(std::ostream&, testing::TestPartResult const&) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::(anonymous namespace)::FailureTest::TestBody() in libgtest.a[2](gtest-all.cc.o)
+  "std::basic_ostream<char, std::char_traits<char>>& std::operator<<<std::char_traits<char>>(std::basic_ostream<char, std::char_traits<char>>&, char const*)", referenced from:
+      testing::internal::MutexBase::lock() in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::MutexBase::lock() in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::MutexBase::unlock() in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::MutexBase::unlock() in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::Mutex::Mutex() in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::Mutex::Mutex() in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::Mutex::~Mutex() in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::Mutex::~Mutex() in libgtest.a[2](gtest-all.cc.o)
+      ...
+  "std::basic_ostream<char, std::char_traits<char>>& std::operator<<<std::char_traits<char>>(std::basic_ostream<char, std::char_traits<char>>&, char)", referenced from:
+      testing::(anonymous namespace)::PrintByteSegmentInObjectTo(unsigned char const*, unsigned long, unsigned long, std::ostream*) in libgtest.a[2](gtest-all.cc.o)
+      testing::(anonymous namespace)::PrintByteSegmentInObjectTo(unsigned char const*, unsigned long, unsigned long, std::ostream*) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::edit_distance::(anonymous namespace)::Hunk::PrintTo(std::ostream*) in libgtest.a[2](gtest-all.cc.o)
+      testing::Message& testing::Message::operator<<<char>(char const&) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::CharFormat testing::internal::PrintAsCharLiteralTo<char32_t>(char32_t, std::ostream*) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::CharFormat testing::internal::PrintAsCharLiteralTo<unsigned char>(unsigned char, std::ostream*) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::CharFormat testing::internal::PrintAsCharLiteralTo<signed char>(signed char, std::ostream*) in libgtest.a[2](gtest-all.cc.o)
+      ...
+  "std::basic_ostream<char, std::char_traits<char>>& std::operator<<<char, std::char_traits<char>>(std::basic_ostream<char, std::char_traits<char>>&, std::_Setprecision)", referenced from:
+      testing::Message::Message() in libgtest.a[2](gtest-all.cc.o)
+      testing::Message::Message() in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::FormatTimeInMillisAsSeconds[abi:cxx11](long long) in libgtest.a[2](gtest-all.cc.o)
+      testing::AssertionResult testing::internal::FloatingPointLE<float>(char const*, char const*, float, float) in libgtest.a[2](gtest-all.cc.o)
+      testing::AssertionResult testing::internal::FloatingPointLE<float>(char const*, char const*, float, float) in libgtest.a[2](gtest-all.cc.o)
+      testing::AssertionResult testing::internal::FloatingPointLE<double>(char const*, char const*, double, double) in libgtest.a[2](gtest-all.cc.o)
+      testing::AssertionResult testing::internal::FloatingPointLE<double>(char const*, char const*, double, double) in libgtest.a[2](gtest-all.cc.o)
+      ...
+  "std::basic_ostream<char, std::char_traits<char>>& std::operator<<<char, std::char_traits<char>>(std::basic_ostream<char, std::char_traits<char>>&, std::_Setw)", referenced from:
+      testing::internal::PrintTo(char32_t, std::ostream*) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::String::FormatIntWidthN[abi:cxx11](int, int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::String::FormatByte[abi:cxx11](unsigned char) in libgtest.a[2](gtest-all.cc.o)
+  "std::basic_ostream<char, std::char_traits<char>>& std::operator<<<char, std::char_traits<char>>(std::basic_ostream<char, std::char_traits<char>>&, std::_Setfill<char>)", referenced from:
+      testing::internal::PrintTo(char32_t, std::ostream*) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::String::FormatIntWidthN[abi:cxx11](int, int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::String::FormatByte[abi:cxx11](unsigned char) in libgtest.a[2](gtest-all.cc.o)
+  "std::basic_ostream<char, std::char_traits<char>>& std::operator<<<char, std::char_traits<char>, std::allocator<char>>(std::basic_ostream<char, std::char_traits<char>>&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const&)", referenced from:
+      testing::Message::Message(testing::Message const&) in libgtest.a[2](gtest-all.cc.o)
+      testing::operator<<(std::ostream&, testing::Message const&) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::StreamingListener::SocketWriter::Send(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const&) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::StreamingListener::SocketWriter::Send(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const&) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::FailFromInternalError(int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::FailFromInternalError(int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::DeathTestImpl::ReadAndInterpretStatusByte() in libgtest.a[2](gtest-all.cc.o)
+      ...
+ld: symbol(s) not found for architecture arm64
+clang++: error: linker command failed with exit code 1 (use -v to see invocation)
+[143/144] Linking CXX executable tests/agentic_cmake_gui_tests
+FAILED: [code=1] tests/agentic_cmake_gui_tests 
+: && /opt/homebrew/opt/llvm/bin/clang++ -arch arm64 -Wl,-search_paths_first -Wl,-headerpad_max_install_names tests/CMakeFiles/agentic_cmake_gui_tests.dir/agentic_cmake_gui_tests_autogen/mocs_compilation.cpp.o tests/CMakeFiles/agentic_cmake_gui_tests.dir/gui/build_folder_filter_test.cpp.o tests/CMakeFiles/agentic_cmake_gui_tests.dir/gui/cmake_file_view_test.cpp.o tests/CMakeFiles/agentic_cmake_gui_tests.dir/gui/cmake_highlighter_test.cpp.o tests/CMakeFiles/agentic_cmake_gui_tests.dir/gui/dependency_graph_scene_test.cpp.o tests/CMakeFiles/agentic_cmake_gui_tests.dir/gui/main.cpp.o tests/CMakeFiles/agentic_cmake_gui_tests.dir/gui/main_window_test.cpp.o tests/CMakeFiles/agentic_cmake_gui_tests.dir/gui/open_project_dialog_test.cpp.o tests/CMakeFiles/agentic_cmake_gui_tests.dir/gui/palette_test.cpp.o tests/CMakeFiles/agentic_cmake_gui_tests.dir/gui/project_tree_panel_test.cpp.o tests/CMakeFiles/agentic_cmake_gui_tests.dir/gui/theme_test.cpp.o tests/CMakeFiles/agentic_cmake_gui_tests.dir/gui/variables_panel_test.cpp.o -o tests/agentic_cmake_gui_tests -F/Users/amorrier/Qt/6.12.1/macos/lib -Wl,-rpath,/Users/amorrier/Qt/6.12.1/macos/lib  AgenticCMake/libagentic_cmake_gui.a  vcpkg_installed/arm64-osx/debug/lib/libgtest.a  AgenticCMake/libagentic_cmake_model.a  AgenticCMake/libagentic_cmake_settings.a  AgenticCMake/libagentic_cmake_pch_core.a  AgenticCMake/libagentic_cmake_pch_widgets.a  /Users/amorrier/Qt/6.12.1/macos/lib/QtWidgets.framework/Versions/A/QtWidgets  /Users/amorrier/Qt/6.12.1/macos/lib/QtGui.framework/Versions/A/QtGui  -framework AppKit  -framework OpenGL  -framework ImageIO  -framework Metal  /Users/amorrier/Qt/6.12.1/macos/lib/QtCore.framework/Versions/A/QtCore  -framework IOKit  -framework DiskArbitration  -framework UniformTypeIdentifiers && :
+Undefined symbols for architecture arm64:
+  "testing::internal::AssertHelper::AssertHelper(testing::TestPartResult::Type, std::__1::basic_string_view<char, std::__1::char_traits<char>>, int, std::__1::basic_string_view<char, std::__1::char_traits<char>>)", referenced from:
+      CMakeFileView_ReadsTheFileContent_Test::TestBody() in cmake_file_view_test.cpp.o
+      CMakeFileView_MissingFileGivesAnErrorNamingIt_Test::TestBody() in cmake_file_view_test.cpp.o
+      CMakeFileView_MissingFileGivesAnErrorNamingIt_Test::TestBody() in cmake_file_view_test.cpp.o
+      CMakeHighlighter_CommandNameIsACommand_Test::TestBody() in cmake_highlighter_test.cpp.o
+      CMakeHighlighter_CommandNameIsACommand_Test::TestBody() in cmake_highlighter_test.cpp.o
+      CMakeHighlighter_VariableReferenceIsAVariable_Test::TestBody() in cmake_highlighter_test.cpp.o
+      CMakeHighlighter_VariableReferenceIsAVariable_Test::TestBody() in cmake_highlighter_test.cpp.o
+      ...
+  "testing::internal::PrintStringTo(std::__1::basic_string_view<char, std::__1::char_traits<char>>, std::__1::basic_ostream<char, std::__1::char_traits<char>>*)", referenced from:
+      testing::internal::PrintTo(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::basic_ostream<char, std::__1::char_traits<char>>*) in dependency_graph_scene_test.cpp.o
+      testing::internal::PrintTo(std::__1::basic_string_view<char, std::__1::char_traits<char>>, std::__1::basic_ostream<char, std::__1::char_traits<char>>*) in main_window_test.cpp.o
+  "testing::internal::PrintBytesInObjectTo(unsigned char const*, unsigned long, std::__1::basic_ostream<char, std::__1::char_traits<char>>*)", referenced from:
+      void testing::internal::RawBytesPrinter::PrintValue<agentic_cmake::gui::FolderChoice, 4ul>(agentic_cmake::gui::FolderChoice const&, std::__1::basic_ostream<char, std::__1::char_traits<char>>*) in build_folder_filter_test.cpp.o
+      void testing::internal::RawBytesPrinter::PrintValue<QChar, 2ul>(QChar const&, std::__1::basic_ostream<char, std::__1::char_traits<char>>*) in cmake_file_view_test.cpp.o
+      void testing::internal::RawBytesPrinter::PrintValue<QTextCharFormat, 16ul>(QTextCharFormat const&, std::__1::basic_ostream<char, std::__1::char_traits<char>>*) in cmake_highlighter_test.cpp.o
+      void testing::internal::RawBytesPrinter::PrintValue<std::__1::__wrap_iter<agentic_cmake::gui::NodeBox const*>, 8ul>(std::__1::__wrap_iter<agentic_cmake::gui::NodeBox const*> const&, std::__1::basic_ostream<char, std::__1::char_traits<char>>*) in dependency_graph_scene_test.cpp.o
+      void testing::internal::RawBytesPrinter::PrintValue<QColor, 16ul>(QColor const&, std::__1::basic_ostream<char, std::__1::char_traits<char>>*) in dependency_graph_scene_test.cpp.o
+      void testing::internal::RawBytesPrinter::PrintValue<agentic_cmake::gui::FileLocation, 32ul>(agentic_cmake::gui::FileLocation const&, std::__1::basic_ostream<char, std::__1::char_traits<char>>*) in main_window_test.cpp.o
+      void testing::internal::RawBytesPrinter::PrintValue<agentic_cmake::gui::Color, 3ul>(agentic_cmake::gui::Color const&, std::__1::basic_ostream<char, std::__1::char_traits<char>>*) in palette_test.cpp.o
+      ...
+  "testing::internal::StringStreamToString(std::__1::basic_stringstream<char, std::__1::char_traits<char>, std::__1::allocator<char>>*)", referenced from:
+      testing::AssertionResult testing::internal::CmpHelperFloatingPointEQ<double>(char const*, char const*, double, double) in dependency_graph_scene_test.cpp.o
+      testing::AssertionResult testing::internal::CmpHelperFloatingPointEQ<double>(char const*, char const*, double, double) in dependency_graph_scene_test.cpp.o
+  "testing::internal::MakeAndRegisterTestInfo(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, char const*, char const*, char const*, testing::internal::CodeLocation, void const*, void (*)(), void (*)(), testing::internal::TestFactoryBase*)", referenced from:
+      ___cxx_global_var_init in build_folder_filter_test.cpp.o
+      ___cxx_global_var_init.7 in build_folder_filter_test.cpp.o
+      ___cxx_global_var_init.11 in build_folder_filter_test.cpp.o
+      ___cxx_global_var_init in cmake_file_view_test.cpp.o
+      ___cxx_global_var_init.10 in cmake_file_view_test.cpp.o
+      ___cxx_global_var_init.16 in cmake_file_view_test.cpp.o
+      ___cxx_global_var_init.25 in cmake_file_view_test.cpp.o
+      ...
+  "testing::internal::GetBoolAssertionFailureMessage(testing::AssertionResult const&, char const*, char const*, char const*)", referenced from:
+      CMakeFileView_ReadsTheFileContent_Test::TestBody() in cmake_file_view_test.cpp.o
+      CMakeFileView_MissingFileGivesAnErrorNamingIt_Test::TestBody() in cmake_file_view_test.cpp.o
+      CMakeFileView_MissingFileGivesAnErrorNamingIt_Test::TestBody() in cmake_file_view_test.cpp.o
+      CMakeHighlighter_CommandNameIsACommand_Test::TestBody() in cmake_highlighter_test.cpp.o
+      CMakeHighlighter_CommandNameIsACommand_Test::TestBody() in cmake_highlighter_test.cpp.o
+      CMakeHighlighter_VariableReferenceIsAVariable_Test::TestBody() in cmake_highlighter_test.cpp.o
+      CMakeHighlighter_VariableReferenceIsAVariable_Test::TestBody() in cmake_highlighter_test.cpp.o
+      ...
+  "testing::internal::EqFailure(char const*, char const*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, bool)", referenced from:
+      testing::AssertionResult testing::internal::CmpHelperEQFailure<agentic_cmake::gui::FolderChoice, agentic_cmake::gui::FolderChoice>(char const*, char const*, agentic_cmake::gui::FolderChoice const&, agentic_cmake::gui::FolderChoice const&) in build_folder_filter_test.cpp.o
+      testing::AssertionResult testing::internal::CmpHelperEQFailure<QString, QString>(char const*, char const*, QString const&, QString const&) in cmake_file_view_test.cpp.o
+      testing::AssertionResult testing::internal::CmpHelperEQFailure<int, int>(char const*, char const*, int const&, int const&) in cmake_file_view_test.cpp.o
+      testing::AssertionResult testing::internal::CmpHelperFloatingPointEQ<double>(char const*, char const*, double, double) in dependency_graph_scene_test.cpp.o
+      testing::AssertionResult testing::internal::CmpHelperEQFailure<unsigned long, unsigned int>(char const*, char const*, unsigned long const&, unsigned int const&) in dependency_graph_scene_test.cpp.o
+      testing::AssertionResult testing::internal::CmpHelperEQFailure<std::__1::vector<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, std::__1::allocator<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>>>, std::__1::vector<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, std::__1::allocator<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>>>>(char const*, char const*, std::__1::vector<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, std::__1::allocator<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>>> const&, std::__1::vector<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, std::__1::allocator<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>>> const&) in dependency_graph_scene_test.cpp.o
+      testing::AssertionResult testing::internal::CmpHelperEQFailure<QColor, QColor>(char const*, char const*, QColor const&, QColor const&) in dependency_graph_scene_test.cpp.o
+      ...
+  "testing::Message::GetString() const", referenced from:
+      testing::AssertionResult::AppendMessage(testing::Message const&) in cmake_file_view_test.cpp.o
+  "std::__cxx11::basic_stringstream<char, std::char_traits<char>, std::allocator<char>>::str() const &", referenced from:
+      testing::internal::edit_distance::CreateUnifiedDiff(std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>> const&, std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>> const&, unsigned long) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::String::FormatIntWidthN[abi:cxx11](int, int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::String::FormatHexUInt32[abi:cxx11](unsigned int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::String::FormatByte[abi:cxx11](unsigned char) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::StringStreamToString(std::__cxx11::basic_stringstream<char, std::char_traits<char>, std::allocator<char>>*) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::FormatTimeInMillisAsSeconds[abi:cxx11](long long) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::FormatTimeInMillisAsDuration(long long) in libgtest.a[2](gtest-all.cc.o)
+      ...
+  "std::__cxx11::basic_ostringstream<char, std::char_traits<char>, std::allocator<char>>::str() const &", referenced from:
+      testing::internal::DeathTestImpl::Passed(bool) in libgtest.a[2](gtest-all.cc.o)
+  "std::__detail::_Prime_rehash_policy::_M_need_rehash(unsigned long, unsigned long, unsigned long) const", referenced from:
+      std::_Hashtable<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>, std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const, testing::TestSuite*>, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const, testing::TestSuite*>>, std::__detail::_Select1st, std::equal_to<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>, std::hash<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits<true, false, true>>::_M_insert_unique_node(unsigned long, unsigned long, std::__detail::_Hash_node<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const, testing::TestSuite*>, true>*, unsigned long) in libgtest.a[2](gtest-all.cc.o)
+      std::_Hashtable<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>, std::__detail::_Identity, std::equal_to<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>, std::hash<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits<true, true, true>>::_M_insert_unique_node(unsigned long, unsigned long, std::__detail::_Hash_node<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>, true>*, unsigned long) in libgtest.a[2](gtest-all.cc.o)
+  "std::ostream::write(char const*, long)", referenced from:
+      testing::internal::XmlUnitTestResultPrinter::OutputXmlCDataSection(std::ostream*, char const*) in libgtest.a[2](gtest-all.cc.o)
+  "std::ostream::operator<<(std::ostream& (*)(std::ostream&))", referenced from:
+      testing::internal::GTestLog::GTestLog(testing::internal::GTestLogSeverity, char const*, int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::GTestLog::GTestLog(testing::internal::GTestLogSeverity, char const*, int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::GTestLog::~GTestLog() in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::GTestLog::~GTestLog() in libgtest.a[2](gtest-all.cc.o)
+      testing::operator<<(std::ostream&, testing::TestPartResult const&) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::(anonymous namespace)::FailureTest::TestBody() in libgtest.a[2](gtest-all.cc.o)
+  "std::ostream::operator<<(std::ios_base& (*)(std::ios_base&))", referenced from:
+      testing::internal::PrintTo(char32_t, std::ostream*) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::PrintTo(char32_t, std::ostream*) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::String::FormatHexUInt32[abi:cxx11](unsigned int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::String::FormatHexUInt32[abi:cxx11](unsigned int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::String::FormatByte[abi:cxx11](unsigned char) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::String::FormatByte[abi:cxx11](unsigned char) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::FormatTimeInMillisAsSeconds[abi:cxx11](long long) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::FormatTimeInMillisAsSeconds[abi:cxx11](long long) in libgtest.a[2](gtest-all.cc.o)
+      ...
+  "std::ostream::operator<<(void const*)", referenced from:
+      void testing::internal::(anonymous namespace)::PrintCStringTo<char>(char const*, std::ostream*) in libgtest.a[2](gtest-all.cc.o)
+      void testing::internal::(anonymous namespace)::PrintCStringTo<char8_t>(char8_t const*, std::ostream*) in libgtest.a[2](gtest-all.cc.o)
+      void testing::internal::(anonymous namespace)::PrintCStringTo<char16_t>(char16_t const*, std::ostream*) in libgtest.a[2](gtest-all.cc.o)
+      void testing::internal::(anonymous namespace)::PrintCStringTo<char32_t>(char32_t const*, std::ostream*) in libgtest.a[2](gtest-all.cc.o)
+      void testing::internal::(anonymous namespace)::PrintCStringTo<wchar_t>(wchar_t const*, std::ostream*) in libgtest.a[2](gtest-all.cc.o)
+  "std::ostream::operator<<(double)", referenced from:
+      testing::internal::FormatTimeInMillisAsSeconds[abi:cxx11](long long) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::FormatTimeInMillisAsDuration(long long) in libgtest.a[2](gtest-all.cc.o)
+      testing::AssertionResult testing::internal::FloatingPointLE<double>(char const*, char const*, double, double) in libgtest.a[2](gtest-all.cc.o)
+      testing::AssertionResult testing::internal::FloatingPointLE<double>(char const*, char const*, double, double) in libgtest.a[2](gtest-all.cc.o)
+      testing::Message& testing::Message::operator<<<double>(double const&) in libgtest.a[2](gtest-all.cc.o)
+  "std::ostream::operator<<(float)", referenced from:
+      testing::AssertionResult testing::internal::FloatingPointLE<float>(char const*, char const*, float, float) in libgtest.a[2](gtest-all.cc.o)
+      testing::AssertionResult testing::internal::FloatingPointLE<float>(char const*, char const*, float, float) in libgtest.a[2](gtest-all.cc.o)
+  "std::ostream::operator<<(int)", referenced from:
+      testing::internal::MutexBase::lock() in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::MutexBase::unlock() in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::Mutex::Mutex() in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::Mutex::~Mutex() in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::GetNextRandomSeed(int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::GetNextRandomSeed(int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::FailFromInternalError(int) in libgtest.a[2](gtest-all.cc.o)
+      ...
+  "std::ostream::operator<<(unsigned int)", referenced from:
+      testing::internal::DeathTestImpl::ReadAndInterpretStatusByte() in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::PrintTo(char32_t, std::ostream*) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::Random::Generate(unsigned int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::Random::Generate(unsigned int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::String::FormatHexUInt32[abi:cxx11](unsigned int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::String::FormatByte[abi:cxx11](unsigned char) in libgtest.a[2](gtest-all.cc.o)
+  "std::ostream::operator<<(unsigned long)", referenced from:
+      testing::(anonymous namespace)::PrintBytesInObjectToImpl(unsigned char const*, unsigned long, std::ostream*) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::edit_distance::(anonymous namespace)::Hunk::PrintHeader(std::ostream*) const in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::edit_distance::(anonymous namespace)::Hunk::PrintHeader(std::ostream*) const in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::edit_distance::(anonymous namespace)::Hunk::PrintHeader(std::ostream*) const in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::edit_distance::(anonymous namespace)::Hunk::PrintHeader(std::ostream*) const in libgtest.a[2](gtest-all.cc.o)
+      testing::Message& testing::Message::operator<<<unsigned long>(unsigned long const&) in libgtest.a[2](gtest-all.cc.o)
+  "std::ostream::operator<<(long long)", referenced from:
+      testing::Message& testing::Message::operator<<<long long>(long long const&) in libgtest.a[2](gtest-all.cc.o)
+  "std::chrono::_V2::steady_clock::now()", referenced from:
+      testing::internal::Timer::Timer() in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::Timer::Elapsed() in libgtest.a[2](gtest-all.cc.o)
+  "std::chrono::_V2::system_clock::now()", referenced from:
+      testing::internal::GetTimeInMillis() in libgtest.a[2](gtest-all.cc.o)
+  "std::__cxx11::basic_stringstream<char, std::char_traits<char>, std::allocator<char>>::basic_stringstream()", referenced from:
+      testing::Message::Message(testing::Message const&) in libgtest.a[2](gtest-all.cc.o)
+      testing::Message::Message() in libgtest.a[2](gtest-all.cc.o)
+      testing::Message::Message() in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::edit_distance::CreateUnifiedDiff(std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>> const&, std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>> const&, unsigned long) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::WideStringToUtf8[abi:cxx11](wchar_t const*, int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::String::FormatIntWidthN[abi:cxx11](int, int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::String::FormatHexUInt32[abi:cxx11](unsigned int) in libgtest.a[2](gtest-all.cc.o)
+      ...
+  "std::__cxx11::basic_stringstream<char, std::char_traits<char>, std::allocator<char>>::~basic_stringstream()", referenced from:
+      testing::internal::edit_distance::CreateUnifiedDiff(std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>> const&, std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>> const&, unsigned long) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::edit_distance::CreateUnifiedDiff(std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>> const&, std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>> const&, unsigned long) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::WideStringToUtf8[abi:cxx11](wchar_t const*, int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::WideStringToUtf8[abi:cxx11](wchar_t const*, int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::String::FormatIntWidthN[abi:cxx11](int, int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::String::FormatIntWidthN[abi:cxx11](int, int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::String::FormatHexUInt32[abi:cxx11](unsigned int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::String::FormatHexUInt32[abi:cxx11](unsigned int) in libgtest.a[2](gtest-all.cc.o)
+      ...
+  "std::__cxx11::basic_ostringstream<char, std::char_traits<char>, std::allocator<char>>::basic_ostringstream()", referenced from:
+      testing::internal::DeathTestImpl::Passed(bool) in libgtest.a[2](gtest-all.cc.o)
+  "std::__cxx11::basic_ostringstream<char, std::char_traits<char>, std::allocator<char>>::~basic_ostringstream()", referenced from:
+      testing::internal::DeathTestImpl::Passed(bool) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::DeathTestImpl::Passed(bool) in libgtest.a[2](gtest-all.cc.o)
+  "std::__detail::_List_node_base::_M_transfer(std::__detail::_List_node_base*, std::__detail::_List_node_base*)", referenced from:
+      std::__cxx11::list<std::pair<char, char const*>, std::allocator<std::pair<char, char const*>>>::_M_transfer(std::_List_iterator<std::pair<char, char const*>>, std::_List_iterator<std::pair<char, char const*>>, std::_List_iterator<std::pair<char, char const*>>) in libgtest.a[2](gtest-all.cc.o)
+  "std::__detail::_List_node_base::_M_hook(std::__detail::_List_node_base*)", referenced from:
+      void std::__cxx11::list<std::pair<char, char const*>, std::allocator<std::pair<char, char const*>>>::_M_insert<std::pair<char, char const*>>(std::_List_iterator<std::pair<char, char const*>>, std::pair<char, char const*>&&) in libgtest.a[2](gtest-all.cc.o)
+  "std::ios_base::Init::Init()", referenced from:
+      __static_initialization_and_destruction_0() in libgtest.a[2](gtest-all.cc.o)
+  "std::ios_base::Init::~Init()", referenced from:
+      __static_initialization_and_destruction_0() in libgtest.a[2](gtest-all.cc.o)
+  "std::_Hash_bytes(void const*, unsigned long, unsigned long)", referenced from:
+      std::_Hash_impl::hash(void const*, unsigned long, unsigned long) in libgtest.a[2](gtest-all.cc.o)
+  "std::basic_ostream<char, std::char_traits<char>>& std::__ostream_insert<char, std::char_traits<char>>(std::basic_ostream<char, std::char_traits<char>>&, char const*, long)", referenced from:
+      std::basic_ostream<char, std::char_traits<char>>& std::operator<<<char, std::char_traits<char>>(std::basic_ostream<char, std::char_traits<char>>&, std::basic_string_view<char, std::char_traits<char>>) in libgtest.a[2](gtest-all.cc.o)
+  "std::_Rb_tree_decrement(std::_Rb_tree_node_base*)", referenced from:
+      std::_Rb_tree_iterator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>::operator--() in libgtest.a[2](gtest-all.cc.o)
+      std::_Rb_tree_iterator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const, testing::internal::TypeParameterizedTestSuiteRegistry::TypeParameterizedTestSuiteInfo>>::operator--() in libgtest.a[2](gtest-all.cc.o)
+      std::_Rb_tree_iterator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const, unsigned long>>::operator--() in libgtest.a[2](gtest-all.cc.o)
+  "std::_Rb_tree_increment(std::_Rb_tree_node_base*)", referenced from:
+      std::_Rb_tree_const_iterator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const, testing::internal::CodeLocation>>::operator++() in libgtest.a[2](gtest-all.cc.o)
+      std::_Rb_tree_iterator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const, testing::internal::TypeParameterizedTestSuiteRegistry::TypeParameterizedTestSuiteInfo>>::operator++() in libgtest.a[2](gtest-all.cc.o)
+      std::_Rb_tree_iterator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const, unsigned long>>::operator++() in libgtest.a[2](gtest-all.cc.o)
+  "std::__throw_logic_error(char const*)", referenced from:
+      std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>::basic_string<std::allocator<char>>(char const*, std::allocator<char> const&) in libgtest.a[2](gtest-all.cc.o)
+      std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>::basic_string(char const*, unsigned long, std::allocator<char> const&) in libgtest.a[2](gtest-all.cc.o)
+      std::__cxx11::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t>>::basic_string<std::allocator<wchar_t>>(wchar_t const*, std::allocator<wchar_t> const&) in libgtest.a[2](gtest-all.cc.o)
+  "std::__throw_length_error(char const*)", referenced from:
+      std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>::_M_create(unsigned long&, unsigned long) in libgtest.a[2](gtest-all.cc.o)
+      std::vector<char*, std::allocator<char*>>::reserve(unsigned long) in libgtest.a[2](gtest-all.cc.o)
+      std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>>::reserve(unsigned long) in libgtest.a[2](gtest-all.cc.o)
+      std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>::_M_check_length(unsigned long, unsigned long, char const*) const in libgtest.a[2](gtest-all.cc.o)
+      std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>>::_M_check_len(unsigned long, char const*) const in libgtest.a[2](gtest-all.cc.o)
+      std::vector<testing::TestPartResult, std::allocator<testing::TestPartResult>>::_M_check_len(unsigned long, char const*) const in libgtest.a[2](gtest-all.cc.o)
+      std::vector<double, std::allocator<double>>::_S_check_init_len(unsigned long, std::allocator<double> const&) in libgtest.a[2](gtest-all.cc.o)
+      ...
+  "std::__glibcxx_assert_fail(char const*, int, char const*, char const*)", referenced from:
+      std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>>::front() in libgtest.a[2](gtest-all.cc.o)
+      std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>>::operator[](unsigned long) in libgtest.a[2](gtest-all.cc.o)
+      std::unique_ptr<std::__cxx11::basic_stringstream<char, std::char_traits<char>, std::allocator<char>>, std::default_delete<std::__cxx11::basic_stringstream<char, std::char_traits<char>, std::allocator<char>>>>::operator*() const requires requires { *declval<std::__uniq_ptr_impl<T, T0>::pointer>(); } in libgtest.a[2](gtest-all.cc.o)
+      std::unique_ptr<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>, std::default_delete<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>>::operator*() const requires requires { *declval<std::__uniq_ptr_impl<T, T0>::pointer>(); } in libgtest.a[2](gtest-all.cc.o)
+      std::vector<testing::TestSuite*, std::allocator<testing::TestSuite*>>::operator[](unsigned long) const in libgtest.a[2](gtest-all.cc.o)
+      std::vector<testing::TestSuite*, std::allocator<testing::TestSuite*>>::operator[](unsigned long) in libgtest.a[2](gtest-all.cc.o)
+      std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>::operator[](unsigned long) in libgtest.a[2](gtest-all.cc.o)
+      ...
+  "std::__throw_out_of_range_fmt(char const*, ...)", referenced from:
+      std::__sv_check(unsigned long, unsigned long, char const*) in libgtest.a[2](gtest-all.cc.o)
+      std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>::_M_check(unsigned long, char const*) const in libgtest.a[2](gtest-all.cc.o)
+      std::vector<testing::TestPartResult, std::allocator<testing::TestPartResult>>::_M_range_check(unsigned long) const in libgtest.a[2](gtest-all.cc.o)
+      std::vector<testing::TestProperty, std::allocator<testing::TestProperty>>::_M_range_check(unsigned long) const in libgtest.a[2](gtest-all.cc.o)
+  "std::__throw_bad_array_new_length()", referenced from:
+      std::__new_allocator<char*>::allocate(unsigned long, void const*) in libgtest.a[2](gtest-all.cc.o)
+      std::__new_allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>::allocate(unsigned long, void const*) in libgtest.a[2](gtest-all.cc.o)
+      std::__new_allocator<testing::TestPartResult>::allocate(unsigned long, void const*) in libgtest.a[2](gtest-all.cc.o)
+      std::__new_allocator<testing::internal::edit_distance::EditType>::allocate(unsigned long, void const*) in libgtest.a[2](gtest-all.cc.o)
+      std::__new_allocator<testing::TestProperty>::allocate(unsigned long, void const*) in libgtest.a[2](gtest-all.cc.o)
+      std::__new_allocator<testing::TestInfo*>::allocate(unsigned long, void const*) in libgtest.a[2](gtest-all.cc.o)
+      std::__new_allocator<testing::TestEventListener*>::allocate(unsigned long, void const*) in libgtest.a[2](gtest-all.cc.o)
+      ...
+  "std::_Rb_tree_insert_and_rebalance(bool, std::_Rb_tree_node_base*, std::_Rb_tree_node_base*, std::_Rb_tree_node_base&)", referenced from:
+      std::__rb_tree::_Node_traits<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>*>::_S_insert_and_rebalance(bool, std::_Rb_tree_node_base*, std::_Rb_tree_node_base*, std::_Rb_tree_node_base&) in libgtest.a[2](gtest-all.cc.o)
+      std::__rb_tree::_Node_traits<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const, testing::internal::TypeParameterizedTestSuiteRegistry::TypeParameterizedTestSuiteInfo>, std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const, testing::internal::TypeParameterizedTestSuiteRegistry::TypeParameterizedTestSuiteInfo>*>::_S_insert_and_rebalance(bool, std::_Rb_tree_node_base*, std::_Rb_tree_node_base*, std::_Rb_tree_node_base&) in libgtest.a[2](gtest-all.cc.o)
+      std::__rb_tree::_Node_traits<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const, unsigned long>, std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const, unsigned long>*>::_S_insert_and_rebalance(bool, std::_Rb_tree_node_base*, std::_Rb_tree_node_base*, std::_Rb_tree_node_base&) in libgtest.a[2](gtest-all.cc.o)
+  "std::cerr", referenced from:
+      /Users/amorrier/Programmation/AgenticCMake/specs/remove-modules/real-testing/T2/gcc-build/vcpkg_installed/arm64-osx/debug/lib/libgtest.a[2](gtest-all.cc.o)
+  "std::cout", referenced from:
+      testing::internal::(anonymous namespace)::FailureTest::TestBody() in libgtest.a[2](gtest-all.cc.o)
+  "std::basic_ostream<char, std::char_traits<char>>& std::endl<char, std::char_traits<char>>(std::basic_ostream<char, std::char_traits<char>>&)", referenced from:
+      testing::internal::GTestLog::GTestLog(testing::internal::GTestLogSeverity, char const*, int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::GTestLog::GTestLog(testing::internal::GTestLogSeverity, char const*, int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::GTestLog::~GTestLog() in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::GTestLog::~GTestLog() in libgtest.a[2](gtest-all.cc.o)
+      testing::operator<<(std::ostream&, testing::TestPartResult const&) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::(anonymous namespace)::FailureTest::TestBody() in libgtest.a[2](gtest-all.cc.o)
+  "std::basic_ostream<char, std::char_traits<char>>& std::operator<<<std::char_traits<char>>(std::basic_ostream<char, std::char_traits<char>>&, char const*)", referenced from:
+      testing::internal::MutexBase::lock() in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::MutexBase::lock() in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::MutexBase::unlock() in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::MutexBase::unlock() in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::Mutex::Mutex() in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::Mutex::Mutex() in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::Mutex::~Mutex() in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::Mutex::~Mutex() in libgtest.a[2](gtest-all.cc.o)
+      ...
+  "std::basic_ostream<char, std::char_traits<char>>& std::operator<<<std::char_traits<char>>(std::basic_ostream<char, std::char_traits<char>>&, char)", referenced from:
+      testing::(anonymous namespace)::PrintByteSegmentInObjectTo(unsigned char const*, unsigned long, unsigned long, std::ostream*) in libgtest.a[2](gtest-all.cc.o)
+      testing::(anonymous namespace)::PrintByteSegmentInObjectTo(unsigned char const*, unsigned long, unsigned long, std::ostream*) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::edit_distance::(anonymous namespace)::Hunk::PrintTo(std::ostream*) in libgtest.a[2](gtest-all.cc.o)
+      testing::Message& testing::Message::operator<<<char>(char const&) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::CharFormat testing::internal::PrintAsCharLiteralTo<char32_t>(char32_t, std::ostream*) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::CharFormat testing::internal::PrintAsCharLiteralTo<unsigned char>(unsigned char, std::ostream*) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::CharFormat testing::internal::PrintAsCharLiteralTo<signed char>(signed char, std::ostream*) in libgtest.a[2](gtest-all.cc.o)
+      ...
+  "std::basic_ostream<char, std::char_traits<char>>& std::operator<<<char, std::char_traits<char>>(std::basic_ostream<char, std::char_traits<char>>&, std::_Setprecision)", referenced from:
+      testing::Message::Message() in libgtest.a[2](gtest-all.cc.o)
+      testing::Message::Message() in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::FormatTimeInMillisAsSeconds[abi:cxx11](long long) in libgtest.a[2](gtest-all.cc.o)
+      testing::AssertionResult testing::internal::FloatingPointLE<float>(char const*, char const*, float, float) in libgtest.a[2](gtest-all.cc.o)
+      testing::AssertionResult testing::internal::FloatingPointLE<float>(char const*, char const*, float, float) in libgtest.a[2](gtest-all.cc.o)
+      testing::AssertionResult testing::internal::FloatingPointLE<double>(char const*, char const*, double, double) in libgtest.a[2](gtest-all.cc.o)
+      testing::AssertionResult testing::internal::FloatingPointLE<double>(char const*, char const*, double, double) in libgtest.a[2](gtest-all.cc.o)
+      ...
+  "std::basic_ostream<char, std::char_traits<char>>& std::operator<<<char, std::char_traits<char>>(std::basic_ostream<char, std::char_traits<char>>&, std::_Setw)", referenced from:
+      testing::internal::PrintTo(char32_t, std::ostream*) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::String::FormatIntWidthN[abi:cxx11](int, int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::String::FormatByte[abi:cxx11](unsigned char) in libgtest.a[2](gtest-all.cc.o)
+  "std::basic_ostream<char, std::char_traits<char>>& std::operator<<<char, std::char_traits<char>>(std::basic_ostream<char, std::char_traits<char>>&, std::_Setfill<char>)", referenced from:
+      testing::internal::PrintTo(char32_t, std::ostream*) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::String::FormatIntWidthN[abi:cxx11](int, int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::String::FormatByte[abi:cxx11](unsigned char) in libgtest.a[2](gtest-all.cc.o)
+  "std::basic_ostream<char, std::char_traits<char>>& std::operator<<<char, std::char_traits<char>, std::allocator<char>>(std::basic_ostream<char, std::char_traits<char>>&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const&)", referenced from:
+      testing::Message::Message(testing::Message const&) in libgtest.a[2](gtest-all.cc.o)
+      testing::operator<<(std::ostream&, testing::Message const&) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::StreamingListener::SocketWriter::Send(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const&) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::StreamingListener::SocketWriter::Send(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const&) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::FailFromInternalError(int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::FailFromInternalError(int) in libgtest.a[2](gtest-all.cc.o)
+      testing::internal::DeathTestImpl::ReadAndInterpretStatusByte() in libgtest.a[2](gtest-all.cc.o)
+      ...
+ld: symbol(s) not found for architecture arm64
+clang++: error: linker command failed with exit code 1 (use -v to see invocation)
+ninja: build stopped: cannot make progress due to previous errors.

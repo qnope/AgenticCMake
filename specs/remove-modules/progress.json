@@ -39,11 +39,45 @@
       "depends_on": [
         "T1"
       ],
-      "status": "new",
-      "rejections": 0,
-      "note": ""
+      "status": "done",
+      "rejections": 1,
+      "note": "Reviewer: .github/actions/setup/action.yml line 2 still says \"a C++26 compiler with `import std`\" -> describe only a C++26 compiler.",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-02T14:34:32Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T14:38:43Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-02T14:39:19Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T14:40:10Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-02T14:40:43Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-02T14:47:33Z"
+        }
+      ],
+      "review": "APPROVED\n- tests/gui/* (the existing gui tests now use #include instead of import and keep every check; the task asks for no new test)\nTest command re-run: all tests pass. action.yml line 2 now \"CMake 4.5, Ninja, a C++26 compiler, prebuilt Qt, vcpkg with a binary cache.\" The reviewer's own leftover search failed to run; the orchestrator's grep over AgenticCMake, tests, cmake, .github, CMakeLists.txt, CMakePresets.json, CLAUDE.md for import std / CXX_MODULE / .cppm / module|import lines found nothing.",
+      "real_testing": "PASSED\n- A1: deleted build/test, `cmake --workflow --preset test` -> exit 0, 157/157. grep for module/import lines finds nothing; src/qt/ gone; gui/ only .h/.cpp + fwd_decls.h.\n- A2 (launch): with appearance.theme light saved, the real app started and stayed up, nothing in its log; screencapture black (no screen-recording permission). Settings key restored.\n- A2 (panels, saved palette, View > Theme): scratch program with the real MainWindow, saved \"light\" -> Light (#f7f8fa) with Project, Dependency graph, Variables docks around the file view; triggering Dark/High contrast/Light -> #1e1f22 / #000000 / #f7f8fa, each action checked.\n- B2: all tests/gui pass, app starts with window, panels and saved theme.\n- PCH: parent target linking AgenticCMake::gui built against the widgets PCH.\n- Parent project with add_subdirectory configured and built.\n- GCC (g++-16): every source compiles without modules and the app links; only the test executables fail to link (vcpkg gtest built with libc++), an expected ABI mismatch.\nEvidence: specs/remove-modules/real-testing/T2/"
     }
   ],
-  "review_comments": [],
+  "review_comments": [
+    {
+      "task": "T2",
+      "time": "2026-12-02T14:39:19Z",
+      "comment": "REJECTED\n- /Users/amorrier/Programmation/AgenticCMake/.github/actions/setup/action.yml: line 2 still describes the setup as \"a C++26 compiler with `import std`\". T2 says no `import` or module setting may remain anywhere, so this description is out of date. -> Change the description to say only a C++26 compiler, with no `import std`."
+    }
+  ],
   "user_comments": []
 }

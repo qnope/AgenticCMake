@@ -1,0 +1,10 @@
+startup palette: light window bg: #f7f8fa
+dock: Project
+dock: Dependency graph
+dock: Variables
+triggered Dark checked=1
+  window bg: #1e1f22
+triggered High contrast checked=1
+  window bg: #000000
+triggered Light checked=1
+  window bg: #f7f8fa

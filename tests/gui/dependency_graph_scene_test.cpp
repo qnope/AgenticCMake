@@ -2,11 +2,9 @@
 
 #include "model/project.h"
 
-import std;
-import agentic_cmake.qt.widgets;
-import agentic_cmake.gui.dependency_graph_scene;
-import agentic_cmake.gui.graph_view;
-import agentic_cmake.gui.palette;
+#include "gui/dependency_graph_scene.h"
+#include "gui/graph_view.h"
+#include "gui/palette.h"
 
 using namespace agentic_cmake::model;
 using namespace agentic_cmake::gui;

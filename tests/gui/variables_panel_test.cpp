@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
 
-import agentic_cmake.gui.variables_panel;
+#include "gui/variables_panel.h"
 
 using agentic_cmake::gui::name_column_width;
 using agentic_cmake::gui::MinimalNameWidth;

@@ -1,0 +1,165 @@
+-- Running vcpkg install
+Detecting compiler hash for triplet arm64-osx...
+Compiler found: /opt/homebrew/bin/g++-16
+The following packages will be built and installed:
+    gtest:arm64-osx@1.18.0
+    nlohmann-json:arm64-osx@3.12.0#2
+  * vcpkg-cmake:arm64-osx@2026-11-09
+  * vcpkg-cmake-config:arm64-osx@2026-07-21
+Additional packages (*) will be modified to complete this operation.
+Restored 0 package(s) from /Users/amorrier/.cache/vcpkg/archives in 729 us. Use --debug to see more details.
+Installing 1/4 vcpkg-cmake-config:arm64-osx@2026-07-21...
+vcpkg-cmake-config:arm64-osx@2026-07-21 package ABI: 9bd4966f8653d7d81f11edf38aa8819da639105f378e743fb087f0c841fcddc1
+Building vcpkg-cmake-config:arm64-osx@2026-07-21...
+-- Installing: /Users/amorrier/Programmation/vcpkg/packages/vcpkg-cmake-config_arm64-osx/share/vcpkg-cmake-config/vcpkg_cmake_config_fixup.cmake
+-- Installing: /Users/amorrier/Programmation/vcpkg/packages/vcpkg-cmake-config_arm64-osx/share/vcpkg-cmake-config/vcpkg-port-config.cmake
+-- Installing: /Users/amorrier/Programmation/vcpkg/packages/vcpkg-cmake-config_arm64-osx/share/vcpkg-cmake-config/copyright
+-- Skipping post-build validation due to VCPKG_POLICY_EMPTY_PACKAGE
+Starting submission of vcpkg-cmake-config:arm64-osx@2026-07-21 to 1 binary cache(s) in the background
+Elapsed time to handle vcpkg-cmake-config:arm64-osx: 26.4 ms
+Installing 2/4 vcpkg-cmake:arm64-osx@2026-11-09...
+vcpkg-cmake:arm64-osx@2026-11-09 package ABI: 92324c808ce3d14502d0738965188daa8c15267988472e1b2fa31c0c4a3147a2
+Building vcpkg-cmake:arm64-osx@2026-11-09...
+-- Installing: /Users/amorrier/Programmation/vcpkg/packages/vcpkg-cmake_arm64-osx/share/vcpkg-cmake/vcpkg_cmake_configure.cmake
+-- Installing: /Users/amorrier/Programmation/vcpkg/packages/vcpkg-cmake_arm64-osx/share/vcpkg-cmake/vcpkg_cmake_build.cmake
+-- Installing: /Users/amorrier/Programmation/vcpkg/packages/vcpkg-cmake_arm64-osx/share/vcpkg-cmake/vcpkg_cmake_install.cmake
+-- Installing: /Users/amorrier/Programmation/vcpkg/packages/vcpkg-cmake_arm64-osx/share/vcpkg-cmake/vcpkg-port-config.cmake
+-- Installing: /Users/amorrier/Programmation/vcpkg/packages/vcpkg-cmake_arm64-osx/share/vcpkg-cmake/copyright
+-- Performing post-build validation
+Starting submission of vcpkg-cmake:arm64-osx@2026-11-09 to 1 binary cache(s) in the background
+Elapsed time to handle vcpkg-cmake:arm64-osx: 24.5 ms
+Completed submission of vcpkg-cmake-config:arm64-osx@2026-07-21 to 1 binary cache(s) in 8.89 ms
+Installing 3/4 gtest:arm64-osx@1.18.0...
+gtest:arm64-osx@1.18.0 package ABI: 9afe0abf00aefeaa04a2435e583c166d79242d673dce4a5e083b8ff04523ca0c
+Building gtest:arm64-osx@1.18.0...
+-- Using cached google-googletest-v1.18.0.tar.gz
+-- Cleaning sources at /Users/amorrier/Programmation/vcpkg/buildtrees/gtest/src/v1.18.0-e6987f02b9.clean. Use --editable to skip cleaning for the packages you specify.
+-- Extracting source /Users/amorrier/Programmation/vcpkg/downloads/google-googletest-v1.18.0.tar.gz
+-- Applying patch 001-fix-UWP-death-test.patch
+-- Applying patch clang-tidy-no-lint.patch
+-- Applying patch fix-main-lib-path.patch
+-- Using source at /Users/amorrier/Programmation/vcpkg/buildtrees/gtest/src/v1.18.0-e6987f02b9.clean
+-- Configuring arm64-osx
+-- Building arm64-osx-dbg
+-- Building arm64-osx-rel
+-- Installing: /Users/amorrier/Programmation/vcpkg/packages/gtest_arm64-osx/src/gtest.cc
+-- Installing: /Users/amorrier/Programmation/vcpkg/packages/gtest_arm64-osx/src/gtest_main.cc
+-- Installing: /Users/amorrier/Programmation/vcpkg/packages/gtest_arm64-osx/src/gtest-all.cc
+-- Installing: /Users/amorrier/Programmation/vcpkg/packages/gtest_arm64-osx/src/gtest-assertion-result.cc
+-- Installing: /Users/amorrier/Programmation/vcpkg/packages/gtest_arm64-osx/src/gtest-death-test.cc
+-- Installing: /Users/amorrier/Programmation/vcpkg/packages/gtest_arm64-osx/src/gtest-filepath.cc
+-- Installing: /Users/amorrier/Programmation/vcpkg/packages/gtest_arm64-osx/src/gtest-internal-inl.h
+-- Installing: /Users/amorrier/Programmation/vcpkg/packages/gtest_arm64-osx/src/gtest-matchers.cc
+-- Installing: /Users/amorrier/Programmation/vcpkg/packages/gtest_arm64-osx/src/gtest-port.cc
+-- Installing: /Users/amorrier/Programmation/vcpkg/packages/gtest_arm64-osx/src/gtest-printers.cc
+-- Installing: /Users/amorrier/Programmation/vcpkg/packages/gtest_arm64-osx/src/gtest-test-part.cc
+-- Installing: /Users/amorrier/Programmation/vcpkg/packages/gtest_arm64-osx/src/gtest-typed-test.cc
+-- Fixing pkgconfig file: /Users/amorrier/Programmation/vcpkg/packages/gtest_arm64-osx/lib/pkgconfig/gmock.pc
+-- Fixing pkgconfig file: /Users/amorrier/Programmation/vcpkg/packages/gtest_arm64-osx/lib/pkgconfig/gmock_main.pc
+-- Fixing pkgconfig file: /Users/amorrier/Programmation/vcpkg/packages/gtest_arm64-osx/lib/pkgconfig/gtest.pc
+-- Fixing pkgconfig file: /Users/amorrier/Programmation/vcpkg/packages/gtest_arm64-osx/lib/pkgconfig/gtest_main.pc
+-- Fixing pkgconfig file: /Users/amorrier/Programmation/vcpkg/packages/gtest_arm64-osx/debug/lib/pkgconfig/gmock.pc
+-- Fixing pkgconfig file: /Users/amorrier/Programmation/vcpkg/packages/gtest_arm64-osx/debug/lib/pkgconfig/gmock_main.pc
+-- Fixing pkgconfig file: /Users/amorrier/Programmation/vcpkg/packages/gtest_arm64-osx/debug/lib/pkgconfig/gtest.pc
+-- Fixing pkgconfig file: /Users/amorrier/Programmation/vcpkg/packages/gtest_arm64-osx/debug/lib/pkgconfig/gtest_main.pc
+-- Installing: /Users/amorrier/Programmation/vcpkg/packages/gtest_arm64-osx/share/gtest/copyright
+-- Installing: /Users/amorrier/Programmation/vcpkg/packages/gtest_arm64-osx/share/gtest/usage
+-- Performing post-build validation
+Starting submission of gtest:arm64-osx@1.18.0 to 1 binary cache(s) in the background
+Elapsed time to handle gtest:arm64-osx: 12 s
+Completed submission of vcpkg-cmake:arm64-osx@2026-11-09 to 1 binary cache(s) in 7.1 ms
+Installing 4/4 nlohmann-json:arm64-osx@3.12.0#2...
+nlohmann-json:arm64-osx@3.12.0#2 package ABI: 775480fcb28c6c195fee50fa161d6baf5bd4be66e6df1b0a43fa826c333481ab
+Building nlohmann-json:arm64-osx@3.12.0#2...
+-- Using cached nlohmann-json-v3.12.0.tar.gz
+-- Cleaning sources at /Users/amorrier/Programmation/vcpkg/buildtrees/nlohmann-json/src/v3.12.0-89fed620e6.clean. Use --editable to skip cleaning for the packages you specify.
+-- Extracting source /Users/amorrier/Programmation/vcpkg/downloads/nlohmann-json-v3.12.0.tar.gz
+-- Applying patch fix-4736_char8_t.patch
+-- Applying patch fix-4742_std_optional.patch
+-- Using source at /Users/amorrier/Programmation/vcpkg/buildtrees/nlohmann-json/src/v3.12.0-89fed620e6.clean
+-- Configuring arm64-osx
+-- Building arm64-osx-dbg
+-- Building arm64-osx-rel
+-- Fixing pkgconfig file: /Users/amorrier/Programmation/vcpkg/packages/nlohmann-json_arm64-osx/share/pkgconfig/nlohmann_json.pc
+-- Fixing pkgconfig file: /Users/amorrier/Programmation/vcpkg/packages/nlohmann-json_arm64-osx/debug/share/pkgconfig/nlohmann_json.pc
+-- Installing: /Users/amorrier/Programmation/vcpkg/packages/nlohmann-json_arm64-osx/share/nlohmann-json/copyright
+-- Performing post-build validation
+Starting submission of nlohmann-json:arm64-osx@3.12.0#2 to 1 binary cache(s) in the background
+Elapsed time to handle nlohmann-json:arm64-osx: 1.1 s
+Installed contents are licensed to you by owners. Microsoft is not responsible for, nor does it grant any licenses to, third-party packages.
+Packages installed in this vcpkg installation declare the following licenses:
+BSD-3-Clause
+MIT
+The package gtest is compatible with built-in CMake targets:
+
+    enable_testing()
+    
+    find_package(GTest CONFIG REQUIRED)
+    target_link_libraries(main PRIVATE GTest::gtest GTest::gtest_main GTest::gmock GTest::gmock_main)
+    
+    add_test(AllTestsInMain main)
+
+The package nlohmann-json provides CMake targets:
+
+    find_package(nlohmann_json CONFIG REQUIRED)
+    target_link_libraries(main PRIVATE nlohmann_json::nlohmann_json)
+
+The package nlohmann-json can be configured to not provide implicit conversions via a custom triplet file:
+
+    set(nlohmann-json_IMPLICIT_CONVERSIONS OFF)
+
+For more information, see the docs here:
+    
+    https://json.nlohmann.me/api/macros/json_use_implicit_conversions/
+
+Completed submission of gtest:arm64-osx@1.18.0 to 1 binary cache(s) in 206 ms
+Waiting for 1 remaining binary cache submissions...
+Completed submission of nlohmann-json:arm64-osx@3.12.0#2 to 1 binary cache(s) in 21.1 ms (1/1)
+All requested installations completed successfully in: 13 s
+-- Running vcpkg install - done
+-- The CXX compiler identification is Clang 23.1.6
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /opt/homebrew/opt/llvm/bin/clang++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Performing Test HAVE_STDATOMIC
+-- Performing Test HAVE_STDATOMIC - Success
+-- Found WrapAtomic: TRUE
+-- Found nlohmann_json: /Users/amorrier/Programmation/AgenticCMake/specs/remove-modules/real-testing/T2/gcc-build/vcpkg_installed/arm64-osx/share/nlohmann_json/nlohmann_jsonConfig.cmake (found version "3.12.0")
+-- Found OpenGL: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/OpenGL.framework
+-- Found WrapOpenGL: TRUE
+-- Configuring done (15.3s)
+-- Generating done (0.1s)
+-- Build files have been written to: /Users/amorrier/Programmation/AgenticCMake/specs/remove-modules/real-testing/T2/gcc-build
+Unknown argument -k. Did you mean: -j?
+Usage: cmake --build <dir>             [options] [-- [native-options]]
+       cmake --build --preset <preset> [options] [-- [native-options]]
+Options:
+  <dir>          = Project binary directory to be built.
+  --preset <preset>, --preset=<preset>
+                 = Specify a build preset.
+  --presets-file <file>, --presets-file=<file>
+                 = Specify the path to a presets file.
+  --list-presets[=defined]
+                 = List available or all defined build presets.
+  --parallel [<jobs>], -j [<jobs>]
+                 = Build in parallel using the given number of jobs. 
+                   If <jobs> is omitted the native build tool's 
+                   default number is used.
+                   The CMAKE_BUILD_PARALLEL_LEVEL environment variable
+                   specifies a default parallel level when this option
+                   is not given.
+  -t <tgt>..., --target <tgt>...
+                 = Build <tgt> instead of default targets.
+  --config <cfg> = For multi-configuration tools, choose <cfg>.
+  --clean-first  = Build target 'clean' first, then build.
+                   (To clean only, use --target 'clean'.)
+  --resolve-package-references={on|only|off}
+                 = Restore/resolve package references during build.
+  -v, --verbose  = Enable verbose output - if supported - including
+                   the build commands to be executed. 
+  --             = Pass remaining options to the native tool.

@@ -2,9 +2,7 @@
 
 #include "model/project_tree_model.h"
 
-import agentic_cmake.qt.widgets;
-
-import agentic_cmake.gui.project_tree_panel;
+#include "gui/project_tree_panel.h"
 
 using agentic_cmake::gui::icon_of;
 using agentic_cmake::model::NodeKind;

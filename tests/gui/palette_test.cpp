@@ -2,8 +2,7 @@
 
 #include "model/project.h"
 
-import std;
-import agentic_cmake.gui.palette;
+#include "gui/palette.h"
 
 using agentic_cmake::gui::built_in_palettes;
 using agentic_cmake::gui::Color;

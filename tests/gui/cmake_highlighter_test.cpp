@@ -1,8 +1,6 @@
 #include <gtest/gtest.h>
 
-import std;
-import agentic_cmake.qt.widgets;
-import agentic_cmake.gui.cmake_highlighter;
+#include "gui/cmake_highlighter.h"
 
 using namespace agentic_cmake::gui;
 

@@ -3,9 +3,8 @@
 #include "model/project.h"
 #include "settings/theme_setting.h"
 
-import std;
-import agentic_cmake.qt.widgets;
-import agentic_cmake.gui.main_window;
+#include "gui/main_window.h"
+#include "gui/palette.h"
 
 using namespace agentic_cmake;
 using gui::FileLocation;
@@ -49,8 +48,6 @@ TEST(MainWindowTest, SelectingATargetShowsItsDefinitionLine) {
 TEST(MainWindowTest, AnUnknownTargetHasNoLocation) {
     EXPECT_EQ(gui::definition_location(project(), "/dev/MyEngine", "nope"), std::nullopt);
 }
-
-import agentic_cmake.gui.palette;
 
 TEST(ThemeMenu, ListsTheThreePalettesExclusiveWithTheCurrentChecked) {
     const auto menu = gui::theme_menu("light");
