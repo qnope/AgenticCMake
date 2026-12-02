@@ -9,17 +9,17 @@
 #include <gtest/gtest.h>
 
 #include "model/project.h"
-#include "cmake/file_api_reply.h"
+#include "loader/file_api_reply.h"
 
 using namespace agentic_cmake;
 using model::TargetType;
 
 namespace {
 
-const std::filesystem::path FixtureBuild = std::filesystem::path{AGENTIC_CMAKE_TESTS_DIR} / "cmake/data/file_api_reply";
+const std::filesystem::path FixtureBuild = std::filesystem::path{AGENTIC_CMAKE_TESTS_DIR} / "loader/data/file_api_reply";
 
 model::Project read_fixture() {
-    auto project = cmake::read_file_api_reply(FixtureBuild);
+    auto project = loader::read_file_api_reply(FixtureBuild);
     EXPECT_TRUE(project.has_value()) << project.error();
     return project.value_or(model::Project{});
 }
@@ -120,7 +120,7 @@ TEST(FileApiReply, NewestIndexIsRead) {
     const auto build = copy_fixture("newest_index");
     write_file(build / ReplyDir / "index-2000-01-01T00-00-00-0000.json", "not json");
 
-    const auto project = cmake::read_file_api_reply(build);
+    const auto project = loader::read_file_api_reply(build);
 
     ASSERT_TRUE(project.has_value()) << project.error();
     EXPECT_EQ(project->targets().size(), 4U);
@@ -131,7 +131,7 @@ TEST(FileApiReply, MissingReplyNamesTheReplyFolder) {
     std::filesystem::remove_all(build);
     std::filesystem::create_directories(build);
 
-    const auto project = cmake::read_file_api_reply(build);
+    const auto project = loader::read_file_api_reply(build);
 
     ASSERT_FALSE(project.has_value());
     EXPECT_NE(project.error().find((build / ReplyDir).string()), std::string::npos) << project.error();
@@ -142,7 +142,7 @@ TEST(FileApiReply, MalformedTargetNamesTheFile) {
     const auto file = build / ReplyDir / "target-core-034905a0cedc70639525.json";
     write_file(file, "{ not json");
 
-    const auto project = cmake::read_file_api_reply(build);
+    const auto project = loader::read_file_api_reply(build);
 
     ASSERT_FALSE(project.has_value());
     EXPECT_NE(project.error().find(file.string()), std::string::npos) << project.error();
@@ -153,7 +153,7 @@ TEST(FileApiReply, TargetOfWrongShapeNamesTheFileWithoutRawException) {
     const auto file = build / ReplyDir / "target-core-034905a0cedc70639525.json";
     write_file(file, R"({"x":1})");
 
-    const auto project = cmake::read_file_api_reply(build);
+    const auto project = loader::read_file_api_reply(build);
 
     ASSERT_FALSE(project.has_value());
     EXPECT_NE(project.error().find(file.string()), std::string::npos) << project.error();
@@ -165,7 +165,7 @@ TEST(FileApiReply, CodemodelOfWrongShapeNamesTheFileWithoutRawException) {
     const auto file = build / ReplyDir / "codemodel-v2-5973d8b007a09a04480c.json";
     write_file(file, R"({"x":1})");
 
-    const auto project = cmake::read_file_api_reply(build);
+    const auto project = loader::read_file_api_reply(build);
 
     ASSERT_FALSE(project.has_value());
     EXPECT_NE(project.error().find(file.string()), std::string::npos) << project.error();
@@ -177,7 +177,7 @@ TEST(FileApiReply, IndexOfWrongShapeNamesTheFileWithoutRawException) {
     const auto file = build / ReplyDir / "index-2026-12-02T09-13-40-0946.json";
     write_file(file, R"({"objects":[{"kind":"codemodel"}]})");
 
-    const auto project = cmake::read_file_api_reply(build);
+    const auto project = loader::read_file_api_reply(build);
 
     ASSERT_FALSE(project.has_value());
     EXPECT_NE(project.error().find(file.string()), std::string::npos) << project.error();
@@ -189,7 +189,7 @@ TEST(FileApiReply, TargetWithDirectoryOutOfRangeNamesTheTargetFile) {
                                                    R"("directoryIndex" : 99)");
     const auto reply = build / ReplyDir;
 
-    const auto project = cmake::read_file_api_reply(build);
+    const auto project = loader::read_file_api_reply(build);
 
     ASSERT_FALSE(project.has_value());
     const auto target_file = reply / "target-app-049abe190581c0662947.json";
@@ -199,7 +199,7 @@ TEST(FileApiReply, TargetWithDirectoryOutOfRangeNamesTheTargetFile) {
 TEST(FileApiReply, DirectoryWithParentOutOfRangeNamesTheCodemodelFile) {
     const auto build = fixture_with_codemodel_edit("parent_out_of_range", R"("parentIndex" : 0)", R"("parentIndex" : 99)");
 
-    const auto project = cmake::read_file_api_reply(build);
+    const auto project = loader::read_file_api_reply(build);
 
     ASSERT_FALSE(project.has_value());
     EXPECT_EQ(project.error(), "Malformed File API file " + (build / CodemodelFile).string());
@@ -208,7 +208,7 @@ TEST(FileApiReply, DirectoryWithParentOutOfRangeNamesTheCodemodelFile) {
 TEST(FileApiReply, DirectoryWithChildOutOfRangeNamesTheCodemodelFile) {
     const auto build = fixture_with_codemodel_edit("child_out_of_range", "\t\t\t\t\t\t2\n", "\t\t\t\t\t\t99\n");
 
-    const auto project = cmake::read_file_api_reply(build);
+    const auto project = loader::read_file_api_reply(build);
 
     ASSERT_FALSE(project.has_value());
     EXPECT_EQ(project.error(), "Malformed File API file " + (build / CodemodelFile).string());
@@ -220,7 +220,7 @@ TEST(FileApiReply, GeneratorUtilityTargetsAreLeftOut) {
     edit_file(build / ReplyDir / "target-app-049abe190581c0662947.json", "\"dependencies\" : \n\t[",
               "\"dependencies\" : \n\t[\n\t\t{\n\t\t\t\"id\" : \"docs::@6890427a1f51a3e7e1df\"\n\t\t},");
 
-    const auto project = cmake::read_file_api_reply(build);
+    const auto project = loader::read_file_api_reply(build);
 
     ASSERT_TRUE(project.has_value()) << project.error();
     EXPECT_FALSE(project->find_target("ZERO_CHECK").has_value());

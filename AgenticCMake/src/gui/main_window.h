@@ -15,8 +15,8 @@
 
 #include "gui/fwd_decls.h"
 #include "gui/palette.h"
+#include "loader/project_loader.h"
 #include "model/project.h"
-#include "model/project_loader.h"
 #include "ui_main_window.h"
 
 class QAction;
@@ -66,7 +66,7 @@ Palette startup_palette(const QSettings& settings);
 void apply_to_application(const Palette& palette);
 
 // Loads a project from its source folder and an optional build folder.
-using LoadResult = std::expected<model::LoadedProject, std::string>;
+using LoadResult = std::expected<loader::LoadedProject, std::string>;
 using ProjectLoader = std::function<LoadResult(
     const std::filesystem::path&, const std::optional<std::filesystem::path>&)>;
 

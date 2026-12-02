@@ -11,22 +11,22 @@
 #include "cmake/cmake_cache.h"
 #include "cmake/configure_command.h"
 #include "cmake/configure_runner.h"
-#include "model/project_loader.h"
+#include "loader/project_loader.h"
 
 namespace {
 
 namespace fs = std::filesystem;
 using agentic_cmake::cmake::CacheEntry;
 using agentic_cmake::cmake::ConfigureCommand;
-using agentic_cmake::model::LoadedProject;
-using agentic_cmake::model::load_project;
+using agentic_cmake::loader::LoadedProject;
+using agentic_cmake::loader::load_project;
 
 // A fresh copy of a fixture project of tests/model/data in a temp folder.
 fs::path copy_fixture(const std::string& fixture, const std::string& name) {
     const auto dir = fs::temp_directory_path() / "agentic_cmake_loader_test" / name;
     fs::remove_all(dir);
     fs::create_directories(dir.parent_path());
-    fs::copy(fs::path(AGENTIC_CMAKE_TESTS_DIR) / "model/data" / fixture, dir, fs::copy_options::recursive);
+    fs::copy(fs::path(AGENTIC_CMAKE_TESTS_DIR) / "loader/data" / fixture, dir, fs::copy_options::recursive);
     return dir;
 }
 

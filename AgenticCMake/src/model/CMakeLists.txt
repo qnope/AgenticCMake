@@ -1,0 +1,21 @@
+# The project model: Qt Core only (item models), never Gui or Widgets.
+add_library(agentic_cmake_model STATIC)
+add_library(AgenticCMake::model ALIAS agentic_cmake_model)
+target_sources(agentic_cmake_model PRIVATE
+    fwd_decls.h
+    graph_layout.cpp
+    graph_layout.h
+    project.cpp
+    project.h
+    project_tree_model.cpp
+    project_tree_model.h
+    table_model.h
+    tree_model.h
+    tree_node.h
+    variables_model.cpp
+    variables_model.h)
+target_link_libraries(agentic_cmake_model PUBLIC Qt6::Core AgenticCMake::cmake AgenticCMake::pch_core)
+target_include_directories(agentic_cmake_model PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
+target_compile_features(agentic_cmake_model PUBLIC cxx_std_26)
+target_precompile_headers(agentic_cmake_model REUSE_FROM agentic_cmake_pch_core)
+set_target_properties(agentic_cmake_model PROPERTIES CXX_EXTENSIONS OFF AUTOMOC OFF)

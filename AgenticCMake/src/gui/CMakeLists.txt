@@ -1,0 +1,35 @@
+# The widgets of gui/, built on the Qt Designer forms of ui/.
+add_library(agentic_cmake_gui STATIC)
+add_library(AgenticCMake::gui ALIAS agentic_cmake_gui)
+target_sources(agentic_cmake_gui PRIVATE
+    build_folder_filter.cpp
+    build_folder_filter.h
+    cmake_file_view.cpp
+    cmake_file_view.h
+    cmake_highlighter.cpp
+    cmake_highlighter.h
+    dependency_graph_panel.cpp
+    dependency_graph_panel.h
+    dependency_graph_scene.cpp
+    dependency_graph_scene.h
+    fwd_decls.h
+    graph_view.cpp
+    graph_view.h
+    main_window.cpp
+    main_window.h
+    open_project_dialog.cpp
+    open_project_dialog.h
+    palette.cpp
+    palette.h
+    project_tree_panel.cpp
+    project_tree_panel.h
+    theme.cpp
+    theme.h
+    variables_panel.cpp
+    variables_panel.h)
+target_include_directories(agentic_cmake_gui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
+target_link_libraries(agentic_cmake_gui
+    PUBLIC AgenticCMake::loader AgenticCMake::settings AgenticCMake::ui AgenticCMake::pch_widgets Qt6::Widgets)
+target_compile_features(agentic_cmake_gui PUBLIC cxx_std_26)
+target_precompile_headers(agentic_cmake_gui REUSE_FROM agentic_cmake_pch_widgets)
+set_target_properties(agentic_cmake_gui PROPERTIES CXX_EXTENSIONS OFF AUTOMOC OFF AUTOUIC OFF)

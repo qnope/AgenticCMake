@@ -1,0 +1,22 @@
+# The CMake language and the cmake tool: Qt Core only, no model, no loader.
+add_library(agentic_cmake_cmake STATIC)
+add_library(AgenticCMake::cmake ALIAS agentic_cmake_cmake)
+target_sources(agentic_cmake_cmake PRIVATE
+    build_folder.cpp
+    build_folder.h
+    cmake_cache.cpp
+    cmake_cache.h
+    configure_command.cpp
+    configure_command.h
+    configure_runner.cpp
+    configure_runner.h
+    configure_runner_windows.cpp
+    configure_runner_windows.h
+    file_api_query.cpp
+    file_api_query.h
+    fwd_decls.h)
+target_link_libraries(agentic_cmake_cmake PUBLIC Qt6::Core AgenticCMake::pch_core)
+target_include_directories(agentic_cmake_cmake PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
+target_compile_features(agentic_cmake_cmake PUBLIC cxx_std_26)
+target_precompile_headers(agentic_cmake_cmake REUSE_FROM agentic_cmake_pch_core)
+set_target_properties(agentic_cmake_cmake PROPERTIES CXX_EXTENSIONS OFF AUTOMOC OFF)

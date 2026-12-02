@@ -1,4 +1,4 @@
-#include "cmake/file_api_reply.h"
+#include "loader/file_api_reply.h"
 
 #include <algorithm>
 #include <fstream>
@@ -11,7 +11,7 @@
 
 #include "model/project.h"
 
-namespace agentic_cmake::cmake {
+namespace agentic_cmake::loader {
 
 namespace {
 
@@ -255,4 +255,4 @@ std::expected<model::Project, std::string> read_file_api_reply(const std::filesy
     }
 }
 
-}  // namespace agentic_cmake::cmake
+}  // namespace agentic_cmake::loader

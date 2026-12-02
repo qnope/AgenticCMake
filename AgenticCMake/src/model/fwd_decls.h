@@ -16,7 +16,6 @@ struct Directory;
 struct Target;
 class Project;
 struct NodePlacement;
-struct LoadedProject;
 struct ProjectNode;
 class ProjectTreeModel;
 class VariablesModel;

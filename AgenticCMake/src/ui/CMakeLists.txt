@@ -1,0 +1,14 @@
+# The Qt Designer forms of gui/, wrapped into ui_*.h headers. A custom command only
+# runs for a target of its own directory, so the headers belong to this interface
+# target, which gui/ links: the public headers of gui/ include them.
+qt_wrap_ui(agentic_cmake_ui_headers
+    cmake_file_view.ui
+    dependency_graph_panel.ui
+    main_window.ui
+    open_project_dialog.ui
+    project_tree_panel.ui
+    variables_panel.ui)
+add_library(agentic_cmake_ui INTERFACE)
+add_library(AgenticCMake::ui ALIAS agentic_cmake_ui)
+target_sources(agentic_cmake_ui PRIVATE ${agentic_cmake_ui_headers})
+target_include_directories(agentic_cmake_ui INTERFACE ${CMAKE_CURRENT_BINARY_DIR})

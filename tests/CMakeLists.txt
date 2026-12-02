@@ -1,41 +1,10 @@
 find_package(GTest CONFIG REQUIRED)
-find_package(nlohmann_json CONFIG REQUIRED)
 include(GoogleTest)
 
-file(GLOB agentic_cmake_model_tests CONFIGURE_DEPENDS
-    ${CMAKE_CURRENT_SOURCE_DIR}/model/*.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/cmake/*.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/settings/*.cpp)
-
-add_executable(agentic_cmake_model_tests ${agentic_cmake_model_tests})
-target_link_libraries(agentic_cmake_model_tests PRIVATE
-    AgenticCMake::model AgenticCMake::settings nlohmann_json::nlohmann_json GTest::gtest_main)
-target_compile_definitions(agentic_cmake_model_tests PRIVATE
-    AGENTIC_CMAKE_TESTS_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
-target_compile_features(agentic_cmake_model_tests PRIVATE cxx_std_26)
-target_precompile_headers(agentic_cmake_model_tests REUSE_FROM agentic_cmake_pch_core)
-set_target_properties(agentic_cmake_model_tests PROPERTIES CXX_EXTENSIONS OFF)
-# Each test runs in under 1 ms, except these, labelled "slow" (measured with ASan + UBSan, Debug):
-# - ProjectLoader.*: runs a real cmake configure (300-420 ms), or a failing one (15 ms).
-# - ConfigureRunner.*: starts a real process, cmake or a shell (3-55 ms).
-# - FileApiReply.*, FileApiQuery.*: write and read the File API JSON files on disk (1-6 ms).
-# - ThemeSetting.*: writes a QSettings file in a temporary folder (about 1 ms).
-set(agentic_cmake_slow_tests "ProjectLoader.*:ConfigureRunner.*:FileApiReply.*:FileApiQuery.*:ThemeSetting.*")
-gtest_discover_tests(agentic_cmake_model_tests TEST_FILTER "-${agentic_cmake_slow_tests}")
-gtest_discover_tests(agentic_cmake_model_tests TEST_FILTER "${agentic_cmake_slow_tests}"
-    PROPERTIES LABELS slow TIMEOUT 60)
-
-file(GLOB agentic_cmake_gui_tests CONFIGURE_DEPENDS
-    ${CMAKE_CURRENT_SOURCE_DIR}/gui/*.cpp)
-add_executable(agentic_cmake_gui_tests ${agentic_cmake_gui_tests})
-target_link_libraries(agentic_cmake_gui_tests PRIVATE AgenticCMake::gui GTest::gtest)
-target_compile_features(agentic_cmake_gui_tests PRIVATE cxx_std_26)
-target_precompile_headers(agentic_cmake_gui_tests REUSE_FROM agentic_cmake_pch_widgets)
-set_target_properties(agentic_cmake_gui_tests PROPERTIES CXX_EXTENSIONS OFF)
-# Headless: one QCoreApplication in gui/main.cpp, no widget, no display needed.
-# OpenProjectDialog.* and BuildFolderFilter.* create folders on disk: about 1 ms, labelled "slow".
-# ThemeChoice.* writes a QSettings file in a temporary folder: about 1 ms, labelled "slow".
-set(agentic_cmake_slow_gui_tests "OpenProjectDialog.*:BuildFolderFilter.*:ThemeChoice.*")
-gtest_discover_tests(agentic_cmake_gui_tests TEST_FILTER "-${agentic_cmake_slow_gui_tests}" DISCOVERY_MODE PRE_TEST)
-gtest_discover_tests(agentic_cmake_gui_tests TEST_FILTER "${agentic_cmake_slow_gui_tests}"
-    PROPERTIES LABELS slow TIMEOUT 60 DISCOVERY_MODE PRE_TEST)
+# One test executable per folder, each with its own main.cpp. Each test runs in
+# under 1 ms; the ones that cannot are labelled "slow" in the folder's CMakeLists.txt.
+add_subdirectory(cmake)
+add_subdirectory(model)
+add_subdirectory(loader)
+add_subdirectory(settings)
+add_subdirectory(gui)
