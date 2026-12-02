@@ -1,0 +1,10 @@
+top rows: 1
+sample
+  sub
+    gamma
+  alpha
+  mid_app
+  zeta
+selected: gamma
+after missing: 
+grab 2400x1600 save=0
