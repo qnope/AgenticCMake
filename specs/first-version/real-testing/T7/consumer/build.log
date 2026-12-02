@@ -1,0 +1,28 @@
+[0/2] Re-checking globbed directories...
+[1/26] Automatic MOC and UIC for target agentic_cmake_model
+[2/26] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T7/specs/first-version/real-testing/T7/consumer/out/agentic/AgenticCMake/agentic_cmake_model_autogen/mocs_compilation.cpp for CXX dependencies
+[3/26] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T7/AgenticCMake/src/model/project.cppm for CXX dependencies
+[4/26] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T7/AgenticCMake/src/model/project.cppm for CXX dependencies
+[5/26] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T7/AgenticCMake/src/model/graph_layout.cppm for CXX dependencies
+[6/26] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T7/AgenticCMake/src/cmake/build_folder.cppm for CXX dependencies
+[7/26] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T7/AgenticCMake/src/cmake/build_folder.cppm for CXX dependencies
+[8/26] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T7/AgenticCMake/src/model/graph_layout.cppm for CXX dependencies
+[9/26] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T7/AgenticCMake/src/cmake/cmake_cache.cppm for CXX dependencies
+[10/26] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T7/AgenticCMake/src/cmake/cmake_cache.cppm for CXX dependencies
+[11/26] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T7/AgenticCMake/src/cmake/file_api_reply.cppm for CXX dependencies
+[12/26] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T7/AgenticCMake/src/cmake/file_api_reply.cppm for CXX dependencies
+[13/26] Generating CXX dyndep file agentic/AgenticCMake/CMakeFiles/agentic_cmake_model.dir/CXX.dd
+[14/26] Generating CXX dyndep file 'agentic/AgenticCMake/CMakeFiles/agentic_cmake_model@synth_0.dir/CXX.dd'
+[15/26] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_model.dir/agentic_cmake_model_autogen/mocs_compilation.cpp.o
+[16/26] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T7/specs/first-version/real-testing/T7/consumer/main.cpp for CXX dependencies
+[17/26] Generating CXX dyndep file CMakeFiles/check_build.dir/CXX.dd
+[18/28] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_model.dir/src/model/project.cppm.o
+[19/28] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_model.dir/src/cmake/cmake_cache.cppm.o
+[20/28] Building CXX object 'agentic/AgenticCMake/CMakeFiles/agentic_cmake_model@synth_0.dir/52151aeaff6b.bmi'
+[21/28] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_model.dir/src/model/graph_layout.cppm.o
+[22/28] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_model.dir/src/cmake/build_folder.cppm.o
+[23/28] Building CXX object 'agentic/AgenticCMake/CMakeFiles/agentic_cmake_model@synth_0.dir/238b9f6cc786.bmi'
+[24/28] Building CXX object CMakeFiles/check_build.dir/main.cpp.o
+[25/28] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_model.dir/src/cmake/file_api_reply.cppm.o
+[26/28] Linking CXX static library agentic/AgenticCMake/libagentic_cmake_model.a
+[27/28] Linking CXX executable check_build
