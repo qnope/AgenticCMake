@@ -1,0 +1,16 @@
+[0/2] Re-checking globbed directories...
+[1/14] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T3/AgenticCMake/src/model/graph_layout.cppm for CXX dependencies
+[2/14] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T3/AgenticCMake/src/model/project.cppm for CXX dependencies
+[3/14] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T3/AgenticCMake/src/model/project.cppm for CXX dependencies
+[4/14] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T3/AgenticCMake/src/model/graph_layout.cppm for CXX dependencies
+[5/14] Generating CXX dyndep file agentic/AgenticCMake/CMakeFiles/agentic_cmake_model.dir/CXX.dd
+[6/14] Generating CXX dyndep file 'agentic/AgenticCMake/CMakeFiles/agentic_cmake_model@synth_0.dir/CXX.dd'
+[7/14] Scanning /Users/amorrier/Programmation/AgenticCMake/specs/first-version/real-testing/T3/main.cpp for CXX dependencies
+[8/14] Generating CXX dyndep file CMakeFiles/layout_demo.dir/CXX.dd
+[9/16] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_model.dir/src/model/project.cppm.o
+[10/16] Building CXX object 'agentic/AgenticCMake/CMakeFiles/agentic_cmake_model@synth_0.dir/d13a3c2e334e.bmi'
+[11/16] Building CXX object agentic/AgenticCMake/CMakeFiles/agentic_cmake_model.dir/src/model/graph_layout.cppm.o
+[12/16] Linking CXX static library agentic/AgenticCMake/libagentic_cmake_model.a
+[13/16] Building CXX object 'agentic/AgenticCMake/CMakeFiles/agentic_cmake_model@synth_0.dir/869739df3133.bmi'
+[14/16] Building CXX object CMakeFiles/layout_demo.dir/main.cpp.o
+[15/16] Linking CXX executable layout_demo

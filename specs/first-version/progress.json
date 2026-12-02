@@ -47,9 +47,29 @@
       "depends_on": [
         "T1"
       ],
-      "status": "new",
-      "rejections": 0,
-      "note": ""
+      "status": "dev",
+      "rejections": 1,
+      "note": "A1 fails: CMAKE_COMMAND and CMAKE_HOME_DIRECTORY are INTERNAL in a real cache, so B4 drops them, but A1, B5 and B12 need their values. B4 and A1 contradict each other; the spec or the rule has to change.",
+      "worktree": ".worktrees/first-version/T2",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-02T09:13:16Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T09:14:21Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-02T09:14:40Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-02T09:15:17Z"
+        }
+      ],
+      "review": "APPROVED\n- CMakeCache.ReadsNameTypeValueAndHelp\n- CMakeCache.JoinsMultiLineHelp\n- CMakeCache.ReadsEmptyValue\n- CMakeCache.KeepsEqualSignsInValue\n- CMakeCache.IgnoresHashCommentsAndBlankLines\n- CMakeCache.MarksAdvancedEntries\n- CMakeCache.OmitsInternalEntries\n- CMakeCache.MissingFileGivesErrorNamingPath"
     },
     {
       "id": "T3",
@@ -58,9 +78,29 @@
       "depends_on": [
         "T1"
       ],
-      "status": "new",
+      "status": "done",
       "rejections": 0,
-      "note": ""
+      "note": "",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-02T09:13:17Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T09:14:44Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-02T09:14:56Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-02T09:21:23Z"
+        }
+      ],
+      "review": "APPROVED\n- GraphLayout.TargetWithNoDependencyIsOnBottomRow\n- GraphLayout.DependentIsOneRowAboveItsDependency\n- GraphLayout.TargetIsJustAboveItsHighestDependency\n- GraphLayout.IndependentTargetsShareBottomRowAtDifferentPositions\n- GraphLayout.EveryArrowPointsDownInFixedGraph\n- GraphLayout.CycleStillGivesEveryTargetARow\n- GraphLayout.SelfDependencyStillGivesARow\n- GraphLayout.DependencyOnUnknownNameIsIgnored",
+      "real_testing": "PASSED\n- B15: built a small ASan+UBSan program against `AgenticCMake::model` (repo added with add_subdirectory) and laid out x->{y, zlib}, y->z, z, w -> z and w are on row 0 at columns 0 and 1, y is on row 1, x is on row 2, and the unknown dependency `zlib` is ignored\n- B16: laid out the cycle a<->b, the self dependency s->s, and the 3-cycle p->q->r->p with top->p -> every target got a row (a=1, b=0; s=0; r=0, q=1, p=2, top=3), the program ended with exit 0 and there was no sanitizer report\n- A1: laid out app->{core, util}, core->util, tool->util -> util is on row 0, core is at row 1 col 0, tool is at row 1 col 1, app is on row 2, and no two targets share a place\nEvidence: specs/first-version/real-testing/T3/"
     },
     {
       "id": "T4",
@@ -69,9 +109,16 @@
       "depends_on": [
         "T1"
       ],
-      "status": "new",
+      "status": "dev",
       "rejections": 0,
-      "note": ""
+      "note": "",
+      "worktree": ".worktrees/first-version/T4",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-02T09:13:17Z"
+        }
+      ]
     },
     {
       "id": "T5",
@@ -80,9 +127,16 @@
       "depends_on": [
         "T1"
       ],
-      "status": "new",
+      "status": "dev",
       "rejections": 0,
-      "note": ""
+      "note": "",
+      "worktree": ".worktrees/first-version/T5",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-02T09:13:17Z"
+        }
+      ]
     },
     {
       "id": "T6",
@@ -91,9 +145,16 @@
       "depends_on": [
         "T1"
       ],
-      "status": "new",
+      "status": "dev",
       "rejections": 0,
-      "note": ""
+      "note": "",
+      "worktree": ".worktrees/first-version/T6",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-02T09:13:17Z"
+        }
+      ]
     },
     {
       "id": "T7",
@@ -190,5 +251,11 @@
       "comment": "REJECTED\n- /Users/amorrier/Programmation/AgenticCMake/tests/model/project_test.cpp: `EveryFileApiTargetTypeIsDistinct` puts the enumerators in a `std::set` and checks the size. That checks how the enum is declared, not a result the code returns, so it is a step-3 test. -> Remove this test. The task line that asked for it is excepted from step 4, so nothing replaces it."
     }
   ],
-  "user_comments": []
+  "user_comments": [
+    {
+      "task": "T2",
+      "time": "2026-12-02T09:15:17Z",
+      "comment": "FAILED\n- A1: configured a real CMake project (a consumer project that links AgenticCMake::model), then read its build/CMakeCache.txt with `read_cmake_cache` -> `CMAKE_BUILD_TYPE` is present (type STRING, help \"Choose the type of build, options are: ...\"), `CMAKE_AR` is marked advanced, and no INTERNAL entry appears (69 entries). But `CMAKE_COMMAND` and `CMAKE_HOME_DIRECTORY` are missing. In a real cache they are written as `CMAKE_COMMAND:INTERNAL=/opt/homebrew/bin/cmake` and `CMAKE_HOME_DIRECTORY:INTERNAL=...`, so the B4 rule drops them. -> A1 expects `CMAKE_COMMAND` and `CMAKE_HOME_DIRECTORY` with their values. Spec B5 and B12 also need these two values. B4 and A1 contradict each other as they are written, so the spec or the rule has to change.\n- other: B2, B3, B4, the error for a missing file, multi-line help, an empty value and a value containing `=` all behaved as the spec expects on a hand-written cache (see sample.txt and sample.out).\nEvidence: specs/first-version/real-testing/T2/"
+    }
+  ]
 }
