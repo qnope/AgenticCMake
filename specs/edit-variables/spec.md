@@ -1,6 +1,6 @@
 # Spec: edit-variables
 
-Status: draft
+Status: approved
 
 ## Goal
 The variables panel lets the user edit the values of the CMake cache entries: a `BOOL` entry is a checkbox in its Value cell (`Qt::CheckStateRole`), an entry with a `STRINGS` property is a combo box whose entries each have a checkbox, and every other entry is a line edit. The edits stay pending (shown in bold) until the user clicks "Configure", which reconfigures the build folder with `cmake -D NAME:TYPE=VALUE` and reloads the project, or "Cancel", which forgets them.

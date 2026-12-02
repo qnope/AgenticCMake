@@ -1,0 +1,50 @@
+{
+  "feature": "edit-variables",
+  "status": "open",
+  "created": "2026-12-02T22:32:14Z",
+  "test_command": "cmake --workflow --preset test",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Editable variables model with cache strings",
+      "file": "tasks/T1.md",
+      "depends_on": [],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T2",
+      "title": "Configure with changes",
+      "file": "tasks/T2.md",
+      "depends_on": [],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T3",
+      "title": "Choice list of the combo box",
+      "file": "tasks/T3.md",
+      "depends_on": [],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T4",
+      "title": "Editors, buttons and reconfigure",
+      "file": "tasks/T4.md",
+      "depends_on": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    }
+  ],
+  "review_comments": [],
+  "user_comments": []
+}
