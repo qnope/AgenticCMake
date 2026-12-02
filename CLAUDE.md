@@ -44,6 +44,18 @@ that package from `vcpkg.json` (and the now-unused `find_package`).
 - **Sanitizers** enabled (ASan + UBSan), always for tests
 - **GoogleTest** for tests
 
+## Tests
+
+- Tests run headless: they never create a `QWidget` or a `QApplication`, never
+  call `show()`, and never open a window.
+- Test models and pure functions, not widgets: move the logic out of a widget
+  into a function or a model that the widget calls, and test that.
+- When a test needs Qt, it uses the single `QCoreApplication` created in the
+  `main.cpp` of the test executable, never one per test.
+- Each test runs in under 1 ms. A test that cannot (real `cmake`, a process,
+  files on disk) gets the ctest label `slow` with a `TIMEOUT`, and a comment in
+  `tests/CMakeLists.txt` that says why.
+
 ## UI
 
 Keep every UI simple and split into small pieces:
