@@ -1,0 +1,59 @@
+== B8 query
+query ok
+query ok
+qb/.cmake/api/v1/query/client-agentic-cmake/query.json
+{"requests": [{"kind": "codemodel", "version": 2}]}
+== A1/B18 first load (no build)
+build folder: /Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T12/specs/first-version/real-testing/T12/proj/build
+dir . targets: app
+dir lib targets: mylib
+target app def=CMakeLists.txt deps: mylib
+target mylib def=lib/CMakeLists.txt deps:
+cache entries: 60
+  CMAKE_BUILD_TYPE:STRING=
+  CMAKE_COMMAND:INTERNAL=/opt/homebrew/bin/cmake
+  CMAKE_HOME_DIRECTORY:INTERNAL=/Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T12/specs/first-version/real-testing/T12/proj
+exit 0
+proj/build/CMakeCache.txt
+query.json
+== A1/B18 second load (reuse)
+build folder: /Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T12/specs/first-version/real-testing/T12/proj/build
+dir . targets: app
+dir lib targets: mylib
+target app def=CMakeLists.txt deps: mylib
+target mylib def=lib/CMakeLists.txt deps:
+cache entries: 60
+  CMAKE_BUILD_TYPE:STRING=
+  CMAKE_COMMAND:INTERNAL=/opt/homebrew/bin/cmake
+  CMAKE_HOME_DIRECTORY:INTERNAL=/Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T12/specs/first-version/real-testing/T12/proj
+exit 0
+proj/build/marker
+build
+CMakeLists.txt
+lib
+main.cpp
+== B17 explicit build
+build folder: /Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T12/specs/first-version/real-testing/T12/b2
+dir . targets: app
+dir lib targets: mylib
+target app def=CMakeLists.txt deps: mylib
+target mylib def=lib/CMakeLists.txt deps:
+cache entries: 60
+  CMAKE_BUILD_TYPE:STRING=
+  CMAKE_COMMAND:INTERNAL=/opt/homebrew/bin/cmake
+  CMAKE_HOME_DIRECTORY:INTERNAL=/Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T12/specs/first-version/real-testing/T12/proj
+exit 0
+query.json
+== B19 invalid build folder
+ERROR:
+The folder /Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T12/specs/first-version/real-testing/T12/qb has no CMakeCache.txt
+exit 1
+== A2 bad
+ERROR:
+CMake Error at CMakeLists.txt:3:
+  Parse error.  Function missing ending ")".  End of file reached.
+
+
+-- Configuring incomplete, errors occurred!
+
+exit 1

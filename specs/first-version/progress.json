@@ -411,9 +411,25 @@
       "depends_on": [
         "T7"
       ],
-      "status": "new",
+      "status": "real-testing",
       "rejections": 0,
-      "note": ""
+      "note": "",
+      "worktree": ".worktrees/first-version/T11",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-02T09:37:18Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T09:39:37Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-02T09:40:09Z"
+        }
+      ],
+      "review": "APPROVED\n- OpenProjectDialog.EmptyCMakeListsPathDisablesOk\n- OpenProjectDialog.MissingCMakeListsPathDisablesOk\n- OpenProjectDialog.ValidDefaultBuildFolderIsPrefilled\n- OpenProjectDialog.NoDefaultBuildFolderLeavesFieldEmpty\n- OpenProjectDialog.BuildFolderWithoutCacheDisablesOkWithMessage\n- OpenProjectDialog.BuildFolderOfAnotherProjectDisablesOkWithReason\n- OpenProjectDialog.ClearedBuildFolderIsAccepted\n- OpenProjectDialog.AcceptedDialogReturnsBothPaths\n- BuildFolderFilter.ValidBuildFolderOfTheSourceIsSelectable\n- BuildFolderFilter.BuildFolderOfAnotherSourceIsRejected\n- BuildFolderFilter.PlainFolderIsBrowsableButNotSelectable"
     },
     {
       "id": "T12",
@@ -426,9 +442,29 @@
         "T7",
         "T8"
       ],
-      "status": "new",
+      "status": "done",
       "rejections": 0,
-      "note": ""
+      "note": "",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-02T09:37:19Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T09:39:28Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-02T09:39:57Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-02T09:41:36Z"
+        }
+      ],
+      "review": "APPROVED\n- FileApiQuery.WritesCodemodelQueryInEmptyBuildFolder\n- FileApiQuery.WritingTwiceKeepsOneValidFile\n- ProjectLoader.ValidBuildFolderGiven\n- ProjectLoader.NoBuildFolderReusesValidDefault\n- ProjectLoader.NoBuildFolderReusesDefaultWithItsCMake\n- ProjectLoader.NoBuildFolderConfiguresSourceBuild\n- ProjectLoader.SyntaxErrorReturnsCMakeOutput\n- ProjectLoader.MissingReplyAfterConfigureNamesIt",
+      "real_testing": "PASSED\n- B8: called write_file_api_query twice on an empty folder from a small consumer program (it pulls in the repo with add_subdirectory and links AgenticCMake::model) -> \"query ok\" both times; one file `.cmake/api/v1/query/client-agentic-cmake/query.json` containing `{\"requests\": [{\"kind\": \"codemodel\", \"version\": 2}]}`.\n- B17: configured the fixture into a separate folder b2, then loaded it with b2 as the build folder -> exit 0, build folder b2, query.json written there, directories \". (app)\" and \"lib (mylib)\", app depends on mylib, 60 cache entries including CMAKE_HOME_DIRECTORY.\n- B18: loaded the fixture with no build folder -> it configured `<source>/build` (CMakeCache.txt and query.json created) and returned the project. Loading it again -> it reused `<source>/build`: a marker file put there was still there, and no other folder appeared in the source.\n- B19: gave a build folder with no cache -> exit 1 with \"The folder ... has no CMakeCache.txt\", no project. Loaded a CMakeLists.txt with a syntax error -> exit 1 with CMake's full output, no project.\n- A1: root + lib subdirectory fixture (app links mylib), loaded with no build folder -> `<source>/build` configured. It returned the directories, the targets with their definition files, the dependency app->mylib and the cache entries (CMAKE_COMMAND and CMAKE_HOME_DIRECTORY are kept as INTERNAL, as decided; no other INTERNAL entry). The second load reused `<source>/build`.\n- A2: fixture with an unclosed `add_executable(` -> error contains \"CMake Error at CMakeLists.txt:3: Parse error. Function missing ending \")\"\" and \"Configuring incomplete\", no project.\nEvidence: specs/first-version/real-testing/T12/"
     },
     {
       "id": "T13",
