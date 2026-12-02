@@ -1,0 +1,16 @@
+app y=20,0
+core y=120,0
+util y=220,0
+items=10 clicks-after-show=0
+saved 1_initial.bmp ok=1
+scale 1,000 -> zoom in 1,521
+saved 2_zoomed_in.bmp ok=1
+zoom out 1,322
+scroll h -124->-24 v -124->-24 range h[-124,71]
+core moved by drag: 0
+saved 3_after_drag.bmp ok=1
+clicked=core clicks=1 core selected=1 core moved=0
+saved 4_clicked_core.bmp ok=1
+util selected=1 core selected=0 center=(69,9,219,9) util=(70,0,220,0) extra clicks=0
+saved 5_select_util.bmp ok=1
+after new model items=2
