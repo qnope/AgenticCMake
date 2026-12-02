@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.28)
+project(Sample CXX)
+add_library(zeta STATIC z.cpp)
+add_library(alpha STATIC a.cpp)
+add_subdirectory(sub)
+add_executable(mid_app m.cpp)
+target_link_libraries(mid_app PRIVATE alpha zeta)

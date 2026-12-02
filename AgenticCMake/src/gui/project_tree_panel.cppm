@@ -1,17 +1,12 @@
 module;
 
-#include <QApplication>
-#include <QIdentityProxyModel>
-#include <QIcon>
-#include <QItemSelectionModel>
-#include <QStyle>
-#include <QWidget>
-
 #include "ui_project_tree_panel.h"
 
 export module agentic_cmake.gui.project_tree_panel;
 
 import std;
+
+import agentic_cmake.qt.widgets;
 
 import agentic_cmake.model.project;
 import agentic_cmake.model.project_tree_model;

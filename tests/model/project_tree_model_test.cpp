@@ -107,3 +107,48 @@ TEST(ProjectTreeModel, FindTargetGivesTheTargetNode) {
 TEST(ProjectTreeModel, FindTargetGivesAnInvalidIndexForAnUnknownName) {
     EXPECT_FALSE(root_with_lib_and_targets().find_target("zz").isValid());
 }
+
+namespace {
+
+ProjectTreeModel root_and_subdir_with_targets() {
+    return ProjectTreeModel{
+        Project{{Directory{.source_path = ".", .subdirectories = {1}, .targets = {"b", "a"}},
+                 Directory{.source_path = "sub", .parent = 0, .targets = {"c"}}},
+                {target("b", 0), target("a", 0), target("c", 1)}},
+        "/dev/MyEngine"};
+}
+
+}  // namespace
+
+TEST(ProjectTreeModel, ProjectFolderIsTheOnlyTopLevelRowAboveSubdirThenSortedTargets) {
+    const auto model = root_and_subdir_with_targets();
+    ASSERT_EQ(model.rowCount({}), 1);
+    const auto root = model.index(0, 0);
+    EXPECT_EQ(text(model, root), "MyEngine");
+    ASSERT_EQ(model.rowCount(root), 3);
+    const auto sub = model.index(0, 0, root);
+    EXPECT_EQ(text(model, sub), "sub");
+    EXPECT_EQ(text(model, model.index(1, 0, root)), "a");
+    EXPECT_EQ(text(model, model.index(2, 0, root)), "b");
+    ASSERT_EQ(model.rowCount(sub), 1);
+    EXPECT_EQ(text(model, model.index(0, 0, sub)), "c");
+}
+
+TEST(ProjectTreeModel, ValueRoleOfATargetIsItsName) {
+    const auto model = root_and_subdir_with_targets();
+    const auto b = model.index(2, 0, model.index(0, 0));
+    EXPECT_EQ(model.data(b, ProjectTreeModel::ValueRole).toString(), "b");
+    EXPECT_EQ(model.kind(b), NodeKind::Target);
+}
+
+TEST(ProjectTreeModel, FindTargetGivesANestedTarget) {
+    const auto model = root_and_subdir_with_targets();
+    const auto sub = model.index(0, 0, model.index(0, 0));
+    EXPECT_EQ(model.find_target("c"), model.index(0, 0, sub));
+    EXPECT_FALSE(model.find_target("missing").isValid());
+}
+
+TEST(ProjectTreeModel, EmptyProjectHasNoRow) {
+    const ProjectTreeModel model{Project{}, "/dev/MyEngine"};
+    EXPECT_EQ(model.rowCount({}), 0);
+}
