@@ -11,3 +11,23 @@ target_sources(agentic_cmake_model
         FILES ${agentic_cmake_model_modules})
 target_compile_features(agentic_cmake_model PUBLIC cxx_std_26)
 set_target_properties(agentic_cmake_model PROPERTIES CXX_EXTENSIONS OFF)
+
+# The widgets of gui/, built on the Qt Designer files of ui/.
+find_package(Qt6 REQUIRED COMPONENTS Widgets)
+
+file(GLOB agentic_cmake_gui_modules CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/gui/*.cppm)
+file(GLOB agentic_cmake_gui_forms CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/ui/*.ui)
+# AUTOUIC does not scan module units, so the forms are wrapped explicitly.
+qt_wrap_ui(agentic_cmake_gui_form_headers ${agentic_cmake_gui_forms})
+
+add_library(agentic_cmake_gui STATIC)
+add_library(AgenticCMake::gui ALIAS agentic_cmake_gui)
+target_sources(agentic_cmake_gui
+    PRIVATE ${agentic_cmake_gui_form_headers}
+    PUBLIC FILE_SET CXX_MODULES
+        BASE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/src
+        FILES ${agentic_cmake_gui_modules})
+target_include_directories(agentic_cmake_gui PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
+target_link_libraries(agentic_cmake_gui PUBLIC AgenticCMake::model Qt6::Widgets)
+target_compile_features(agentic_cmake_gui PUBLIC cxx_std_26)
+set_target_properties(agentic_cmake_gui PROPERTIES CXX_EXTENSIONS OFF AUTOMOC OFF AUTOUIC OFF)
