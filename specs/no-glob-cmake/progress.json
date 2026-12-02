@@ -1,6 +1,6 @@
 {
   "feature": "no-glob-cmake",
-  "status": "open",
+  "status": "closed",
   "test_command": "cmake --workflow --preset test",
   "tasks": [
     {
