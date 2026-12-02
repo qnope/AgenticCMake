@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 4.5)
+project(Consumer LANGUAGES CXX)
+add_subdirectory(/Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T8 agentic EXCLUDE_FROM_ALL)
+add_executable(driver main.cpp)
+target_link_libraries(driver PRIVATE AgenticCMake::model)
+target_compile_features(driver PRIVATE cxx_std_26)
