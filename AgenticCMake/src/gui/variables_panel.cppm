@@ -18,7 +18,7 @@ module;
 export module agentic_cmake.gui.variables_panel;
 
 import agentic_cmake.cmake.cmake_cache;
-import agentic_cmake.gui.variables_model;
+import agentic_cmake.model.variables_model;
 
 export namespace agentic_cmake::gui {
 
@@ -31,7 +31,7 @@ public:
         size_columns();
         connect(ui_.filter, &QLineEdit::textChanged, this,
                 [this](const QString& text) {
-                    model_.set_filter(text);
+                    model_.set_name_filter(text);
                     fit_name_column();
                 });
         connect(ui_.advanced, &QCheckBox::toggled, this,
@@ -78,7 +78,7 @@ private:
     static constexpr int MinimalNameWidth = 80;
 
     Ui::VariablesPanel ui_;
-    VariablesModel model_;
+    model::VariablesModel model_;
 };
 
 }  // namespace agentic_cmake::gui
