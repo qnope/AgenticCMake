@@ -1,1 +1,1 @@
-add_library(greet STATIC greet.cpp)
+add_library(greet INTERFACE)

@@ -1,5 +1,5 @@
 {
-  "version": 10,
+  "version": 11,
   "configurePresets": [
     {
       "name": "test",
@@ -53,6 +53,9 @@
       "configurePreset": "test",
       "output": {
         "outputOnFailure": true
+      },
+      "execution": {
+        "jobs": ""
       }
     },
     {
@@ -60,6 +63,9 @@
       "configurePreset": "test-windows",
       "output": {
         "outputOnFailure": true
+      },
+      "execution": {
+        "jobs": ""
       }
     }
   ],
