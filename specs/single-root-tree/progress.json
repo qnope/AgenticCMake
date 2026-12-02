@@ -1,6 +1,6 @@
 {
   "feature": "single-root-tree",
-  "status": "open",
+  "status": "closed",
   "test_command": "cmake --workflow --preset test",
   "tasks": [
     {
