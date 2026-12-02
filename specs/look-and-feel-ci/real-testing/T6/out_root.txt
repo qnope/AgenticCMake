@@ -1,0 +1,266 @@
+forbidden include in AgenticCMake/src/app/main.cpp: QApplication
+forbidden include in AgenticCMake/src/cmake/configure_runner.cppm: cerrno
+forbidden include in AgenticCMake/src/cmake/configure_runner.cppm: cstring
+forbidden include in AgenticCMake/src/cmake/configure_runner.cppm: cstdio
+forbidden include in AgenticCMake/src/gui/build_folder_filter.cppm: QCoreApplication
+forbidden include in AgenticCMake/src/gui/build_folder_filter.cppm: QFileDialog
+forbidden include in AgenticCMake/src/gui/build_folder_filter.cppm: QFileSystemModel
+forbidden include in AgenticCMake/src/gui/build_folder_filter.cppm: QSortFilterProxyModel
+forbidden include in AgenticCMake/src/gui/build_folder_filter.cppm: QStringList
+forbidden include in AgenticCMake/src/gui/cmake_file_view.cppm: QColor
+forbidden include in AgenticCMake/src/gui/cmake_file_view.cppm: QCoreApplication
+forbidden include in AgenticCMake/src/gui/cmake_file_view.cppm: QEvent
+forbidden include in AgenticCMake/src/gui/cmake_file_view.cppm: QFile
+forbidden include in AgenticCMake/src/gui/cmake_file_view.cppm: QFontDatabase
+forbidden include in AgenticCMake/src/gui/cmake_file_view.cppm: QPainter
+forbidden include in AgenticCMake/src/gui/cmake_file_view.cppm: QPalette
+forbidden include in AgenticCMake/src/gui/cmake_file_view.cppm: QPlainTextEdit
+forbidden include in AgenticCMake/src/gui/cmake_file_view.cppm: QScrollBar
+forbidden include in AgenticCMake/src/gui/cmake_file_view.cppm: QTextBlock
+forbidden include in AgenticCMake/src/gui/cmake_file_view.cppm: QWidget
+forbidden include in AgenticCMake/src/gui/cmake_highlighter.cppm: QBrush
+forbidden include in AgenticCMake/src/gui/cmake_highlighter.cppm: QColor
+forbidden include in AgenticCMake/src/gui/cmake_highlighter.cppm: QFont
+forbidden include in AgenticCMake/src/gui/cmake_highlighter.cppm: QRegularExpression
+forbidden include in AgenticCMake/src/gui/cmake_highlighter.cppm: QString
+forbidden include in AgenticCMake/src/gui/cmake_highlighter.cppm: QSyntaxHighlighter
+forbidden include in AgenticCMake/src/gui/cmake_highlighter.cppm: QTextCharFormat
+forbidden include in AgenticCMake/src/gui/cmake_highlighter.cppm: QTextDocument
+forbidden include in AgenticCMake/src/gui/dependency_graph_panel.cppm: QGraphicsScene
+forbidden include in AgenticCMake/src/gui/dependency_graph_panel.cppm: QGraphicsView
+forbidden include in AgenticCMake/src/gui/dependency_graph_panel.cppm: QWidget
+forbidden include in AgenticCMake/src/gui/dependency_graph_scene.cppm: QBrush
+forbidden include in AgenticCMake/src/gui/dependency_graph_scene.cppm: QColor
+forbidden include in AgenticCMake/src/gui/dependency_graph_scene.cppm: QGraphicsLineItem
+forbidden include in AgenticCMake/src/gui/dependency_graph_scene.cppm: QGraphicsPolygonItem
+forbidden include in AgenticCMake/src/gui/dependency_graph_scene.cppm: QGraphicsRectItem
+forbidden include in AgenticCMake/src/gui/dependency_graph_scene.cppm: QGraphicsScene
+forbidden include in AgenticCMake/src/gui/dependency_graph_scene.cppm: QGraphicsSimpleTextItem
+forbidden include in AgenticCMake/src/gui/dependency_graph_scene.cppm: QLineF
+forbidden include in AgenticCMake/src/gui/dependency_graph_scene.cppm: QPen
+forbidden include in AgenticCMake/src/gui/dependency_graph_scene.cppm: QPolygonF
+forbidden include in AgenticCMake/src/gui/dependency_graph_scene.cppm: QRectF
+forbidden include in AgenticCMake/src/gui/dependency_graph_scene.cppm: QSizeF
+forbidden include in AgenticCMake/src/gui/graph_view.cppm: QEvent
+forbidden include in AgenticCMake/src/gui/graph_view.cppm: QGraphicsView
+forbidden include in AgenticCMake/src/gui/graph_view.cppm: QObject
+forbidden include in AgenticCMake/src/gui/graph_view.cppm: QWheelEvent
+forbidden include in AgenticCMake/src/gui/main_window.cppm: QAction
+forbidden include in AgenticCMake/src/gui/main_window.cppm: QCoreApplication
+forbidden include in AgenticCMake/src/gui/main_window.cppm: QDialog
+forbidden include in AgenticCMake/src/gui/main_window.cppm: QMainWindow
+forbidden include in AgenticCMake/src/gui/main_window.cppm: QMessageBox
+forbidden include in AgenticCMake/src/gui/main_window.cppm: QStatusBar
+forbidden include in AgenticCMake/src/gui/open_project_dialog.cppm: QCoreApplication
+forbidden include in AgenticCMake/src/gui/open_project_dialog.cppm: QDialog
+forbidden include in AgenticCMake/src/gui/open_project_dialog.cppm: QDialogButtonBox
+forbidden include in AgenticCMake/src/gui/open_project_dialog.cppm: QFileDialog
+forbidden include in AgenticCMake/src/gui/open_project_dialog.cppm: QLineEdit
+forbidden include in AgenticCMake/src/gui/open_project_dialog.cppm: QPushButton
+forbidden include in AgenticCMake/src/gui/open_project_dialog.cppm: QLayout
+forbidden include in AgenticCMake/src/gui/variables_panel.cppm: QCheckBox
+forbidden include in AgenticCMake/src/gui/variables_panel.cppm: QHeaderView
+forbidden include in AgenticCMake/src/gui/variables_panel.cppm: QLineEdit
+forbidden include in AgenticCMake/src/gui/variables_panel.cppm: QResizeEvent
+forbidden include in AgenticCMake/src/gui/variables_panel.cppm: QShowEvent
+forbidden include in AgenticCMake/src/gui/variables_panel.cppm: QTableView
+forbidden include in AgenticCMake/src/gui/variables_panel.cppm: QWidget
+forbidden include in AgenticCMake/src/model/table_model.cppm: QAbstractTableModel
+forbidden include in AgenticCMake/src/model/table_model.cppm: QCoreApplication
+forbidden include in AgenticCMake/src/model/table_model.cppm: QVariant
+forbidden include in AgenticCMake/src/model/variables_model.cppm: QString
+forbidden include in AgenticCMake/src/model/variables_model.cppm: QVariant
+forbidden include in tests/gui/cmake_file_view_test.cpp: QColor
+forbidden include in tests/gui/cmake_file_view_test.cpp: QString
+forbidden include in tests/gui/cmake_highlighter_test.cpp: QString
+forbidden include in tests/gui/cmake_highlighter_test.cpp: QTextCharFormat
+forbidden include in tests/gui/dependency_graph_scene_test.cpp: QColor
+forbidden include in tests/gui/dependency_graph_scene_test.cpp: QLineF
+forbidden include in tests/gui/dependency_graph_scene_test.cpp: QPen
+forbidden include in tests/gui/dependency_graph_scene_test.cpp: QRectF
+forbidden include in tests/gui/main.cpp: QCoreApplication
+forbidden include in tests/gui/main_window_test.cpp: QString
+forbidden include in tests/gui/open_project_dialog_test.cpp: QString
+forbidden include in tests/gui/project_tree_panel_test.cpp: QStyle
+forbidden include in tests/model/project_tree_model_test.cpp: QModelIndex
+forbidden include in tests/model/project_tree_model_test.cpp: QString
+forbidden include in tests/model/table_model_test.cpp: QAbstractItemModel
+forbidden include in tests/model/table_model_test.cpp: QString
+forbidden include in tests/model/table_model_test.cpp: QVariant
+forbidden include in tests/model/variables_model_test.cpp: QModelIndex
+forbidden include in tests/model/variables_model_test.cpp: QString
+AgenticCMake/src/app/main.cpp: 1
+    QApplication
+AgenticCMake/src/cmake/configure_runner.cppm: 6
+    cerrno
+    cstring
+    cstdio
+    spawn.h
+    sys/wait.h
+    unistd.h
+AgenticCMake/src/cmake/file_api_reply.cppm: 1
+    nlohmann/json.hpp
+AgenticCMake/src/gui/build_folder_filter.cppm: 5
+    QCoreApplication
+    QFileDialog
+    QFileSystemModel
+    QSortFilterProxyModel
+    QStringList
+AgenticCMake/src/gui/cmake_file_view.cppm: 12
+    ui_cmake_file_view.h
+    QColor
+    QCoreApplication
+    QEvent
+    QFile
+    QFontDatabase
+    QPainter
+    QPalette
+    QPlainTextEdit
+    QScrollBar
+    QTextBlock
+    QWidget
+AgenticCMake/src/gui/cmake_highlighter.cppm: 8
+    QBrush
+    QColor
+    QFont
+    QRegularExpression
+    QString
+    QSyntaxHighlighter
+    QTextCharFormat
+    QTextDocument
+AgenticCMake/src/gui/dependency_graph_panel.cppm: 4
+    QGraphicsScene
+    QGraphicsView
+    QWidget
+    ui_dependency_graph_panel.h
+AgenticCMake/src/gui/dependency_graph_scene.cppm: 12
+    QBrush
+    QColor
+    QGraphicsLineItem
+    QGraphicsPolygonItem
+    QGraphicsRectItem
+    QGraphicsScene
+    QGraphicsSimpleTextItem
+    QLineF
+    QPen
+    QPolygonF
+    QRectF
+    QSizeF
+AgenticCMake/src/gui/graph_view.cppm: 4
+    QEvent
+    QGraphicsView
+    QObject
+    QWheelEvent
+AgenticCMake/src/gui/main_window.cppm: 7
+    QAction
+    QCoreApplication
+    QDialog
+    QMainWindow
+    QMessageBox
+    QStatusBar
+    ui_main_window.h
+AgenticCMake/src/gui/open_project_dialog.cppm: 8
+    QCoreApplication
+    QDialog
+    QDialogButtonBox
+    QFileDialog
+    QLineEdit
+    QPushButton
+    ui_open_project_dialog.h
+    QLayout
+AgenticCMake/src/gui/project_tree_panel.cppm: 1
+    ui_project_tree_panel.h
+AgenticCMake/src/gui/variables_panel.cppm: 8
+    QCheckBox
+    QHeaderView
+    QLineEdit
+    QResizeEvent
+    QShowEvent
+    QTableView
+    QWidget
+    ui_variables_panel.h
+AgenticCMake/src/model/table_model.cppm: 3
+    QAbstractTableModel
+    QCoreApplication
+    QVariant
+AgenticCMake/src/model/variables_model.cppm: 2
+    QString
+    QVariant
+AgenticCMake/src/qt/core.cppm: 5
+    QAbstractItemModel
+    QModelIndex
+    QObject
+    QString
+    QVariant
+AgenticCMake/src/qt/widgets.cppm: 6
+    QApplication
+    QIcon
+    QIdentityProxyModel
+    QItemSelectionModel
+    QStyle
+    QWidget
+tests/cmake/build_folder_test.cpp: 1
+    gtest/gtest.h
+tests/cmake/cmake_cache_test.cpp: 1
+    gtest/gtest.h
+tests/cmake/configure_command_test.cpp: 1
+    gtest/gtest.h
+tests/cmake/configure_runner_test.cpp: 1
+    gtest/gtest.h
+tests/cmake/file_api_query_test.cpp: 2
+    gtest/gtest.h
+    nlohmann/json.hpp
+tests/cmake/file_api_reply_test.cpp: 1
+    gtest/gtest.h
+tests/gui/build_folder_filter_test.cpp: 1
+    gtest/gtest.h
+tests/gui/cmake_file_view_test.cpp: 3
+    gtest/gtest.h
+    QColor
+    QString
+tests/gui/cmake_highlighter_test.cpp: 3
+    gtest/gtest.h
+    QString
+    QTextCharFormat
+tests/gui/dependency_graph_scene_test.cpp: 5
+    gtest/gtest.h
+    QColor
+    QLineF
+    QPen
+    QRectF
+tests/gui/main.cpp: 2
+    QCoreApplication
+    gtest/gtest.h
+tests/gui/main_window_test.cpp: 2
+    gtest/gtest.h
+    QString
+tests/gui/open_project_dialog_test.cpp: 2
+    gtest/gtest.h
+    QString
+tests/gui/project_tree_panel_test.cpp: 2
+    gtest/gtest.h
+    QStyle
+tests/gui/variables_panel_test.cpp: 1
+    gtest/gtest.h
+tests/model/graph_layout_test.cpp: 1
+    gtest/gtest.h
+tests/model/project_loader_test.cpp: 1
+    gtest/gtest.h
+tests/model/project_test.cpp: 1
+    gtest/gtest.h
+tests/model/project_tree_model_test.cpp: 3
+    gtest/gtest.h
+    QModelIndex
+    QString
+tests/model/table_model_test.cpp: 4
+    gtest/gtest.h
+    QAbstractItemModel
+    QString
+    QVariant
+tests/model/tree_model_test.cpp: 1
+    gtest/gtest.h
+tests/model/variables_model_test.cpp: 3
+    gtest/gtest.h
+    QModelIndex
+    QString
+total: 135

@@ -1,0 +1,9 @@
+src/gui/a.cppm: 2
+    ui_main.h
+    nlohmann/json.hpp
+src/qt/w.cppm: 1
+    QString
+tests/t.cpp: 2
+    gtest/gtest.h
+    unistd.h
+total: 5
