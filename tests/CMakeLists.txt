@@ -30,7 +30,8 @@ file(GLOB agentic_cmake_gui_tests CONFIGURE_DEPENDS
 add_executable(agentic_cmake_gui_tests ${agentic_cmake_gui_tests})
 target_link_libraries(agentic_cmake_gui_tests PRIVATE AgenticCMake::gui GTest::gtest)
 target_compile_features(agentic_cmake_gui_tests PRIVATE cxx_std_26)
-set_target_properties(agentic_cmake_gui_tests PROPERTIES CXX_EXTENSIONS OFF CXX_MODULE_STD ON)
+target_precompile_headers(agentic_cmake_gui_tests REUSE_FROM agentic_cmake_pch_widgets)
+set_target_properties(agentic_cmake_gui_tests PROPERTIES CXX_EXTENSIONS OFF)
 # Headless: one QCoreApplication in gui/main.cpp, no widget, no display needed.
 # OpenProjectDialog.* and BuildFolderFilter.* create folders on disk: about 1 ms, labelled "slow".
 # ThemeChoice.* writes a QSettings file in a temporary folder: about 1 ms, labelled "slow".

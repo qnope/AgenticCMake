@@ -8,17 +8,6 @@ target_compile_features(agentic_cmake_pch_core PUBLIC cxx_std_26)
 target_precompile_headers(agentic_cmake_pch_core PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/pch/core_pch.h)
 set_target_properties(agentic_cmake_pch_core PROPERTIES CXX_EXTENSIONS OFF AUTOMOC OFF)
 
-# The Qt Core wrapper module, kept for the gui layer until it leaves the modules.
-add_library(agentic_cmake_qt_core STATIC)
-add_library(AgenticCMake::qt_core ALIAS agentic_cmake_qt_core)
-target_link_libraries(agentic_cmake_qt_core PUBLIC Qt6::Core)
-target_sources(agentic_cmake_qt_core
-    PUBLIC FILE_SET CXX_MODULES
-        BASE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/src
-        FILES ${CMAKE_CURRENT_SOURCE_DIR}/src/qt/core.cppm)
-target_compile_features(agentic_cmake_qt_core PUBLIC cxx_std_26)
-set_target_properties(agentic_cmake_qt_core PROPERTIES CXX_EXTENSIONS OFF CXX_MODULE_STD ON AUTOMOC OFF)
-
 # Every source of a src/ folder is picked up, so new tasks only add files.
 file(GLOB agentic_cmake_model_sources CONFIGURE_DEPENDS
     ${CMAKE_CURRENT_SOURCE_DIR}/src/model/*.cpp
@@ -46,35 +35,35 @@ target_compile_features(agentic_cmake_settings PUBLIC cxx_std_26)
 target_precompile_headers(agentic_cmake_settings REUSE_FROM agentic_cmake_pch_core)
 set_target_properties(agentic_cmake_settings PROPERTIES CXX_EXTENSIONS OFF AUTOMOC OFF)
 
-# The widgets of gui/, built on the Qt Designer files of ui/.
+# The precompiled header of the widgets layer (standard + Qt Core + Qt Gui + Qt Widgets),
+# built once and reused by gui/, app/ and the gui tests.
 find_package(Qt6 REQUIRED COMPONENTS Widgets)
+add_library(agentic_cmake_pch_widgets STATIC src/pch/widgets_pch.cpp)
+add_library(AgenticCMake::pch_widgets ALIAS agentic_cmake_pch_widgets)
+target_link_libraries(agentic_cmake_pch_widgets PUBLIC Qt6::Widgets)
+target_include_directories(agentic_cmake_pch_widgets PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_compile_features(agentic_cmake_pch_widgets PUBLIC cxx_std_26)
+target_precompile_headers(agentic_cmake_pch_widgets PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/pch/widgets_pch.h)
+set_target_properties(agentic_cmake_pch_widgets PROPERTIES CXX_EXTENSIONS OFF AUTOMOC OFF)
 
-file(GLOB agentic_cmake_gui_modules CONFIGURE_DEPENDS
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/qt/gui.cppm
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/qt/widgets.cppm
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/gui/*.cppm)
+# The widgets of gui/, built on the Qt Designer files of ui/. The forms are wrapped
+# explicitly: the public headers of gui/ include the generated ui_*.h files.
+file(GLOB agentic_cmake_gui_sources CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/gui/*.cpp)
 file(GLOB agentic_cmake_gui_forms CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/ui/*.ui)
-# AUTOUIC does not scan module units, so the forms are wrapped explicitly.
 qt_wrap_ui(agentic_cmake_gui_form_headers ${agentic_cmake_gui_forms})
-# The headers are made by their own target, built before any module scanning of
-# the gui, including the BMIs a consumer with other flags synthesizes.
-add_custom_target(agentic_cmake_gui_forms DEPENDS ${agentic_cmake_gui_form_headers})
 
-add_library(agentic_cmake_gui STATIC)
+add_library(agentic_cmake_gui STATIC ${agentic_cmake_gui_sources} ${agentic_cmake_gui_form_headers})
 add_library(AgenticCMake::gui ALIAS agentic_cmake_gui)
-target_sources(agentic_cmake_gui
-    PRIVATE ${agentic_cmake_gui_form_headers}
-    PUBLIC FILE_SET CXX_MODULES
-        BASE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/src
-        FILES ${agentic_cmake_gui_modules})
-target_include_directories(agentic_cmake_gui PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
-add_dependencies(agentic_cmake_gui agentic_cmake_gui_forms)
-target_link_libraries(agentic_cmake_gui PUBLIC AgenticCMake::model AgenticCMake::settings AgenticCMake::qt_core Qt6::Widgets)
+target_include_directories(agentic_cmake_gui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_BINARY_DIR})
+target_link_libraries(agentic_cmake_gui
+    PUBLIC AgenticCMake::model AgenticCMake::settings AgenticCMake::pch_widgets Qt6::Widgets)
 target_compile_features(agentic_cmake_gui PUBLIC cxx_std_26)
-set_target_properties(agentic_cmake_gui PROPERTIES CXX_EXTENSIONS OFF CXX_MODULE_STD ON AUTOMOC OFF AUTOUIC OFF)
+target_precompile_headers(agentic_cmake_gui REUSE_FROM agentic_cmake_pch_widgets)
+set_target_properties(agentic_cmake_gui PROPERTIES CXX_EXTENSIONS OFF AUTOMOC OFF AUTOUIC OFF)
 
 # The application.
 add_executable(AgenticCMake src/app/main.cpp)
 target_link_libraries(AgenticCMake PRIVATE AgenticCMake::gui)
 target_compile_features(AgenticCMake PRIVATE cxx_std_26)
-set_target_properties(AgenticCMake PROPERTIES CXX_EXTENSIONS OFF CXX_MODULE_STD ON MACOSX_BUNDLE ON)
+target_precompile_headers(AgenticCMake REUSE_FROM agentic_cmake_pch_widgets)
+set_target_properties(AgenticCMake PROPERTIES CXX_EXTENSIONS OFF MACOSX_BUNDLE ON)

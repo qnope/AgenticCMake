@@ -1,0 +1,12 @@
+[0/2] Re-checking globbed directories...
+[1/8] Automatic MOC for target probe
+[2/7] Scanning /Users/amorrier/Programmation/AgenticCMake/specs/remove-modules/real-testing/T2/parent/probe.cpp for CXX dependencies
+[3/7] Generating CXX dyndep file CMakeFiles/probe.dir/CXX.dd
+[4/6] Building CXX object CMakeFiles/probe.dir/probe.cpp.o
+[5/6] Linking CXX executable probe
+[0/2] Re-checking globbed directories...
+[1/8] Automatic MOC for target probe
+[2/7] Scanning /Users/amorrier/Programmation/AgenticCMake/specs/remove-modules/real-testing/T2/parent/probe.cpp for CXX dependencies
+[3/7] Generating CXX dyndep file CMakeFiles/probe.dir/CXX.dd
+[4/6] Building CXX object CMakeFiles/probe.dir/probe.cpp.o
+[5/6] Linking CXX executable probe

@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 4.5)
+project(Parent LANGUAGES CXX)
+set(CMAKE_AUTOMOC ON)
+add_subdirectory(/Users/amorrier/Programmation/AgenticCMake ${CMAKE_BINARY_DIR}/agentic)
+add_executable(probe probe.cpp)
+target_link_libraries(probe PRIVATE AgenticCMake::gui)
+target_compile_features(probe PRIVATE cxx_std_26)

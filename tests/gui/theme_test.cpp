@@ -1,9 +1,7 @@
 #include <gtest/gtest.h>
 
-import std;
-import agentic_cmake.qt.core;
-import agentic_cmake.gui.palette;
-import agentic_cmake.gui.theme;
+#include "gui/palette.h"
+#include "gui/theme.h"
 
 using agentic_cmake::gui::built_in_palettes;
 using agentic_cmake::gui::palette_by_id;
