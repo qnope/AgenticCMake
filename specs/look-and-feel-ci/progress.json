@@ -39,16 +39,41 @@
       "depends_on": [
         "T1"
       ],
-      "status": "dev",
-      "rejections": 0,
-      "note": "",
-      "worktree": ".worktrees/look-and-feel-ci/T2",
+      "status": "done",
+      "rejections": 1,
+      "note": "Real tester: with the default macOS style, QPushButton is invisible in High contrast (black on black) and hard to read in Dark; dock close/float buttons are black on dark title bars. The macOS style ignores the Button/ButtonText palette roles. Fix: make the theme readable for push buttons, tool buttons, dock title buttons, menus, menu bar, headers, check boxes, combo popups \u2014 e.g. set the Fusion style together with the palette (expose the style choice from theme.cppm, e.g. apply_theme or a style name the app uses) and/or add stylesheet rules (QPushButton, QToolButton, QDockWidget::title / close-button / float-button, QHeaderView::section, QMenu, QMenuBar) using the palette colors. Add tests that the stylesheet has rules for QPushButton and the dock title buttons with the palette's text/panel/border colors.",
       "history": [
         {
           "status": "dev",
           "time": "2026-12-02T11:48:02Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T11:51:25Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-02T11:52:04Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-02T11:53:32Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T11:57:15Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-02T11:57:48Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-02T11:59:21Z"
         }
-      ]
+      ],
+      "review": "APPROVED\n- Theme.DarkQPaletteHasThePaletteColors\n- Theme.HighContrastQPaletteIsBlackAndWhite\n- Theme.DarkStylesheetHasBorderAndAccent\n- Theme.LightStylesheetHasBorderAndAccent",
+      "real_testing": "PASSED\n- B7: theme_check (cocoa, setStyle(application_style()) -> \"fusion\") on all 3 palettes: to_qpalette Window/Base/Text/WindowText/Highlight/disabled Text -> all 18 roles match (dark #1e1f22/#2b2d30/#dfe1e5/#2e436e/#8c9096; high contrast #000000/#ffffff).\n- B8: to_stylesheet border/accent present: dark #3c3f44/#4c8dff, light #d0d4da/#1f5fcf, high contrast #ffffff/#ffd23f.\n- A1: setStyle + setPalette + setStyleSheet on a window with line edit (enabled/disabled), push button, tool button, check box, combo box (popup open), list view, table view with headers, splitter, dock; screenshots for each palette -> every widget readable; previous invisible-button and black-on-black dock button issues gone. fails=0.\nEvidence: specs/look-and-feel-ci/real-testing/T2/"
     },
     {
       "id": "T3",
@@ -57,16 +82,37 @@
       "depends_on": [
         "T1"
       ],
-      "status": "dev",
-      "rejections": 0,
-      "note": "",
+      "status": "real-testing",
+      "rejections": 1,
+      "note": "Real tester: node labels are unreadable on the type-colored fills (Dark: 1.74:1 on #e0a030, 1.94:1 on #3fb68b; Light: 2.7-3.2:1). Keep the fill = palette type color (B11), but choose each label's color as whichever of palette.text and palette.window has the higher contrast with that node's fill (reuse contrast_ratio from the palette module). Test first: for every built-in palette and every target type, the label/fill contrast is >= 4.5:1. Re-render Dark and Light scenes to check visually.",
       "worktree": ".worktrees/look-and-feel-ci/T3",
       "history": [
         {
           "status": "dev",
           "time": "2026-12-02T11:48:02Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T11:51:25Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-02T11:52:09Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-02T11:54:20Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T11:57:35Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-02T11:58:05Z"
         }
-      ]
+      ],
+      "review": "APPROVED\n- DependencyGraphSceneTest.FillsNodesWithDarkTypeColors\n- DependencyGraphSceneTest.FillsNodesWithLightTypeColors\n- DependencyGraphSceneTest.NodeTextIsPaletteTextOrWindowColorWhenReadable\n- DependencyGraphSceneTest.NodeTextIsReadableOnItsFill"
     },
     {
       "id": "T4",
@@ -202,6 +248,16 @@
       "task": "T6",
       "time": "2026-12-02T11:46:05Z",
       "comment": "FAILED\n- other: ran `python3 tools/count_includes.py .` on the worktree root (the project, as the CI would) -> about 6 500 \"forbidden include\" lines. 6338 come from the generated build folder `build/test/...`, others from `specs/*` (prototypes and real-testing scratch trees) and from `tests/tools` (the script's own fixture data). The output is unreadable and could never reach exit 0, even after T7. The script must list the includes \"of the project\" and the CI runs it, so build output, specs and fixture trees should not be scanned (or there should be a documented way to scan only `AgenticCMake/` + `tests/`).\n- B16 / A1 (rechecked, OK): clean tree exit 0 with per-file list; <vector> in src/gui and <QString> in tests give exit 1 naming the file.\n- previous failure (rechecked, fixed): missing path and tree with no source files give an error and exit 2."
+    },
+    {
+      "task": "T2",
+      "time": "2026-12-02T11:53:32Z",
+      "comment": "FAILED\n- other: applied to_qpalette + to_stylesheet of High contrast to a QApplication (default macOS style) with a line edit, a disabled line edit, a QPushButton, a list view, a splitter and a dock -> shot_high-contrast.png: the QPushButton cannot be seen at all (black on black), and the dock's close/float buttons are black on black too. In shot_dark.png the button text is near-black on #1e1f22 and hard to read, and the dock icons are black on a dark title bar. A palette the user applies should keep every standard widget readable. The QPalette sets Button/ButtonText, but the macOS style ignores them, and the stylesheet has no QPushButton or dock title-button rule.\n- B7: all 18 QPalette role values match the palette colors for dark, light and high contrast. Correct.\n- B8: border and accent colors present in every stylesheet and visible in screenshots. Correct.\n- A1: caller program prints fails=0. Correct apart from the remark above.\n- other (minor, scratch setup): offscreen platform unavailable; screenshots saved as BMP and converted. Does not affect the product.\nEvidence: specs/look-and-feel-ci/real-testing/T2/"
+    },
+    {
+      "task": "T3",
+      "time": "2026-12-02T11:54:20Z",
+      "comment": "FAILED\n- other (readability, Dark): scratch project with app (executable), core (static), shared_lib (shared), iface (interface), plugin (module) rendered in a real DependencyGraphScene -> every node has the right Dark type color, but labels use #dfe1e5, very low contrast on the bright fills: 1.74:1 on shared_lib #e0a030, 1.94:1 on core #3fb68b, 2.35 to 2.92:1 on the others. \"shared_lib\" and \"core\" are hard to read.\n- other (readability, Light): set_palette(Light) -> fills #1f5fcf, #1a7f5a, #9a6100, #7a4fd0, #b8306e with text #1f2328 reach only 2.71 to 3.18:1; \"app\", \"plugin\" and \"iface\" are hard to read.\n- B11 / A1 (functional part, no defect): node brush colors match the palettes under Dark and Light.\n- other (limit): the real app opens without errors, but File > Open could not be driven (macOS refused osascript keystrokes); in-app graph checked through a QGraphicsView showing the real scene.\nEvidence: specs/look-and-feel-ci/real-testing/T3/"
     }
   ]
 }
