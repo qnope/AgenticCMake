@@ -64,8 +64,8 @@ body {
   padding: 20px max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px));
 }
 .mono { font-family: var(--mono); font-size: .93em; }
-h1, h2, h3, p { margin: 0; }
-h2 {
+h1, h2, h3, h4, p { margin: 0; }
+h2, .rejections h4 {
   font-size: 12px;
   font-weight: 600;
   letter-spacing: .08em;
@@ -267,7 +267,7 @@ h2 {
 .card details { font-size: 12px; color: var(--ink-2); }
 .card summary { cursor: pointer; width: fit-content; border-radius: 4px; }
 .card summary:hover { color: var(--ink); }
-.card pre {
+.card pre, .comment pre {
   margin: 6px 0 0;
   padding: 8px 10px;
   border-radius: 6px;
@@ -281,6 +281,49 @@ h2 {
 }
 .card pre + .label { margin-top: 8px; }
 .card .label { display: block; margin-top: 6px; font-weight: 600; }
+
+/* Why the tasks were rejected: under the pipeline of a feature, one block per task, oldest rejection first. */
+.rejections { margin-top: 20px; }
+.rejections > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  width: fit-content;
+  border-radius: 6px;
+}
+.rejections > summary::-webkit-details-marker { display: none; }
+.rejections > summary:focus-visible { outline: 2px solid var(--dev); outline-offset: 3px; }
+.rejections > summary .chevron { align-self: center; font-size: 12px; color: var(--ink-2); transition: transform .15s; }
+.rejections[open] > summary .chevron { transform: rotate(90deg); }
+.rejections > summary .hint { color: var(--ink-2); font-size: 13px; }
+.rejected-tasks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  gap: 12px;
+  margin-top: 12px;
+  align-items: start;
+}
+.rejected-task {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.rejected-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; }
+.rejected-head .agent-task { font-size: 14px; }
+.comments { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.comment { min-width: 0; padding-left: 10px; border-left: 3px solid var(--agent); }
+.comment-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); }
+.comment-head strong { color: var(--ink); font-weight: 600; }
+.comment-head time { margin-left: auto; font: 11px var(--mono); font-variant-numeric: tabular-nums; }
+.comment.none { border-left-color: var(--line); color: var(--ink-2); font-size: 13px; }
 
 /* What changed */
 .events { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; max-height: 340px; overflow: auto; border-top: 1px solid var(--line); }
@@ -433,7 +476,7 @@ h2 {
 @keyframes beat { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--good) 55%, transparent); } 100% { box-shadow: 0 0 0 8px transparent; } }
 @media (prefers-reduced-motion: reduce) {
   .avatar.busy::after, .pulse::after, .live.on .dot, .tool .spin { animation: none; }
-  .feature-name .chevron, .drawer details > summary .icon.chevron { transition: none; }
+  .feature-name .chevron, .drawer details > summary .icon.chevron, .rejections > summary .chevron { transition: none; }
 }
 @media (max-width: 900px) {
   .board { grid-template-columns: minmax(0, 1fr); gap: 8px; }
@@ -558,6 +601,15 @@ function timer(since) {
 }
 const hour = seconds => new Date(seconds * 1000).toLocaleTimeString("en-GB");
 const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+function moment(seconds) {  // The hour, with the day before it when it is not today.
+  const date = new Date(seconds * 1000);
+  const day = date.toDateString() === new Date().toDateString() ? ""
+    : date.toLocaleDateString("en-GB", {day: "numeric", month: "short"}) + " ";
+  const node = el("time", "", day + hour(seconds));
+  node.dateTime = date.toISOString();
+  node.title = date.toLocaleString("en-GB");
+  return node;
+}
 
 function duration(seconds) {
   const s = Math.max(0, Math.floor(seconds)), two = n => String(n).padStart(2, "0");
@@ -656,11 +708,37 @@ function featureBlock(feature) {
          el("span", "status mono", column.status), parts.numbers[column.key]),
       parts.lists[column.key]));
   }
+  parts.rejected = el("div", "rejected-tasks");
+  parts.rejectedCount = el("span", "hint");
+  parts.rejections = el("details", "rejections",
+    el("summary", "", el("span", "chevron", icon("chevron")), el("h4", "", "Why tasks were rejected"), parts.rejectedCount),
+    parts.rejected);
+  parts.rejections.open = true;
   parts.root.append(
     el("summary", "", el("div", "feature-name", el("span", "chevron", icon("chevron")), parts.name, parts.pill), parts.ago,
        parts.meter = el("div", "meter", parts.count, parts.bar), parts.command),
-    parts.problem, parts.board);
+    parts.problem, parts.board, parts.rejections);
   return parts;
+}
+
+function rejectedTask(feature, task) {  // Each rejection of a task: who rejected which attempt, when, and why.
+  const missing = task.rejections - task.comments.length;
+  const block = el("article", "rejected-task",
+    el("div", "rejected-head", el("div", "agent-task", el("span", "id", task.id), el("span", "title", task.title)),
+       el("div", "chips", rejected(task), runsButton(task))),
+    el("ol", "comments",
+       ...task.comments.map(comment => {
+         const kind = AGENTS[comment.agent]?.style || "";
+         return el("li", "comment " + kind,
+           el("div", "comment-head", avatar(kind || "think", "small"), el("strong", "", role(comment.agent)),
+              comment.attempt ? `rejected attempt ${comment.attempt}` : "rejected an attempt",
+              comment.time && moment(comment.time)),
+           el("pre", "", comment.comment));
+       }),
+       missing > 0 && el("li", "comment none",
+         `${plural(missing, "rejection")} of this task ${missing === 1 ? "has" : "have"} no comment in progress.json.`)));
+  block.dataset.key = feature + "/" + task.id;  // The button Reasoning opens the panel of this task.
+  return block;
 }
 
 function fillCard(card, task) {
@@ -731,6 +809,16 @@ function drawFeature(feature) {
     const list = parts.lists[column.key];
     if (wanted[column.key].some((card, index) => list.children[index] !== card) ||
         list.children.length !== wanted[column.key].length) list.replaceChildren(...wanted[column.key]);
+  }
+  const rejectedTasks = tasks.filter(task => task.rejections || task.comments.length);
+  const rejections = rejectedTasks.reduce((sum, task) => sum + Math.max(task.rejections, task.comments.length), 0);
+  parts.rejections.hidden = !rejectedTasks.length;
+  parts.rejectedCount.textContent = `${plural(rejections, "rejection")} of ${plural(rejectedTasks.length, "task")}`;
+  const said = JSON.stringify(rejectedTasks.map(task => [task.id, task.title, task.state, task.rejections,
+                                                          task.comments, (task.runs || []).length]));
+  if (parts.rejected.dataset.said !== said) {  // Redrawn only when it changes: a text being selected stays selected.
+    parts.rejected.dataset.said = said;
+    fill(parts.rejected, ...rejectedTasks.map(task => rejectedTask(feature.feature, task)));
   }
   return parts.root;
 }

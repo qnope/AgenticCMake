@@ -26,6 +26,8 @@ import progress  # noqa: E402
 
 # The status of a task says which agent holds it.
 AGENTS = {"dev": "tdd-developer", "review": "tdd-reviewer", "real-testing": "tdd-real-tester"}
+# Who rejected a task, as `progress.comment` names it -> the agent. The user is the real tester.
+REJECTED_BY = {"review": "tdd-reviewer", "user": "tdd-real-tester"}
 MAX_EVENTS = 100
 PAGE = Path(__file__).with_name("web.html")
 # The prompt that starts an agent names the file of its task: that names the feature and the task.
@@ -163,6 +165,22 @@ def _state(data, task):
     return task["status"]
 
 
+def _comments(data, task):
+    """Why a task was rejected, oldest first: the agent that rejected it, the attempt, the time and the comment.
+
+    The attempt is the number of moves to `review` made before the comment: each attempt of the developer goes to the
+    reviewer once, and the reviewer or the real tester rejects it before the next attempt. It is None when the history
+    of the task has no such move (a task started before the tool kept the times).
+    """
+    reviews = [_time(entry["time"]) for entry in task.get("history", []) if entry["status"] == "review"]
+    found = [{"agent": REJECTED_BY[author], "time": _time(entry["time"]), "comment": entry["comment"]}
+             for author, key in progress.COMMENTS.items() for entry in data.get(key, []) if entry["task"] == task["id"]]
+    for comment in found:
+        at = comment["time"]
+        comment["attempt"] = sum(review is not None and at is not None and review <= at for review in reviews) or None
+    return sorted(found, key=lambda comment: comment["time"] or 0)
+
+
 def _feature(root, path):
     """Read one progress file. Return the feature as the page shows it, or with `error` when the file cannot be used."""
     feature = {"feature": path.parent.name, "updated": None}
@@ -178,6 +196,7 @@ def _feature(root, path):
                 "waiting_for": progress._unfinished_dependencies(data, task) if state == "waiting" else [],
                 "note": task.get("note", ""), "review": task.get("review", ""),
                 "real_testing": task.get("real_testing", ""), "worktree": task.get("worktree"), "since": None,
+                "comments": _comments(data, task),
             })
         return {**feature, "status": data["status"], "test_command": data["test_command"], "tasks": tasks}
     except (OSError, ValueError, LookupError, TypeError, AttributeError, progress.ProgressError) as error:
