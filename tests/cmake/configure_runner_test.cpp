@@ -11,8 +11,13 @@ using agentic_cmake::cmake::ConfigureCommand;
 using agentic_cmake::cmake::configure_command_for_source;
 using agentic_cmake::cmake::run_configure;
 
+// The script uses only syntax that both sh and cmd understand.
 ConfigureCommand shell(std::string script) {
+#ifdef _WIN32
+    return {.program = "cmd", .arguments = {"/c", std::move(script)}};
+#else
     return {.program = "/bin/sh", .arguments = {"-c", std::move(script)}};
+#endif
 }
 
 std::filesystem::path fresh_dir(const std::string& name) {
@@ -23,13 +28,13 @@ std::filesystem::path fresh_dir(const std::string& name) {
 }
 
 TEST(ConfigureRunner, NonZeroExitIsFailureWithOutput) {
-    const auto result = run_configure(shell("echo boom; exit 1"));
+    const auto result = run_configure(shell("echo boom && exit 1"));
     ASSERT_FALSE(result.has_value());
     EXPECT_NE(result.error().find("boom"), std::string::npos);
 }
 
 TEST(ConfigureRunner, KeepsErrorStreamInOutput) {
-    const auto result = run_configure(shell("echo oops >&2; exit 2"));
+    const auto result = run_configure(shell("echo oops 1>&2 && exit 2"));
     ASSERT_FALSE(result.has_value());
     EXPECT_NE(result.error().find("oops"), std::string::npos);
 }
@@ -41,7 +46,7 @@ TEST(ConfigureRunner, MissingProgramIsStartErrorNamingIt) {
 }
 
 TEST(ConfigureRunner, ZeroExitIsSuccessWithOutput) {
-    const auto result = run_configure(shell("echo fine; exit 0"));
+    const auto result = run_configure(shell("echo fine && exit 0"));
     ASSERT_TRUE(result.has_value());
     EXPECT_NE(result->find("fine"), std::string::npos);
 }

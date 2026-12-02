@@ -1,0 +1,45 @@
+name: Set up the toolchain
+description: CMake 4.5, Ninja, a C++26 compiler with `import std`, vcpkg with a binary cache.
+runs:
+  using: composite
+  steps:
+    - uses: lukka/get-cmake@v4
+      with:
+        cmakeVersion: "~4.5.0"
+        ninjaVersion: "^1.12.0"
+    - name: Install the compiler and the Qt system libraries (Linux)
+      if: runner.os == 'Linux'
+      shell: bash
+      run: |
+        sudo add-apt-repository -y ppa:ubuntu-toolchain-r/test
+        sudo apt-get update
+        sudo apt-get install -y g++-15 autoconf automake autoconf-archive libtool bison \
+          libgl1-mesa-dev libegl1-mesa-dev libxkbcommon-dev libxkbcommon-x11-dev \
+          libx11-dev libx11-xcb-dev '^libxcb.*-dev' libfontconfig1-dev libfreetype-dev
+        echo "CC=gcc-15" >> "$GITHUB_ENV"
+        echo "CXX=g++-15" >> "$GITHUB_ENV"
+    - name: Install LLVM (macOS)
+      if: runner.os == 'macOS'
+      shell: bash
+      run: brew install llvm
+    - name: Set up the MSVC environment (Windows)
+      if: runner.os == 'Windows'
+      uses: ilammy/msvc-dev-cmd@v1
+    - name: Install vcpkg
+      shell: bash
+      run: |
+        git clone https://github.com/microsoft/vcpkg "$RUNNER_TEMP/vcpkg"
+        if [ "$RUNNER_OS" = Windows ]; then
+          cmd //c "$RUNNER_TEMP\\vcpkg\\bootstrap-vcpkg.bat" -disableMetrics
+        else
+          "$RUNNER_TEMP/vcpkg/bootstrap-vcpkg.sh" -disableMetrics
+        fi
+        echo "VCPKG_ROOT=$RUNNER_TEMP/vcpkg" >> "$GITHUB_ENV"
+        echo "VCPKG_DEFAULT_BINARY_CACHE=$RUNNER_TEMP/vcpkg-cache" >> "$GITHUB_ENV"
+        mkdir -p "$RUNNER_TEMP/vcpkg-cache"
+    - name: Cache the vcpkg packages
+      uses: actions/cache@v4
+      with:
+        path: ${{ runner.temp }}/vcpkg-cache
+        key: vcpkg-${{ runner.os }}-${{ hashFiles('vcpkg.json') }}
+        restore-keys: vcpkg-${{ runner.os }}-
