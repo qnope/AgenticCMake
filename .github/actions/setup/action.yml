@@ -26,6 +26,14 @@ runs:
         echo "CXX=clang++-21" >> "$GITHUB_ENV"
         echo "CXXFLAGS=-stdlib=libc++" >> "$GITHUB_ENV"
         echo "LDFLAGS=-stdlib=libc++" >> "$GITHUB_ENV"
+        std=$(find /usr/lib/llvm-21 /usr/share -name std.cppm -path '*libc++*' | head -1)
+        dir=$(dirname "$std")
+        echo "libc++ module sources: $dir"
+        sed -e "s#\"[^\"]*share/libc++/v1#\"$dir#g" \
+          "$(find /usr/lib/llvm-21 /usr/lib -name libc++.modules.json | head -1)" \
+          > "$RUNNER_TEMP/libc++.modules.json"
+        cat "$RUNNER_TEMP/libc++.modules.json"
+        echo "LIBCXX_MODULES_JSON=$RUNNER_TEMP/libc++.modules.json" >> "$GITHUB_ENV"
     - name: Install LLVM (macOS)
       if: runner.os == 'macOS'
       shell: bash

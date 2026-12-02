@@ -2,6 +2,8 @@ cmake_minimum_required(VERSION 4.5)
 
 project(AgenticCMake VERSION 0.1.0 LANGUAGES CXX)
 
+include(cmake/msvc_cxx26.cmake)
+
 option(AGENTIC_CMAKE_BUILD_TESTS "Build the Agentic CMake tests" ${PROJECT_IS_TOP_LEVEL})
 
 set(CMAKE_AUTOMOC ON)
