@@ -2,7 +2,9 @@
 """Deterministic progress tracking for the tdd-loop workflow. Standard library only.
 
 One feature = one folder `specs/<feature>/` holding `spec.md`, `tasks/` and `progress.json`.
-A task goes new -> dev -> review -> real-testing -> done. A review or a real test can send it back to dev.
+A task goes new -> dev -> review -> real-testing -> done. A review or a real test can send it back to dev,
+with no limit. Each move keeps its time. Why the reviewer and the user (the real tester) rejected a task is kept
+in the lists `review_comments` and `user_comments`. `summary` gives the attempts, the time and the comments of each task.
 In a git repository, a feature gets its own branch, each done task is one commit, and `pr` opens the pull request.
 Tasks that can run at the same time each get a git worktree `.worktrees/<feature>/<task>`, merged at done.
 No commit takes a build folder: git ignores them in this clone.
@@ -16,6 +18,7 @@ import re
 import shutil
 import subprocess
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 try:
@@ -27,7 +30,12 @@ NEXT = {"new": ("dev",), "dev": ("review",), "review": ("real-testing", "dev"),
         "real-testing": ("done", "dev"), "done": ()}
 # A forward move out of a checking status needs the output of its agent: (first line, field that keeps it).
 PROOF = {"real-testing": ("APPROVED", "review"), "done": ("PASSED", "real_testing")}
-MAX_REJECTIONS = 3
+# Who rejected a task -> the list of the progress file that keeps why.
+COMMENTS = {"review": "review_comments", "user": "user_comments"}
+# The first line of the output of the agent when it rejects the task.
+REJECTION = {"review": "REJECTED", "user": "FAILED"}
+# The statuses that an agent holds, in the order of the work, with the name of the agent in the summary.
+AGENT_STATUSES = {"dev": "Developer", "review": "Reviewer", "real-testing": "Real tester"}
 WORKTREES = ".worktrees"
 # What a build or an install makes is never committed: a folder with one of these names, at any depth,
 # and a folder that holds the marker file, whatever its name.
@@ -38,6 +46,17 @@ NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 
 class ProgressError(Exception):
     """A refused operation. The message says why."""
+
+
+def _now():
+    """The time of a move or of a comment: UTC, to the second (example: 2026-12-01T10:00:00Z)."""
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _seconds(start, end):
+    """The seconds between two times written by `_now`."""
+    start, end = (datetime.strptime(time, "%Y-%m-%dT%H:%M:%SZ") for time in (start, end))
+    return int((end - start).total_seconds())
 
 
 def run_tests(command, cwd):
@@ -80,8 +99,10 @@ def _unfinished_dependencies(data, task):
     return [d for d in task["depends_on"] if _task(data, d)["status"] != "done"]
 
 
-def _escalated(task):
-    return task["status"] == "dev" and task["rejections"] >= MAX_REJECTIONS
+def _move(task, status):
+    """Give the task its new status, and keep the time of the move in its history."""
+    task["status"] = status
+    task.setdefault("history", []).append({"status": status, "time": _now()})
 
 
 def _check_no_cycle(tasks):
@@ -320,7 +341,8 @@ def create(root, feature, test_command, tasks):
             "id": task_id, "title": title, "file": f"tasks/{task_id}.md",
             "depends_on": list(task.get("depends_on") or []), "status": "new", "rejections": 0, "note": "",
         })
-    data = {"feature": feature, "status": "open", "test_command": test_command.strip(), "tasks": entries}
+    data = {"feature": feature, "status": "open", "test_command": test_command.strip(), "tasks": entries,
+            **{key: [] for key in COMMENTS.values()}}
     for entry in entries:
         for dependency in entry["depends_on"]:
             if dependency != entry["id"]:
@@ -338,15 +360,13 @@ def next_tasks(root, feature):
     """Say what to work on: `ready` lists the new tasks whose dependencies are all done."""
     data = _load(root, feature)
     result = {"feature": feature, "test_command": data["test_command"],
-              "ready": [], "dev": [], "review": [], "real-testing": [], "escalated": [], "waiting": []}
+              "ready": [], "dev": [], "review": [], "real-testing": [], "waiting": []}
     for task in data["tasks"]:
         if task["status"] == "new":
             if _unfinished_dependencies(data, task):
                 result["waiting"].append(task["id"])
             else:
                 result["ready"].append(_view(feature, task))
-        elif _escalated(task):
-            result["escalated"].append(_view(feature, task))
         elif task["status"] != "done":
             result[task["status"]].append(_view(feature, task))
     result["finished"] = all(t["status"] == "done" for t in data["tasks"])
@@ -383,9 +403,10 @@ def update(root, feature, task_id, status, note=""):
         if status == "done":
             conflict = _merge_worktree(root, data, task) if "worktree" in task else ""
             if conflict:  # The merge rejects the task, as a review does: what the developer changes is checked again.
-                task["status"], task["note"], task["rejections"] = "dev", conflict, task["rejections"] + 1
+                task["note"], task["rejections"] = conflict, task["rejections"] + 1
+                _move(task, "dev")
                 _save(root, data)
-                return {**_view(feature, task), "escalate": _escalated(task)}
+                return _view(feature, task)
             code, output = run_tests(data["test_command"], Path(root))
             if code != 0:
                 raise ProgressError(f"task '{task_id}' stays in {task['status']}: the test command failed "
@@ -396,9 +417,9 @@ def update(root, feature, task_id, status, note=""):
             raise ProgressError("a task sent back to dev needs a note with the remarks")
         task["rejections"] += 1
         task["note"] = note.strip()
-    task["status"] = status
+    _move(task, status)
     merged = task.pop("worktree", None) if status == "done" else None
-    result = {**_view(feature, task), "escalate": _escalated(task)}
+    result = _view(feature, task)
     if status == "done":  # The merge of a worktree made the commit of the task: the rest goes in it.
         result["commit"] = _record(root, data, _subject(feature, task), amend=bool(merged))
     else:
@@ -406,6 +427,77 @@ def update(root, feature, task_id, status, note=""):
     if merged:
         _remove_worktree(root, feature, task, merged)
     return {**result, "no_worktree": no_worktree} if no_worktree else result
+
+
+@_exclusive
+def comment(root, feature, task_id, author, text):
+    """Keep why a task was rejected: `author` is `review` (the reviewer) or `user` (the real tester)."""
+    data = _load(root, feature)
+    _task(data, task_id)
+    if author not in COMMENTS:
+        raise ProgressError(f"unknown author '{author}': use one of {', '.join(COMMENTS)}")
+    if not isinstance(text, str) or not text.strip():
+        raise ProgressError("a comment cannot be empty")
+    word = REJECTION[author]
+    if not text.strip().startswith(word):
+        raise ProgressError(f"the {author} comment is kept only for a rejection: give the whole output of the "
+                            f"agent, whose first line is {word}")
+    if data["status"] == "closed":
+        raise ProgressError(f"feature '{feature}' is closed")
+    entry = {"task": task_id, "time": _now(), "comment": text.strip()}
+    for key in COMMENTS.values():
+        data.setdefault(key, [])
+    data[COMMENTS[author]].append(entry)
+    _save(root, data)
+    return {"feature": feature, **entry}
+
+
+def _duration(seconds):
+    if seconds is None:
+        return "unknown"
+    if seconds < 60:
+        return f"{seconds}s"
+    if seconds < 3600:
+        return f"{seconds // 60}m {seconds % 60:02d}s"
+    return f"{seconds // 3600}h {seconds % 3600 // 60:02d}m"
+
+
+def _times(task):
+    """The time of a done task, in total and in each status held by an agent. None when its history is not whole.
+
+    The history is whole when it holds every move to dev: one for the start, one for each rejection.
+    """
+    history = task.get("history", [])
+    whole = sum(entry["status"] == "dev" for entry in history) == task["rejections"] + 1
+    if task["status"] != "done" or not whole or history[0]["status"] != "dev":
+        return None, None
+    by_status = dict.fromkeys(AGENT_STATUSES, 0)
+    for entry, after in zip(history, history[1:]):
+        by_status[entry["status"]] += _seconds(entry["time"], after["time"])
+    return _seconds(history[0]["time"], history[-1]["time"]), by_status
+
+
+def summary(root, feature):
+    """Give, for each task, its attempts, its time and why the reviewer and the user rejected it."""
+    data = _load(root, feature)
+    tasks, rows = [], []
+    for task in data["tasks"]:
+        seconds, by_status = _times(task)
+        attempts = 0 if task["status"] == "new" else task["rejections"] + 1
+        tasks.append({"id": task["id"], "title": task["title"], "status": task["status"], "attempts": attempts,
+                      "rejections": task["rejections"], "seconds": seconds, "seconds_by_status": by_status,
+                      **{key: [{"time": c["time"], "comment": c["comment"]} for c in data.get(key, [])
+                               if c["task"] == task["id"]] for key in COMMENTS.values()}})
+        cells = [task["id"], task["title"], str(attempts), _duration(seconds),
+                 *(_duration(by_status and by_status[name]) for name in AGENT_STATUSES)]
+        rows.append("| " + " | ".join(cells) + " |")
+    times = [entry["time"] for task in data["tasks"] for entry in task.get("history", [])]
+    total = _seconds(min(times), max(times)) if all(task["seconds"] is not None for task in tasks) else None
+    head = ["| Task | Title | Attempts | Time | " + " | ".join(AGENT_STATUSES.values()) + " |",
+            "|---" * (4 + len(AGENT_STATUSES)) + "|"]
+    table = "\n".join(head + rows + ["", f"Total time: {_duration(total)}, from the first start to the last done."])
+    return {"feature": feature, "status": data["status"], "finished": all(t["status"] == "done" for t in tasks),
+            "seconds": total, "tasks": tasks, "table": table}
 
 
 def status(root, feature=None):
@@ -428,7 +520,7 @@ def dashboard(root, feature=None):
     for name in [feature] if feature else [summary["feature"] for summary in status(root)]:
         data = _load(root, name)
         rows = [("TASK", "STATUS", "REJECTIONS", "TITLE")] + [
-            (t["id"], t["status"] + ", escalated" * _escalated(t), str(t["rejections"]), t["title"])
+            (t["id"], t["status"], str(t["rejections"]), t["title"])
             for t in data["tasks"]]
         widths = [max(len(row[column]) for row in rows) for column in range(3)] + [0]
         done = sum(t["status"] == "done" for t in data["tasks"])
@@ -443,8 +535,7 @@ def _close(root, data):
     feature = data["feature"]
     if data["status"] != "open":
         return []
-    ask = f" (rejected {MAX_REJECTIONS} times: ask the human partner what to do)"
-    problems = [f"{feature}: task {t['id']} is '{t['status']}', not 'done'" + ask * _escalated(t)
+    problems = [f"{feature}: task {t['id']} is '{t['status']}', not 'done'"
                 for t in data["tasks"] if t["status"] != "done"]
     if problems:
         return problems
@@ -454,7 +545,7 @@ def _close(root, data):
                 *(f"  {line}" for line in output.splitlines()[-10:])]
     data["status"] = "closed"
     try:
-        _record(root, data, f"{feature}: closed", f"specs/{feature}/progress.json")
+        _record(root, data, f"{feature}: closed", f"specs/{feature}")
     except ProgressError as error:
         return [f"{feature}: {error}"]
     return []
@@ -518,6 +609,13 @@ def main(argv=None):
     move.add_argument("status", choices=list(NEXT))
     move.add_argument("--note", default="")
     commands.add_parser("next", help="list the tasks to work on").add_argument("feature")
+    for author, who in (("review", "the reviewer"), ("user", "the user (the real tester)")):
+        note = commands.add_parser(f"{author}-comment", help=f"keep why {who} rejected a task")
+        note.add_argument("feature")
+        note.add_argument("task")
+        note.add_argument("comment")
+    commands.add_parser("summary", help="give the attempts, the time and the comments of each task"
+                        ).add_argument("feature")
     show = commands.add_parser("status", help="show the dashboard of one or every feature: its tasks and their status")
     show.add_argument("feature", nargs="?")
     show.add_argument("--json", action="store_true", help="print the summary as JSON instead of the dashboard")
@@ -539,6 +637,10 @@ def main(argv=None):
             result = next_tasks(args.root, args.feature)
         elif args.command == "pr":
             result = pull_request(args.root, args.feature)
+        elif args.command.endswith("-comment"):
+            result = comment(args.root, args.feature, args.task, args.command.removesuffix("-comment"), args.comment)
+        elif args.command == "summary":
+            result = summary(args.root, args.feature)
         elif args.json:
             result = status(args.root, args.feature)
         else:

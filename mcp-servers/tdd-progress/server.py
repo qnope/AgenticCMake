@@ -19,7 +19,9 @@ import progress  # noqa: E402
 server = MCPServer("tdd-progress", log_level="WARNING", instructions=(
     "Tracks the tasks of a feature in specs/<feature>/progress.json. "
     "A task goes new -> dev -> review -> real-testing -> done; "
-    "a review or a real test can send it back to dev. "
+    "a review or a real test can send it back to dev, with no limit. "
+    "Each rejection is also kept as a comment: progress_review_comment for the reviewer, "
+    "progress_user_comment for the real tester. progress_summary gives the attempts, the time and the comments. "
     "Never edit progress.json by hand: use these tools. "
     "In a git repository, the tools commit each done task and open the pull request of a finished feature. "
     "Tasks that can run at the same time each get a git worktree, merged at done."
@@ -58,8 +60,7 @@ def progress_next(feature: str) -> dict:
     """List what to work on in a feature.
 
     ready: new tasks whose dependencies are all done. dev, review, real-testing: tasks in progress.
-    escalated: tasks rejected 3 times, the human partner decides. waiting: ids of new
-    tasks with an unfinished dependency. finished: true when every task is done.
+    waiting: ids of new tasks with an unfinished dependency. finished: true when every task is done.
     test_command: the command that runs all the tests. A task in progress that has
     worktree is developed, reviewed and really tested in that folder, not in the project root.
     """
@@ -91,10 +92,46 @@ def progress_update(feature: str, task_id: str, status: Literal["dev", "review",
     itself, the result has the status dev and the conflict as note, for the developer to
     resolve in the worktree.
     review -> dev or real-testing -> dev: the task is rejected, note is required and
-    holds the remarks. The result has escalate: true when the task was rejected 3 times:
-    stop and ask the human partner.
+    holds the remarks. There is no limit on the rejections. Each move keeps its time in the
+    history of the task.
     """
     return call(progress.update, feature, task_id, status, note)
+
+
+@server.tool()
+def progress_review_comment(feature: str, task_id: str, comment: str) -> dict:
+    """Keep why the reviewer rejected a task: comment is the reviewer output (REJECTED and its remarks).
+
+    Call it at each rejection by the reviewer, before the move back to dev. The comment goes in the
+    list review_comments of the progress file, with the task and the time. Refused: an empty comment,
+    a comment whose first line is not REJECTED, an unknown task, a closed feature.
+    """
+    return call(progress.comment, feature, task_id, "review", comment)
+
+
+@server.tool()
+def progress_user_comment(feature: str, task_id: str, comment: str) -> dict:
+    """Keep why the user rejected a task: comment is the real tester output (FAILED and its remarks).
+
+    The real tester uses the product as a real user. Call it at each rejection by the real tester,
+    before the move back to dev. The comment goes in the list user_comments of the progress file,
+    with the task and the time. Refused: an empty comment, a comment whose first line is not FAILED,
+    an unknown task, a closed feature.
+    """
+    return call(progress.comment, feature, task_id, "user", comment)
+
+
+@server.tool()
+def progress_summary(feature: str) -> dict:
+    """Give, for each task of a feature: attempts, time and why it was rejected.
+
+    attempts: the runs of the developer (1 + rejections; 0 for a task not started). seconds: from
+    the start of the task to done; seconds_by_status: the time in dev, review and real-testing; both
+    null when the task is not done or its history misses a move. review_comments and user_comments:
+    why the reviewer and the real tester rejected it, oldest first. table: the same numbers as a
+    Markdown table, and the total time of the feature. Copy table as it is.
+    """
+    return call(progress.summary, feature)
 
 
 @server.tool()
