@@ -274,9 +274,29 @@
       "depends_on": [
         "T2"
       ],
-      "status": "new",
+      "status": "done",
       "rejections": 0,
-      "note": ""
+      "note": "",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-02T09:29:59Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T09:31:47Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-02T09:32:18Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-02T09:33:24Z"
+        }
+      ],
+      "review": "APPROVED\n- BuildFolder.ValidWhenCacheHomeIsTheSource\n- BuildFolder.ValidWithTrailingSlashOnSource\n- BuildFolder.ValidWithSourceThroughSymlink\n- BuildFolder.InvalidWithoutCache\n- BuildFolder.InvalidWhenCacheHomeIsAnotherSource\n- BuildFolder.DefaultIsSourceBuildWhenValid\n- BuildFolder.NoDefaultWhenSourceBuildIsMissing\n- BuildFolder.NoDefaultWhenSourceBuildIsInvalid",
+      "real_testing": "PASSED\n- B5: built a small consumer program against the public `check_build_folder` (it pulls in the repo with add_subdirectory), then ran it on projA/build, a real CMake project configured into `<source>/build`. I gave the source four ways: relative, absolute with a trailing slash, through a symlink, and with an absolute build path ending in a slash -> VALID each time.\n- B6: ran it on an empty folder and on a folder that does not exist -> \"INVALID: The folder empty has no CMakeCache.txt\" (the same for `nope`). Ran it on projB/build checked against projA -> \"INVALID: ... is the build folder of another source: <full path of projB>\". Extra case: a CMakeCache.txt holding garbage -> INVALID, \"has no CMAKE_HOME_DIRECTORY\". No crash.\n- B7: called `default_build_folder` -> projA, the linkA symlink and projA with a trailing slash all gave `<source>/build`. The empty folder and projB/build (a source with no build/ subfolder) gave `<none>`.\n- A1: a real configured project into `<source>/build` is valid and is the default build folder. The build folder of another project and the empty folder are both invalid, each with its own reason (another source named / no CMakeCache.txt).\nEvidence: specs/first-version/real-testing/T7/"
     },
     {
       "id": "T8",
@@ -285,9 +305,25 @@
       "depends_on": [
         "T2"
       ],
-      "status": "new",
+      "status": "real-testing",
       "rejections": 0,
-      "note": ""
+      "note": "",
+      "worktree": ".worktrees/first-version/T8",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-02T09:29:59Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T09:32:00Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-02T09:32:25Z"
+        }
+      ],
+      "review": "APPROVED\n- ConfigureCommand.ReconfiguresBuildFolderWithCacheCMake\n- ConfigureCommand.ConfiguresSourceIntoDefaultBuildFolder\n- ConfigureRunner.NonZeroExitIsFailureWithOutput\n- ConfigureRunner.MissingProgramIsStartErrorNamingIt\n- ConfigureRunner.ZeroExitIsSuccessWithOutput\n- ConfigureRunner.RealCMakeConfiguresSourceWithoutBuildFolder"
     },
     {
       "id": "T9",
@@ -296,9 +332,25 @@
       "depends_on": [
         "T2"
       ],
-      "status": "new",
+      "status": "real-testing",
       "rejections": 0,
-      "note": ""
+      "note": "",
+      "worktree": ".worktrees/first-version/T9",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-02T09:29:59Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T09:32:06Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-02T09:32:31Z"
+        }
+      ],
+      "review": "APPROVED\n- VariablesModel.HasNameValueTypeColumnsAndOneRowPerEntry\n- VariablesModel.TooltipOfEveryCellIsTheHelp\n- VariablesModel.NoCellIsEditable\n- VariablesPanel.FilterKeepsNamesContainingTheTextIgnoringCase\n- VariablesPanel.AdvancedEntriesAreHiddenUntilTheBoxIsChecked\n- VariablesPanel.FilterAndAdvancedCombine\n- VariablesModel.SettingNewEntriesReplacesTheRows\n- VariablesPanel.NewEntriesReplaceTheOldRows"
     },
     {
       "id": "T10",
@@ -308,9 +360,20 @@
         "T1",
         "T3"
       ],
-      "status": "new",
+      "status": "review",
       "rejections": 0,
-      "note": ""
+      "note": "",
+      "worktree": ".worktrees/first-version/T10",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-02T09:29:59Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T09:32:35Z"
+        }
+      ]
     },
     {
       "id": "T11",
