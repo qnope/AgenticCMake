@@ -8,15 +8,37 @@
       "title": "Build skeleton and project model",
       "file": "tasks/T1.md",
       "depends_on": [],
-      "status": "dev",
-      "rejections": 0,
-      "note": "",
+      "status": "done",
+      "rejections": 1,
+      "note": "- tests/model/project_test.cpp: `EveryFileApiTargetTypeIsDistinct` puts the enumerators in a `std::set` and checks the size. That checks how the enum is declared, not a result the code returns, so it is a step-3 test. -> Remove this test. The task line that asked for it is excepted from step 4, so nothing replaces it.",
       "history": [
         {
           "status": "dev",
           "time": "2026-12-02T09:01:33Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T09:11:36Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-02T09:11:55Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-02T09:12:12Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-02T09:12:21Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-02T09:13:12Z"
         }
-      ]
+      ],
+      "review": "APPROVED\n- ProjectModel.DirectoriesKnowTheirParentAndSubdirectories\n- ProjectModel.TargetFieldsAreReturnedAsGiven\n- ProjectModel.FindTargetByName",
+      "real_testing": "PASSED\n- B1: wrote a consumer program (consumer/main.cpp) that imports `agentic_cmake.model.project`, builds a project with root `.` and subdirectory `lib` and targets app -> core, and prints every field -> root parent none, 1 subdirectory, target app; lib parent 0; app is Executable, in dir 0, depends on core, defined at CMakeLists.txt:7; looking up an unknown name finds no target\n- Build: built the consumer project, which includes the repo with add_subdirectory (so the repo is not the top-level project) -> AgenticCMake::model builds and links, and the tests are not built (the option defaults to off). The only globals are CMAKE_AUTOMOC/UIC/RCC and option(). The vcpkg.json has qtbase, gtest and nlohmann-json\n- A1: copied the repo to a clean folder without build/, then ran `cmake --workflow --preset test` -> exit 0. The Ninja build uses -fsanitize=address,undefined, and 3/3 model tests pass\n- A2: same run plus my consumer program -> the root/subdirectory/two-target model reads back every directory and target field as it was given\nEvidence: specs/first-version/real-testing/T1/"
     },
     {
       "id": "T2",
@@ -161,6 +183,12 @@
       "note": ""
     }
   ],
-  "review_comments": [],
+  "review_comments": [
+    {
+      "task": "T1",
+      "time": "2026-12-02T09:11:55Z",
+      "comment": "REJECTED\n- /Users/amorrier/Programmation/AgenticCMake/tests/model/project_test.cpp: `EveryFileApiTargetTypeIsDistinct` puts the enumerators in a `std::set` and checks the size. That checks how the enum is declared, not a result the code returns, so it is a step-3 test. -> Remove this test. The task line that asked for it is excepted from step 4, so nothing replaces it."
+    }
+  ],
   "user_comments": []
 }
