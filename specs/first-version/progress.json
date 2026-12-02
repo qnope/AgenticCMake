@@ -336,10 +336,9 @@
       "depends_on": [
         "T2"
       ],
-      "status": "real-testing",
+      "status": "done",
       "rejections": 1,
       "note": "- B29/A1: in a 900x700 window with a real cache, the Name and Value columns stay narrow and every name and most values are cut off with \"...\" (\"CMAKE_CX...\", \"/Users/...\"), while the Type column takes all the remaining width. Names and values must be readable: e.g. Name column sized to its contents, Type sized to contents, and the Value column stretched (or reorder so the stretched last column is Value). Add a test on the header resize modes / column widths.",
-      "worktree": ".worktrees/first-version/T9",
       "history": [
         {
           "status": "dev",
@@ -364,9 +363,14 @@
         {
           "status": "real-testing",
           "time": "2026-12-02T09:35:33Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-02T09:37:14Z"
         }
       ],
-      "review": "APPROVED\n- VariablesModel.HasNameValueTypeColumnsAndOneRowPerEntry\n- VariablesModel.TooltipOfEveryCellIsTheHelp\n- VariablesModel.NoCellIsEditable\n- VariablesPanel.FilterKeepsNamesContainingTheTextIgnoringCase\n- VariablesPanel.AdvancedEntriesAreHiddenUntilTheBoxIsChecked\n- VariablesPanel.FilterAndAdvancedCombine\n- VariablesModel.SettingNewEntriesReplacesTheRows\n- VariablesPanel.NewEntriesReplaceTheOldRows\n- VariablesPanel.NamesAreNotElidedAndValueTakesTheRemainingWidth"
+      "review": "APPROVED\n- VariablesModel.HasNameValueTypeColumnsAndOneRowPerEntry\n- VariablesModel.TooltipOfEveryCellIsTheHelp\n- VariablesModel.NoCellIsEditable\n- VariablesPanel.FilterKeepsNamesContainingTheTextIgnoringCase\n- VariablesPanel.AdvancedEntriesAreHiddenUntilTheBoxIsChecked\n- VariablesPanel.FilterAndAdvancedCombine\n- VariablesModel.SettingNewEntriesReplacesTheRows\n- VariablesPanel.NewEntriesReplaceTheOldRows\n- VariablesPanel.NamesAreNotElidedAndValueTakesTheRemainingWidth",
+      "real_testing": "PASSED\n- B29: rebuilt the T9 worktree and ran a small program that shows VariablesPanel in a 900x700 window with the worktree's real build/test/CMakeCache.txt -> I see the headers Name | Value | Type. The Name and Type columns fit their contents: CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS and UNINITIALIZED are shown in full. Value takes the rest of the width, and only very long paths and flags end in \"...\". The tooltip of every cell in row 0 is \"Build the Agentic CMake tests\". The table is read-only: 0 editable cells, and edit() opens no editor.\n- B30: typed `cxx` in the filter, then `BUILD` -> `cxx` keeps only CMAKE_CXX_FLAGS_INIT (Advanced unchecked) and 9 CXX rows (Advanced checked). `BUILD` keeps AGENTIC_CMAKE_BUILD_TESTS, CMAKE_BUILD_TYPE and CMAKE_EXPORT_BUILD_DATABASE. Case is ignored both ways.\n- B31: Advanced is unchecked by default and the table shows 60 rows. Checked, it shows 134 rows, and with the `cxx` filter the advanced CMAKE_CXX_COMPILER_* and CMAKE_CXX_FLAGS* entries appear.\n- Convention: the placeholder \"Filter by name\", the checkbox \"Advanced\" and the headers are shown as expected.\n- A1: screenshots 1 to 5 show the whole flow (Name / Value / Type, tooltip, `cxx` filter, Advanced) with a clean layout. No cell can be edited.\nEvidence: specs/first-version/real-testing/T9/"
     },
     {
       "id": "T10",
