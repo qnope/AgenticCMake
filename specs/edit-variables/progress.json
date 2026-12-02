@@ -1,6 +1,6 @@
 {
   "feature": "edit-variables",
-  "status": "open",
+  "status": "closed",
   "created": "2026-12-02T22:32:14Z",
   "test_command": "cmake --workflow --preset test",
   "tasks": [
