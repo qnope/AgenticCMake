@@ -1,0 +1,8 @@
+6
+0 {'file': 3} gui/CMakeLists.txt
+1 {'file': 3, 'line': -1, 'parent': 0} gui/CMakeLists.txt
+2 {'command': 4, 'file': 2, 'line': 1, 'parent': 1} /usr/lib/x86_64-linux-gnu/cmake/Qt6Core/Qt6CoreMacros.cmake:562:EVAL
+3 {'command': 3, 'file': 1, 'line': 705, 'parent': 2} /usr/lib/x86_64-linux-gnu/cmake/Qt6Core/Qt6CoreMacros.cmake
+4 {'command': 2, 'file': 1, 'line': 613, 'parent': 3} /usr/lib/x86_64-linux-gnu/cmake/Qt6Core/Qt6CoreMacros.cmake
+5 {'command': 1, 'file': 0, 'line': 296, 'parent': 4} /usr/lib/x86_64-linux-gnu/cmake/Qt6/QtPublicWalkLibsHelpers.cmake
+6 {'command': 0, 'file': 0, 'line': 105, 'parent': 5} /usr/lib/x86_64-linux-gnu/cmake/Qt6/QtPublicWalkLibsHelpers.cmake

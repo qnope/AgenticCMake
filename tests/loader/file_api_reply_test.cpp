@@ -65,6 +65,24 @@ std::filesystem::path fixture_with_codemodel_edit(const std::string& fixture, co
     return build;
 }
 
+// Copies the fixture and replaces the reply file of one target with the given JSON; returns the build folder.
+std::filesystem::path fixture_with_target(const std::string& fixture, const std::string& target_file,
+                                          const std::string& json) {
+    const auto build = copy_fixture(fixture);
+    write_file(build / ReplyDir / target_file, json);
+    return build;
+}
+
+const std::string AppTargetFile = "target-app-049abe190581c0662947.json";
+const std::string CoreTargetFile = "target-core-034905a0cedc70639525.json";
+const std::string DocsTargetFile = "target-docs-304837ef5c06e30e06bc.json";
+
+model::Target read_target_of(const std::filesystem::path& build, const std::string& name) {
+    const auto project = loader::read_file_api_reply(build);
+    EXPECT_TRUE(project.has_value()) << project.error();
+    return target(project.value_or(model::Project{}), name);
+}
+
 }  // namespace
 
 TEST(FileApiReply, DirectoriesHaveSourceParentAndSubdirectoriesInOrder) {
@@ -227,4 +245,92 @@ TEST(FileApiReply, GeneratorUtilityTargetsAreLeftOut) {
     EXPECT_EQ(project->targets().size(), 3U);
     EXPECT_EQ(target(*project, "app").dependencies, std::vector<std::string>{"core"});
     EXPECT_EQ(project->directories()[0].targets, std::vector<std::string>{});
+}
+
+TEST(FileApiReply, DefinitionFollowsTheBacktraceToTheDirectoryCMakeLists) {
+    const auto build = fixture_with_target("definition_through_helper", AppTargetFile, R"({
+        "name": "app", "id": "app::@5f5a17c01335469806cb", "type": "EXECUTABLE", "backtrace": 2,
+        "backtraceGraph": {
+            "commands": ["add_executable", "app_helper"],
+            "files": ["cmake/helpers.cmake", "app/CMakeLists.txt"],
+            "nodes": [{"file": 1}, {"command": 1, "file": 1, "line": 1, "parent": 0},
+                      {"command": 0, "file": 0, "line": 2, "parent": 1}]
+        }
+    })");
+
+    const auto app = read_target_of(build, "app");
+
+    EXPECT_EQ(app.definition_file, "app/CMakeLists.txt");
+    EXPECT_EQ(app.definition_line, 1);
+}
+
+TEST(FileApiReply, DefinitionSkipsFramesOutsideTheSource) {
+    const auto build = fixture_with_target("definition_outside_source", AppTargetFile, R"({
+        "name": "app", "id": "app::@5f5a17c01335469806cb", "type": "EXECUTABLE", "backtrace": 3,
+        "backtraceGraph": {
+            "commands": ["add_executable", "_qt_internal_create_executable", "qt_add_executable"],
+            "files": ["/opt/Qt/lib/cmake/Qt6Core/Qt6CoreMacros.cmake", "app/CMakeLists.txt"],
+            "nodes": [{"file": 1}, {"command": 2, "file": 1, "line": 3, "parent": 0},
+                      {"command": 1, "file": 0, "line": 640, "parent": 1},
+                      {"command": 0, "file": 0, "line": 812, "parent": 2}]
+        }
+    })");
+
+    const auto app = read_target_of(build, "app");
+
+    EXPECT_EQ(app.definition_file, "app/CMakeLists.txt");
+    EXPECT_EQ(app.definition_line, 3);
+}
+
+TEST(FileApiReply, DirectDefinitionIsKept) {
+    const auto project = read_fixture();
+
+    EXPECT_EQ(target(project, "app").definition_file, "app/CMakeLists.txt");
+    EXPECT_EQ(target(project, "app").definition_line, 2);
+    EXPECT_EQ(target(project, "docs").definition_file, "CMakeLists.txt");
+    EXPECT_EQ(target(project, "docs").definition_line, 5);
+}
+
+TEST(FileApiReply, TargetWithoutBacktraceGetsItsDirectoryCMakeLists) {
+    const auto build = fixture_with_target("definition_without_backtrace", AppTargetFile, R"({
+        "name": "app", "id": "app::@5f5a17c01335469806cb", "type": "EXECUTABLE"
+    })");
+
+    const auto app = read_target_of(build, "app");
+
+    EXPECT_EQ(app.definition_file, "app/CMakeLists.txt");
+    EXPECT_EQ(app.definition_line, 0);
+}
+
+TEST(FileApiReply, BacktraceWithoutFrameInItsDirectoryHasNoLine) {
+    const auto build = fixture_with_target("definition_from_other_directory", CoreTargetFile, R"({
+        "name": "core", "id": "core::@306ed2d68c6501e8728f", "type": "STATIC_LIBRARY", "backtrace": 1,
+        "backtraceGraph": {
+            "commands": ["add_library"],
+            "files": ["CMakeLists.txt"],
+            "nodes": [{"file": 0}, {"command": 0, "file": 0, "line": 7, "parent": 0}]
+        }
+    })");
+
+    const auto core = read_target_of(build, "core");
+
+    EXPECT_EQ(core.definition_file, "lib/CMakeLists.txt");
+    EXPECT_EQ(core.definition_line, 0);
+}
+
+TEST(FileApiReply, DeferredCallMarkerIsNotACall) {
+    const auto build = fixture_with_target("definition_deferred_from_other_directory", DocsTargetFile, R"({
+        "name": "docs", "id": "docs::@6890427a1f51a3e7e1df", "type": "UTILITY", "backtrace": 2,
+        "backtraceGraph": {
+            "commands": ["add_custom_target"],
+            "files": ["lib/CMakeLists.txt", "CMakeLists.txt"],
+            "nodes": [{"file": 1}, {"file": 1, "line": -1, "parent": 0},
+                      {"command": 0, "file": 0, "line": 4, "parent": 1}]
+        }
+    })");
+
+    const auto docs = read_target_of(build, "docs");
+
+    EXPECT_EQ(docs.definition_file, "CMakeLists.txt");
+    EXPECT_EQ(docs.definition_line, 0);
 }

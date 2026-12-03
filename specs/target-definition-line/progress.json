@@ -9,20 +9,91 @@
       "title": "Definition of a target from its backtrace",
       "file": "tasks/T1.md",
       "depends_on": [],
-      "status": "new",
-      "rejections": 0,
-      "note": ""
+      "status": "done",
+      "rejections": 1,
+      "note": "Fix: a backtrace node with line <= 0 (deferred-call marker, line -1) is not a call; skip it, so such targets get <dir>/CMakeLists.txt with line 0. Add a test with a node {file: <dir CMakeLists>, line: -1} between the call and the root.",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-03T22:44:20Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-03T22:50:05Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-03T22:50:49Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-03T22:55:33Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-03T22:56:35Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-03T22:57:13Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-03T23:01:01Z"
+        }
+      ],
+      "review": "APPROVED\n- FileApiReply.DefinitionFollowsTheBacktraceToTheDirectoryCMakeLists\n- FileApiReply.DefinitionSkipsFramesOutsideTheSource\n- FileApiReply.DirectDefinitionIsKept\n- FileApiReply.TargetWithoutBacktraceGetsItsDirectoryCMakeLists\n- FileApiReply.BacktraceWithoutFrameInItsDirectoryHasNoLine\n- FileApiReply.DeferredCallMarkerIsNotACall",
+      "real_testing": "PASSED\n- B1: helper targets (cmake/helpers.cmake, absolute outside file, macro, nested functions) -> app/CMakeLists.txt:2/4/5/6; qt_add_executable -> gui/CMakeLists.txt:3.\n- B2: direct add_* keep file and line (app 8, lib 3, top CMakeLists.txt:6).\n- B3: no backtrace -> <dir>/CMakeLists.txt:0; deferred calls (cmake_language DEFER, qt_private_link_library_targets) -> line 0, no -1 left.\n- A1: real cmake 4.5 + load_project: helper targets at helper call lines.\n- A2: direct targets kept; no backtrace -> line 0.\nEvidence: specs/target-definition-line/real-testing/T1/"
     },
     {
       "id": "T2",
       "title": "Highlight the whole definition call",
       "file": "tasks/T2.md",
       "depends_on": [],
-      "status": "new",
-      "rejections": 0,
-      "note": ""
+      "status": "real-testing",
+      "rejections": 1,
+      "note": "Fix the crash so the app loads with every compiler: in graph_layout.cpp row_of, bind the optional returned by find_target to a local before iterating its dependencies (one minimal change, nothing else in that file; other loops over a temporary's member in model/ or gui/ the same way if any). The 17 GraphLayout/DependencyGraphScene baseline failures must now pass.",
+      "worktree": ".worktrees/target-definition-line/T2",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-03T22:44:20Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-03T22:50:05Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-03T22:50:49Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-03T22:55:33Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-03T22:56:35Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-03T22:57:13Z"
+        }
+      ],
+      "review": "APPROVED\n- CallExtent.OneLineCall\n- CallExtent.MultiLineCall\n- CallExtent.NestedParenthesesCount\n- CallExtent.QuotedParenthesesDoNotCount\n- CallExtent.CommentsDoNotCount\n- CallExtent.BracketArgumentsDoNotCount\n- CallExtent.UnclosedCallEndsAtTheLastLine\n- CallExtent.LineOutOfRangeGivesNothing\n- MainWindow.DefinitionLocationGivesFirstAndLastLine\n- MainWindow.DefinitionWithoutLineHasNoHighlight\n- MainWindow.UnknownTargetHasNoLocation"
     }
   ],
   "review_comments": [],
-  "user_comments": []
+  "user_comments": [
+    {
+      "task": "T1",
+      "time": "2026-12-03T22:55:33Z",
+      "comment": "FAILED\n- B3: lib/CMakeLists.txt:4 runs cmake_language(DEFER DIRECTORY ${CMAKE_SOURCE_DIR} CALL add_custom_target top_deferred_from_lib ...) -> loader gives CMakeLists.txt:-1: CMake puts a pseudo-frame {file: CMakeLists.txt, line: -1} (deferred-call marker) in the backtrace, taken as the call -> spec expects CMakeLists.txt with definition_line 0.\n- B3 / other: real Qt project with qt_add_executable(qt_gui main.cpp) in gui/CMakeLists.txt:3: qt_gui is correct, but the utility target qt_private_link_library_targets (deferred by Qt) gets gui/CMakeLists.txt:-1 -> spec expects line 0.\n- B1/A1, B2/A2: correct.\nEvidence: specs/target-definition-line/real-testing/T1/"
+    },
+    {
+      "task": "T2",
+      "time": "2026-12-03T22:55:33Z",
+      "comment": "FAILED\n- other: the real app (ASan+UBSan local build, g++-14) aborts as soon as a project loads: AddressSanitizer stack-use-after-scope in RowComputer::row_of, AgenticCMake/src/model/graph_layout.cpp:26 (for (const auto& dependency : project_.find_target(name)->dependencies) iterates a member of a temporary std::optional; only safe with C++23 P2718 range-for lifetime extension, which g++-14 lacks). Pre-existing (43f9d7c), not in T2's diff. With a no-sanitizer build, A1, A2, A3, B4, B5, B6 all work.\nEvidence: specs/target-definition-line/real-testing/T2/"
+    }
+  ]
 }

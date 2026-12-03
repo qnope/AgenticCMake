@@ -1,0 +1,26 @@
+2
+{
+ "commands": [
+  "add_custom_target"
+ ],
+ "files": [
+  "lib/CMakeLists.txt",
+  "CMakeLists.txt"
+ ],
+ "nodes": [
+  {
+   "file": 1
+  },
+  {
+   "file": 1,
+   "line": -1,
+   "parent": 0
+  },
+  {
+   "command": 0,
+   "file": 0,
+   "line": 4,
+   "parent": 1
+  }
+ ]
+}

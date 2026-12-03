@@ -1,0 +1,198 @@
+{
+	"configurations" : 
+	[
+		{
+			"abstractTargets" : 
+			[
+				{
+					"directoryIndex" : 3,
+					"id" : "lib_direct::@306ed2d68c6501e8728f",
+					"jsonFile" : "target-lib_direct-464ba3aa998bf49540d0.json",
+					"name" : "lib_direct",
+					"projectIndex" : 0
+				}
+			],
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"childIndexes" : 
+					[
+						1,
+						2,
+						3
+					],
+					"jsonFile" : "directory-.-c0864588125d49672f2a.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.25"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						7,
+						8
+					]
+				},
+				{
+					"build" : "app",
+					"jsonFile" : "directory-app-e4673aae3607035f2e77.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.25"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "app",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4
+					]
+				},
+				{
+					"build" : "other",
+					"jsonFile" : "directory-other-b2151d4c742216180a5e.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.25"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "other"
+				},
+				{
+					"abstractTargetIndexes" : 
+					[
+						0
+					],
+					"build" : "lib",
+					"jsonFile" : "directory-lib-c669df112ec2e98fe565.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.25"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "lib",
+					"targetIndexes" : 
+					[
+						5,
+						6
+					]
+				}
+			],
+			"name" : "",
+			"projects" : 
+			[
+				{
+					"abstractTargetIndexes" : 
+					[
+						0
+					],
+					"directoryIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3
+					],
+					"name" : "DefLine",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						5,
+						6,
+						7,
+						8
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 1,
+					"id" : "app_direct::@5f5a17c01335469806cb",
+					"jsonFile" : "target-app_direct-cdfa1f10574632353641.json",
+					"name" : "app_direct",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "app_helper_lib::@5f5a17c01335469806cb",
+					"jsonFile" : "target-app_helper_lib-b3cc2dbc5d79f88b71ab.json",
+					"name" : "app_helper_lib",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "app_macro::@5f5a17c01335469806cb",
+					"jsonFile" : "target-app_macro-8e90587c5e2fc369f93b.json",
+					"name" : "app_macro",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "app_nested::@5f5a17c01335469806cb",
+					"jsonFile" : "target-app_nested-50a84cc531e114ec8b94.json",
+					"name" : "app_nested",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "app_outside::@5f5a17c01335469806cb",
+					"jsonFile" : "target-app_outside-91194c321491aa646f69.json",
+					"name" : "app_outside",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 3,
+					"id" : "included_from_other::@306ed2d68c6501e8728f",
+					"jsonFile" : "target-included_from_other-c4447dba857282d45490.json",
+					"name" : "included_from_other",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 3,
+					"id" : "lib_from_other_file::@306ed2d68c6501e8728f",
+					"jsonFile" : "target-lib_from_other_file-a58be79024b92e59acf4.json",
+					"name" : "lib_from_other_file",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "top_deferred_from_lib::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-top_deferred_from_lib-46d1dec5e726db27fb76.json",
+					"name" : "top_deferred_from_lib",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "top_exe::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-top_exe-8f77b827fd84bb0b2fdf.json",
+					"name" : "top_exe",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "/home/claude/AgenticCMake/.worktrees/target-definition-line/T1/specs/target-definition-line/real-testing/T1/proj/build",
+		"source" : "/home/claude/AgenticCMake/.worktrees/target-definition-line/T1/specs/target-definition-line/real-testing/T1/proj"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 12
+	}
+}
