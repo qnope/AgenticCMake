@@ -6,9 +6,11 @@
 #include <QCheckBox>
 #include <QHeaderView>
 #include <QLineEdit>
+#include <QPushButton>
 #include <QTableView>
 
 #include "cmake/cmake_cache.h"
+#include "gui/variable_delegate.h"
 
 namespace agentic_cmake::gui {
 
@@ -17,10 +19,14 @@ int name_column_width(ColumnWidths widths) {
     return std::max(std::min(widths.contents, available), MinimalNameWidth);
 }
 
+bool buttons_enabled(const model::VariablesModel& model) { return model.has_changes(); }
+
 VariablesPanel::VariablesPanel(QWidget* parent) : QWidget(parent) {
     ui_.setupUi(this);
     ui_.table->setModel(&model_);
+    ui_.table->setItemDelegate(new VariableDelegate(ui_.table));
     size_columns();
+    connect_buttons();
     connect(ui_.filter, &QLineEdit::textChanged, this, [this](const QString& text) {
         model_.set_name_filter(text);
         fit_name_column();
@@ -33,8 +39,11 @@ VariablesPanel::VariablesPanel(QWidget* parent) : QWidget(parent) {
 
 void VariablesPanel::show_entries(std::vector<cmake::CacheEntry> entries) {
     model_.set_entries(std::move(entries));
+    update_buttons();  // the model forgets its changes only after its reset
     fit_name_column();
 }
+
+void VariablesPanel::on_configure(ConfigureCallback callback) { configure_ = std::move(callback); }
 
 void VariablesPanel::resizeEvent(QResizeEvent* event) {
     QWidget::resizeEvent(event);
@@ -59,6 +68,25 @@ void VariablesPanel::fit_name_column() const {
     table.setColumnWidth(0, name_column_width({.contents = table.columnWidth(0),
                                                .viewport = table.viewport()->width(),
                                                .type = table.columnWidth(2)}));
+}
+
+void VariablesPanel::connect_buttons() {
+    connect(&model_, &QAbstractItemModel::dataChanged, this, [this] { update_buttons(); });
+    connect(ui_.cancel, &QPushButton::clicked, this, [this] {
+        model_.discard_changes();
+        update_buttons();  // also when the filter hides every row
+    });
+    connect(ui_.configure, &QPushButton::clicked, this, [this] {
+        if (configure_) {
+            configure_(model_.changes());
+        }
+    });
+}
+
+void VariablesPanel::update_buttons() const {
+    const bool enabled = buttons_enabled(model_);
+    ui_.configure->setEnabled(enabled);
+    ui_.cancel->setEnabled(enabled);
 }
 
 }  // namespace agentic_cmake::gui

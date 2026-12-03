@@ -1,7 +1,9 @@
 #include "cmake/cmake_cache.h"
 
 #include <fstream>
+#include <map>
 #include <optional>
+#include <ranges>
 #include <set>
 #include <string_view>
 
@@ -10,6 +12,7 @@ namespace agentic_cmake::cmake {
 namespace {
 
 constexpr std::string_view AdvancedSuffix = "-ADVANCED";
+constexpr std::string_view StringsSuffix = "-STRINGS";
 
 // Parses "NAME:TYPE=VALUE"; the value may contain '='.
 std::optional<CacheEntry> parse_entry(std::string_view line) {
@@ -34,12 +37,43 @@ void append_help(std::string& help, std::string_view line) {
     help += line;
 }
 
-std::string advanced_name(const CacheEntry& entry) {
-    if (entry.type == "INTERNAL" && entry.value == "1" && entry.name.ends_with(AdvancedSuffix)) {
-        return entry.name.substr(0, entry.name.size() - AdvancedSuffix.size());
+// The name of the entry that an INTERNAL "NAME<suffix>" entry describes, or "" for another entry.
+std::string described_name(const CacheEntry& entry, std::string_view suffix) {
+    if (entry.type == "INTERNAL" && entry.name.ends_with(suffix)) {
+        return entry.name.substr(0, entry.name.size() - suffix.size());
     }
     return {};
 }
+
+std::vector<std::string> split_list(std::string_view list) {
+    std::vector<std::string> items;
+    for (const auto item : std::views::split(list, ';')) {
+        items.emplace_back(std::string_view(item));
+    }
+    return items;
+}
+
+// The properties that INTERNAL entries give to other entries.
+struct Properties {
+    std::set<std::string> advanced;
+    std::map<std::string, std::vector<std::string>> strings;
+
+    void read(const CacheEntry& entry) {
+        if (auto name = described_name(entry, AdvancedSuffix); !name.empty() && entry.value == "1") {
+            advanced.insert(std::move(name));
+        }
+        if (auto name = described_name(entry, StringsSuffix); !name.empty()) {
+            strings[std::move(name)] = split_list(entry.value);
+        }
+    }
+
+    void apply(CacheEntry& entry) const {
+        entry.advanced = advanced.contains(entry.name);
+        if (const auto found = strings.find(entry.name); found != strings.end()) {
+            entry.strings = found->second;
+        }
+    }
+};
 
 // INTERNAL entries are hidden, except the two that locate cmake and the source directory.
 bool is_listed(const CacheEntry& entry) {
@@ -54,7 +88,7 @@ std::expected<std::vector<CacheEntry>, std::string> read_cmake_cache(const std::
         return std::unexpected("Cannot read the CMake cache " + path.string());
     }
     std::vector<CacheEntry> entries;
-    std::set<std::string> advanced;
+    Properties properties;
     std::string help;
     for (std::string line; std::getline(file, line);) {
         if (line.ends_with('\r')) {
@@ -66,9 +100,7 @@ std::expected<std::vector<CacheEntry>, std::string> read_cmake_cache(const std::
         }
         auto entry = line.starts_with('#') ? std::nullopt : parse_entry(line);
         if (entry) {
-            if (auto name = advanced_name(*entry); !name.empty()) {
-                advanced.insert(std::move(name));
-            }
+            properties.read(*entry);
             if (is_listed(*entry)) {
                 entry->help = std::move(help);
                 entries.push_back(std::move(*entry));
@@ -77,7 +109,7 @@ std::expected<std::vector<CacheEntry>, std::string> read_cmake_cache(const std::
         help.clear();
     }
     for (auto& entry : entries) {
-        entry.advanced = advanced.contains(entry.name);
+        properties.apply(entry);
     }
     return entries;
 }

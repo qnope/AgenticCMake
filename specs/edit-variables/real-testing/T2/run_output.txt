@@ -1,0 +1,18 @@
+before BAR:STRING=[start]
+before FOO:BOOL=[OFF]
+command program=[/usr/local/lib/python3.13/dist-packages/cmake/data/bin/cmake]
+  arg=[-DFOO:BOOL=ON]
+  arg=[-DBAR:STRING=a b]
+  arg=[/home/claude/AgenticCMake/.worktrees/edit-variables/T2/specs/edit-variables/real-testing/T2/build]
+no-change program=[/usr/local/lib/python3.13/dist-packages/cmake/data/bin/cmake]
+  arg=[/home/claude/AgenticCMake/.worktrees/edit-variables/T2/specs/edit-variables/real-testing/T2/build]
+empty-changes args=1
+runner received program=[/usr/local/lib/python3.13/dist-packages/cmake/data/bin/cmake]
+  arg=[-DFOO:BOOL=ON]
+  arg=[-DBAR:STRING=a b]
+  arg=[/home/claude/AgenticCMake/.worktrees/edit-variables/T2/specs/edit-variables/real-testing/T2/build]
+loaded build_folder="/home/claude/AgenticCMake/.worktrees/edit-variables/T2/specs/edit-variables/real-testing/T2/build" targets=1
+loaded BAR:STRING=[a b]
+loaded FOO:BOOL=[ON]
+loaded2 BAR:STRING=[a b]
+loaded2 FOO:BOOL=[OFF]

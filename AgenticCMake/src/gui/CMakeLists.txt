@@ -4,6 +4,8 @@ add_library(AgenticCMake::gui ALIAS agentic_cmake_gui)
 target_sources(agentic_cmake_gui PRIVATE
     build_folder_filter.cpp
     build_folder_filter.h
+    choice_list.cpp
+    choice_list.h
     cmake_file_view.cpp
     cmake_file_view.h
     cmake_highlighter.cpp
@@ -25,6 +27,8 @@ target_sources(agentic_cmake_gui PRIVATE
     project_tree_panel.h
     theme.cpp
     theme.h
+    variable_delegate.cpp
+    variable_delegate.h
     variables_panel.cpp
     variables_panel.h)
 target_include_directories(agentic_cmake_gui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)

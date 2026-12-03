@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.25)
+project(Tiny LANGUAGES NONE)
+option(FOO "A switch" OFF)
+set(BAR "start" CACHE STRING "A string")
+add_custom_target(tiny ALL)
+message(STATUS "FOO=${FOO} BAR=[${BAR}]")

@@ -1,0 +1,5 @@
+filtered rows=1 row0=DEMO_FLAVOR
+change: DEMO_FLAVOR:STRING=Release
+has_changes before set_entries=1
+has_changes after set_entries=0 changes=0
+missing file error: Cannot read the CMake cache /nonexistent/CMakeCache.txt

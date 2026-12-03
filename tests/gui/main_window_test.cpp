@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include "cmake/cmake_cache.h"
 #include "model/project.h"
 #include "settings/theme_setting.h"
 
@@ -47,6 +48,25 @@ TEST(MainWindowTest, SelectingATargetShowsItsDefinitionLine) {
 
 TEST(MainWindowTest, AnUnknownTargetHasNoLocation) {
     EXPECT_EQ(gui::definition_location(project(), "/dev/MyEngine", "nope"), std::nullopt);
+}
+
+TEST(MainWindowTest, ReconfigureRequestKeepsSourceBuildAndChanges) {
+    const std::vector<cmake::CacheEntry> changes{{.name = "A", .type = "BOOL", .value = "ON"},
+                                                 {.name = "B", .type = "STRING", .value = "a b"}};
+    const auto request = gui::reconfigure_request("/dev/MyEngine", "/dev/MyEngine/build", changes);
+    EXPECT_EQ(request.source, "/dev/MyEngine");
+    EXPECT_EQ(request.build, "/dev/MyEngine/build");
+    ASSERT_EQ(request.changes.size(), 2u);
+    EXPECT_EQ(request.changes[0].name, "A");
+    EXPECT_EQ(request.changes[0].value, "ON");
+    EXPECT_EQ(request.changes[1].name, "B");
+    EXPECT_EQ(request.changes[1].value, "a b");
+}
+
+TEST(MainWindowTest, PendingChangesAreKeptOnlyWhenTheReconfigureFails) {
+    EXPECT_TRUE(gui::keeps_pending_changes(gui::LoadResult(std::unexpected("CMake Error"))));
+    const loader::LoadedProject loaded{.project = project(), .cache = {}, .build_folder = "/dev/MyEngine/build"};
+    EXPECT_FALSE(gui::keeps_pending_changes(gui::LoadResult(loaded)));
 }
 
 TEST(ThemeMenu, ListsTheThreePalettesExclusiveWithTheCurrentChecked) {
