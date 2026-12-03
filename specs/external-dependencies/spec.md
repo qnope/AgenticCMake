@@ -1,6 +1,6 @@
 # Spec: external-dependencies
 
-Status: draft
+Status: approved
 
 ## Goal
 The app tells apart the dependencies that are not part of the project (imported targets such as the vcpkg packages found with `find_package`, targets of a directory outside the source folder or inside the build folder such as FetchContent, and libraries linked by name or path such as `m` or `/usr/lib/libz.so`) from the project's own targets. The dependency graph draws them in one "external" color of the palette, a checkbox "Show external dependencies" of the graph panel shows or hides them, and the project tree lists them in an "External dependencies" folder. Only the external dependencies that a project target links directly are shown, never the dependencies of an external dependency.
