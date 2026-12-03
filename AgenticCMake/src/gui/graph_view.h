@@ -22,6 +22,8 @@ protected:
 
 private:
     QGraphicsView& view_;
+    // Taken once: the filter compares with it and calls no member of a view being destroyed.
+    const QObject* viewport_;
 };
 
 }  // namespace agentic_cmake::gui

@@ -1,0 +1,77 @@
+=================================================================
+==10182==ERROR: AddressSanitizer: stack-use-after-scope on address 0x7f289fa01ef0 at pc 0x562869cc0b17 bp 0x7fff6e3f0200 sp 0x7fff6e3f01f0
+READ of size 8 at 0x7f289fa01ef0 thread T0
+    #0 0x562869cc0b16 in __gnu_cxx::__normal_iterator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >*, std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > > >::__normal_iterator(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >* const&) /usr/include/c++/14/bits/stl_iterator.h:1068
+    #1 0x562869cbe639 in std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > >::begin() /usr/include/c++/14/bits/stl_vector.h:874
+    #2 0x562869e6b04d in row_of /home/claude/AgenticCMake/.worktrees/target-definition-line/T2/AgenticCMake/src/model/graph_layout.cpp:26
+    #3 0x562869e6bcbb in agentic_cmake::model::layout_graph(agentic_cmake::model::Project const&) /home/claude/AgenticCMake/.worktrees/target-definition-line/T2/AgenticCMake/src/model/graph_layout.cpp:49
+    #4 0x562869d4981d in agentic_cmake::gui::node_boxes(agentic_cmake::gui::Palette const&, agentic_cmake::model::Project const&) /home/claude/AgenticCMake/.worktrees/target-definition-line/T2/AgenticCMake/src/gui/dependency_graph_scene.cpp:61
+    #5 0x562869d4bee6 in agentic_cmake::gui::DependencyGraphScene::show_project(agentic_cmake::model::Project const&) /home/claude/AgenticCMake/.worktrees/target-definition-line/T2/AgenticCMake/src/gui/dependency_graph_scene.cpp:103
+    #6 0x562869d41c17 in agentic_cmake::gui::DependencyGraphPanel::show_project(agentic_cmake::model::Project const&) /home/claude/AgenticCMake/.worktrees/target-definition-line/T2/AgenticCMake/src/gui/dependency_graph_panel.cpp:27
+    #7 0x562869c7360c in agentic_cmake::gui::MainWindow::finish_loading(std::filesystem::__cxx11::path const&, std::expected<agentic_cmake::loader::LoadedProject, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > const&) /home/claude/AgenticCMake/.worktrees/target-definition-line/T2/AgenticCMake/src/gui/main_window.cpp:198
+    #8 0x562869c6d1c3 in operator() /home/claude/AgenticCMake/.worktrees/target-definition-line/T2/AgenticCMake/src/gui/main_window.cpp:134
+    #9 0x562869c7d24b in call /usr/include/x86_64-linux-gnu/qt6/QtCore/qobjectdefs_impl.h:127
+    #10 0x562869c7bf9b in call<QtPrivate::List<>, void> /usr/include/x86_64-linux-gnu/qt6/QtCore/qobjectdefs_impl.h:241
+    #11 0x562869c7a8bd in impl /usr/include/x86_64-linux-gnu/qt6/QtCore/qobjectdefs_impl.h:408
+    #12 0x7f28a5376682 in QObject::event(QEvent*) (/lib/x86_64-linux-gnu/libQt6Core.so.6+0x176682) (BuildId: 9b85b15d08445ceca32a75ffedf3453d8c6fab47)
+    #13 0x7f28a618b3af in QApplicationPrivate::notify_helper(QObject*, QEvent*) (/lib/x86_64-linux-gnu/libQt6Widgets.so.6+0x18b3af) (BuildId: 812ea18a8b254d66471ad09ec189317aff0943e0)
+    #14 0x7f28a5338447 in QCoreApplication::notifyInternal2(QObject*, QEvent*) (/lib/x86_64-linux-gnu/libQt6Core.so.6+0x138447) (BuildId: 9b85b15d08445ceca32a75ffedf3453d8c6fab47)
+    #15 0x7f28a5338634 in QCoreApplicationPrivate::sendPostedEvents(QObject*, int, QThreadData*) (/lib/x86_64-linux-gnu/libQt6Core.so.6+0x138634) (BuildId: 9b85b15d08445ceca32a75ffedf3453d8c6fab47)
+    #16 0x7f28a5533a8e  (/lib/x86_64-linux-gnu/libQt6Core.so.6+0x333a8e) (BuildId: 9b85b15d08445ceca32a75ffedf3453d8c6fab47)
+    #17 0x7f28a4d14634  (/lib/x86_64-linux-gnu/libglib-2.0.so.0+0x5d634) (BuildId: 32e71bdc4300e9f407c74441d1b02d962c8af007)
+    #18 0x7f28a4d73bf6  (/lib/x86_64-linux-gnu/libglib-2.0.so.0+0xbcbf6) (BuildId: 32e71bdc4300e9f407c74441d1b02d962c8af007)
+    #19 0x7f28a4d13ad2 in g_main_context_iteration (/lib/x86_64-linux-gnu/libglib-2.0.so.0+0x5cad2) (BuildId: 32e71bdc4300e9f407c74441d1b02d962c8af007)
+    #20 0x7f28a55315ee in QEventDispatcherGlib::processEvents(QFlags<QEventLoop::ProcessEventsFlag>) (/lib/x86_64-linux-gnu/libQt6Core.so.6+0x3315ee) (BuildId: 9b85b15d08445ceca32a75ffedf3453d8c6fab47)
+    #21 0x562869c3666b in wait_ms /home/claude/AgenticCMake/.worktrees/target-definition-line/T2/specs/target-definition-line/real-testing/T2/driver.cpp:16
+    #22 0x562869c3a3f5 in main /home/claude/AgenticCMake/.worktrees/target-definition-line/T2/specs/target-definition-line/real-testing/T2/driver.cpp:60
+    #23 0x7f28a422a1c9 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:58
+    #24 0x7f28a422a28a in __libc_start_main_impl ../csu/libc-start.c:360
+    #25 0x562869c2f154 in _start (/home/claude/AgenticCMake/.worktrees/target-definition-line/T2/specs/target-definition-line/real-testing/T2/driver+0x622154) (BuildId: e29cb1369a6b85f7138b87f4fd491e14addec7f7)
+
+Address 0x7f289fa01ef0 is located in stack of thread T0 at offset 240 in frame
+    #0 0x562869e6a7bf in row_of /home/claude/AgenticCMake/.worktrees/target-definition-line/T2/AgenticCMake/src/model/graph_layout.cpp:20
+
+  This frame has 8 object(s):
+    [32, 36) 'row' (line 25)
+    [48, 52) '<unknown>'
+    [64, 72) 'found' (line 21)
+    [96, 104) '<unknown>'
+    [128, 136) '__for_begin' (line 26)
+    [160, 168) '__for_end' (line 26)
+    [192, 312) '<unknown>' <== Memory access at offset 240 is inside this variable
+    [352, 472) '<unknown>'
+HINT: this may be a false positive if your program uses some custom stack unwind mechanism, swapcontext or vfork
+      (longjmp and C++ exceptions *are* supported)
+SUMMARY: AddressSanitizer: stack-use-after-scope /usr/include/c++/14/bits/stl_iterator.h:1068 in __gnu_cxx::__normal_iterator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >*, std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > > >::__normal_iterator(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >* const&)
+Shadow bytes around the buggy address:
+  0x7f289fa01c00: f1 f1 f1 f1 04 f2 00 f2 f2 f2 00 f2 f2 f2 00 00
+  0x7f289fa01c80: 00 00 00 00 f2 f2 f2 f2 00 00 00 00 00 00 00 00
+  0x7f289fa01d00: 00 00 00 00 00 f2 f2 f2 f2 f2 00 00 00 00 00 f3
+  0x7f289fa01d80: f3 f3 f3 f3 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7f289fa01e00: f1 f1 f1 f1 04 f2 04 f2 f8 f2 f2 f2 f8 f2 f2 f2
+=>0x7f289fa01e80: 00 f2 f2 f2 00 f2 f2 f2 f8 f8 f8 f8 f8 f8[f8]f8
+  0x7f289fa01f00: f8 f8 f8 f8 f8 f8 f8 f2 f2 f2 f2 f2 00 00 00 00
+  0x7f289fa01f80: 00 00 00 00 00 00 00 00 00 00 00 f3 f3 f3 f3 f3
+  0x7f289fa02000: f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5
+  0x7f289fa02080: f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5
+  0x7f289fa02100: f5 f5 f5 f5 00 00 00 00 00 00 00 00 00 00 00 00
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==10182==ABORTING

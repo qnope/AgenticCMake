@@ -13,6 +13,7 @@
 #include <QSettings>
 #include <QStatusBar>
 
+#include "cmake/call_extent.h"
 #include "gui/cmake_file_view.h"
 #include "gui/dependency_graph_panel.h"
 #include "gui/open_project_dialog.h"
@@ -39,16 +40,21 @@ QString load_error_text(const std::filesystem::path& source, const std::string& 
 }
 
 FileLocation directory_location(const std::filesystem::path& source, const std::string& directory) {
-    return {.file = source / directory / "CMakeLists.txt", .line = 1};
+    return {.file = source / directory / "CMakeLists.txt", .first_line = 1, .last_line = 1};
 }
 
 std::optional<FileLocation> definition_location(const model::Project& project, const std::filesystem::path& source,
-                                                const std::string& name) {
+                                                const std::string& name, const FileReader& read) {
     const auto target = project.find_target(name);
     if (!target) {
         return std::nullopt;
     }
-    return FileLocation{.file = source / target->definition_file, .line = target->definition_line};
+    FileLocation location{.file = source / target->definition_file};
+    if (const auto last_line = cmake::call_last_line(read(location.file), target->definition_line)) {
+        location.first_line = target->definition_line;
+        location.last_line = *last_line;
+    }
+    return location;
 }
 
 ThemeMenu theme_menu(std::string_view current_id) {
@@ -208,9 +214,10 @@ void MainWindow::show_directory(const std::string& path) {
 }
 
 void MainWindow::show_definition(const std::string& name) {
-    if (const auto location = definition_location(project_, source_, name)) {
+    const auto read = [](const std::filesystem::path& file) { return read_cmake_file(file).text.toStdString(); };
+    if (const auto location = definition_location(project_, source_, name, read)) {
         file_view_->load_file(location->file);
-        file_view_->show_line(location->line);
+        file_view_->show_lines(location->first_line, location->last_line);
     }
 }
 

@@ -1,0 +1,16 @@
+(ASAN_OPTIONS=detect_leaks=0: the libdbus leak at exit is also in a plain Qt app, see baseline_qt_quit.txt)
+QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-root'
+target app app/CMakeLists.txt:0
+target far far/CMakeLists.txt:60
+target tricky lib/CMakeLists.txt:2
+== target_far
+  first line of file: # padding line 1
+  first visible line: 30
+  highlighted lines: 60 61 62 63 64
+  cursor line: 60
+== target_app
+  first line of file: # The application
+  first visible line: 1
+  highlighted lines:
+  cursor line: 1
+exit 0

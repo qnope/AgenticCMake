@@ -117,18 +117,24 @@ void CMakeFileView::load_file(const std::filesystem::path& path) {
     gutter_->update_geometry();
 }
 
-void CMakeFileView::show_line(int line) {
-    const QTextBlock block = ui_.text_edit->document()->findBlockByNumber(line - 1);
-    if (!block.isValid()) {
+void CMakeFileView::show_lines(int first, int last) {
+    const QTextBlock first_block = ui_.text_edit->document()->findBlockByNumber(first - 1);
+    if (!first_block.isValid()) {
         return;
     }
-    ui_.text_edit->setTextCursor(QTextCursor{block});
+    ui_.text_edit->setTextCursor(QTextCursor{first_block});
     ui_.text_edit->centerCursor();
-    QTextEdit::ExtraSelection selection;
-    selection.format.setBackground(line_highlight_color(ui_.text_edit->palette().color(QPalette::Base)));
-    selection.format.setProperty(QTextFormat::FullWidthSelection, true);
-    selection.cursor = QTextCursor{block};
-    ui_.text_edit->setExtraSelections({selection});
+    QTextEdit::ExtraSelection line_selection;
+    line_selection.format.setBackground(line_highlight_color(ui_.text_edit->palette().color(QPalette::Base)));
+    line_selection.format.setProperty(QTextFormat::FullWidthSelection, true);
+    const int last_block_number = std::max(first, last) - 1;
+    QList<QTextEdit::ExtraSelection> selections;
+    for (QTextBlock block = first_block; block.isValid() && block.blockNumber() <= last_block_number;
+         block = block.next()) {
+        line_selection.cursor = QTextCursor{block};
+        selections.append(line_selection);
+    }
+    ui_.text_edit->setExtraSelections(selections);
 }
 
 }  // namespace agentic_cmake::gui

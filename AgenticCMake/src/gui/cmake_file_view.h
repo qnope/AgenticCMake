@@ -33,8 +33,9 @@ public:
 
     void load_file(const std::filesystem::path& path);
 
-    // Scrolls to the 1-based `line` and highlights it.
-    void show_line(int line);
+    // Scrolls to the 1-based `first` line and highlights every line from `first` to `last`;
+    // a `first` line out of the file leaves the file at its top with no highlight.
+    void show_lines(int first, int last);
 
 private:
     Ui::CMakeFileView ui_;

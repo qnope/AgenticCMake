@@ -4,6 +4,8 @@ add_library(AgenticCMake::cmake ALIAS agentic_cmake_cmake)
 target_sources(agentic_cmake_cmake PRIVATE
     build_folder.cpp
     build_folder.h
+    call_extent.cpp
+    call_extent.h
     cmake_cache.cpp
     cmake_cache.h
     configure_command.cpp

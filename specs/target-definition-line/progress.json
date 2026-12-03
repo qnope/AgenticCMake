@@ -50,10 +50,9 @@
       "title": "Highlight the whole definition call",
       "file": "tasks/T2.md",
       "depends_on": [],
-      "status": "real-testing",
-      "rejections": 1,
-      "note": "Fix the crash so the app loads with every compiler: in graph_layout.cpp row_of, bind the optional returned by find_target to a local before iterating its dependencies (one minimal change, nothing else in that file; other loops over a temporary's member in model/ or gui/ the same way if any). The 17 GraphLayout/DependencyGraphScene baseline failures must now pass.",
-      "worktree": ".worktrees/target-definition-line/T2",
+      "status": "done",
+      "rejections": 2,
+      "note": "Fix the quit abort: GraphViewNavigation::eventFilter must not call view_.viewport() (the view may be partly destroyed). Keep the viewport pointer from the constructor and compare watched with it. Test it headless (a QGraphicsView never shown, destroyed with the navigation installed, then a wheel event check still zooms) if possible.",
       "history": [
         {
           "status": "dev",
@@ -78,9 +77,26 @@
         {
           "status": "real-testing",
           "time": "2026-12-03T22:57:13Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-03T23:01:09Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-03T23:01:57Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-03T23:02:31Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-03T23:05:15Z"
         }
       ],
-      "review": "APPROVED\n- CallExtent.OneLineCall\n- CallExtent.MultiLineCall\n- CallExtent.NestedParenthesesCount\n- CallExtent.QuotedParenthesesDoNotCount\n- CallExtent.CommentsDoNotCount\n- CallExtent.BracketArgumentsDoNotCount\n- CallExtent.UnclosedCallEndsAtTheLastLine\n- CallExtent.LineOutOfRangeGivesNothing\n- MainWindow.DefinitionLocationGivesFirstAndLastLine\n- MainWindow.DefinitionWithoutLineHasNoHighlight\n- MainWindow.UnknownTargetHasNoLocation"
+      "review": "APPROVED\n- CallExtent.OneLineCall\n- CallExtent.MultiLineCall\n- CallExtent.NestedParenthesesCount\n- CallExtent.QuotedParenthesesDoNotCount\n- CallExtent.CommentsDoNotCount\n- CallExtent.BracketArgumentsDoNotCount\n- CallExtent.UnclosedCallEndsAtTheLastLine\n- CallExtent.LineOutOfRangeGivesNothing\n- MainWindow.DefinitionLocationGivesFirstAndLastLine\n- MainWindow.DefinitionWithoutLineHasNoHighlight\n- MainWindow.UnknownTargetHasNoLocation",
+      "real_testing": "PASSED\n- Quit: File > Quit with no project / proj / proj_linked under ASan+UBSan: no runtime error (graph_view abort gone); only a libdbus leak also seen in a bare Qt app.\n- B4: call_last_line: one-line 1; escapes, bracket comment and argument 6; nested 3; unclosed 3; lines 0/-1/99 nothing.\n- B5: definition_location: line 2 -> first 2 last 6; line 0 -> no highlight; unknown -> none.\n- B6: click on far: scrolled, lines 60-64 highlighted; click on directory app: top, no highlight.\n- A1: click on app: lines 2-5 highlighted.\n- A2: tricky lines 2-7 highlighted up to the real ).\n- A3: line 0 -> file from line 1, no highlight, previous highlight cleared.\nEvidence: specs/target-definition-line/real-testing/T2/"
     }
   ],
   "review_comments": [],
@@ -94,6 +110,11 @@
       "task": "T2",
       "time": "2026-12-03T22:55:33Z",
       "comment": "FAILED\n- other: the real app (ASan+UBSan local build, g++-14) aborts as soon as a project loads: AddressSanitizer stack-use-after-scope in RowComputer::row_of, AgenticCMake/src/model/graph_layout.cpp:26 (for (const auto& dependency : project_.find_target(name)->dependencies) iterates a member of a temporary std::optional; only safe with C++23 P2718 range-for lifetime extension, which g++-14 lacks). Pre-existing (43f9d7c), not in T2's diff. With a no-sanitizer build, A1, A2, A3, B4, B5, B6 all work.\nEvidence: specs/target-definition-line/real-testing/T2/"
+    },
+    {
+      "task": "T2",
+      "time": "2026-12-03T23:01:09Z",
+      "comment": "FAILED\n- other: real ASan+UBSan build, File > Quit (with or without a project) aborts: AgenticCMake/src/gui/graph_view.cpp:24:34: runtime error: member call on address ... which does not point to an object of type 'QAbstractScrollArea' (object is of type 'QWidget'); stack GraphViewNavigation::eventFilter <- QWidget::~QWidget <- QGraphicsView::~QGraphicsView <- DependencyGraphPanel::~DependencyGraphPanel <- MainWindow::~MainWindow. The filter calls view_.viewport() on a partly destroyed QGraphicsView. Pre-existing (graph_view.cpp not changed by T2).\n- B4, B5, B6/A1, A2, A3: all as expected in the sanitizer build (project load no longer crashes).\nEvidence: specs/target-definition-line/real-testing/T2/"
     }
   ]
 }
