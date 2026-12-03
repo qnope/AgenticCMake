@@ -1,0 +1,15 @@
+build folder: "/home/claude/AgenticCMake/.worktrees/external-dependencies/T2/specs/external-dependencies/real-testing/T2/proj/build"
+DIRECTORIES
+  [0] . external=0 targets: core Threads::Threads ximp
+  [1] /home/claude/AgenticCMake/.worktrees/external-dependencies/T2/specs/external-dependencies/real-testing/T2/third external=1 targets: thirdlib
+  [2] build/_deps/foo-src external=1 targets: foo
+  [3] app external=0 targets: app m
+TARGETS
+  app type=Executable dir=3 external=0 deps: core Threads::Threads ximp thirdlib foo m
+  core type=StaticLibrary dir=0 external=0 deps: m
+  foo type=StaticLibrary dir=2 external=1 deps:
+  thirdlib type=StaticLibrary dir=1 external=1 deps:
+  Threads::Threads type=InterfaceLibrary dir=0 external=1 deps:
+  ximp type=Utility dir=0 external=1 deps:
+  m type=Utility dir=3 external=1 deps:
+exit 0

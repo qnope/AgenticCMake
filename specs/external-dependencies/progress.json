@@ -40,10 +40,9 @@
       "depends_on": [
         "T1"
       ],
-      "status": "review",
-      "rejections": 1,
-      "note": "REJECTED\n- AgenticCMake/src/loader/external_dependencies.cpp: is_external_source treats a directory as external when it is inside paths.build. With an in-source build (paths.build == paths.source), every directory is external, including \".\", resolve_external_targets drops every target and the project loads empty. This breaks B1. -> Apply the \"inside the build folder\" rule only when the build folder is not the source folder or one of its parents, e.g. !is_inside(path, source) || (!is_inside(source, build) && is_inside(path, build)). Add a fixture test where paths.build equals paths.source, and check that app is listed and not external.",
-      "worktree": ".worktrees/external-dependencies/T2",
+      "status": "done",
+      "rejections": 2,
+      "note": "FAILED\n- B4 / A1: real C project configured with CMake 4.5.1, loaded with load_project. app links thirdlib (sibling folder third, outside the source folder), and thirdlib links thirddep (also in third) -> the loaded project lists thirddep (external) and app depends on it. No project target links thirddep directly: it is not in the linkLibraries of app; it only comes from the build-order \"dependencies\" key, which CMake fills transitively. FetchContent googletest (gtest_main -> gtest) hits the same. -> B4: an external target that no project target links directly is not in the project. Only thirdlib should be listed, and app should not depend on thirddep. Fix: a dependency on an external target counts only when it comes from linkLibraries or interfaceLinkLibraries, never from the build-order dependencies key.\nEverything else matched (A1 flags, B3, in-source build, A2).\nEvidence: specs/external-dependencies/real-testing/T2/",
       "history": [
         {
           "status": "dev",
@@ -60,8 +59,30 @@
         {
           "status": "review",
           "time": "2026-12-03T22:54:25Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-03T22:56:27Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-03T22:59:19Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-03T23:01:18Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-03T23:03:20Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-03T23:05:17Z"
         }
-      ]
+      ],
+      "review": "APPROVED\n- FileApiReply.ImportedTargetIsExternal\n- FileApiReply.DirectoryOutsideTheSourceFolderAndItsTargetsAreExternal\n- FileApiReply.DirectoryInsideTheBuildFolderAndItsTargetsAreExternal\n- FileApiReply.LibraryLinkedByNameOrPathIsAnExternalUtilityTarget\n- FileApiReply.LinkFlagGivesNoTarget\n- FileApiReply.LibraryLinkedByTwoTargetsIsOneTarget\n- FileApiReply.OnlyExternalTargetsLinkedByTheProjectAreKeptWithoutDependencies\n- FileApiReply.ExternalTargetOnlyInTheBuildOrderIsNotADependency",
+      "real_testing": "PASSED\n- B1: real CMake 4.5.1 project via load_project: Threads::Threads and IMPORTED ximp external; own core, app not external.\n- B2: third/ (outside source) and build/_deps/foo-src (inside build) and their targets external.\n- B3: m and /usr/lib/x86_64-linux-gnu/libz.so are one external Utility target each, in the deps of both linkers; -pthread gives nothing; foo's own dl not listed.\n- B4: thirddep (only in build-order dependencies of app) no longer listed nor a dependency; every external target has no dependency.\n- A1: as above, exit 0.\n- A2: app -> Qt6::Widgets -> Qt6::Core: only app and Qt6::Widgets listed.\n- other: in-source build keeps lib and tool not external. No sanitizer report.\nEvidence: specs/external-dependencies/real-testing/T2/"
     },
     {
       "id": "T3",
@@ -164,9 +185,29 @@
         "T4",
         "T5"
       ],
-      "status": "new",
-      "rejections": 0,
-      "note": ""
+      "status": "dev",
+      "rejections": 1,
+      "note": "FAILED\n- other: in the sanitized test build, creating then destroying a gui::DependencyGraphPanel offscreen aborts (exit 1). UBSan: \"graph_view.cpp:24:34: runtime error: member call on address ... which does not point to an object of type QAbstractScrollArea\". GraphViewNavigation::eventFilter calls view_.viewport() while the view is being torn down. It also reproduces on the main checkout (pre-existing, graph_view.cpp is not a T6 file). -> Closing the panel or the app must not crash.\n- B8 / A1: all as expected (checkbox text, checked at start, hide/show with arrows, choice kept across show_project).\nEvidence: specs/external-dependencies/real-testing/T6/",
+      "worktree": ".worktrees/external-dependencies/T6",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-03T22:56:28Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-03T22:59:19Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-03T23:01:18Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-03T23:03:20Z"
+        }
+      ],
+      "review": "APPROVED\n- DependencyGraphPanel.GraphProjectKeepsTheExternalTargetsWhenTheyAreShown\n- DependencyGraphPanel.GraphProjectRemovesTheExternalTargetsWhenTheyAreHidden"
     }
   ],
   "review_comments": [
@@ -176,5 +217,16 @@
       "comment": "REJECTED\n- AgenticCMake/src/loader/external_dependencies.cpp: is_external_source treats a directory as external when it is inside paths.build. With an in-source build (paths.build == paths.source), every directory is external, including \".\", resolve_external_targets drops every target and the project loads empty. This breaks B1. -> Apply the \"inside the build folder\" rule only when the build folder is not the source folder or one of its parents, e.g. !is_inside(path, source) || (!is_inside(source, build) && is_inside(path, build)). Add a fixture test where paths.build equals paths.source, and check that app is listed and not external."
     }
   ],
-  "user_comments": []
+  "user_comments": [
+    {
+      "task": "T2",
+      "time": "2026-12-03T22:59:19Z",
+      "comment": "FAILED\n- B4 / A1: real C project configured with CMake 4.5.1, loaded with load_project. app links thirdlib (sibling folder third, outside the source folder), and thirdlib links thirddep (also in third) -> the loaded project lists thirddep (external) and app depends on it. No project target links thirddep directly: it is not in the linkLibraries of app; it only comes from the build-order \"dependencies\" key, which CMake fills transitively. FetchContent googletest (gtest_main -> gtest) hits the same. -> B4: an external target that no project target links directly is not in the project. Only thirdlib should be listed, and app should not depend on thirddep. Fix: a dependency on an external target counts only when it comes from linkLibraries or interfaceLinkLibraries, never from the build-order dependencies key.\nEverything else matched (A1 flags, B3, in-source build, A2).\nEvidence: specs/external-dependencies/real-testing/T2/"
+    },
+    {
+      "task": "T6",
+      "time": "2026-12-03T23:03:20Z",
+      "comment": "FAILED\n- other: in the sanitized test build, creating then destroying a gui::DependencyGraphPanel offscreen aborts (exit 1). UBSan: \"graph_view.cpp:24:34: runtime error: member call on address ... which does not point to an object of type QAbstractScrollArea\". GraphViewNavigation::eventFilter calls view_.viewport() while the view is being torn down. It also reproduces on the main checkout (pre-existing, graph_view.cpp is not a T6 file). -> Closing the panel or the app must not crash.\n- B8 / A1: all as expected (checkbox text, checked at start, hide/show with arrows, choice kept across show_project).\nEvidence: specs/external-dependencies/real-testing/T6/"
+    }
+  ]
 }

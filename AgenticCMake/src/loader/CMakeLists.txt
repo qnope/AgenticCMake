@@ -3,6 +3,8 @@ find_package(nlohmann_json CONFIG REQUIRED)
 add_library(agentic_cmake_loader STATIC)
 add_library(AgenticCMake::loader ALIAS agentic_cmake_loader)
 target_sources(agentic_cmake_loader PRIVATE
+    external_dependencies.cpp
+    external_dependencies.h
     file_api_reply.cpp
     file_api_reply.h
     fwd_decls.h

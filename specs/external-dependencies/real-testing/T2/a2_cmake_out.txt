@@ -1,0 +1,3 @@
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/claude/AgenticCMake/.worktrees/external-dependencies/T2/specs/external-dependencies/real-testing/T2/a2/build

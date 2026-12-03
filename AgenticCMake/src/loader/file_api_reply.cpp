@@ -4,11 +4,13 @@
 #include <fstream>
 #include <map>
 #include <optional>
+#include <set>
 #include <utility>
 #include <vector>
 
 #include <nlohmann/json.hpp>
 
+#include "loader/external_dependencies.h"
 #include "model/project.h"
 
 namespace agentic_cmake::loader {
@@ -87,14 +89,34 @@ std::pair<std::string, int> read_definition(const json& reply_target) {
     return {graph.at("files").at(node.at("file").get<std::size_t>()).get<std::string>(), node.value("line", 0)};
 }
 
-// Build-order dependencies miss interface libraries, which only appear as link items.
-std::vector<std::string> read_dependencies(const json& reply_target, const std::map<std::string, std::string>& names) {
+// The targets of the codemodel by id, and the ids of those that sit in an external directory.
+struct TargetIds {
+    std::map<std::string, std::string> names;
+    std::set<std::string> external;
+};
+
+// The target that a link item names: a target by its id, or a library by its name or path; a flag names none.
+std::optional<std::string> dependency_name(const json& dependency, const std::map<std::string, std::string>& names) {
+    if (!dependency.contains("id")) {
+        const auto fragment = dependency.value("fragment", "");
+        return fragment.empty() || fragment.starts_with('-') ? std::nullopt : std::optional{fragment};
+    }
+    const auto found = names.find(dependency.at("id").get<std::string>());
+    return found == names.end() ? std::nullopt : std::optional{found->second};
+}
+
+// Build-order dependencies miss interface libraries, which only appear as link items. CMake fills them
+// transitively, so an external target among them counts only when a link item names it too.
+std::vector<std::string> read_dependencies(const json& reply_target, const TargetIds& ids) {
     std::vector<std::string> dependencies;
-    for (const auto* key : {"dependencies", "linkLibraries", "interfaceLinkLibraries"}) {
+    for (const std::string key : {"dependencies", "linkLibraries", "interfaceLinkLibraries"}) {
         for (const auto& dependency : reply_target.value(key, json::array())) {
-            const auto found = names.find(dependency.value("id", ""));
-            if (found != names.end() && std::ranges::find(dependencies, found->second) == dependencies.end()) {
-                dependencies.push_back(found->second);
+            if (key == "dependencies" && ids.external.contains(dependency.value("id", ""))) {
+                continue;
+            }
+            const auto name = dependency_name(dependency, ids.names);
+            if (name && std::ranges::find(dependencies, *name) == dependencies.end()) {
+                dependencies.push_back(*name);
             }
         }
     }
@@ -121,20 +143,20 @@ std::vector<json> target_entries(const json& configuration) {
     return entries;
 }
 
-model::Target make_target(const json& reply_target, const json& entry,
-                          const std::map<std::string, std::string>& names) {
+model::Target make_target(const json& reply_target, const json& entry, const TargetIds& ids) {
     auto [file, line] = read_definition(reply_target);
     return model::Target{.name = entry.at("name").get<std::string>(),
                          .type = target_type(reply_target.at("type").get<std::string>()),
                          .directory = entry.at("directoryIndex").get<std::size_t>(),
-                         .dependencies = read_dependencies(reply_target, names),
+                         .dependencies = read_dependencies(reply_target, ids),
                          .definition_file = std::move(file),
-                         .definition_line = line};
+                         .definition_line = line,
+                         .external = reply_target.value("imported", false)};
 }
 
 // A target must sit in one of the directories of the codemodel.
-Result<model::Target> read_target(const fs::path& reply, const json& entry,
-                                  const std::map<std::string, std::string>& names, std::size_t directory_count) {
+Result<model::Target> read_target(const fs::path& reply, const json& entry, const TargetIds& ids,
+                                  std::size_t directory_count) {
     const auto target_file = reply / entry.at("jsonFile").get<std::string>();
     const auto reply_target = read_json(target_file);
     if (!reply_target) {
@@ -142,7 +164,7 @@ Result<model::Target> read_target(const fs::path& reply, const json& entry,
     }
     const auto malformed = std::unexpected("Malformed File API file " + target_file.string());
     try {
-        auto target = make_target(*reply_target, entry, names);
+        auto target = make_target(*reply_target, entry, ids);
         if (target.directory >= directory_count) {
             return malformed;
         }
@@ -152,16 +174,26 @@ Result<model::Target> read_target(const fs::path& reply, const json& entry,
     }
 }
 
-Result<std::vector<model::Target>> read_targets(const fs::path& reply, const json& configuration,
-                                                std::size_t directory_count) {
-    const auto entries = target_entries(configuration);
-    std::map<std::string, std::string> names;
+TargetIds target_ids(const std::vector<json>& entries, const std::vector<model::Directory>& directories) {
+    TargetIds ids;
     for (const auto& entry : entries) {
-        names[entry.at("id").get<std::string>()] = entry.at("name").get<std::string>();
+        const auto id = entry.at("id").get<std::string>();
+        ids.names[id] = entry.at("name").get<std::string>();
+        const auto directory = entry.at("directoryIndex").get<std::size_t>();
+        if (directory < directories.size() && directories[directory].external) {
+            ids.external.insert(id);
+        }
     }
+    return ids;
+}
+
+Result<std::vector<model::Target>> read_targets(const fs::path& reply, const json& configuration,
+                                                const std::vector<model::Directory>& directories) {
+    const auto entries = target_entries(configuration);
+    const auto ids = target_ids(entries, directories);
     std::vector<model::Target> targets;
     for (const auto& entry : entries) {
-        auto target = read_target(reply, entry, names, directory_count);
+        auto target = read_target(reply, entry, ids, directories.size());
         if (!target) {
             return std::unexpected(target.error());
         }
@@ -190,15 +222,19 @@ Result<fs::path> codemodel_file(const fs::path& reply, const fs::path& index_fil
 // Entries of the codemodel are read while its targets are, so its errors cover both.
 Result<model::Project> make_project(const fs::path& reply, const json& codemodel) {
     const auto& configuration = codemodel.at("configurations").at(0);
-    auto directories = read_directories(configuration);
-    auto targets = read_targets(reply, configuration, directories.size());
-    if (!targets) {
-        return std::unexpected(targets.error());
+    const auto& paths = codemodel.at("paths");
+    auto directories = mark_external_directories(read_directories(configuration),
+                                                  paths.at("source").get<std::string>(),
+                                                  paths.at("build").get<std::string>());
+    auto read = read_targets(reply, configuration, directories);
+    if (!read) {
+        return std::unexpected(read.error());
     }
-    for (const auto& target : *targets) {
+    auto targets = resolve_external_targets(std::move(*read), directories);
+    for (const auto& target : targets) {
         directories[target.directory].targets.push_back(target.name);
     }
-    return model::Project{std::move(directories), std::move(*targets)};
+    return model::Project{std::move(directories), std::move(targets)};
 }
 
 // Parent and child indices must name directories of the codemodel.

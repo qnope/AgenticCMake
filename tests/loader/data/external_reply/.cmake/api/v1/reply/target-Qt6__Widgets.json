@@ -1,0 +1,18 @@
+{
+	"id": "Qt6::Widgets::@0006",
+	"name": "Qt6::Widgets",
+	"type": "UNKNOWN_LIBRARY",
+	"codemodelVersion": {
+		"major": 2,
+		"minor": 12
+	},
+	"imported": true,
+	"local": true,
+	"abstract": true,
+	"interfaceLinkLibraries": [
+		{
+			"backtrace": 1,
+			"id": "Qt6::Core::@0007"
+		}
+	]
+}

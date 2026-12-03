@@ -1,0 +1,15 @@
+{
+	"id": "third_lib::@0002",
+	"name": "third_lib",
+	"type": "STATIC_LIBRARY",
+	"codemodelVersion": {
+		"major": 2,
+		"minor": 12
+	},
+	"linkLibraries": [
+		{
+			"backtrace": 1,
+			"fragment": "dl"
+		}
+	]
+}

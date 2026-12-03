@@ -1,0 +1,12 @@
+{
+	"id": "Qt6::Core::@0007",
+	"name": "Qt6::Core",
+	"type": "UNKNOWN_LIBRARY",
+	"codemodelVersion": {
+		"major": 2,
+		"minor": 12
+	},
+	"imported": true,
+	"local": true,
+	"abstract": true
+}
