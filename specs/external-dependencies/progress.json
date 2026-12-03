@@ -1,0 +1,75 @@
+{
+  "feature": "external-dependencies",
+  "status": "open",
+  "created": "2026-12-03T22:32:54Z",
+  "test_command": "cmake --workflow --preset test",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "External flag of the model",
+      "file": "tasks/T1.md",
+      "depends_on": [],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T2",
+      "title": "Read the external dependencies from the File API",
+      "file": "tasks/T2.md",
+      "depends_on": [
+        "T1"
+      ],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T3",
+      "title": "External dependencies folder of the project tree",
+      "file": "tasks/T3.md",
+      "depends_on": [
+        "T1"
+      ],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T4",
+      "title": "External color of the graph",
+      "file": "tasks/T4.md",
+      "depends_on": [
+        "T1"
+      ],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T5",
+      "title": "Hide the external dependencies",
+      "file": "tasks/T5.md",
+      "depends_on": [
+        "T1"
+      ],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T6",
+      "title": "Show external dependencies checkbox",
+      "file": "tasks/T6.md",
+      "depends_on": [
+        "T4",
+        "T5"
+      ],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    }
+  ],
+  "review_comments": [],
+  "user_comments": []
+}
