@@ -1,0 +1,28 @@
+{
+  "feature": "target-definition-line",
+  "status": "open",
+  "created": "2026-12-03T22:38:23Z",
+  "test_command": "cmake --workflow --preset test",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Definition of a target from its backtrace",
+      "file": "tasks/T1.md",
+      "depends_on": [],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T2",
+      "title": "Highlight the whole definition call",
+      "file": "tasks/T2.md",
+      "depends_on": [],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    }
+  ],
+  "review_comments": [],
+  "user_comments": []
+}

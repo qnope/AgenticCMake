@@ -1,6 +1,6 @@
 # Spec: target-definition-line
 
-Status: draft
+Status: approved
 
 ## Goal
 A click on a target in the project tree opens the `CMakeLists.txt` of the target's directory and highlights the call there that creates the target (`add_executable`, `add_library`, or a function such as `qt_add_executable` or a project helper), on every line of the call. Today the app takes the innermost frame of the File API backtrace, so a target created through a function opens the file of that function (Qt, vcpkg or a `.cmake` helper).
