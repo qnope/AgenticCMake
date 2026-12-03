@@ -14,7 +14,8 @@
 
 namespace agentic_cmake::model {
 
-// A read-only table that owns its rows: they are moved in, never copied.
+// A table that owns its rows: they are moved in, never copied. It is read-only,
+// but a subclass may change its rows and override flags() and setData() to edit them.
 // Each column has a title (translated in the "TableModel" context) and a value
 // accessor; extra roles (tooltip, ...) have one accessor for the whole row.
 // A filter predicate hides the rows it rejects.
@@ -52,6 +53,9 @@ public:
 
     const Row& row(int visible_row) const { return rows_[visible_[static_cast<std::size_t>(visible_row)]]; }
 
+    // All the rows, the hidden ones too, in their order.
+    const std::vector<Row>& rows() const { return rows_; }
+
     int rowCount(const QModelIndex& parent = {}) const override {
         return parent.isValid() ? 0 : static_cast<int>(visible_.size());
     }
@@ -79,6 +83,10 @@ public:
         }
         return QCoreApplication::translate("TableModel", columns_[static_cast<std::size_t>(section)].title);
     }
+
+protected:
+    Row& row_to_change(int visible_row) { return rows_[visible_[static_cast<std::size_t>(visible_row)]]; }
+    std::vector<Row>& rows_to_change() { return rows_; }
 
 private:
     void refresh_visible() {

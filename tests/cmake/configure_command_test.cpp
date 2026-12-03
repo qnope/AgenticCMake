@@ -29,4 +29,19 @@ TEST(ConfigureCommand, ConfiguresSourceIntoDefaultBuildFolder) {
     EXPECT_EQ(command.arguments, (std::vector<std::string>{"-S", "/s", "-B", build}));
 }
 
+TEST(ConfigureCommand, ReconfigureWithChangesAddsDefineArguments) {
+    const std::vector<CacheEntry> cache{{.name = "CMAKE_COMMAND", .type = "INTERNAL", .value = "/opt/cmake"}};
+    const std::vector<CacheEntry> changes{{.name = "A", .type = "BOOL", .value = "ON"},
+                                          {.name = "B", .type = "STRING", .value = "a b"}};
+    const auto command = configure_command_for_build("/b", cache, changes);
+    EXPECT_EQ(command.program, "/opt/cmake");
+    EXPECT_EQ(command.arguments, (std::vector<std::string>{"-DA:BOOL=ON", "-DB:STRING=a b", "/b"}));
+}
+
+TEST(ConfigureCommand, ReconfigureWithoutChangesHasOnlyTheBuildFolder) {
+    const std::vector<CacheEntry> cache{{.name = "CMAKE_COMMAND", .type = "INTERNAL", .value = "/opt/cmake"}};
+    const auto command = configure_command_for_build("/b", cache, {});
+    EXPECT_EQ(command.arguments, (std::vector<std::string>{"/b"}));
+}
+
 } // namespace

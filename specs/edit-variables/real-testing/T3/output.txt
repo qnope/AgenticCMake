@@ -1,0 +1,34 @@
+A1 strings Debug;Release;MinSizeRel value Release (3 items)
+  [0] [ ] "Debug"
+  [1] [x] "Release"
+  [2] [ ] "MinSizeRel"
+A1 after click on Debug (index 0) (3 items)
+  [0] [x] "Debug"
+  [1] [ ] "Release"
+  [2] [ ] "MinSizeRel"
+  new value: "Debug"
+A2 value Custom (4 items)
+  [0] [x] "Custom"
+  [1] [ ] "Debug"
+  [2] [ ] "Release"
+  [3] [ ] "MinSizeRel"
+A2 after click on MinSizeRel (index 3) (4 items)
+  [0] [ ] "Custom"
+  [1] [ ] "Debug"
+  [2] [ ] "Release"
+  [3] [x] "MinSizeRel"
+  new value: "MinSizeRel"
+A2 click back on Custom (index 0) (4 items)
+  [0] [x] "Custom"
+  [1] [ ] "Debug"
+  [2] [ ] "Release"
+  [3] [ ] "MinSizeRel"
+  new value: "Custom"
+Empty value (4 items)
+  [0] [x] ""
+  [1] [ ] "Debug"
+  [2] [ ] "Release"
+  [3] [ ] "MinSizeRel"
+No strings, value V (1 items)
+  [0] [x] "V"
+exit 0

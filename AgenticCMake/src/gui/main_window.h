@@ -13,6 +13,7 @@
 #include <QMainWindow>
 #include <QString>
 
+#include "cmake/cmake_cache.h"
 #include "gui/fwd_decls.h"
 #include "gui/palette.h"
 #include "loader/project_loader.h"
@@ -65,10 +66,24 @@ Palette startup_palette(const QSettings& settings);
 // Applies the palette to the whole application; Fusion, so that every style follows the palette.
 void apply_to_application(const Palette& palette);
 
-// Loads a project from its source folder and an optional build folder.
+// Loads a project from its source folder and an optional build folder, configured with the changes.
 using LoadResult = std::expected<loader::LoadedProject, std::string>;
-using ProjectLoader = std::function<LoadResult(
-    const std::filesystem::path&, const std::optional<std::filesystem::path>&)>;
+using ProjectLoader = std::function<LoadResult(const std::filesystem::path&,
+                                               const std::optional<std::filesystem::path>&,
+                                               const std::vector<cmake::CacheEntry>&)>;
+
+// What "Configure" loads again: the current project, in its build folder, with the pending changes.
+struct ReconfigureRequest {
+    std::filesystem::path source;
+    std::filesystem::path build;
+    std::vector<cmake::CacheEntry> changes;
+};
+
+ReconfigureRequest reconfigure_request(const std::filesystem::path& source, const std::filesystem::path& build,
+                                       std::vector<cmake::CacheEntry> changes);
+
+// The pending changes stay when the load fails; a loaded project shows its new cache instead.
+bool keeps_pending_changes(const LoadResult& result);
 
 // The main window: the CMakeLists view in the centre, the panels in docks, the selection linked between them.
 class MainWindow : public QMainWindow {
@@ -99,6 +114,9 @@ private:
 
     void connect_theme_menu();
     void ask_project();
+    void load(const std::filesystem::path& source, const std::optional<std::filesystem::path>& build,
+              std::vector<cmake::CacheEntry> changes);
+    void reconfigure(std::vector<cmake::CacheEntry> changes);
     void finish_loading(const std::filesystem::path& source, const LoadResult& result);
     void show_error(const std::filesystem::path& source, const std::string& error);
     void show_directory(const std::string& path);
@@ -111,6 +129,7 @@ private:
     DependencyGraphPanel* graph_panel_;
     VariablesPanel* variables_panel_;
     std::filesystem::path source_;
+    std::filesystem::path build_folder_;
     model::Project project_;
     std::jthread worker_;
 };

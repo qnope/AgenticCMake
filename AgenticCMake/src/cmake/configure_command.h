@@ -18,6 +18,11 @@ struct ConfigureCommand {
 ConfigureCommand configure_command_for_build(const std::filesystem::path& build,
                                              const std::vector<CacheEntry>& cache);
 
+// The same, with one -D NAME:TYPE=VALUE argument per change, before the build folder.
+ConfigureCommand configure_command_for_build(const std::filesystem::path& build,
+                                             const std::vector<CacheEntry>& cache,
+                                             const std::vector<CacheEntry>& changes);
+
 // Configures a source folder into <source>/build with the cmake of the PATH.
 ConfigureCommand configure_command_for_source(const std::filesystem::path& source);
 
