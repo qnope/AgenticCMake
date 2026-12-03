@@ -101,10 +101,9 @@
       "depends_on": [
         "T1"
       ],
-      "status": "real-testing",
+      "status": "done",
       "rejections": 0,
       "note": "",
-      "worktree": ".worktrees/external-dependencies/T4",
       "history": [
         {
           "status": "dev",
@@ -117,9 +116,14 @@
         {
           "status": "real-testing",
           "time": "2026-12-03T22:52:42Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-03T22:56:21Z"
         }
       ],
-      "review": "APPROVED\n- Palette.EveryPaletteHasAnExternalColorDistinctFromItsWindowAndTypeColors\n- DependencyGraphSceneTest.FillsExternalNodesWithTheExternalColorWhateverTheirType\n- DependencyGraphSceneTest.ExternalNodeTextIsReadableOnTheExternalColor"
+      "review": "APPROVED\n- Palette.EveryPaletteHasAnExternalColorDistinctFromItsWindowAndTypeColors\n- DependencyGraphSceneTest.FillsExternalNodesWithTheExternalColorWhateverTheirType\n- DependencyGraphSceneTest.ExternalNodeTextIsReadableOnTheExternalColor",
+      "real_testing": "PASSED\n- B6: driver prints node_boxes for the 3 palettes with project targets of 5 types and external targets of several types -> every external node has the same fill (Dark #3a9fb0, Light #1f7a8c, High contrast #4dd8e6), distinct from window and type colors; label contrast 5.31, 4.68, 12.28.\n- A1: real DependencyGraphScene in a QGraphicsView, offscreen grab per palette (graph_dark.png, graph_light.png, graph_high-contrast.png) -> external nodes uniform teal, clearly apart from project nodes and background, labels readable, arrows reach them.\nEvidence: specs/external-dependencies/real-testing/T4/"
     },
     {
       "id": "T5",

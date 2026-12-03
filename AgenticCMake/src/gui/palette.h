@@ -28,7 +28,8 @@ constexpr Color hex(std::uint32_t value) {
                  .blue = static_cast<std::uint8_t>(value)};
 }
 
-// A palette: the UI colors and one color per target type.
+// A palette: the UI colors, one color per target type and the color of the
+// external dependencies.
 struct Palette {
     std::string_view id;
     const char* name = "";  // Source text, translated by display_name().
@@ -44,7 +45,8 @@ struct Palette {
     Color shared_library;
     Color interface_library;
     Color module_library;
-    Color unknown;  // Imported, object, utility or unknown targets.
+    Color unknown;   // Object, utility or unknown targets of the project.
+    Color external;  // Targets outside the project, whatever their type.
 };
 
 // The WCAG relative luminance of a color, from 0 (black) to 1 (white).
@@ -64,5 +66,8 @@ QString display_name(const Palette& palette);
 
 // The color of the nodes of a target of this type.
 Color type_color(const Palette& palette, model::TargetType type);
+
+// The color of the node of this target: external, or the color of its type.
+Color node_color(const Palette& palette, const model::Target& target);
 
 }  // namespace agentic_cmake::gui

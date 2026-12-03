@@ -65,7 +65,7 @@ std::vector<NodeBox> node_boxes(const Palette& palette, const model::Project& pr
     }
     std::vector<NodeBox> boxes;
     for (const auto& placement : layout) {
-        const auto fill = type_color(palette, project.find_target(placement.name)->type);
+        const auto fill = node_color(palette, *project.find_target(placement.name));
         boxes.push_back({.name = placement.name,
                          .rect = QRectF(position_of(placement, top_row), QSizeF(NodeWidth, NodeHeight)),
                          .color = to_qcolor(fill),
