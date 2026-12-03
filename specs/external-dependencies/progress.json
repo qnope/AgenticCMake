@@ -1,6 +1,6 @@
 {
   "feature": "external-dependencies",
-  "status": "open",
+  "status": "closed",
   "created": "2026-12-03T22:32:54Z",
   "test_command": "cmake --workflow --preset test",
   "tasks": [
