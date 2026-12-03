@@ -60,7 +60,7 @@
 add_library(far STATIC
     far.cpp
     #[[ ) bracket comment ) ]]
-    "esc \" ) quoted.txt"
+    "esc \) quoted.txt"
 )
 # trailing line 1
 # trailing line 2
