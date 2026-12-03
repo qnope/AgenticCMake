@@ -28,6 +28,8 @@ struct Directory {
     std::optional<std::size_t> parent{};
     std::vector<std::size_t> subdirectories{};
     std::vector<std::string> targets{};
+    // True for a directory that is not part of the project (outside the source folder or inside the build folder).
+    bool external = false;
 };
 
 // A target of the project; directory is an index in Project::directories().
@@ -38,6 +40,8 @@ struct Target {
     std::vector<std::string> dependencies{};
     std::string definition_file{};
     int definition_line = 0;
+    // True for a dependency that is not part of the project (imported, fetched, or linked by name or path).
+    bool external = false;
 };
 
 class Project {

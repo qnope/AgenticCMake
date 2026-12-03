@@ -9,9 +9,29 @@
       "title": "External flag of the model",
       "file": "tasks/T1.md",
       "depends_on": [],
-      "status": "new",
+      "status": "done",
       "rejections": 0,
-      "note": ""
+      "note": "",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-03T22:40:18Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-03T22:41:18Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-03T22:41:36Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-03T22:42:19Z"
+        }
+      ],
+      "review": "APPROVED\n- ProjectModel.TargetBuiltAsExternalIsExternal\n- ProjectModel.TargetBuiltWithoutExternalIsNotExternal\n- ProjectModel.DirectoryBuiltAsExternalIsExternal",
+      "real_testing": "PASSED\n- A1: small program against model/project.h, linked to libagentic_cmake_model.a, C++26 g++-14 with ASan/UBSan -> 11 checks OK, exit 0: external targets and directory have external == true through targets(), find_target(), directories(); targets and directories built without the field are not external; a copy keeps the flag.\nEvidence: specs/external-dependencies/real-testing/T1/"
     },
     {
       "id": "T2",

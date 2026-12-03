@@ -65,3 +65,29 @@ TEST(ProjectModel, FindTargetByName) {
     EXPECT_EQ(project.directories().at(core->directory).source_path, "lib");
     EXPECT_FALSE(project.find_target("unknown").has_value());
 }
+
+TEST(ProjectModel, TargetBuiltAsExternalIsExternal) {
+    const Project project{{Directory{.source_path = "."}}, {Target{.name = "zlib", .external = true}}};
+
+    const auto zlib = project.find_target("zlib");
+    ASSERT_TRUE(zlib.has_value());
+    EXPECT_TRUE(zlib->external);
+    EXPECT_TRUE(project.targets().at(0).external);
+}
+
+TEST(ProjectModel, TargetBuiltWithoutExternalIsNotExternal) {
+    const auto project = make_project();
+
+    const auto app = project.find_target("app");
+    ASSERT_TRUE(app.has_value());
+    EXPECT_FALSE(app->external);
+}
+
+TEST(ProjectModel, DirectoryBuiltAsExternalIsExternal) {
+    const Project project{
+        {Directory{.source_path = "."}, Directory{.source_path = "build/_deps/googletest-src", .external = true}},
+        {}};
+
+    EXPECT_FALSE(project.directories().at(0).external);
+    EXPECT_TRUE(project.directories().at(1).external);
+}
