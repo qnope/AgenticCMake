@@ -70,10 +70,9 @@
       "depends_on": [
         "T1"
       ],
-      "status": "real-testing",
+      "status": "done",
       "rejections": 0,
       "note": "",
-      "worktree": ".worktrees/external-dependencies/T3",
       "history": [
         {
           "status": "dev",
@@ -86,9 +85,14 @@
         {
           "status": "real-testing",
           "time": "2026-12-03T22:52:42Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-03T22:55:39Z"
         }
       ],
-      "review": "APPROVED\n- ProjectTreeModel.ExternalTargetsAreInALastFolderSortedByName\n- ProjectTreeModel.ExternalSubdirectoryIsHiddenAndItsTargetIsInTheExternalFolder\n- ProjectTreeModel.NoExternalFolderWithoutExternalTarget\n- ProjectTreeModel.FindTargetGivesAnExternalTargetInTheExternalFolder"
+      "review": "APPROVED\n- ProjectTreeModel.ExternalTargetsAreInALastFolderSortedByName\n- ProjectTreeModel.ExternalSubdirectoryIsHiddenAndItsTargetIsInTheExternalFolder\n- ProjectTreeModel.NoExternalFolderWithoutExternalTarget\n- ProjectTreeModel.FindTargetGivesAnExternalTargetInTheExternalFolder",
+      "real_testing": "PASSED\n- B5: driver puts a hand-built Project in the real ProjectTreePanel, offscreen, expanded -> rows demo > lib > core, app, then last folder External dependencies > Threads::Threads, fmt, m, zlib; _deps directory hidden; no external target under demo or lib (tree_with.png). Project with no external target has no folder (tree_without.png).\n- A1: mouse clicks on zlib, fmt, Threads::Threads, core -> each selects its row and notifies the listener; find_target gives valid indices under External dependencies; select_target(zlib) highlights it (tree_with_selected_zlib.png).\nEvidence: specs/external-dependencies/real-testing/T3/"
     },
     {
       "id": "T4",
