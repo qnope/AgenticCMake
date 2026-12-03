@@ -40,9 +40,28 @@
       "depends_on": [
         "T1"
       ],
-      "status": "new",
-      "rejections": 0,
-      "note": ""
+      "status": "review",
+      "rejections": 1,
+      "note": "REJECTED\n- AgenticCMake/src/loader/external_dependencies.cpp: is_external_source treats a directory as external when it is inside paths.build. With an in-source build (paths.build == paths.source), every directory is external, including \".\", resolve_external_targets drops every target and the project loads empty. This breaks B1. -> Apply the \"inside the build folder\" rule only when the build folder is not the source folder or one of its parents, e.g. !is_inside(path, source) || (!is_inside(source, build) && is_inside(path, build)). Add a fixture test where paths.build equals paths.source, and check that app is listed and not external.",
+      "worktree": ".worktrees/external-dependencies/T2",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-03T22:42:22Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-03T22:51:16Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-03T22:52:42Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-03T22:54:25Z"
+        }
+      ]
     },
     {
       "id": "T3",
@@ -51,9 +70,25 @@
       "depends_on": [
         "T1"
       ],
-      "status": "new",
+      "status": "real-testing",
       "rejections": 0,
-      "note": ""
+      "note": "",
+      "worktree": ".worktrees/external-dependencies/T3",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-03T22:42:22Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-03T22:51:16Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-03T22:52:42Z"
+        }
+      ],
+      "review": "APPROVED\n- ProjectTreeModel.ExternalTargetsAreInALastFolderSortedByName\n- ProjectTreeModel.ExternalSubdirectoryIsHiddenAndItsTargetIsInTheExternalFolder\n- ProjectTreeModel.NoExternalFolderWithoutExternalTarget\n- ProjectTreeModel.FindTargetGivesAnExternalTargetInTheExternalFolder"
     },
     {
       "id": "T4",
@@ -62,9 +97,25 @@
       "depends_on": [
         "T1"
       ],
-      "status": "new",
+      "status": "real-testing",
       "rejections": 0,
-      "note": ""
+      "note": "",
+      "worktree": ".worktrees/external-dependencies/T4",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-03T22:42:22Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-03T22:51:16Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-03T22:52:42Z"
+        }
+      ],
+      "review": "APPROVED\n- Palette.EveryPaletteHasAnExternalColorDistinctFromItsWindowAndTypeColors\n- DependencyGraphSceneTest.FillsExternalNodesWithTheExternalColorWhateverTheirType\n- DependencyGraphSceneTest.ExternalNodeTextIsReadableOnTheExternalColor"
     },
     {
       "id": "T5",
@@ -73,9 +124,29 @@
       "depends_on": [
         "T1"
       ],
-      "status": "new",
+      "status": "done",
       "rejections": 0,
-      "note": ""
+      "note": "",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-03T22:42:23Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-03T22:51:16Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-03T22:52:42Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-03T22:54:38Z"
+        }
+      ],
+      "review": "APPROVED\n- ExternalFilter.RemovesTheExternalTargetsAndTheDependenciesOnThem\n- ExternalFilter.KeepsAProjectWithoutExternalTargetUnchanged\n- ExternalFilter.KeepsTheDirectoriesWithoutTheExternalTargetsInTheirLists",
+      "real_testing": "PASSED\n- B7: program against model/external_filter.h on a project with no external target (unchanged), a chain a -> {b, fmt}, b -> {fmt_header, pthread} with fmt, fmt_header external in /build/_deps/fmt-src (only a, b left, a -> {b}, b -> {pthread}; external directory kept with empty list), and an empty project -> all as expected, no sanitizer report.\n- A1: app -> {lib, zlib}, zlib external -> app and lib only, app -> {lib}, directories keep their structure without zlib.\nEvidence: specs/external-dependencies/real-testing/T5/"
     },
     {
       "id": "T6",
@@ -90,6 +161,12 @@
       "note": ""
     }
   ],
-  "review_comments": [],
+  "review_comments": [
+    {
+      "task": "T2",
+      "time": "2026-12-03T22:52:42Z",
+      "comment": "REJECTED\n- AgenticCMake/src/loader/external_dependencies.cpp: is_external_source treats a directory as external when it is inside paths.build. With an in-source build (paths.build == paths.source), every directory is external, including \".\", resolve_external_targets drops every target and the project loads empty. This breaks B1. -> Apply the \"inside the build folder\" rule only when the build folder is not the source folder or one of its parents, e.g. !is_inside(path, source) || (!is_inside(source, build) && is_inside(path, build)). Add a fixture test where paths.build equals paths.source, and check that app is listed and not external."
+    }
+  ],
   "user_comments": []
 }

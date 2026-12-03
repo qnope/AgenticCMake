@@ -1,0 +1,19 @@
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/g++-14 - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Performing Test HAVE_STDATOMIC
+-- Performing Test HAVE_STDATOMIC - Success
+-- Found WrapAtomic: TRUE
+-- Configuring done (0.4s)
+-- Generating done (0.0s)
+-- Build files have been written to: /tmp/t5rt-build
+[1/4] Scanning /home/claude/AgenticCMake/.worktrees/external-dependencies/T5/specs/external-dependencies/real-testing/T5/main.cpp for CXX dependencies
+[2/4] Generating CXX dyndep file CMakeFiles/t5_check.dir/CXX.dd
+[3/4] Building CXX object CMakeFiles/t5_check.dir/main.cpp.o
+[4/4] Linking CXX executable t5_check
