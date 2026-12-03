@@ -1,0 +1,9 @@
+checkbox text: Show external dependencies checked at start: 1
+1_start: checked=1 nodes=5 non-node non-text items=8 total items=18 names=m,fmt::fmt,Qt6::Widgets,core,app,
+2_unchecked: checked=0 nodes=2 non-node non-text items=2 total items=6 names=core,app,
+3_rechecked: checked=1 nodes=5 non-node non-text items=8 total items=18 names=m,fmt::fmt,Qt6::Widgets,core,app,
+4_clicked_off: checked=0 nodes=2 non-node non-text items=2 total items=6 names=core,app,
+5_project_b_unchecked: checked=0 nodes=3 non-node non-text items=4 total items=10 names=tests,lib_b,tool,
+6_project_b_checked: checked=1 nodes=6 non-node non-text items=10 total items=22 names=GTest::gtest,ZLIB::ZLIB,Threads::Threads,tests,lib_b,tool,
+all steps done, destroying panel
+exit=0

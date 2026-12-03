@@ -185,10 +185,9 @@
         "T4",
         "T5"
       ],
-      "status": "dev",
+      "status": "done",
       "rejections": 1,
       "note": "FAILED\n- other: in the sanitized test build, creating then destroying a gui::DependencyGraphPanel offscreen aborts (exit 1). UBSan: \"graph_view.cpp:24:34: runtime error: member call on address ... which does not point to an object of type QAbstractScrollArea\". GraphViewNavigation::eventFilter calls view_.viewport() while the view is being torn down. It also reproduces on the main checkout (pre-existing, graph_view.cpp is not a T6 file). -> Closing the panel or the app must not crash.\n- B8 / A1: all as expected (checkbox text, checked at start, hide/show with arrows, choice kept across show_project).\nEvidence: specs/external-dependencies/real-testing/T6/",
-      "worktree": ".worktrees/external-dependencies/T6",
       "history": [
         {
           "status": "dev",
@@ -205,9 +204,22 @@
         {
           "status": "dev",
           "time": "2026-12-03T23:03:20Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-03T23:05:19Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-03T23:06:00Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-03T23:07:20Z"
         }
       ],
-      "review": "APPROVED\n- DependencyGraphPanel.GraphProjectKeepsTheExternalTargetsWhenTheyAreShown\n- DependencyGraphPanel.GraphProjectRemovesTheExternalTargetsWhenTheyAreHidden"
+      "review": "APPROVED\n- DependencyGraphPanel.GraphProjectKeepsTheExternalTargetsWhenTheyAreShown\n- DependencyGraphPanel.GraphProjectRemovesTheExternalTargetsWhenTheyAreHidden",
+      "real_testing": "PASSED\n- other: destroy_check rebuilt: panel created, shown, destroyed with ASan/UBSan halt_on_error, offscreen -> exit 0, no UBSan error.\n- B8: real panel via driver: checkbox Show external dependencies checked at start (text via translate); unchecking leaves core, app (1 arrow); rechecking brings m, fmt::fmt, Qt6::Widgets back; unchecked across show_project of project B; checking shows its externals.\n- A1: screenshots 1_start, 2_unchecked, 3_rechecked, 5_project_b_unchecked, 6_project_b_checked as expected.\nEvidence: specs/external-dependencies/real-testing/T6/"
     }
   ],
   "review_comments": [
