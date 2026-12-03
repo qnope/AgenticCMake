@@ -74,6 +74,9 @@ that package from `vcpkg.json` (and the now-unused `find_package`).
   into a function or a model that the widget calls, and test that.
 - When a test needs Qt, it uses the single `QCoreApplication` created in the
   `main.cpp` of the test executable, never one per test.
+- ctest runs the tests in parallel (`execution.jobs` of the test presets): a
+  test that writes on disk uses its own folder, named after the test, never a
+  path that another test also writes.
 - Each test runs in under 1 ms. A test that cannot (real `cmake`, a process,
   files on disk) gets the ctest label `slow` with a `TIMEOUT`, and a comment in
   `tests/CMakeLists.txt` that says why.
