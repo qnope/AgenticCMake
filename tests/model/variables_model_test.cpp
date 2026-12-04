@@ -252,3 +252,40 @@ TEST(VariablesModel, ChangesKeepWorkingWithAFilter) {
     EXPECT_EQ(cell(model, BuildTypeRow, ValueColumn), "Debug");
     EXPECT_EQ(change_names(model), std::vector<std::string>{"OUTPUT_DIR"});
 }
+
+TEST(VariablesModel, ReadOnlyCellsAreNeitherCheckableNorEditable) {
+    VariablesModel model{editable_entries()};
+    model.set_read_only(true);
+    EXPECT_TRUE(model.is_read_only());
+    constexpr auto Editing = Qt::ItemIsEditable | Qt::ItemIsUserCheckable;
+    for (int row = 0; row < model.rowCount(); ++row) {
+        for (const int column : {NameColumn, ValueColumn, TypeColumn}) {
+            EXPECT_FALSE(model.flags(model.index(row, column)) & Editing) << row << ',' << column;
+        }
+    }
+    EXPECT_TRUE(model.flags(value_cell(model, BoolRow)).testFlag(Qt::ItemIsEnabled));
+}
+
+TEST(VariablesModel, ReadOnlyRefusesSetDataAndKeepsNoChange) {
+    VariablesModel model{editable_entries()};
+    model.set_read_only(true);
+    EXPECT_FALSE(set_check(model, BoolRow, Qt::Checked));
+    EXPECT_FALSE(set_text(model, PathRow, "/new"));
+    EXPECT_FALSE(set_text(model, BuildTypeRow, "Release"));
+    EXPECT_EQ(cell(model, BoolRow, ValueColumn), "OFF");
+    EXPECT_EQ(cell(model, PathRow, ValueColumn), "/out");
+    EXPECT_EQ(cell(model, BuildTypeRow, ValueColumn), "Debug");
+    EXPECT_FALSE(model.has_changes());
+}
+
+TEST(VariablesModel, SetBackToEditableCellsBehaveAsBefore) {
+    VariablesModel model{editable_entries()};
+    model.set_read_only(true);
+    model.set_read_only(false);
+    EXPECT_FALSE(model.is_read_only());
+    EXPECT_TRUE(model.flags(value_cell(model, BoolRow)).testFlag(Qt::ItemIsUserCheckable));
+    EXPECT_TRUE(model.flags(value_cell(model, PathRow)).testFlag(Qt::ItemIsEditable));
+    EXPECT_TRUE(set_check(model, BoolRow, Qt::Checked));
+    EXPECT_TRUE(set_text(model, PathRow, "/new"));
+    EXPECT_EQ(change_names(model), (std::vector<std::string>{"ENABLE_TESTS", "OUTPUT_DIR"}));
+}

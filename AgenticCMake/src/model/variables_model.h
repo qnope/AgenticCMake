@@ -21,6 +21,7 @@ using VariablesTable = TableModel<cmake::CacheEntry, 3>;
 // (except INTERNAL) is editable as text. A changed value stays pending: its row is bold
 // (Qt::FontRole holds true; the model has no Qt Gui, so the view makes the font bold)
 // until the changes are discarded or new entries are set.
+// Set read-only, no cell is editable or checkable and setData() changes nothing.
 class VariablesModel : public VariablesTable {
 public:
     static constexpr int ValueColumn = 1;
@@ -32,6 +33,8 @@ public:
     void set_entries(std::vector<cmake::CacheEntry> entries);
     void set_name_filter(const QString& filter);
     void set_show_advanced(bool show);
+    void set_read_only(bool read_only);
+    bool is_read_only() const;
 
     Qt::ItemFlags flags(const QModelIndex& index) const override;
     QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
@@ -50,6 +53,7 @@ private:
 
     QString name_filter_;
     bool show_advanced_ = false;
+    bool read_only_ = false;
     std::map<std::string, std::string> original_values_;
 };
 

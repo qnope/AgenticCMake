@@ -87,9 +87,16 @@ void VariablesModel::set_show_advanced(bool show) {
     apply_filter();
 }
 
+void VariablesModel::set_read_only(bool read_only) {
+    read_only_ = read_only;
+    notify_rows_changed(0, rowCount() - 1);
+}
+
+bool VariablesModel::is_read_only() const { return read_only_; }
+
 Qt::ItemFlags VariablesModel::flags(const QModelIndex& index) const {
     auto flags = VariablesTable::flags(index);
-    if (!index.isValid() || index.column() != ValueColumn || !is_editable(row(index.row()))) {
+    if (read_only_ || !index.isValid() || index.column() != ValueColumn || !is_editable(row(index.row()))) {
         return flags;
     }
     return flags | (is_bool(row(index.row())) ? Qt::ItemIsUserCheckable : Qt::ItemIsEditable);

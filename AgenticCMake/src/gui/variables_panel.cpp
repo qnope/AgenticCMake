@@ -21,6 +21,8 @@ int name_column_width(ColumnWidths widths) {
 
 bool buttons_enabled(const model::VariablesModel& model) { return model.has_changes(); }
 
+bool buttons_visible(const model::VariablesModel& model) { return !model.is_read_only(); }
+
 VariablesPanel::VariablesPanel(QWidget* parent) : QWidget(parent) {
     ui_.setupUi(this);
     ui_.table->setModel(&model_);
@@ -44,6 +46,13 @@ void VariablesPanel::show_entries(std::vector<cmake::CacheEntry> entries) {
 }
 
 void VariablesPanel::on_configure(ConfigureCallback callback) { configure_ = std::move(callback); }
+
+void VariablesPanel::set_read_only(bool read_only) {
+    model_.set_read_only(read_only);
+    const bool visible = buttons_visible(model_);
+    ui_.configure->setHidden(!visible);
+    ui_.cancel->setHidden(!visible);
+}
 
 void VariablesPanel::resizeEvent(QResizeEvent* event) {
     QWidget::resizeEvent(event);
