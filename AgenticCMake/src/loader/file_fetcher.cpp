@@ -5,6 +5,15 @@
 #include <iterator>
 #include <utility>
 
+// Recent libc++ names std::saturate_cast std::saturating_cast, but Qt 6.10's
+// q26numeric.h still uses the old name when this macro is set (the QtNetwork
+// headers include it): unset it so that Qt uses its own fallback instead.
+#include <numeric>
+#include <version>
+#if defined(_LIBCPP_VERSION) && defined(__cpp_lib_saturation_arithmetic)
+#undef __cpp_lib_saturation_arithmetic
+#endif
+
 #include <QCoreApplication>
 #include <QEventLoop>
 #include <QNetworkAccessManager>

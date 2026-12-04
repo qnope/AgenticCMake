@@ -8,7 +8,7 @@ namespace {
 
 std::filesystem::path write_file(const std::string& name, const std::string& content) {
     const auto path = std::filesystem::temp_directory_path() / name;
-    std::ofstream{path} << content;
+    std::ofstream{path, std::ios::binary} << content;
     return path;
 }
 

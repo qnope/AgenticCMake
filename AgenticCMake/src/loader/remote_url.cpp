@@ -77,7 +77,7 @@ std::optional<std::string> gitlab_raw_url(const SplitUrl& url) {
         return std::nullopt;
     }
     const std::span<const std::string_view> segments{url.segments};
-    const auto dash = std::ranges::find(segments, "-");
+    const auto dash = std::ranges::find(segments, std::string_view{"-"});
     std::vector project(segments.begin(), dash);
     if (project.empty()) {
         return std::nullopt;

@@ -33,7 +33,7 @@ fs::path test_folder(const std::string& name) {
 TEST(LocalFileReader, ExistingFileGivesItsText) {
     const auto root = test_folder("ExistingFileGivesItsText");
     fs::create_directories(root / "lib");
-    std::ofstream{root / "lib/CMakeLists.txt"} << "add_library(core)\n";
+    std::ofstream{root / "lib/CMakeLists.txt", std::ios::binary} << "add_library(core)\n";
 
     const auto text = local_file_reader(root)("lib/CMakeLists.txt");
 

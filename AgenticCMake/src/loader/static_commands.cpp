@@ -62,7 +62,7 @@ void run_set(const Values& args, Scope& scope, ReadState& state) {
         unset_normal(scope, name);
         return;
     }
-    const auto cache = std::ranges::find(values, "CACHE");
+    const auto cache = std::ranges::find(values, std::string_view{"CACHE"});
     const auto parent_scope = cache == values.end() && values.back() == "PARENT_SCOPE";
     const auto value_end = parent_scope ? values.size() - 1 : static_cast<std::size_t>(cache - values.begin());
     const auto value = args.known_join(1, value_end + 1);
