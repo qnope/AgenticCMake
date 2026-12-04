@@ -4,7 +4,7 @@ Status: approved
 
 ## Goal
 A read-only mode shows a CMake project without running `cmake` and without any build folder: the app reads the `CMakeLists.txt` files itself (a static reader), so it never writes anything in the project and never runs the project's CMake code. It opens a local `CMakeLists.txt`, or a remote one from a URL on any host (a GitHub or GitLab page URL is turned into its raw-file URL), downloading only the CMake files it reads, never the repository. The tree, the dependency graph, the CMakeLists view and the Variables panel show what the static reader finds, and nothing can be edited.
-The mode is opened from its own dialog, File > "Open read-only / remote…", laid out in a new `open_read_only_dialog.ui`; the existing Open dialog does not change. Every user-visible string goes through `tr()`. The HTTP download uses Qt Network, in `loader/`. Tests never use the real network.
+The mode is opened from its own dialog, File > "Open read-only / remote…", laid out in a new `open_read_only_dialog.ui`; the existing Open dialog does not change. Every user-visible string goes through `tr()`. Both ways of reading a project implement one interface `loader::ProjectSource` (in `loader/project_source.h`), whose `load()` gives the model, the variable entries, the text of each file read and the missing files: `CMakeProjectSource` runs cmake and reads the File API reply (the existing loader), `StaticProjectSource` reads the files with the static reader; the main window loads every project through this interface. The HTTP download uses Qt Network, in `loader/`. Tests never use the real network.
 
 ## Behaviors
 - B1: given the text of a CMake file, the result is its list of command calls in order, each with its name (lower case), its arguments and its 1-based line; quoted arguments keep their spaces and escapes (`\"`, `\n`), bracket arguments (`[[...]]`, `[=[...]=]`) are kept as is, comments (`#`, `#[[...]]`) are skipped, and a call may span several lines.
@@ -31,13 +31,15 @@ The mode is opened from its own dialog, File > "Open read-only / remote…", lai
 - B22: given a text and a name, the CMakeLists view shows this text (with its highlighting and line numbers) instead of reading a file from disk.
 - B23: given File > "Open read-only / remote…" accepted with a local `CMakeLists.txt` or a URL, the result is that the window loads the static reader's project in the background, runs no `cmake` and creates no build folder, shows the tree, the graph, the variables of B12 and the root `CMakeLists.txt`, and its title ends with " (read-only)"; selecting a directory or a target shows the text of its file, as read by the static reader, at its definition line.
 - B24: given a read-only open where files are missing (B13), the result is that the project opens and a warning box lists each missing file with its error; a root that cannot be read shows the error box and keeps the panels as they were.
+- B25: given a `CMakeProjectSource` on a source folder, a build folder, cache changes and a configure runner, the result of `load()` is the project and the cache entries that `load_project` gives for the same arguments, with its build folder, the texts of the files read from disk, no missing file, and the source is not read-only; a failed configure gives its error.
+- B26: given a `StaticProjectSource` on a `FileReader`, the result of `load()` is the project, the variable entries, the texts and the missing files of the static reader, no build folder, and the source is read-only.
 
 ## Parts
 - P1: Command parser. Code: `AgenticCMake/src/cmake/command_parser.h`, `AgenticCMake/src/cmake/command_parser.cpp`. Behaviors: B1, B2. Uses: None
 - P2: Variable expansion. Code: `AgenticCMake/src/cmake/variable_expansion.h`, `AgenticCMake/src/cmake/variable_expansion.cpp`. Behaviors: B3. Uses: None
 - P3: Condition evaluation. Code: `AgenticCMake/src/cmake/condition.h`, `AgenticCMake/src/cmake/condition.cpp`. Behaviors: B4, B5. Uses: None
 - P4: Conditional flag. Code: `AgenticCMake/src/model/project.h`, `AgenticCMake/src/model/project.cpp`. Behaviors: none of its own (the `conditional` field of `Target`, used by B10 and B19). Uses: None
-- P5: Static reader. Code: `AgenticCMake/src/loader/static_reader.h`, `AgenticCMake/src/loader/static_reader.cpp`, `AgenticCMake/src/loader/static_commands.h`, `AgenticCMake/src/loader/static_commands.cpp`. Behaviors: B6, B7, B8, B9, B10, B11, B12, B13. Uses: P1, P2, P3, P4
+- P5: Static reader and the ProjectSource interface. Code: `AgenticCMake/src/loader/project_source.h`, `AgenticCMake/src/loader/static_reader.h`, `AgenticCMake/src/loader/static_reader.cpp`, `AgenticCMake/src/loader/static_commands.h`, `AgenticCMake/src/loader/static_commands.cpp`. Behaviors: B6, B7, B8, B9, B10, B11, B12, B13, B26. Uses: P1, P2, P3, P4, P7
 - P6: Remote URL. Code: `AgenticCMake/src/loader/remote_url.h`, `AgenticCMake/src/loader/remote_url.cpp`. Behaviors: B14, B15. Uses: None
 - P7: File readers. Code: `AgenticCMake/src/loader/file_fetcher.h`, `AgenticCMake/src/loader/file_fetcher.cpp`. Behaviors: B16, B17. Uses: P6
 - P8: Read-only variables model. Code: `AgenticCMake/src/model/variables_model.h`, `AgenticCMake/src/model/variables_model.cpp`. Behaviors: B18. Uses: None
@@ -46,7 +48,7 @@ The mode is opened from its own dialog, File > "Open read-only / remote…", lai
 - P11: Open read-only / remote dialog. Code: `AgenticCMake/src/ui/open_read_only_dialog.ui`, `AgenticCMake/src/gui/open_read_only_dialog.h`, `AgenticCMake/src/gui/open_read_only_dialog.cpp`. Behaviors: B20. Uses: None
 - P12: Read-only Variables panel. Code: `AgenticCMake/src/gui/variables_panel.h`, `AgenticCMake/src/gui/variables_panel.cpp`. Behaviors: B21. Uses: P8
 - P13: CMakeLists view from a text. Code: `AgenticCMake/src/gui/cmake_file_view.h`, `AgenticCMake/src/gui/cmake_file_view.cpp`. Behaviors: B22. Uses: None
-- P14: Read-only open in the main window. Code: `AgenticCMake/src/ui/main_window.ui`, `AgenticCMake/src/gui/main_window.h`, `AgenticCMake/src/gui/main_window.cpp`. Behaviors: B23, B24. Uses: P5, P6, P7, P9, P10, P11, P12, P13
+- P14: CMake source and read-only open in the main window. Code: `AgenticCMake/src/loader/cmake_project_source.h`, `AgenticCMake/src/loader/cmake_project_source.cpp`, `AgenticCMake/src/ui/main_window.ui`, `AgenticCMake/src/gui/main_window.h`, `AgenticCMake/src/gui/main_window.cpp`. Behaviors: B23, B24, B25. Uses: P5, P6, P7, P9, P10, P11, P12, P13
 
 ## Out of scope
 - Running the bodies of `function()`, `macro()`, `foreach()` and `while()`, `FetchContent`, `ExternalProject`, and evaluating generator expressions: the targets they define are not shown.

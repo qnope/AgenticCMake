@@ -1,0 +1,15 @@
+2026-12-04 16:09:11,100 - aqt.main - INFO - installer 139905195571008 aqtinstall(aqt) v3.3.0 on Python 3.13.18 [CPython Clang 23.1.3 ]
+2026-12-04 16:09:11,101 - aqt.helper - DEBUG - helper 139905195571008 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/linux_x64/desktop/qt6_6102/qt6_6102/Updates.xml.sha256
+2026-12-04 16:09:15,172 - aqt.helper - DEBUG - helper 139905195571008 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/linux_x64/desktop/qt6_6102/qt6_6102/Updates.xml.sha256
+2026-12-04 16:09:19,844 - aqt.helper - DEBUG - helper 139905195571008 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/linux_x64/desktop/qt6_6102/qt6_6102/Updates.xml.sha256
+2026-12-04 16:09:24,512 - aqt.helper - DEBUG - helper 139905195571008 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/linux_x64/desktop/qt6_6102/qt6_6102/Updates.xml.sha256
+2026-12-04 16:09:29,187 - aqt.helper - DEBUG - helper 139905195571008 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/linux_x64/desktop/qt6_6102/qt6_6102/Updates.xml.sha256
+2026-12-04 16:09:33,990 - aqt.archives - WARNING - archives 139905195571008 Failed to download checksum for the file 'online/qtsdkrepository/linux_x64/desktop/qt6_6102/qt6_6102/Updates.xml'. This may happen on unofficial mirrors.
+2026-12-04 16:09:38,660 - aqt.helper - WARNING - helper 139905195571008 Connection to 'https://download.qt.io' failed. Retrying with fallback 'https://ftp.jaist.ac.jp/pub/qtproject/'.
+2026-12-04 16:09:38,660 - aqt.helper - DEBUG - helper 139905195571008 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/linux_x64/desktop/qt6_6102/qt6_6102/Updates.xml.sha256
+2026-12-04 16:09:43,327 - aqt.helper - DEBUG - helper 139905195571008 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/linux_x64/desktop/qt6_6102/qt6_6102/Updates.xml.sha256
+2026-12-04 16:09:47,992 - aqt.helper - DEBUG - helper 139905195571008 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/linux_x64/desktop/qt6_6102/qt6_6102/Updates.xml.sha256
+2026-12-04 16:09:52,659 - aqt.helper - DEBUG - helper 139905195571008 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/linux_x64/desktop/qt6_6102/qt6_6102/Updates.xml.sha256
+2026-12-04 16:09:57,341 - aqt.helper - DEBUG - helper 139905195571008 Attempt to download checksum at https://download.qt.io/online/qtsdkrepository/linux_x64/desktop/qt6_6102/qt6_6102/Updates.xml.sha256
+2026-12-04 16:10:02,040 - aqt.archives - WARNING - archives 139905195571008 Failed to download checksum for the file 'online/qtsdkrepository/linux_x64/desktop/qt6_6102/qt6_6102/Updates.xml'. This may happen on unofficial mirrors.
+2026-12-04 16:10:06,726 - aqt.main - ERROR - installer 139905195571008 Failure to connect to https://ftp.jaist.ac.jp/pub/qtproject/online/qtsdkrepository/linux_x64/desktop/qt6_6102/qt6_6102/Updates.xml: ProxyError

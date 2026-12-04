@@ -9,9 +9,29 @@
       "title": "Expand variable references",
       "file": "tasks/T1.md",
       "depends_on": [],
-      "status": "new",
+      "status": "done",
       "rejections": 0,
-      "note": ""
+      "note": "",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-04T16:08:26Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T16:32:42Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-04T16:34:36Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-04T16:50:54Z"
+        }
+      ],
+      "review": "APPROVED\n- VariableExpansion.ReferenceIsReplacedByItsValue\n- VariableExpansion.TextWithoutReferenceIsUnchanged\n- VariableExpansion.SeveralReferencesAreAllReplaced\n- VariableExpansion.NestedReferenceIsExpandedFromTheInside\n- VariableExpansion.MissingVariableGivesEmptyString\n- VariableExpansion.DollarThatStartsNoReferenceIsKept\n- VariableExpansion.AcceptanceMixedText",
+      "real_testing": "PASSED (real tester); see real-testing/T1"
     },
     {
       "id": "T2",
@@ -40,18 +60,50 @@
       "title": "Conditional flag of a target",
       "file": "tasks/T4.md",
       "depends_on": [],
-      "status": "new",
+      "status": "real-testing",
       "rejections": 0,
-      "note": ""
+      "note": "",
+      "worktree": ".worktrees/read-only-mode/T4",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-04T16:08:26Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T16:32:42Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-04T16:34:36Z"
+        }
+      ],
+      "review": "APPROVED\n- ProjectModel.DefaultTargetIsNotConditional\n- ProjectModel.TargetBuiltAsConditionalIsConditional"
     },
     {
       "id": "T5",
       "title": "Turn a URL into raw CMakeLists URLs",
       "file": "tasks/T5.md",
       "depends_on": [],
-      "status": "new",
+      "status": "real-testing",
       "rejections": 0,
-      "note": ""
+      "note": "",
+      "worktree": ".worktrees/read-only-mode/T5",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-04T16:08:27Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T16:32:42Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-04T16:34:36Z"
+        }
+      ],
+      "review": "APPROVED\n- RemoteUrl.GithubRepositoryGivesRootOfHead\n- RemoteUrl.GithubTreeGivesCMakeListsOfTheFolder\n- RemoteUrl.GithubBlobGivesTheRawFile\n- RemoteUrl.GitlabShapesGiveRawUrls\n- RemoteUrl.OtherUrlEndingWithCMakeListsIsKept\n- RemoteUrl.OtherUrlEndingWithSlashGetsCMakeListsAppended\n- RemoteUrl.RelativePathGivesTheFileNextToTheRoot\n- RemoteUrl.RelativePathIsNormalized\n- RemoteUrl.PathLeavingTheRootGivesAnError"
     },
     {
       "id": "T6",
@@ -84,9 +136,25 @@
       "title": "Read-only Variables panel",
       "file": "tasks/T8.md",
       "depends_on": [],
-      "status": "new",
+      "status": "real-testing",
       "rejections": 0,
-      "note": ""
+      "note": "",
+      "worktree": ".worktrees/read-only-mode/T8",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-04T16:08:27Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T16:32:42Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-04T16:34:36Z"
+        }
+      ],
+      "review": "APPROVED\n- VariablesModel.ReadOnlyCellsAreNeitherCheckableNorEditable\n- VariablesModel.ReadOnlyRefusesSetDataAndKeepsNoChange\n- VariablesModel.SetBackToEditableCellsBehaveAsBefore\n- VariablesPanel.ButtonsAreHiddenWhileTheModelIsReadOnly"
     },
     {
       "id": "T9",
@@ -104,18 +172,54 @@
       "title": "Open read-only / remote dialog",
       "file": "tasks/T10.md",
       "depends_on": [],
-      "status": "new",
-      "rejections": 0,
-      "note": ""
+      "status": "dev",
+      "rejections": 1,
+      "note": "Real test FAILED: a folder gets the wrong message (says the file does not exist); an existing file that is not a CMakeLists.txt is accepted. Refuse both with a message that says why.",
+      "worktree": ".worktrees/read-only-mode/T10",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-04T16:08:28Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T16:32:42Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-04T16:34:36Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-04T16:50:23Z"
+        }
+      ],
+      "review": "APPROVED\n- OpenReadOnlyDialogDisk.ExistingCMakeListsIsAcceptedWithoutMessage\n- OpenReadOnlyDialog.HttpUrlIsAccepted\n- OpenReadOnlyDialog.HttpsUrlIsAccepted\n- OpenReadOnlyDialog.EmptyTextIsRefusedWithMessage\n- OpenReadOnlyDialog.BlankTextIsRefusedWithMessage\n- OpenReadOnlyDialogDisk.MissingLocalFileIsRefusedWithMessageNamingIt\n- OpenReadOnlyDialog.FtpUrlIsRefusedWithMessageNamingTheScheme\n- OpenReadOnlyDialog.FileUrlIsRefusedWithMessage"
     },
     {
       "id": "T11",
       "title": "Show a CMakeLists view from a text",
       "file": "tasks/T11.md",
       "depends_on": [],
-      "status": "new",
+      "status": "real-testing",
       "rejections": 0,
-      "note": ""
+      "note": "",
+      "worktree": ".worktrees/read-only-mode/T11",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-04T16:08:29Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T16:32:42Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-04T16:34:36Z"
+        }
+      ],
+      "review": "APPROVED\n- CMakeFileView.TextGivesTheSameFileTextAsAFileWithThisText\n- CMakeFileView.TextKeepsItsNameAndReadsNoFile"
     },
     {
       "id": "T12",
@@ -136,5 +240,11 @@
     }
   ],
   "review_comments": [],
-  "user_comments": []
+  "user_comments": [
+    {
+      "task": "T10",
+      "time": "2026-12-04T16:50:23Z",
+      "comment": "FAILED\n- B20 (other): typed the path of an existing folder (holding a CMakeLists.txt) -> OK disabled, message 'This file does not exist: .../sample' -> the message must say why: it is a folder, a CMakeLists.txt is expected.\n- B20 (other): typed an existing file that is not a CMakeLists.txt (sample/notes.txt) -> OK enabled, no message -> B20 accepts only an existing local CMakeLists.txt.\n- (info) A1 otherwise matches: empty, blank, missing, ftp://, file:// refused; CMakeLists.txt, https/http URLs accepted; no build folder field.\nEvidence: specs/read-only-mode/real-testing/T10/"
+    }
+  ]
 }
