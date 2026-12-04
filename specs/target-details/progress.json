@@ -1,0 +1,86 @@
+{
+  "feature": "target-details",
+  "status": "open",
+  "created": "2026-12-04T23:56:49Z",
+  "test_command": "cmake --workflow --preset test",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Target settings in the model",
+      "file": "tasks/T1.md",
+      "depends_on": [],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T2",
+      "title": "Declared settings read by the static reader",
+      "file": "tasks/T2.md",
+      "depends_on": [
+        "T1"
+      ],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T3",
+      "title": "Effective settings read from the File API",
+      "file": "tasks/T3.md",
+      "depends_on": [
+        "T1"
+      ],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T4",
+      "title": "Declared settings in the normal mode",
+      "file": "tasks/T4.md",
+      "depends_on": [
+        "T2",
+        "T3"
+      ],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T5",
+      "title": "Target details model",
+      "file": "tasks/T5.md",
+      "depends_on": [
+        "T1"
+      ],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T6",
+      "title": "Shared selection model",
+      "file": "tasks/T6.md",
+      "depends_on": [],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T7",
+      "title": "Target panel and dock",
+      "file": "tasks/T7.md",
+      "depends_on": [
+        "T4",
+        "T5",
+        "T6"
+      ],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    }
+  ],
+  "review_comments": [],
+  "user_comments": []
+}
