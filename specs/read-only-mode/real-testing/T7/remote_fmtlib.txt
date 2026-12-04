@@ -1,0 +1,33 @@
+read_only=1 build_folder=<none>
+== directories
+0 '.' parent=- targets: fmt fmt-header-only fmt-c
+1 'test' parent=0 targets: test-main perf-sanity posix-mock-test c-test
+2 'test/gtest' parent=1 targets: gtest
+== targets
+fmt [StaticLibrary] dir=0 at CMakeLists.txt:300 deps:
+fmt-header-only [InterfaceLibrary] dir=0 at CMakeLists.txt:466 deps:
+fmt-c [StaticLibrary] dir=0 at CMakeLists.txt:472 deps: fmt::fmt
+gtest [StaticLibrary] dir=2 at test/gtest/CMakeLists.txt:6 deps:
+test-main [StaticLibrary] dir=1 at test/CMakeLists.txt:4 deps: gtest fmt
+perf-sanity [Executable] dir=1 at test/CMakeLists.txt:81 deps: fmt::fmt
+posix-mock-test [Executable] dir=1 at test/CMakeLists.txt:100 CONDITIONAL deps: gtest
+c-test [Executable] dir=1 at test/CMakeLists.txt:289 CONDITIONAL deps: fmt-c
+fmt::fmt [Utility] dir=0 at :0 EXTERNAL deps:
+== variables
+FMT_DOC : BOOL = 'ON' help='Generate the doc target.'
+FMT_INSTALL : BOOL = 'ON' help='Generate the install target.'
+FMT_TEST : BOOL = 'ON' help='Generate the test target.'
+FMT_FUZZ : BOOL = 'OFF' help='Generate the fuzz target.'
+FMT_CUDA_TEST : BOOL = 'OFF' help='Generate the cuda-test target.'
+FMT_OS : BOOL = 'ON' help='Include OS-specific APIs.'
+FMT_MODULE : BOOL = 'ON' help='Build a module library.'
+FMT_SYSTEM_HEADERS : BOOL = 'OFF' help='Expose headers with marking them as system.'
+FMT_UNICODE : BOOL = 'ON' help='Enable Unicode support.'
+FMT_PEDANTIC : BOOL = 'OFF' help='Enable extra warnings and expensive tests.'
+FMT_WERROR : BOOL = 'OFF' help='Halt the compilation with an error on compiler warnings.'
+FMT_DEBUG_POSTFIX : STRING = 'd' help='Debug library postfix.'
+== missing files
+== texts
+CMakeLists.txt (22895 bytes)
+test/CMakeLists.txt (10268 bytes)
+test/gtest/CMakeLists.txt (1067 bytes)

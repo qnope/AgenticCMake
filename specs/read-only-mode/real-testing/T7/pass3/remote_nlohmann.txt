@@ -1,0 +1,69 @@
+read_only=1 build_folder=<none>
+== directories
+0 '.' parent=- targets: nlohmann_json
+1 'tests' parent=0 targets: test_main fifo_map_include generate_hedley_undef_checks
+2 'tests/abi' parent=1 targets: abi_compat_common abi_compat_main
+3 'tests/abi/config' parent=2 targets: abi_config_default abi_config_noversion abi_config_custom
+4 'tests/abi/diag' parent=2 targets: abi_compat_diag_on abi_compat_diag_off abi_compat_diag
+5 'tests/abi/inline_ns' parent=2 targets: abi_compat_inline_ns
+6 'tests/cmake_import' parent=1 targets:
+7 'tests/cmake_import_minver' parent=1 targets:
+8 'tests/cmake_add_subdirectory' parent=1 targets:
+9 'tests/cmake_fetch_content' parent=1 targets:
+10 'tests/cmake_fetch_content2' parent=1 targets:
+11 'tests/cmake_target_include_directories' parent=1 targets:
+12 'tests/fmt_formatter' parent=1 targets:
+== targets
+nlohmann_json [InterfaceLibrary] dir=0 at CMakeLists.txt:150 deps:
+test_main [ObjectLibrary] dir=1 at tests/CMakeLists.txt:69 CONDITIONAL deps: nlohmann_json
+fifo_map_include [InterfaceLibrary] dir=1 at tests/CMakeLists.txt:112 CONDITIONAL deps:
+generate_hedley_undef_checks [Utility] dir=1 at tests/CMakeLists.txt:204 CONDITIONAL deps:
+abi_compat_common [InterfaceLibrary] dir=2 at tests/abi/CMakeLists.txt:2 CONDITIONAL deps: nlohmann_json
+abi_compat_main [StaticLibrary] dir=2 at tests/abi/CMakeLists.txt:23 CONDITIONAL deps: abi_compat_common
+abi_config_default [Executable] dir=3 at tests/abi/config/CMakeLists.txt:4 CONDITIONAL deps: abi_compat_main
+abi_config_noversion [Executable] dir=3 at tests/abi/config/CMakeLists.txt:11 CONDITIONAL deps: abi_compat_main
+abi_config_custom [Executable] dir=3 at tests/abi/config/CMakeLists.txt:35 CONDITIONAL deps: abi_compat_main
+abi_compat_diag_on [StaticLibrary] dir=4 at tests/abi/diag/CMakeLists.txt:5 CONDITIONAL deps: abi_compat_common
+abi_compat_diag_off [StaticLibrary] dir=4 at tests/abi/diag/CMakeLists.txt:9 CONDITIONAL deps: abi_compat_common
+abi_compat_diag [Executable] dir=4 at tests/abi/diag/CMakeLists.txt:13 CONDITIONAL deps: abi_compat_main abi_compat_diag_on abi_compat_diag_off
+abi_compat_inline_ns [Executable] dir=5 at tests/abi/inline_ns/CMakeLists.txt:5 CONDITIONAL deps: abi_compat_main
+== variables
+NLOHMANN_JSON_BUILD_MODULES : BOOL = 'OFF' help='Build C++ modules support'
+JSON_BuildTests : BOOL = '${JSON_BuildTests_INIT}' help='Build the unit tests when BUILD_TESTING is enabled.'
+JSON_CI : BOOL = 'OFF' help='Enable CI build targets.'
+JSON_Diagnostics : BOOL = 'OFF' help='Use extended diagnostic messages.'
+JSON_Diagnostic_Positions : BOOL = 'OFF' help='Enable diagnostic positions.'
+JSON_GlobalUDLs : BOOL = 'ON' help='Place user-defined string literals in the global namespace.'
+JSON_ImplicitConversions : BOOL = 'ON' help='Enable implicit conversions.'
+JSON_DisableEnumSerialization : BOOL = 'OFF' help='Disable default integer enum serialization.'
+JSON_DisableTupleReferenceConversion : BOOL = 'OFF' help='Disable conversion from a one-element tuple of a JSON reference.'
+JSON_LegacyDiscardedValueComparison : BOOL = 'OFF' help='Enable legacy discarded value comparison.'
+JSON_Install : BOOL = 'ON' help='Install CMake targets during install step.'
+JSON_MultipleHeaders : BOOL = 'ON' help='Use non-amalgamated version of the library.'
+JSON_SystemInclude : BOOL = 'OFF' help='Include as system headers (skip for clang-tidy).'
+JSON_StrictNulHandling : BOOL = 'OFF' help='Build with strict NUL-byte handling enabled.'
+JSON_StrictBinaryUTF8 : BOOL = 'OFF' help='Build with UTF-8 checks in the CBOR, UBJSON, BJData, and BSON writers enabled.'
+JSON_DeleteDeprecatedFunctions : BOOL = 'OFF' help='Delete the deprecated functions instead of only deprecating them.'
+JSON_Valgrind : BOOL = 'OFF' help='Execute test suite with Valgrind.'
+JSON_FastTests : BOOL = 'OFF' help='Skip expensive/slow tests.'
+JSON_TestSimdutf : BOOL = 'OFF' help='Build the unit tests against the simdutf UTF-8 validation backend.'
+JSON_SIMDUTF_VERSION : STRING = '9.1.0' help='The simdutf version used by JSON_TestSimdutf.'
+JSON_32bitTest : STRING = 'AUTO' help='Enable the 32bit unit test (ON/OFF/AUTO/ONLY).'
+JSON_TestStandards : STRING = '' help='The list of standards to test explicitly.'
+JSON_TestShard : STRING = '' help='Build only a part of the unit tests, given as <index>/<count> (e.g. 0/2), to split them across CI jobs with a time limit.'
+== missing files
+== texts
+CMakeLists.txt (11412 bytes)
+tests/CMakeLists.txt (24683 bytes)
+tests/abi/CMakeLists.txt (1065 bytes)
+tests/abi/config/CMakeLists.txt (1514 bytes)
+tests/abi/diag/CMakeLists.txt (695 bytes)
+tests/abi/inline_ns/CMakeLists.txt (430 bytes)
+tests/cmake_add_subdirectory/CMakeLists.txt (701 bytes)
+tests/cmake_fetch_content/CMakeLists.txt (664 bytes)
+tests/cmake_fetch_content2/CMakeLists.txt (757 bytes)
+tests/cmake_import/CMakeLists.txt (638 bytes)
+tests/cmake_import_minver/CMakeLists.txt (680 bytes)
+tests/cmake_target_include_directories/CMakeLists.txt (771 bytes)
+tests/fmt_formatter/CMakeLists.txt (1353 bytes)
+exit=0

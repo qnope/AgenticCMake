@@ -1,0 +1,22 @@
+read_only=1 build_folder=<none>
+== directories
+0 '.' parent=- targets: app tool backend_${BACKEND} io_${BACKEND}
+1 'lib' parent=0 targets: core util plug_${BACKEND} (lib)
+== targets
+app [Executable] dir=0 at CMakeLists.txt:5 deps: core ${ZLIB_LIBRARIES} ${EXTRA_LIBS} ${PLATFORM_LIBS} backend_${BACKEND}
+tool [Executable] dir=0 at CMakeLists.txt:15 deps: core util plug_${BACKEND}
+backend_${BACKEND} [StaticLibrary] dir=0 at CMakeLists.txt:22 CONDITIONAL deps: io_${BACKEND}
+io_${BACKEND} [StaticLibrary] dir=0 at CMakeLists.txt:23 CONDITIONAL deps:
+core [StaticLibrary] dir=1 at lib/CMakeLists.txt:1 deps:
+util [InterfaceLibrary] dir=1 at lib/CMakeLists.txt:2 deps:
+plug_${BACKEND} (lib) [InterfaceLibrary] dir=1 at lib/CMakeLists.txt:3 CONDITIONAL deps: util
+${ZLIB_LIBRARIES} [Utility] dir=0 at :0 EXTERNAL CONDITIONAL deps:
+${EXTRA_LIBS} [Utility] dir=0 at :0 EXTERNAL CONDITIONAL deps:
+${PLATFORM_LIBS} [Utility] dir=0 at :0 EXTERNAL CONDITIONAL deps:
+plug_${BACKEND} [Utility] dir=0 at :0 EXTERNAL CONDITIONAL deps:
+== variables
+== missing files
+== texts
+CMakeLists.txt (954 bytes)
+lib/CMakeLists.txt (153 bytes)
+exit=0

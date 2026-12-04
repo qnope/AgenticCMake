@@ -1,0 +1,4 @@
+cmake_exit=0
+['exe_a', 'exe_a_2', 'lib_a', 'plain']
+cmake_exit=0
+['exe_w', 'exe_w_2', 'lib_w', 'plain']

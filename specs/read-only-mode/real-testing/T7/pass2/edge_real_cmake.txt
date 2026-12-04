@@ -1,0 +1,12 @@
+### linux
+cmake_exit=0
+['branch_else', 'cache_after_unset_normal', 'cache_force', 'cache_no_overwrite', 'child_cache_visible', 'empty_dropped', 'empty_quoted_ok', 'in_sub', 'normal_hides_cache', 'parent_scope_set', 'projname']
+C1:STRING=c
+C2:STRING=cache
+CHILD_CACHE:STRING=cc
+OPT_FROM_X:BOOL=OFF
+INT_V:INTERNAL=/x
+### -DWIN32=ON
+cmake_exit=0
+['branch_else', 'cache_after_unset_normal', 'cache_force', 'cache_no_overwrite', 'child_cache_visible', 'empty_dropped', 'empty_quoted_ok', 'in_sub', 'normal_hides_cache', 'opt_from_x', 'parent_scope_set', 'projname', 'x_after_undecided_set']
+OPT_FROM_X:BOOL=ON

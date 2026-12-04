@@ -12,8 +12,19 @@ target_sources(agentic_cmake_loader PRIVATE
     fwd_decls.h
     project_loader.cpp
     project_loader.h
+    project_source.h
     remote_url.cpp
-    remote_url.h)
+    remote_url.h
+    static_commands.cpp
+    static_commands.h
+    static_reader.cpp
+    static_reader.h
+    static_scopes.cpp
+    static_scopes.h
+    static_targets.cpp
+    static_targets.h
+    static_variables.cpp
+    static_variables.h)
 target_link_libraries(agentic_cmake_loader
     PUBLIC AgenticCMake::cmake AgenticCMake::model AgenticCMake::pch_core
     PRIVATE Qt6::Network nlohmann_json::nlohmann_json)

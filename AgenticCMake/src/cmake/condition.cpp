@@ -45,27 +45,38 @@ std::string upper(std::string_view text) {
     return result;
 }
 
-bool references_unknown_variable(std::string text, const Variables& variables) {
+// The variables in scope and the names that the project sets: a set name out of scope is undefined.
+struct Known {
+    const Variables& variables;
+    const VariableNames& set_names;
+
+    [[nodiscard]] bool knows(std::string_view name) const {
+        return variables.contains(name) || set_names.contains(name);
+    }
+};
+
+bool references_unknown_variable(std::string text, const Known& known) {
     for (int guard = 0; guard < 100; ++guard) {  // innermost reference first
         const auto start = text.rfind("${");
         const auto end = start == std::string::npos ? start : text.find('}', start);
         if (end == std::string::npos) return false;
-        const auto found = variables.find(std::string_view(text).substr(start + 2, end - start - 2));
-        if (found == variables.end()) return true;
-        text.replace(start, end + 1 - start, found->second);
+        const auto name = std::string_view(text).substr(start + 2, end - start - 2);
+        if (!known.knows(name)) return true;
+        const auto found = known.variables.find(name);
+        text.replace(start, end + 1 - start, found == known.variables.end() ? "" : found->second);
     }
     return false;
 }
 
-std::vector<Token> tokens_of(const std::vector<Argument>& arguments, const Variables& variables) {
+std::vector<Token> tokens_of(const std::vector<Argument>& arguments, const Known& known) {
     std::vector<Token> tokens;
     for (const auto& argument : arguments) {
         if (argument.kind == ArgumentKind::Bracket) {
             tokens.push_back({argument.value, true, false});
             continue;
         }
-        const bool unknown = references_unknown_variable(argument.value, variables);
-        const auto expanded = expand_variables(argument.value, variables);
+        const bool unknown = references_unknown_variable(argument.value, known);
+        const auto expanded = expand_variables(argument.value, known.variables);
         if (argument.kind == ArgumentKind::Quoted) {
             tokens.push_back({expanded, true, unknown});
             continue;
@@ -74,6 +85,7 @@ std::vector<Token> tokens_of(const std::vector<Argument>& arguments, const Varia
         for (const auto item : std::views::split(expanded, ';')) {
             if (!item.empty()) tokens.push_back({std::string(std::string_view(item)), false, unknown});
         }
+        // CMake drops an unquoted argument that expands to nothing; one whose value is unknown stays.
         if (tokens.size() == before && unknown) tokens.push_back({"", true, true});
     }
     return tokens;
@@ -160,10 +172,12 @@ Condition combine(Condition left, Condition right, Condition absorbing) {
 // right as CMake does, then NOT, then the comparisons.
 class Evaluator {
 public:
-    Evaluator(std::vector<Token> tokens, const Variables& variables)
-        : tokens_(std::move(tokens)), variables_(variables) {}
+    Evaluator(std::vector<Token> tokens, const Known& known)
+        : tokens_(std::move(tokens)), known_(known) {}
 
     Condition evaluate() {
+        if (tokens_.empty()) return Condition::False;
+        if (tokens_.size() == 1) return truth(tokens_.front());  // even a keyword is a variable name
         const auto result = logic();
         return malformed_ || position_ != tokens_.size() ? Condition::Undecided : result;
     }
@@ -198,8 +212,8 @@ private:
         if (at_keyword("DEFINED")) {
             ++position_;
             const auto name = operand();
-            return name && !name->quoted && variables_.contains(name->text) ? Condition::True
-                                                                            : Condition::Undecided;
+            if (!name || name->quoted || !known_.knows(name->text)) return Condition::Undecided;
+            return condition_of(known_.variables.contains(name->text));
         }
         if (at_any(UnsupportedUnary)) {
             ++position_;
@@ -242,10 +256,13 @@ private:
     std::optional<std::string> value_of(const Token& token) const {
         if (token.unknown_value) return std::nullopt;
         if (token.quoted) return token.text;
-        if (const auto found = variables_.find(token.text); found != variables_.end()) {
+        if (const auto found = known_.variables.find(token.text); found != known_.variables.end()) {
             return found->second;
         }
-        if (looks_like_variable(token.text) && !constant_value(token.text)) return std::nullopt;
+        if (looks_like_variable(token.text) && !constant_value(token.text) &&
+            !known_.set_names.contains(token.text)) {
+            return std::nullopt;
+        }
         return token.text;
     }
 
@@ -253,8 +270,9 @@ private:
         if (token.unknown_value) return Condition::Undecided;
         if (const auto constant = constant_value(token.text)) return condition_of(*constant);
         if (token.quoted) return Condition::False;
-        const auto found = variables_.find(token.text);
-        return found == variables_.end() ? Condition::Undecided : condition_of(!is_off(found->second));
+        if (!known_.knows(token.text)) return Condition::Undecided;
+        const auto found = known_.variables.find(token.text);
+        return condition_of(found != known_.variables.end() && !is_off(found->second));
     }
 
     bool at_keyword(std::string_view keyword) const {
@@ -267,15 +285,17 @@ private:
     }
 
     std::vector<Token> tokens_;
-    const Variables& variables_;
+    Known known_;
     std::size_t position_ = 0;
     bool malformed_ = false;
 };
 
 }  // namespace
 
-Condition evaluate_condition(const std::vector<Argument>& arguments, const Variables& variables) {
-    return Evaluator(tokens_of(arguments, variables), variables).evaluate();
+Condition evaluate_condition(const std::vector<Argument>& arguments, const Variables& variables,
+                             const VariableNames& set_names) {
+    const Known known{variables, set_names};
+    return Evaluator(tokens_of(arguments, known), known).evaluate();
 }
 
 }  // namespace agentic_cmake::cmake

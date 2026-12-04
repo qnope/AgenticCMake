@@ -1,0 +1,28 @@
+cmake_minimum_required(VERSION 3.20)
+project(real C)
+# never-set variables (filled by find_package in a real build)
+find_package(ZLIB)
+add_executable(app a.c)
+target_link_libraries(app PRIVATE core ${ZLIB_LIBRARIES} ${EXTRA_LIBS})
+# platform libs appended conditionally
+set(PLATFORM_LIBS)
+if(WIN32)
+  list(APPEND PLATFORM_LIBS ws2_32)
+endif()
+target_link_libraries(app PRIVATE ${PLATFORM_LIBS})
+# known list
+set(KNOWN_LIBS core util)
+add_executable(tool b.c)
+target_link_libraries(tool PRIVATE ${KNOWN_LIBS})
+# backend name chosen by platform, defined and linked in same dir
+set(BACKEND posix)
+if(WIN32)
+  set(BACKEND win)
+endif()
+add_library(backend_${BACKEND} STATIC k.c)
+add_library(io_${BACKEND} STATIC m.c)
+target_link_libraries(backend_${BACKEND} PUBLIC io_${BACKEND})
+target_link_libraries(app PRIVATE backend_${BACKEND})
+add_subdirectory(lib)
+# linking the child's raw-named target from parent
+target_link_libraries(tool PRIVATE plug_${BACKEND})

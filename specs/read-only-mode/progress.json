@@ -227,10 +227,9 @@
         "T4",
         "T6"
       ],
-      "status": "dev",
-      "rejections": 2,
-      "note": "REJECTED\n- AgenticCMake/src/cmake/condition.cpp: tokens_of turns an unquoted argument that expands to nothing into an empty quoted token; real CMake drops it. if(NOT ${X}) gives True (CMake: False, NOT alone is an undefined variable); if(${X} STREQUAL \"\"), if(${X} OR TRUE), if(${X} AND TRUE) are decided but CMake errors -> drop the empty unquoted argument as CMake does: empty condition False, a lone keyword (NOT, DEFINED) is a variable name, conditions CMake rejects stay Undecided; add tests for NOT ${X} and ${X} STREQUAL \"\" with X empty.\n- AgenticCMake/src/loader/static_commands.cpp: unset(X PARENT_SCOPE) erases X from the current scope; CMake leaves it (set(X ON); unset(X PARENT_SCOPE); if(X) is true) -> leave the current scope, record X as a shared name, add a test.\n- tests/loader/static_reader_test.cpp: 334 lines, over the 300-line limit -> move the scope/undefined-variable tests (UnsetVariableIsUndefinedInLaterConditions, VariableSetInAChildOrLaterIsUndefinedInTheParent, CacheOrParentScopeVariableOfAChildStaysUndecidedInTheParent, EachFileIsReadOnce) to their own file listed in tests/loader/CMakeLists.txt.",
-      "worktree": ".worktrees/read-only-mode/T7",
+      "status": "done",
+      "rejections": 9,
+      "note": "REJECTED\n- AgenticCMake/src/loader/static_targets.cpp: unknown_target_name's fallback 'raw (dir:line)' ignores the file, so targets from different included files on the same line collapse: root include(cmake/a.cmake), include(cmake/b.cmake), include(cmake/c.cmake), each with get_filename_component(NAME ${CMAKE_CURRENT_LIST_FILE} NAME_WE) then add_library(${NAME} STATIC x.c) on line 2 -> only two targets, c.cmake's is dropped -> make the fallback unique per call (list file and line, or a counter until free); add a test with three included files expecting three targets.",
       "history": [
         {
           "status": "dev",
@@ -255,9 +254,86 @@
         {
           "status": "dev",
           "time": "2026-12-04T17:51:11Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T17:55:01Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-04T17:56:00Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T20:43:56Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-04T20:45:22Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T20:48:40Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-04T20:50:18Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T20:53:50Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-04T20:55:10Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-04T20:57:25Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T21:05:47Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-04T21:07:15Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-04T21:09:26Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T21:12:26Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-04T21:15:10Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T21:17:22Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-04T21:20:44Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T21:21:41Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-04T21:22:15Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-04T21:25:44Z"
         }
       ],
-      "review": "APPROVED\n- StaticCommands.AddCallsGiveTargetsOfTheirTypeWithFileAndLine\n- StaticCommands.ImportedLibraryIsAnExternalTarget\n- StaticCommands.LinkToAnAliasIsADependencyOnTheAliasedTarget\n- StaticCommands.LinkSkipsKeywordsAndGeneratorExpressions\n- StaticCommands.LinkToANameThatIsNoTargetGivesOneExternalUtilityTarget\n- StaticReader.SubdirectoryHoldsItsTargetsAndCannotChangeTheParent\n- StaticReader.IncludeReadsTheFileInTheSameScope\n- StaticReader.IncludeOfAModuleReadsNothing\n- StaticCommands.SetGivesTheVariableItsValueAsAList\n- StaticCommands.UnsetRemovesTheVariable\n- StaticCommands.OptionSetsItsValueOffByDefault\n- StaticCommands.ListAppendPrependAndRemoveItem\n- StaticCommands.ProjectSetsItsNameAndSourceFolder\n- StaticReader.ReaderSetsTheProjectVariables\n- StaticReader.VariablesChangeLaterConditions\n- StaticReader.OnlyTheTrueBranchIsRead\n- StaticReader.UndecidedConditionReadsItsBranchAndTheFollowingOnesAsConditional\n- StaticCommands.TargetOfAConditionalScopeIsConditional\n- StaticReader.BlockBodiesAreSkippedAndProjectFunctionsDoNothing\n- StaticCommands.OptionAndCacheSetGiveEntriesInReadingOrder\n- StaticReader.CacheEntriesInReadingOrderAcrossFiles\n- StaticReader.MissingSubdirectoryIsListedAndTheProjectStillRead\n- StaticReader.MissingIncludeIsListed\n- StaticReader.MissingRootGivesAnErrorThatNamesIt\n- StaticReader.TextOfEachFileReadIsReturnedUnderItsPath\n- StaticProjectSource.LoadGivesTheStaticReaderResultReadOnlyWithoutBuildFolder\n- StaticProjectSource.MissingRootGivesAnError\n- StaticReader.ReadsTheDemoProject"
+      "review": "APPROVED\n- StaticCommands.AddCallsGiveTargetsOfTheirTypeWithFileAndLine\n- StaticCommands.ImportedLibraryIsAnExternalTarget\n- StaticCommands.LinkToAnAliasIsADependencyOnTheAliasedTarget\n- StaticCommands.LinkSkipsKeywordsAndGeneratorExpressions\n- StaticCommands.LinkToANameThatIsNoTargetGivesOneExternalUtilityTarget\n- StaticReader.SubdirectoryHoldsItsTargetsAndCannotChangeTheParent\n- StaticReader.IncludeReadsTheFileInTheSameScope\n- StaticReader.IncludeOfAModuleReadsNothing\n- StaticCommands.SetGivesTheVariableItsValueAsAList\n- StaticCommands.UnsetRemovesTheVariable\n- StaticCommands.OptionSetsItsValueOffByDefault\n- StaticCommands.ListAppendPrependAndRemoveItem\n- StaticCommands.ProjectSetsItsNameAndSourceFolder\n- StaticReader.ReaderSetsTheProjectVariables\n- StaticReader.VariablesChangeLaterConditions\n- StaticReader.OnlyTheTrueBranchIsRead\n- StaticReader.UndecidedConditionReadsItsBranchAndTheFollowingOnesAsConditional\n- StaticReader.BlockBodiesAreSkippedAndProjectFunctionsDoNothing\n- StaticCommands.OptionAndCacheSetGiveEntriesInReadingOrder\n- StaticReader.CacheEntriesInReadingOrderAcrossFiles\n- StaticReader.MissingSubdirectoryIsListedAndTheProjectStillRead\n- StaticReader.MissingIncludeIsListed\n- StaticReader.MissingRootGivesAnErrorThatNamesIt\n- StaticReader.TextOfEachFileReadIsReturnedUnderItsPath\n- StaticProjectSource.LoadGivesTheStaticReaderResultReadOnlyWithoutBuildFolder\n- StaticProjectSource.MissingRootGivesAnError\n- StaticReader.ReadsTheDemoProject\n- StaticReaderUnknown.TargetsNamedFromAnUnknownValueOnTheSameLineOfThreeIncludedFilesStayThree",
+      "real_testing": "PASSED\n- B6: one target per call, right type/file/line; types/names from unknown values are CONDITIONAL with raw-text names, unique per call.\n- B7: unknown link items -> conditional external targets; decided items resolve to project targets as real cmake; raw-named targets resolved in the same directory (a link from another directory shows a second, conditional external node: noted).\n- B8: repo and remote fmt/nlohmann read as before; unknown add_subdirectory/include paths listed as missing, no wrong directory read.\n- B9/B10: unknown flows undecided, decided resets decided, matching real cmake on both platforms.\n- B11: function bodies skipped (fmt).\n- B12: entries in reading order. B13: missing file listed; missing root error. B26: read_only, no build folder, texts returned.\n- A1, A2: as expected.\nEvidence: specs/read-only-mode/real-testing/T7/pass4/"
     },
     {
       "id": "T8",
@@ -429,6 +505,31 @@
       "task": "T7",
       "time": "2026-12-04T17:51:11Z",
       "comment": "REJECTED\n- AgenticCMake/src/cmake/condition.cpp: tokens_of turns an unquoted argument that expands to nothing into an empty quoted token; real CMake drops it. if(NOT ${X}) gives True (CMake: False, NOT alone is an undefined variable); if(${X} STREQUAL \"\"), if(${X} OR TRUE), if(${X} AND TRUE) are decided but CMake errors -> drop the empty unquoted argument as CMake does: empty condition False, a lone keyword (NOT, DEFINED) is a variable name, conditions CMake rejects stay Undecided; add tests for NOT ${X} and ${X} STREQUAL \"\" with X empty.\n- AgenticCMake/src/loader/static_commands.cpp: unset(X PARENT_SCOPE) erases X from the current scope; CMake leaves it (set(X ON); unset(X PARENT_SCOPE); if(X) is true) -> leave the current scope, record X as a shared name, add a test.\n- tests/loader/static_reader_test.cpp: 334 lines, over the 300-line limit -> move the scope/undefined-variable tests (UnsetVariableIsUndefinedInLaterConditions, VariableSetInAChildOrLaterIsUndefinedInTheParent, CacheOrParentScopeVariableOfAChildStaysUndecidedInTheParent, EachFileIsReadOnce) to their own file listed in tests/loader/CMakeLists.txt."
+    },
+    {
+      "task": "T7",
+      "time": "2026-12-04T17:56:00Z",
+      "comment": "REJECTED\n- AgenticCMake/src/loader/static_commands.cpp: run_unset treats unset(B CACHE) like unset(B) and erases the normal variable B. Real CMake 4.5 keeps it (set(B y)+unset(B CACHE) and set(C x CACHE STRING \"\")+set(C y)+unset(C CACHE): value still y); only a cache-only variable becomes undefined -> make unset(NAME CACHE) remove only the cache value: record in Scope which names hold a normal value and erase the scope variable only when there is none; add static-reader tests (if(B) stays true after set(B ON)+unset(B CACHE); if(DEFINED D) false after set(D z CACHE STRING \"\")+unset(D CACHE)).\n- tests/loader/static_commands_test.cpp: StaticCommands.UnsetRemovesTheVariable expects B <unset> after set(B y)+unset(B CACHE) -> expect \"y\", and add a case for a cache-only variable that becomes <unset>."
+    },
+    {
+      "task": "T7",
+      "time": "2026-12-04T20:45:22Z",
+      "comment": "REJECTED\n- AgenticCMake/src/loader/static_reader.cpp: run_if reads an undecided branch in the same scope, so a set()/option() inside it counts as certain afterwards: if(WIN32) set(X ON) endif() then if(X) add_library(t) endif() gives t unconditional; real cmake on Linux defines no t -> a variable that an undecided branch sets, changes or unsets is unknown after endif() (drop it from variables and from the set names), so later conditions on it are undecided and their targets conditional; add a reader test.\n- AgenticCMake/src/loader/static_commands.cpp: run_set ignores FORCE (try_emplace keeps the first cache value): set(C a CACHE STRING \"\") then set(C b CACHE STRING \"\" FORCE) decides if(C STREQUAL \"b\") False and shows C='a' -> with FORCE replace the cache value (keep a normal binding of the same name) and update the entry; add a test.\n- AgenticCMake/src/loader/static_commands.cpp: unset(D CACHE) in a subdirectory changes only the child scope; the cache is global (set(D z CACHE STRING \"\"), add_subdirectory(sub) with unset(D CACHE), then if(DEFINED D): reader True, cmake False) -> after add_subdirectory treat a name the child unset from the cache as unknown (or undefined when the parent has no normal value); add a test."
+    },
+    {
+      "task": "T7",
+      "time": "2026-12-04T20:50:17Z",
+      "comment": "REJECTED\n- AgenticCMake/src/loader/static_scopes.cpp: merge_child_directory brings only a child's unset(V CACHE) back to the parent, not a child's set(V ... CACHE ... FORCE). Input: root option(V \"\" ON), add_subdirectory(sub), if(V) add_custom_target(v) else() add_custom_target(nv) endif(); sub: set(V OFF CACHE BOOL \"\" FORCE). Reader gives v (not conditional); cmake 4.5 gives nv -> record a child's forced cache sets like its cache unsets (surely or maybe); in the parent give the name the new cache value when the parent holds no normal value, or make it unknown when the set is only possible. Add a test in static_reader_scope_test.cpp expecting nv and no v."
+    },
+    {
+      "task": "T7",
+      "time": "2026-12-04T21:15:10Z",
+      "comment": "REJECTED\n- AgenticCMake/src/loader/static_commands.cpp: a target named from an unknown value keeps only its raw text and add_target drops any second target of the same name, so two add_* calls with the same raw text collapse into one (B6 'one target per call'); the dropped target's links go to the first. Input /tmp/t7rev/p1: subdirectories a and b each with get_filename_component(NAME ${CMAKE_CURRENT_SOURCE_DIR} NAME), add_library(${NAME} STATIC x.c), target_link_libraries(${NAME} PRIVATE common) (b also ${CMAKE_DL_LIBS}) -> one conditional target ${NAME} in a with both dependencies, b shows none; cmake gives a in a and b in b -> keep one target per call for raw-named targets (identity by directory/definition), resolve target_link_libraries(${NAME} ...) against the raw-named target of the same directory; add a test with two subdirectories."
+    },
+    {
+      "task": "T7",
+      "time": "2026-12-04T21:20:44Z",
+      "comment": "REJECTED\n- AgenticCMake/src/loader/static_targets.cpp: unknown_target_name's fallback 'raw (dir:line)' ignores the file, so targets from different included files on the same line collapse: root include(cmake/a.cmake), include(cmake/b.cmake), include(cmake/c.cmake), each with get_filename_component(NAME ${CMAKE_CURRENT_LIST_FILE} NAME_WE) then add_library(${NAME} STATIC x.c) on line 2 -> only two targets, c.cmake's is dropped -> make the fallback unique per call (list file and line, or a counter until free); add a test with three included files expecting three targets."
     }
   ],
   "user_comments": [
@@ -456,6 +557,16 @@
       "task": "T9",
       "time": "2026-12-04T17:45:24Z",
       "comment": "FAILED\n- B19 / A1 (graph, High contrast palette): API values right (app DashLine, core SolidLine) in all palettes, but in High contrast the outline pen is black (#000000, width 1) on a black background: the dashes cannot be seen (zoom_app_high-contrast.png), app looks like the solid core box except when selected. Dark and Light are fine. -> the user must be able to tell the dashed outline from the solid one in every built-in palette.\n- (info) tree tooltip correct in all palettes; core row has no tooltip.\nEvidence: specs/read-only-mode/real-testing/T9/"
+    },
+    {
+      "task": "T7",
+      "time": "2026-12-04T20:57:25Z",
+      "comment": "FAILED\n- B8/B9: sub/CMakeLists.txt with only unset(P1 PARENT_SCOPE), root set(P1 1), add_subdirectory(sub), if(DEFINED P1) add_custom_target(p1_still_defined), if(P1) add_custom_target(p1_still_true) -> both targets shown decided; real cmake 4.5 creates neither -> the parent must see the child's PARENT_SCOPE unset (absent, or at least conditional).\n- B9/B10/B12: set(X OFF); if(WIN32) set(X ON) endif(); option(OPT_FROM_X \"from X\" ${X}); if(OPT_FROM_X) add_custom_target(opt_from_x) endif() -> entry OPT_FROM_X=OFF and opt_from_x dropped as if decided false; cmake with -DWIN32=ON gives ON and creates it. Same on fmt: option(FMT_MODULE ... ${FMT_USE_MODULES}) shown OFF. set(Y ${X} CACHE BOOL ...) gives '' for the same unknown X -> a value computed from an unknown variable must stay unknown, and conditions on it undecided (B5, B10).\n- Passed: A1, A2, missing root; unset_case and sample/ now match real cmake; INTERNAL entry hidden; edge cases (empty expansion, FORCE, normal hides cache, child cache seen by parent) match cmake; this repo matches.\nEvidence: specs/read-only-mode/real-testing/T7/pass2/"
+    },
+    {
+      "task": "T7",
+      "time": "2026-12-04T21:09:26Z",
+      "comment": "FAILED\n- B9/B10: set(NAME lin) if(WIN32) set(NAME win) endif() add_custom_target(named_${NAME}) -> decided target named_ (exists in no configuration; cmake: named_lin / named_win) -> should be conditional, keeping the raw text (named_${NAME}).\n- B6: set(KIND STATIC) if(WIN32) set(KIND SHARED) endif() add_library(k ${KIND} k.c) -> k StaticLibrary decided; cmake STATIC on Linux, SHARED with WIN32 -> must not show a decided type that can be wrong.\n- B7: set(LIB core) if(WIN32) set(LIB core_win) endif() target_link_libraries(app INTERFACE ${LIB}) -> app has no dependency at all; cmake links core or core_win -> show it, at least as unsure.\n- B8/B13: add_subdirectory(${SD}) and include(${INC}) with an unknown path -> nothing read, nothing listed as missing; cmake always reads one of each -> list it at least as missing.\n- Fixed and matching cmake: pass2/unset_ps, pass2/opt_unknown, fmt FMT_MODULE raw text, A1, A2, edge, sample, unset_case, remote runs, other unknown-value flows.\nEvidence: specs/read-only-mode/real-testing/T7/pass3/"
     }
   ]
 }

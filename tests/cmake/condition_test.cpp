@@ -14,6 +14,7 @@ using agentic_cmake::cmake::ArgumentKind;
 using agentic_cmake::cmake::Condition;
 using agentic_cmake::cmake::evaluate_condition;
 using agentic_cmake::cmake::parse_commands;
+using agentic_cmake::cmake::VariableNames;
 using agentic_cmake::cmake::Variables;
 
 const Variables Table{{"BUILD_TESTS", "ON"}, {"VERSION", "3.10"}, {"OLD", "3.9"},
@@ -21,9 +22,10 @@ const Variables Table{{"BUILD_TESTS", "ON"}, {"VERSION", "3.10"}, {"OLD", "3.9"}
                       {"COUNT", "4"},        {"MISSING_LIB", "Foo-NOTFOUND"}};
 
 // The condition of `if(<condition>)`, as the parser gives its arguments.
-Condition evaluate(const std::string& condition, const Variables& variables = Table) {
+Condition evaluate(const std::string& condition, const Variables& variables = Table,
+                   const VariableNames& set_names = {}) {
     const auto calls = parse_commands("if(" + condition + ")\n");
-    return evaluate_condition(calls.at(0).arguments, variables);
+    return evaluate_condition(calls.at(0).arguments, variables, set_names);
 }
 
 void expect_each(std::initializer_list<const char*> conditions, Condition expected) {
@@ -157,7 +159,28 @@ TEST(Condition, UndecidedSideKeepsAndNotUndecided) {
 }
 
 TEST(Condition, MalformedConditionIsUndecided) {
-    expect_each({"", "NOT", "ON AND", "a STREQUAL"}, Condition::Undecided);
+    expect_each({"NOT", "ON AND", "a STREQUAL"}, Condition::Undecided);
+}
+
+TEST(Condition, EmptyConditionIsFalse) {
+    expect_each({"", "${EMPTY}", "${EMPTY} ${EMPTY}"}, Condition::False);
+}
+
+TEST(Condition, UnquotedReferenceToAnEmptyValueIsDropped) {
+    EXPECT_EQ(evaluate("NOT ${EMPTY}"), Condition::Undecided);  // the variable `NOT`, never set
+    Variables keywords = Table;
+    keywords.insert({{"NOT", "ON"}, {"DEFINED", "OFF"}});
+    EXPECT_EQ(evaluate("NOT ${EMPTY}", keywords), Condition::True);
+    EXPECT_EQ(evaluate("DEFINED ${EMPTY}", keywords), Condition::False);
+    EXPECT_EQ(evaluate("NOT ${PLAIN}", keywords, VariableNames{"PLAIN"}), Condition::True);
+}
+
+TEST(Condition, ConditionThatCMakeRejectsOnceAnEmptyValueIsDroppedIsUndecided) {
+    expect_each({"${EMPTY} STREQUAL \"\"", "${EMPTY} OR TRUE", "${EMPTY} AND TRUE"}, Condition::Undecided);
+}
+
+TEST(Condition, UnquotedReferenceToAVariableNeverSetStaysUndecided) {
+    expect_each({"${WIN32}", "NOT ${WIN32}", "${WIN32} STREQUAL \"\""}, Condition::Undecided);
 }
 
 TEST(Condition, UnbalancedParenthesisIsUndecided) {
@@ -174,4 +197,17 @@ TEST(Condition, AcceptanceExample) {
     EXPECT_EQ(evaluate("NOT BUILD_TESTS", variables), Condition::False);
     EXPECT_EQ(evaluate("WIN32", variables), Condition::Undecided);
     EXPECT_EQ(evaluate("FALSE AND WIN32", variables), Condition::False);
+}
+
+TEST(Condition, NameThatTheProjectSetsButAbsentFromTheScopeIsUndefined) {
+    const VariableNames set_names{"PLAIN", "BUILD_TESTS"};
+    for (const char* condition : {"PLAIN", "DEFINED PLAIN", "${PLAIN}", "PLAIN AND WIN32"}) {
+        EXPECT_EQ(evaluate(condition, Table, set_names), Condition::False) << "if(" << condition << ")";
+    }
+    for (const char* condition : {"NOT PLAIN", "NOT DEFINED PLAIN", "\"${PLAIN}\" STREQUAL \"\"",
+                                  "PLAIN STREQUAL \"PLAIN\"", "BUILD_TESTS", "DEFINED BUILD_TESTS"}) {
+        EXPECT_EQ(evaluate(condition, Table, set_names), Condition::True) << "if(" << condition << ")";
+    }
+    EXPECT_EQ(evaluate("WIN32", Table, set_names), Condition::Undecided);
+    EXPECT_EQ(evaluate("DEFINED WIN32", Table, set_names), Condition::Undecided);
 }

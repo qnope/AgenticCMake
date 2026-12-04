@@ -1,0 +1,6 @@
+set(LIBVAR 1)
+add_library(libcore STATIC core.cpp)
+if(CMAKE_CURRENT_SOURCE_DIR STREQUAL "${CMAKE_SOURCE_DIR}/lib" AND CMAKE_CURRENT_LIST_DIR STREQUAL "${CMAKE_SOURCE_DIR}/lib" AND PROJECT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)
+  add_library(dirs_ok STATIC core.cpp)
+endif()
+target_link_libraries(libcore PUBLIC st)

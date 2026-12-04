@@ -1,0 +1,40 @@
+read_only=1 build_folder=<none>
+== directories
+0 '.' parent=- targets: exe st sh mo ob it none docs from_extra_file from_include from_extra list_ok_x projname_ok else_ok cond_win cond_apple cond_else
+1 'lib' parent=0 targets: libcore dirs_ok
+== targets
+exe [Executable] dir=0 at CMakeLists.txt:7 deps: st Foo::Foo m Ext::imp
+st [StaticLibrary] dir=0 at CMakeLists.txt:8 deps:
+sh [SharedLibrary] dir=0 at CMakeLists.txt:9 deps:
+mo [ModuleLibrary] dir=0 at CMakeLists.txt:10 deps:
+ob [ObjectLibrary] dir=0 at CMakeLists.txt:11 deps:
+it [InterfaceLibrary] dir=0 at CMakeLists.txt:12 deps:
+none [StaticLibrary] dir=0 at CMakeLists.txt:13 deps:
+docs [Utility] dir=0 at CMakeLists.txt:14 deps:
+Ext::imp [Utility] dir=0 at CMakeLists.txt:15 EXTERNAL deps:
+libcore [StaticLibrary] dir=1 at lib/CMakeLists.txt:2 deps: st
+dirs_ok [StaticLibrary] dir=1 at lib/CMakeLists.txt:4 deps:
+from_extra_file [InterfaceLibrary] dir=0 at cmake/extra.cmake:2 deps:
+from_include [Executable] dir=0 at CMakeLists.txt:29 deps:
+from_extra [Executable] dir=0 at CMakeLists.txt:32 deps:
+list_ok_x [Executable] dir=0 at CMakeLists.txt:38 deps:
+projname_ok [Executable] dir=0 at CMakeLists.txt:45 deps:
+else_ok [Executable] dir=0 at CMakeLists.txt:52 deps:
+cond_win [Executable] dir=0 at CMakeLists.txt:55 CONDITIONAL deps:
+cond_apple [Executable] dir=0 at CMakeLists.txt:57 CONDITIONAL deps:
+cond_else [Executable] dir=0 at CMakeLists.txt:59 CONDITIONAL deps:
+Foo::Foo [Utility] dir=0 at :0 EXTERNAL deps:
+m [Utility] dir=0 at :0 EXTERNAL deps:
+== variables
+WITH_TOOLS : BOOL = 'OFF' help='Build the tools'
+CACHED_V : STRING = 'abc' help='A cached string'
+OPT2 : BOOL = 'ON' help='Second cached'
+== missing files
+missing_dir/CMakeLists.txt -> Cannot read missing_dir/CMakeLists.txt
+cmake/nothere.cmake -> Cannot read cmake/nothere.cmake
+== texts
+CMakeLists.txt (1931 bytes)
+cmake/extra.cmake (58 bytes)
+cmake/warnings.cmake (20 bytes)
+lib/CMakeLists.txt (314 bytes)
+exit=0
