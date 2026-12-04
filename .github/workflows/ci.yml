@@ -29,10 +29,17 @@ jobs:
           # MSVC has ASan (/fsanitize=address) but no UBSan.
           - os: windows-latest
             preset: test-windows
+          # The release preset only runs on tags otherwise: check it builds and packages.
+          - os: ubuntu-latest
+            preset: release
+          - os: macos-latest
+            preset: release
+          - os: windows-latest
+            preset: release
     runs-on: ${{ matrix.os }}
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
-      - name: Configure, build and test with the sanitizers
+      - name: Run the ${{ matrix.preset }} workflow preset
         run: cmake --workflow --preset ${{ matrix.preset }}
