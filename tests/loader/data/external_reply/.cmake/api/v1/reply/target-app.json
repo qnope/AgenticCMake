@@ -1,0 +1,53 @@
+{
+	"id": "app::@0000",
+	"name": "app",
+	"type": "EXECUTABLE",
+	"codemodelVersion": {
+		"major": 2,
+		"minor": 12
+	},
+	"dependencies": [
+		{
+			"backtrace": 1,
+			"id": "third_lib::@0002"
+		},
+		{
+			"backtrace": 1,
+			"id": "gtest::@0003"
+		},
+		{
+			"backtrace": 1,
+			"id": "gtest_dep::@0004"
+		}
+	],
+	"linkLibraries": [
+		{
+			"backtrace": 1,
+			"id": "Threads::Threads::@0005"
+		},
+		{
+			"backtrace": 1,
+			"id": "Qt6::Widgets::@0006"
+		},
+		{
+			"backtrace": 1,
+			"id": "third_lib::@0002"
+		},
+		{
+			"backtrace": 1,
+			"id": "gtest::@0003"
+		},
+		{
+			"backtrace": 1,
+			"fragment": "m"
+		},
+		{
+			"backtrace": 1,
+			"fragment": "/usr/lib/libz.so"
+		},
+		{
+			"backtrace": 1,
+			"fragment": "-pthread"
+		}
+	]
+}

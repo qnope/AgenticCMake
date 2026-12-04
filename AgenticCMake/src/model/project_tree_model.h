@@ -33,7 +33,8 @@ struct ProjectNode : NodeBase<ProjectNode> {
     std::vector<std::unique_ptr<ProjectNode>> nodes;
 };
 
-// Read-only tree of the project: directories, then their targets sorted by name.
+// Read-only tree of the project: directories, then their targets sorted by name, then a last folder
+// "External dependencies" with the external targets sorted by name; external directories are not shown.
 class ProjectTreeModel : public TreeModel<ProjectNode> {
 public:
     static constexpr int ValueRole = Qt::UserRole + 1;

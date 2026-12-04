@@ -1,0 +1,15 @@
+{
+	"id": "tool::@0001",
+	"name": "tool",
+	"type": "EXECUTABLE",
+	"codemodelVersion": {
+		"major": 2,
+		"minor": 12
+	},
+	"linkLibraries": [
+		{
+			"backtrace": 1,
+			"fragment": "m"
+		}
+	]
+}

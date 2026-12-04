@@ -18,17 +18,20 @@ constexpr std::array Palettes{
             .window = hex(0x1e1f22), .base = hex(0x2b2d30), .text = hex(0xdfe1e5), .muted = hex(0x8c9096),
             .border = hex(0x3c3f44), .accent = hex(0x4c8dff), .selection = hex(0x2e436e),
             .executable = hex(0x4c8dff), .static_library = hex(0x3fb68b), .shared_library = hex(0xe0a030),
-            .interface_library = hex(0xa77bf3), .module_library = hex(0xe06c9f), .unknown = hex(0x7d838c)},
+            .interface_library = hex(0xa77bf3), .module_library = hex(0xe06c9f), .unknown = hex(0x7d838c),
+            .external = hex(0x3a9fb0)},
     Palette{.id = "light", .name = "Light",
             .window = hex(0xf7f8fa), .base = hex(0xffffff), .text = hex(0x1f2328), .muted = hex(0x5f6670),
             .border = hex(0xd0d4da), .accent = hex(0x1f5fcf), .selection = hex(0xcfe0ff),
             .executable = hex(0x1f5fcf), .static_library = hex(0x1a7f5a), .shared_library = hex(0x9a6100),
-            .interface_library = hex(0x7a4fd0), .module_library = hex(0xb8306e), .unknown = hex(0x5f6670)},
+            .interface_library = hex(0x7a4fd0), .module_library = hex(0xb8306e), .unknown = hex(0x5f6670),
+            .external = hex(0x1f7a8c)},
     Palette{.id = "high-contrast", .name = "High contrast",
             .window = hex(0x000000), .base = hex(0x000000), .text = hex(0xffffff), .muted = hex(0xd0d0d0),
             .border = hex(0xffffff), .accent = hex(0xffd23f), .selection = hex(0x1a3a8f),
             .executable = hex(0x5fa8ff), .static_library = hex(0x4ee0a0), .shared_library = hex(0xffd23f),
-            .interface_library = hex(0xc9a0ff), .module_library = hex(0xff7ab8), .unknown = hex(0xc0c0c0)},
+            .interface_library = hex(0xc9a0ff), .module_library = hex(0xff7ab8), .unknown = hex(0xc0c0c0),
+            .external = hex(0x4dd8e6)},
 };
 
 double linear_channel(std::uint8_t channel) {
@@ -74,6 +77,10 @@ Color type_color(const Palette& palette, model::TargetType type) {
     case ModuleLibrary: return palette.module_library;
     default: return palette.unknown;
     }
+}
+
+Color node_color(const Palette& palette, const model::Target& target) {
+    return target.external ? palette.external : type_color(palette, target.type);
 }
 
 }  // namespace agentic_cmake::gui

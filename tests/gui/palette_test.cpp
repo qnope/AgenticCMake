@@ -95,3 +95,12 @@ TEST(Palette, LookupByIdFallsBackToDark) {
     EXPECT_EQ(palette_by_id("nope").id, "dark");
     EXPECT_EQ(palette_by_id("").id, "dark");
 }
+
+TEST(Palette, EveryPaletteHasAnExternalColorDistinctFromItsWindowAndTypeColors) {
+    for (const auto& palette : built_in_palettes()) {
+        EXPECT_NE(palette.external, palette.window) << palette.id;
+        for (const auto& color : type_colors(palette)) {
+            EXPECT_NE(palette.external, color) << palette.id;
+        }
+    }
+}

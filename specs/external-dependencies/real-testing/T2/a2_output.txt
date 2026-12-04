@@ -1,0 +1,7 @@
+build folder: "/home/claude/AgenticCMake/.worktrees/external-dependencies/T2/specs/external-dependencies/real-testing/T2/a2/build"
+DIRECTORIES
+  [0] . external=0 targets: app Qt6::Widgets
+TARGETS
+  app type=Executable dir=0 external=0 deps: Qt6::Widgets
+  Qt6::Widgets type=InterfaceLibrary dir=0 external=1 deps:
+exit 0

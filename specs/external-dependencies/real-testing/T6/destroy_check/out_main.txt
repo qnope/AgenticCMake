@@ -1,0 +1,9 @@
+QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-root'
+This plugin does not support propagateSizeHints()
+destroying panel
+/home/claude/AgenticCMake/AgenticCMake/src/gui/graph_view.cpp:24:34: runtime error: member call on address 0x504000002c50 which does not point to an object of type 'QAbstractScrollArea'
+0x504000002c50: note: object is of type 'QWidget'
+ 00 00 00 00  08 5a 50 b5 73 7f 00 00  80 06 00 00 a0 51 00 00  b8 5b 50 b5 73 7f 00 00  00 00 be be
+              ^~~~~~~~~~~~~~~~~~~~~~~
+              vptr for 'QWidget'
+exit=1

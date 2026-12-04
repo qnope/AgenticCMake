@@ -23,7 +23,9 @@ public:
         }
         visits_[name] = Visit::InProgress;
         int row = 0;
-        for (const auto& dependency : project_.find_target(name)->dependencies) {
+        // A named copy: GCC 14 does not extend the life of a temporary in a range-for (P2718).
+        const auto target = project_.find_target(name);
+        for (const auto& dependency : target->dependencies) {
             if (project_.find_target(dependency)) {
                 row = std::max(row, row_of(dependency) + 1);
             }

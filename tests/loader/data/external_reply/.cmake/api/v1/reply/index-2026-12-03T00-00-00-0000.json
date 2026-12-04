@@ -1,0 +1,12 @@
+{
+	"objects": [
+		{
+			"jsonFile": "codemodel-v2-external.json",
+			"kind": "codemodel",
+			"version": {
+				"major": 2,
+				"minor": 12
+			}
+		}
+	]
+}

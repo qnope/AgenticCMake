@@ -1,0 +1,34 @@
+QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-root'
+== Dark window=#1e1f22 external=#3a9fb0
+  app                fill=#4c8dff label=#1e1f22 contrast=5.15
+  core               fill=#3fb68b label=#1e1f22 contrast=6.49
+  shared             fill=#e0a030 label=#1e1f22 contrast=7.25
+  plugin             fill=#e06c9f label=#1e1f22 contrast=5.35
+  headers            fill=#a77bf3 label=#1e1f22 contrast=5.31
+  Threads::Threads   fill=#3a9fb0 label=#1e1f22 contrast=5.31
+  m                  fill=#3a9fb0 label=#1e1f22 contrast=5.31
+  z                  fill=#3a9fb0 label=#1e1f22 contrast=5.31
+  Qt6::Core          fill=#3a9fb0 label=#1e1f22 contrast=5.31
+  fmt::fmt           fill=#3a9fb0 label=#1e1f22 contrast=5.31
+== Light window=#f7f8fa external=#1f7a8c
+  app                fill=#1f5fcf label=#f7f8fa contrast=5.50
+  core               fill=#1a7f5a label=#f7f8fa contrast=4.67
+  shared             fill=#9a6100 label=#f7f8fa contrast=4.84
+  plugin             fill=#b8306e label=#f7f8fa contrast=5.36
+  headers            fill=#7a4fd0 label=#f7f8fa contrast=5.12
+  Threads::Threads   fill=#1f7a8c label=#f7f8fa contrast=4.68
+  m                  fill=#1f7a8c label=#f7f8fa contrast=4.68
+  z                  fill=#1f7a8c label=#f7f8fa contrast=4.68
+  Qt6::Core          fill=#1f7a8c label=#f7f8fa contrast=4.68
+  fmt::fmt           fill=#1f7a8c label=#f7f8fa contrast=4.68
+== High contrast window=#000000 external=#4dd8e6
+  app                fill=#5fa8ff label=#000000 contrast=8.53
+  core               fill=#4ee0a0 label=#000000 contrast=12.49
+  shared             fill=#ffd23f label=#000000 contrast=14.54
+  plugin             fill=#ff7ab8 label=#000000 contrast=8.73
+  headers            fill=#c9a0ff label=#000000 contrast=9.96
+  Threads::Threads   fill=#4dd8e6 label=#000000 contrast=12.28
+  m                  fill=#4dd8e6 label=#000000 contrast=12.28
+  z                  fill=#4dd8e6 label=#000000 contrast=12.28
+  Qt6::Core          fill=#4dd8e6 label=#000000 contrast=12.28
+  fmt::fmt           fill=#4dd8e6 label=#000000 contrast=12.28

@@ -1,0 +1,9 @@
+{
+	"id": "app::@0000",
+	"name": "app",
+	"type": "EXECUTABLE",
+	"codemodelVersion": {
+		"major": 2,
+		"minor": 12
+	}
+}
