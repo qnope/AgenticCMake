@@ -4,6 +4,7 @@
 #include <expected>
 #include <filesystem>
 #include <functional>
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -16,7 +17,8 @@
 #include "cmake/cmake_cache.h"
 #include "gui/fwd_decls.h"
 #include "gui/palette.h"
-#include "loader/project_loader.h"
+#include "loader/project_source.h"
+#include "gui/read_only_open.h"
 #include "model/project.h"
 #include "ui_main_window.h"
 
@@ -24,28 +26,9 @@ class QAction;
 
 namespace agentic_cmake::gui {
 
-// The lines of a file to show in the CMakeLists view; a first line 0 shows the file from its top.
-struct FileLocation {
-    std::filesystem::path file;
-    int first_line = 0;
-    int last_line = 0;
-    friend bool operator==(const FileLocation&, const FileLocation&) = default;
-};
-
 QString window_title(const std::filesystem::path& source);
 
 QString load_error_text(const std::filesystem::path& source, const std::string& error);
-
-// The CMakeLists.txt of a directory of the project, from its top.
-FileLocation directory_location(const std::filesystem::path& source, const std::string& directory);
-
-// Reads the text of a file.
-using FileReader = std::function<std::string(const std::filesystem::path&)>;
-
-// The lines of the call that defines the target, read with `read`; no line when the loader knows none,
-// nothing for an unknown target.
-std::optional<FileLocation> definition_location(const model::Project& project, const std::filesystem::path& source,
-                                                const std::string& name, const FileReader& read);
 
 // An entry of the View > Theme menu.
 struct ThemeEntry {
@@ -71,11 +54,12 @@ Palette startup_palette(const QSettings& settings);
 // Applies the palette to the whole application; Fusion, so that every style follows the palette.
 void apply_to_application(const Palette& palette);
 
-// Loads a project from its source folder and an optional build folder, configured with the changes.
-using LoadResult = std::expected<loader::LoadedProject, std::string>;
-using ProjectLoader = std::function<LoadResult(const std::filesystem::path&,
-                                               const std::optional<std::filesystem::path>&,
-                                               const std::vector<cmake::CacheEntry>&)>;
+// What a ProjectSource gives: the project, or why it cannot be read.
+using LoadResult = std::expected<loader::SourcedProject, std::string>;
+
+// The source that configures a project from its source folder and an optional build folder, with the changes.
+using CMakeSourceFactory = std::function<std::unique_ptr<loader::ProjectSource>(
+    const std::filesystem::path&, const std::optional<std::filesystem::path>&, std::vector<cmake::CacheEntry>)>;
 
 // What "Configure" loads again: the current project, in its build folder, with the pending changes.
 struct ReconfigureRequest {
@@ -93,10 +77,14 @@ bool keeps_pending_changes(const LoadResult& result);
 // The main window: the CMakeLists view in the centre, the panels in docks, the selection linked between them.
 class MainWindow : public QMainWindow {
 public:
-    explicit MainWindow(ProjectLoader loader = default_loader(), QWidget* parent = nullptr);
+    explicit MainWindow(CMakeSourceFactory cmake_sources = default_cmake_sources(), QWidget* parent = nullptr);
 
     // Loads the project in the background; the panels change only when it succeeds.
     void open_project(const std::filesystem::path& source, const std::optional<std::filesystem::path>& build);
+
+    // Reads the project at a local CMakeLists.txt or a URL in the background, without cmake, and shows it
+    // read-only.
+    void open_read_only(const QString& location);
 
     // Applies the palette to the application and the graph, and checks its menu entry.
     void apply_palette(const Palette& palette);
@@ -112,23 +100,29 @@ private:
     static constexpr int GraphDockHeight = 440;
     static constexpr int VariablesDockHeight = 300;
 
-    static ProjectLoader default_loader();
+    static CMakeSourceFactory default_cmake_sources();
 
     // The actions of View > Theme, in the order of built_in_palettes().
     [[nodiscard]] std::array<QAction*, 3> theme_actions() const;
 
     void connect_theme_menu();
+    void connect_panels();
     void ask_project();
-    void load(const std::filesystem::path& source, const std::optional<std::filesystem::path>& build,
-              std::vector<cmake::CacheEntry> changes);
+    void ask_read_only_project();
+    // Loads `source` in the background; `location` is the source folder, or the path or URL opened read-only.
+    void load(std::shared_ptr<const loader::ProjectSource> source, const std::filesystem::path& location,
+              const QString& message);
     void reconfigure(std::vector<cmake::CacheEntry> changes);
-    void finish_loading(const std::filesystem::path& source, const LoadResult& result);
+    void set_loading(bool loading);
+    void finish_loading(const std::filesystem::path& location, const LoadResult& result);
     void show_error(const std::filesystem::path& source, const std::string& error);
+    void show_missing_files(const std::vector<loader::MissingFile>& missing_files);
+    void show_file(const std::filesystem::path& file);
     void show_directory(const std::string& path);
     void show_definition(const std::string& name);
 
     Ui::MainWindow ui_;
-    ProjectLoader loader_;
+    CMakeSourceFactory cmake_sources_;
     CMakeFileView* file_view_;
     ProjectTreePanel* tree_panel_;
     DependencyGraphPanel* graph_panel_;
@@ -136,6 +130,8 @@ private:
     std::filesystem::path source_;
     std::filesystem::path build_folder_;
     model::Project project_;
+    loader::FileTexts texts_;
+    bool read_only_ = false;
     std::jthread worker_;
 };
 

@@ -1,0 +1,10 @@
+# Scratch project for the real test of T10: builds the app's libraries and a small program that drives the dialog.
+cmake_minimum_required(VERSION 4.5)
+project(T10RealTest LANGUAGES CXX)
+option(AGENTIC_CMAKE_SANITIZERS "" ON)
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTOUIC ON)
+set(CMAKE_AUTORCC ON)
+add_subdirectory(${SRC}/AgenticCMake AgenticCMake)
+add_executable(t10_drive drive.cpp)
+target_link_libraries(t10_drive PRIVATE AgenticCMake::gui AgenticCMake::options)

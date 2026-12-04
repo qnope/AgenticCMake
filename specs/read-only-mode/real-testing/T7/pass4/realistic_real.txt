@@ -1,0 +1,22 @@
+== real 
+cmake_exit=0
+['app', 'backend_posix', 'core', 'io_posix', 'tool']
+util INTERFACE_LIBRARY [] []
+plug_posix INTERFACE_LIBRARY [] []
+backend_posix STATIC_LIBRARY ['io_posix'] []
+ZLIB::ZLIB UNKNOWN_LIBRARY [] []
+io_posix STATIC_LIBRARY [] []
+tool EXECUTABLE ['core'] ['lib/libcore.a']
+core STATIC_LIBRARY [] []
+app EXECUTABLE ['backend_posix', 'io_posix', 'core'] ['lib/libcore.a', '/usr/lib/x86_64-linux-gnu/libz.so', 'libbackend_posix.a', 'libio_posix.a']
+== real -DWIN32=ON
+cmake_exit=0
+['app', 'backend_win', 'core', 'io_win', 'tool']
+plug_win INTERFACE_LIBRARY [] []
+util INTERFACE_LIBRARY [] []
+app EXECUTABLE ['backend_win', 'io_win', 'core'] ['lib/libcore.a', '/usr/lib/x86_64-linux-gnu/libz.so', '-lws2_32', 'libbackend_win.a', 'libio_win.a']
+ZLIB::ZLIB UNKNOWN_LIBRARY [] []
+tool EXECUTABLE ['core'] ['lib/libcore.a']
+backend_win STATIC_LIBRARY ['io_win'] []
+core STATIC_LIBRARY [] []
+io_win STATIC_LIBRARY [] []

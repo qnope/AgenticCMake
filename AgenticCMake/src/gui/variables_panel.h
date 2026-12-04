@@ -28,6 +28,9 @@ int name_column_width(ColumnWidths widths);
 // The "Configure" and "Cancel" buttons are enabled only while the model has pending changes.
 bool buttons_enabled(const model::VariablesModel& model);
 
+// The "Configure" and "Cancel" buttons are shown only while the model is not read-only.
+bool buttons_visible(const model::VariablesModel& model);
+
 // The panel of the cache variables, with a name filter and an "Advanced" checkbox. The values are
 // edited in the table; "Configure" hands the pending changes to its callback, "Cancel" discards them.
 class VariablesPanel : public QWidget {
@@ -39,6 +42,8 @@ public:
     // Shows the entries, with no pending change.
     void show_entries(std::vector<cmake::CacheEntry> entries);
     void on_configure(ConfigureCallback callback);
+    // Read-only: the values cannot be edited and the "Configure" and "Cancel" buttons are hidden.
+    void set_read_only(bool read_only);
 
 protected:
     void resizeEvent(QResizeEvent* event) override;

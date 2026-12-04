@@ -1,0 +1,18 @@
+== unset_ps 
+cmake_exit=0
+[]
+== unset_ps -DWIN32=ON
+cmake_exit=0
+[]
+== opt_unknown 
+cmake_exit=0
+['y_from_x']
+== opt_unknown -DWIN32=ON
+cmake_exit=0
+['opt_from_x', 'y_from_x']
+== edge 
+cmake_exit=0
+['branch_else', 'cache_after_unset_normal', 'cache_force', 'cache_no_overwrite', 'child_cache_visible', 'empty_dropped', 'empty_quoted_ok', 'in_sub', 'normal_hides_cache', 'parent_scope_set', 'projname']
+== edge -DWIN32=ON
+cmake_exit=0
+['branch_else', 'cache_after_unset_normal', 'cache_force', 'cache_no_overwrite', 'child_cache_visible', 'empty_dropped', 'empty_quoted_ok', 'in_sub', 'normal_hides_cache', 'opt_from_x', 'parent_scope_set', 'projname', 'x_after_undecided_set']

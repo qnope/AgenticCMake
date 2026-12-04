@@ -1,0 +1,6 @@
+https://github.com/nlohmann/json -> https://raw.githubusercontent.com/nlohmann/json/HEAD/CMakeLists.txt
+HTTP 200 size 11412
+https://github.com/fmtlib/fmt/tree/master/test -> https://raw.githubusercontent.com/fmtlib/fmt/master/test/CMakeLists.txt
+HTTP 200 size 10268
+rel -> https://raw.githubusercontent.com/nlohmann/json/HEAD/tests/CMakeLists.txt
+HTTP 200 size 24683

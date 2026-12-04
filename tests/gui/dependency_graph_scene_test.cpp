@@ -65,8 +65,8 @@ TEST(DependencyGraphSceneTest, DrawsOneArrowPerDependencyFromTheTargetToItsDepen
 }
 
 TEST(DependencyGraphSceneTest, SelectedNodeIsVisiblyMarked) {
-    const auto selected = node_pen(true);
-    const auto other = node_pen(false);
+    const auto selected = node_pen(palette_by_id("dark"), true, false);
+    const auto other = node_pen(palette_by_id("dark"), false, false);
     EXPECT_GE(selected.widthF(), 3.0);
     EXPECT_NE(selected.color(), other.color());
 }
@@ -144,6 +144,47 @@ TEST(DependencyGraphSceneTest, ExternalNodeTextIsReadableOnTheExternalColor) {
         EXPECT_EQ(boxes[0].color, qcolor(palette.external)) << palette.id;
         EXPECT_GE(contrast_ratio(color_of(boxes[0].text_color), palette.external), 4.5) << palette.id;
     }
+}
+
+Target conditional(std::string name, TargetType type) {
+    auto result = target(std::move(name), type);
+    result.conditional = true;
+    return result;
+}
+
+QPen pen_of(const std::vector<NodeBox>& boxes, const std::string& name, bool selected) {
+    return node_pen(palette_by_id("dark"), selected, box(boxes, name).conditional);
+}
+
+Color to_color(const QColor& color) {
+    return Color{.red = static_cast<std::uint8_t>(color.red()),
+                 .green = static_cast<std::uint8_t>(color.green()),
+                 .blue = static_cast<std::uint8_t>(color.blue())};
+}
+
+TEST(DependencyGraphSceneTest, NodeOutlineStandsOutOnTheBackgroundOfEveryBuiltInPalette) {
+    constexpr double NonTextContrast = 3.0;
+    for (const auto& palette : built_in_palettes()) {
+        for (const bool conditional : {false, true}) {
+            const auto outline = to_color(node_pen(palette, false, conditional).color());
+            EXPECT_GE(contrast_ratio(outline, palette.window), NonTextContrast) << palette.id;
+            EXPECT_GE(contrast_ratio(outline, palette.base), NonTextContrast) << palette.id;
+        }
+    }
+}
+
+TEST(DependencyGraphSceneTest, ConditionalNodeHasADashedOutline) {
+    const auto boxes = node_boxes(palette_by_id("dark"), project({conditional("app", TargetType::Executable),
+                                                                  target("core", TargetType::StaticLibrary)}));
+    EXPECT_EQ(pen_of(boxes, "app", false).style(), Qt::DashLine);
+    EXPECT_EQ(pen_of(boxes, "app", true).style(), Qt::DashLine);
+}
+
+TEST(DependencyGraphSceneTest, NodeThatIsNotConditionalHasASolidOutline) {
+    const auto boxes = node_boxes(palette_by_id("dark"), project({conditional("app", TargetType::Executable),
+                                                                  target("core", TargetType::StaticLibrary)}));
+    EXPECT_EQ(pen_of(boxes, "core", false).style(), Qt::SolidLine);
+    EXPECT_EQ(pen_of(boxes, "core", true).style(), Qt::SolidLine);
 }
 
 TEST(GraphView, WheelUpZoomsInAndDownZoomsOut) {

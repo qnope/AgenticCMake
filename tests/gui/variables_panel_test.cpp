@@ -4,6 +4,7 @@
 #include "model/variables_model.h"
 
 using agentic_cmake::gui::buttons_enabled;
+using agentic_cmake::gui::buttons_visible;
 using agentic_cmake::gui::name_column_width;
 using agentic_cmake::gui::MinimalNameWidth;
 using agentic_cmake::gui::MinimalValueWidth;
@@ -29,4 +30,14 @@ TEST(VariablesPanel, ButtonsAreEnabledOnlyWithPendingChanges) {
     EXPECT_TRUE(buttons_enabled(model));
     model.discard_changes();
     EXPECT_FALSE(buttons_enabled(model));
+}
+
+// Headless: the panel is not created; it hides its buttons when buttons_visible() is false.
+TEST(VariablesPanel, ButtonsAreHiddenWhileTheModelIsReadOnly) {
+    VariablesModel model({{.name = "NAME", .type = "STRING", .value = "a"}});
+    EXPECT_TRUE(buttons_visible(model));
+    model.set_read_only(true);
+    EXPECT_FALSE(buttons_visible(model));
+    model.set_read_only(false);
+    EXPECT_TRUE(buttons_visible(model));
 }

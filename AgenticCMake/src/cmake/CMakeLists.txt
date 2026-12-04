@@ -6,6 +6,10 @@ target_sources(agentic_cmake_cmake PRIVATE
     build_folder.h
     call_extent.cpp
     call_extent.h
+    command_parser.cpp
+    command_parser.h
+    condition.cpp
+    condition.h
     cmake_cache.cpp
     cmake_cache.h
     configure_command.cpp
@@ -16,7 +20,9 @@ target_sources(agentic_cmake_cmake PRIVATE
     configure_runner_windows.h
     file_api_query.cpp
     file_api_query.h
-    fwd_decls.h)
+    fwd_decls.h
+    variable_expansion.cpp
+    variable_expansion.h)
 target_link_libraries(agentic_cmake_cmake PUBLIC Qt6::Core AgenticCMake::pch_core)
 target_include_directories(agentic_cmake_cmake PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
 agentic_cmake_apply_options(agentic_cmake_cmake)

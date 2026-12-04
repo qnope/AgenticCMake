@@ -1,0 +1,27 @@
+### a1
+=== a1.cmake
+L2 add_library raw: U<core> U<STATIC> U<a.cpp> Q<b c.cpp> B<raw>
+     expanded: <core> <STATIC> <a.cpp> <b c.cpp> <raw>
+L4 set raw: U<L> U<x;y>
+     expanded: <L> <x> <y>
+exit=0
+### a2
+=== a2.cmake
+L1 target_link_libraries raw: U<app> U<${LIBS}> Q<${LIBS}>
+     expanded: <app> <a> <b> <a;b>
+exit=0
+### b1
+=== b1.cmake
+L1 add_executable raw: U<app> U<main.cpp>
+     expanded: <app> <main.cpp>
+L5 message raw: U<STATUS> Q<say "hi"
+next line (not closing)> B<x]]y> B<a b>
+     expanded: <STATUS> <say "hi"
+next line (not closing)> <x]]y> <a b>
+L8 if raw: U<(> U<A> U<)> U<OR> U<B>
+     expanded: <(> <A> <)> <OR> <B>
+L9 endif raw:
+     expanded:
+L10 set raw: U<V> U<${LIST}> Q<${LIST}> U<a;b> Q<a;b> U<${UNKNOWN}> Q<;;>
+     expanded: <V> <a> <b> <a;b> <a> <b> <a;b> <;;>
+exit=0

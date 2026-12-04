@@ -1,0 +1,2 @@
+cmake_exit=0
+['t_', 't_x', 'user']

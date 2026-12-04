@@ -91,3 +91,20 @@ TEST(ProjectModel, DirectoryBuiltAsExternalIsExternal) {
     EXPECT_FALSE(project.directories().at(0).external);
     EXPECT_TRUE(project.directories().at(1).external);
 }
+
+TEST(ProjectModel, DefaultTargetIsNotConditional) {
+    const Target target{};
+
+    EXPECT_FALSE(target.conditional);
+}
+
+TEST(ProjectModel, TargetBuiltAsConditionalIsConditional) {
+    const Project project{{Directory{.source_path = "."}},
+                          {Target{.name = "gui", .conditional = true}, Target{.name = "core"}}};
+
+    const auto gui = project.find_target("gui");
+    ASSERT_TRUE(gui.has_value());
+    EXPECT_TRUE(gui->conditional);
+    EXPECT_TRUE(project.targets().at(0).conditional);
+    EXPECT_FALSE(project.targets().at(1).conditional);
+}

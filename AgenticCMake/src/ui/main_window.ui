@@ -22,6 +22,7 @@
      <string>&amp;File</string>
     </property>
     <addaction name="action_open"/>
+    <addaction name="action_open_read_only"/>
     <addaction name="separator"/>
     <addaction name="action_quit"/>
    </widget>
@@ -70,6 +71,11 @@
    </property>
    <property name="shortcut">
     <string>Ctrl+O</string>
+   </property>
+  </action>
+  <action name="action_open_read_only">
+   <property name="text">
+    <string>Open &amp;read-only / remote…</string>
    </property>
   </action>
   <action name="action_quit">

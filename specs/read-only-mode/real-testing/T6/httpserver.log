@@ -1,0 +1,4 @@
+Serving HTTP on 127.0.0.1 port 8765 (http://127.0.0.1:8765/) ...
+127.0.0.1 - - [04/Dec/2026 17:03:36] "GET /lib/CMakeLists.txt HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 17:03:36] code 404, message File not found
+127.0.0.1 - - [04/Dec/2026 17:03:36] "GET /missing/CMakeLists.txt HTTP/1.1" 404 -

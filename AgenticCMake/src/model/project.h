@@ -42,6 +42,8 @@ struct Target {
     int definition_line = 0;
     // True for a dependency that is not part of the project (imported, fetched, or linked by name or path).
     bool external = false;
+    // True for a target defined under a condition that cannot be decided without running cmake.
+    bool conditional = false;
 };
 
 class Project {

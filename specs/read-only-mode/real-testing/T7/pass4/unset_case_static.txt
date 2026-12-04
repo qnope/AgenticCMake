@@ -1,0 +1,12 @@
+read_only=1 build_folder=<none>
+== directories
+0 '.' parent=- targets: after_unset_else
+1 'sub' parent=0 targets:
+== targets
+after_unset_else [Utility] dir=0 at CMakeLists.txt:11 deps:
+== variables
+== missing files
+== texts
+CMakeLists.txt (343 bytes)
+sub/CMakeLists.txt (14 bytes)
+exit=0

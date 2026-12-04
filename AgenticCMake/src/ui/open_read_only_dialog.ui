@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>OpenReadOnlyDialog</class>
+ <widget class="QDialog" name="OpenReadOnlyDialog">
+  <property name="geometry">
+   <rect><x>0</x><y>0</y><width>640</width><height>140</height></rect>
+  </property>
+  <property name="windowTitle">
+   <string>Open read-only / remote</string>
+  </property>
+  <layout class="QVBoxLayout" name="layout">
+   <item>
+    <layout class="QHBoxLayout" name="fields">
+     <item>
+      <widget class="QLabel" name="location_label">
+       <property name="text"><string>CMakeLists.txt or URL:</string></property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLineEdit" name="location">
+       <property name="placeholderText"><string>/path/to/CMakeLists.txt or https://github.com/owner/repository</string></property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="browse">
+       <property name="text"><string>Browse…</string></property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QLabel" name="message">
+     <property name="wordWrap"><bool>true</bool></property>
+     <property name="textInteractionFlags"><set>Qt::TextSelectableByMouse</set></property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QDialogButtonBox" name="buttons">
+     <property name="standardButtons">
+      <set>QDialogButtonBox::Cancel|QDialogButtonBox::Ok</set>
+     </property>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

@@ -6,6 +6,7 @@ qt_wrap_ui(agentic_cmake_ui_headers
     dependency_graph_panel.ui
     main_window.ui
     open_project_dialog.ui
+    open_read_only_dialog.ui
     project_tree_panel.ui
     variables_panel.ui)
 add_library(agentic_cmake_ui INTERFACE)

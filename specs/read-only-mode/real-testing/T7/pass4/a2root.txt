@@ -1,0 +1,2 @@
+ERROR: Cannot read the root CMakeLists.txt: no such file: CMakeLists.txt
+exit=1

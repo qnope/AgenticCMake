@@ -13,21 +13,31 @@ namespace agentic_cmake::model {
 
 namespace {
 
+QVariant tool_tip(const ProjectNode& node) {
+    if (!node.conditional) {
+        return {};
+    }
+    return QCoreApplication::translate("ProjectTreeModel",
+                                       "Conditional: defined under a condition that cannot be decided without cmake");
+}
+
 ProjectTreeModel::Roles roles() {
     return {{Qt::DisplayRole, [](const ProjectNode& node) { return QVariant{QString::fromStdString(node.label)}; }},
             {ProjectTreeModel::ValueRole,
-             [](const ProjectNode& node) { return QVariant{QString::fromStdString(node.value)}; }}};
+             [](const ProjectNode& node) { return QVariant{QString::fromStdString(node.value)}; }},
+            {Qt::ToolTipRole, tool_tip}};
 }
 
-bool is_external(const Project& project, const std::string& name) {
+// Whether the project has a target of this name whose flag is set.
+bool has_flag(const Project& project, const std::string& name, bool Target::* flag) {
     const auto target = project.find_target(name);
-    return target && target->external;
+    return target && (*target).*flag;
 }
 
-void add_targets_sorted(ProjectNode& node, std::vector<std::string> targets) {
+void add_targets_sorted(ProjectNode& node, const Project& project, std::vector<std::string> targets) {
     std::ranges::sort(targets);
     for (auto& target : targets) {
-        node.add(NodeKind::Target, target, target);
+        node.add(NodeKind::Target, target, target).conditional = has_flag(project, target, &Target::conditional);
     }
 }
 
@@ -42,8 +52,8 @@ ProjectNode& add_directory(ProjectNode& parent, const Project& project, std::siz
         }
     }
     auto targets = directory.targets;
-    std::erase_if(targets, [&](const std::string& name) { return is_external(project, name); });
-    add_targets_sorted(node, std::move(targets));
+    std::erase_if(targets, [&](const std::string& name) { return has_flag(project, name, &Target::external); });
+    add_targets_sorted(node, project, std::move(targets));
     return node;
 }
 
@@ -59,7 +69,7 @@ void add_external_folder(ProjectNode& project_folder, const Project& project) {
         return;
     }
     const auto label = QCoreApplication::translate("ProjectTreeModel", "External dependencies").toStdString();
-    add_targets_sorted(project_folder.add(NodeKind::Directory, label, std::string{}), std::move(names));
+    add_targets_sorted(project_folder.add(NodeKind::Directory, label, std::string{}), project, std::move(names));
 }
 
 // The invisible root, whose only child is the project folder.

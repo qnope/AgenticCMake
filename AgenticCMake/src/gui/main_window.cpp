@@ -13,10 +13,11 @@
 #include <QSettings>
 #include <QStatusBar>
 
-#include "cmake/call_extent.h"
+#include "loader/cmake_project_source.h"
 #include "gui/cmake_file_view.h"
 #include "gui/dependency_graph_panel.h"
 #include "gui/open_project_dialog.h"
+#include "gui/open_read_only_dialog.h"
 #include "gui/project_tree_panel.h"
 #include "gui/theme.h"
 #include "gui/variables_panel.h"
@@ -37,24 +38,6 @@ QString window_title(const std::filesystem::path& source) {
 QString load_error_text(const std::filesystem::path& source, const std::string& error) {
     return window_tr("Cannot open the project in %1:\n\n%2")
         .arg(QString::fromStdString(source.string()), QString::fromStdString(error));
-}
-
-FileLocation directory_location(const std::filesystem::path& source, const std::string& directory) {
-    return {.file = source / directory / "CMakeLists.txt", .first_line = 1, .last_line = 1};
-}
-
-std::optional<FileLocation> definition_location(const model::Project& project, const std::filesystem::path& source,
-                                                const std::string& name, const FileReader& read) {
-    const auto target = project.find_target(name);
-    if (!target) {
-        return std::nullopt;
-    }
-    FileLocation location{.file = source / target->definition_file};
-    if (const auto last_line = cmake::call_last_line(read(location.file), target->definition_line)) {
-        location.first_line = target->definition_line;
-        location.last_line = *last_line;
-    }
-    return location;
 }
 
 ThemeMenu theme_menu(std::string_view current_id) {
@@ -87,9 +70,9 @@ ReconfigureRequest reconfigure_request(const std::filesystem::path& source, cons
 
 bool keeps_pending_changes(const LoadResult& result) { return !result.has_value(); }
 
-MainWindow::MainWindow(ProjectLoader loader, QWidget* parent)
+MainWindow::MainWindow(CMakeSourceFactory cmake_sources, QWidget* parent)
     : QMainWindow(parent),
-      loader_(std::move(loader)),
+      cmake_sources_(std::move(cmake_sources)),
       file_view_(new CMakeFileView),
       tree_panel_(new ProjectTreePanel),
       graph_panel_(new DependencyGraphPanel),
@@ -103,35 +86,31 @@ MainWindow::MainWindow(ProjectLoader loader, QWidget* parent)
     resizeDocks({ui_.tree_dock, ui_.graph_dock}, {TreeDockWidth, RightDocksWidth}, Qt::Horizontal);
     resizeDocks({ui_.graph_dock, ui_.variables_dock}, {GraphDockHeight, VariablesDockHeight}, Qt::Vertical);
     connect(ui_.action_open, &QAction::triggered, this, [this] { ask_project(); });
+    connect(ui_.action_open_read_only, &QAction::triggered, this, [this] { ask_read_only_project(); });
     connect(ui_.action_quit, &QAction::triggered, this, &QMainWindow::close);
     connect_theme_menu();
-    tree_panel_->on_directory_selected([this](const std::string& path) { show_directory(path); });
-    tree_panel_->on_target_selected([this](const std::string& name) {
-        graph_panel_->select_target(name);
-        show_definition(name);
-    });
-    graph_panel_->on_target_clicked([this](const std::string& name) {
-        tree_panel_->select_target(name);
-        show_definition(name);
-    });
-    variables_panel_->on_configure([this](std::vector<cmake::CacheEntry> changes) { reconfigure(std::move(changes)); });
+    connect_panels();
 }
 
 void MainWindow::open_project(const std::filesystem::path& source, const std::optional<std::filesystem::path>& build) {
-    load(source, build, {});
+    load(cmake_sources_(source, build, {}), source, window_tr("Configuring…"));
 }
 
-void MainWindow::load(const std::filesystem::path& source, const std::optional<std::filesystem::path>& build,
-                      std::vector<cmake::CacheEntry> changes) {
+void MainWindow::open_read_only(const QString& location) {
+    load(read_only_source(make_reader(reader_choice(location))), location.toStdString(), window_tr("Reading…"));
+}
+
+void MainWindow::load(std::shared_ptr<const loader::ProjectSource> source, const std::filesystem::path& location,
+                      const QString& message) {
     if (worker_.joinable()) {
         worker_.join();
     }
-    ui_.action_open->setEnabled(false);
-    statusBar()->showMessage(window_tr("Configuring…"));
-    worker_ = std::jthread([this, source, build, changes = std::move(changes)] {
-        auto result = std::make_shared<LoadResult>(loader_(source, build, changes));
+    set_loading(true);
+    statusBar()->showMessage(message);
+    worker_ = std::jthread([this, source = std::move(source), location] {
+        auto result = std::make_shared<LoadResult>(source->load());
         QMetaObject::invokeMethod(
-            this, [this, source, result] { finish_loading(source, *result); }, Qt::QueuedConnection);
+            this, [this, location, result] { finish_loading(location, *result); }, Qt::QueuedConnection);
     });
 }
 
@@ -150,9 +129,11 @@ DependencyGraphPanel& MainWindow::graph_panel() const { return *graph_panel_; }
 VariablesPanel& MainWindow::variables_panel() const { return *variables_panel_; }
 CMakeFileView& MainWindow::file_view() const { return *file_view_; }
 
-ProjectLoader MainWindow::default_loader() {
+CMakeSourceFactory MainWindow::default_cmake_sources() {
     return [](const std::filesystem::path& source, const std::optional<std::filesystem::path>& build,
-              const std::vector<cmake::CacheEntry>& changes) { return loader::load_project(source, build, changes); };
+              std::vector<cmake::CacheEntry> changes) -> std::unique_ptr<loader::ProjectSource> {
+        return std::make_unique<loader::CMakeProjectSource>(source, build, std::move(changes));
+    };
 }
 
 std::array<QAction*, 3> MainWindow::theme_actions() const {
@@ -172,6 +153,19 @@ void MainWindow::connect_theme_menu() {
     }
 }
 
+void MainWindow::connect_panels() {
+    tree_panel_->on_directory_selected([this](const std::string& path) { show_directory(path); });
+    tree_panel_->on_target_selected([this](const std::string& name) {
+        graph_panel_->select_target(name);
+        show_definition(name);
+    });
+    graph_panel_->on_target_clicked([this](const std::string& name) {
+        tree_panel_->select_target(name);
+        show_definition(name);
+    });
+    variables_panel_->on_configure([this](std::vector<cmake::CacheEntry> changes) { reconfigure(std::move(changes)); });
+}
+
 void MainWindow::ask_project() {
     OpenProjectDialog dialog(this);
     if (dialog.exec() == QDialog::Accepted) {
@@ -179,27 +173,47 @@ void MainWindow::ask_project() {
     }
 }
 
-void MainWindow::reconfigure(std::vector<cmake::CacheEntry> changes) {
-    auto request = reconfigure_request(source_, build_folder_, std::move(changes));
-    load(request.source, request.build, std::move(request.changes));
+void MainWindow::ask_read_only_project() {
+    OpenReadOnlyDialog dialog(this);
+    if (dialog.exec() == QDialog::Accepted) {
+        open_read_only(dialog.location());
+    }
 }
 
-void MainWindow::finish_loading(const std::filesystem::path& source, const LoadResult& result) {
+void MainWindow::reconfigure(std::vector<cmake::CacheEntry> changes) {
+    auto request = reconfigure_request(source_, build_folder_, std::move(changes));
+    load(cmake_sources_(request.source, request.build, std::move(request.changes)), request.source,
+         window_tr("Configuring…"));
+}
+
+void MainWindow::set_loading(bool loading) {
+    ui_.action_open->setEnabled(!loading);
+    ui_.action_open_read_only->setEnabled(!loading);
+}
+
+void MainWindow::finish_loading(const std::filesystem::path& location, const LoadResult& result) {
     statusBar()->clearMessage();
-    ui_.action_open->setEnabled(true);
+    set_loading(false);
     if (keeps_pending_changes(result)) {
-        show_error(source, result.error());
+        show_error(location, result.error());
         return;
     }
-    source_ = source;
-    build_folder_ = result->build_folder;
+    read_only_ = result->read_only;
+    source_ = read_only_ ? std::filesystem::path{} : location;
+    build_folder_ = result->build_folder.value_or(std::filesystem::path{});
     project_ = result->project;
-    tree_panel_->show_project(project_, source_);
+    texts_ = result->texts;
+    // The tree names its root row after the folder; a read-only project has no local folder, only a name.
+    const auto location_text = QString::fromStdString(location.string());
+    tree_panel_->show_project(project_, read_only_ ? std::filesystem::path{read_only_project_name(location_text)}
+                                                   : source_);
     graph_panel_->show_project(project_);
     graph_panel_->fit_graph();
-    variables_panel_->show_entries(result->cache);
-    file_view_->load_file(source_ / "CMakeLists.txt");
-    setWindowTitle(window_title(source_));
+    variables_panel_->show_entries(result->variables);
+    variables_panel_->set_read_only(read_only_);
+    show_file(read_only_ ? std::filesystem::path{"CMakeLists.txt"} : source_ / "CMakeLists.txt");
+    setWindowTitle(read_only_ ? read_only_title(location_text) : window_title(source_));
+    show_missing_files(result->missing_files);
 }
 
 void MainWindow::show_error(const std::filesystem::path& source, const std::string& error) {
@@ -209,14 +223,36 @@ void MainWindow::show_error(const std::filesystem::path& source, const std::stri
     box->open();
 }
 
+void MainWindow::show_missing_files(const std::vector<loader::MissingFile>& missing_files) {
+    const auto text = missing_files_text(missing_files);
+    if (text.isEmpty()) {
+        return;
+    }
+    auto* box = new QMessageBox(QMessageBox::Warning, window_tr("Missing files"), text, QMessageBox::Ok, this);
+    box->setAttribute(Qt::WA_DeleteOnClose);
+    box->open();
+}
+
+// A read-only project shows the texts read without cmake, a configured one its files on disk.
+void MainWindow::show_file(const std::filesystem::path& file) {
+    if (read_only_) {
+        file_view_->load_text(QString::fromStdString(file.generic_string()),
+                              QString::fromStdString(read_only_text(texts_, file)));
+    } else {
+        file_view_->load_file(file);
+    }
+}
+
 void MainWindow::show_directory(const std::string& path) {
-    file_view_->load_file(directory_location(source_, path).file);
+    show_file(read_only_ ? read_only_directory_location(path).file : directory_location(source_, path).file);
 }
 
 void MainWindow::show_definition(const std::string& name) {
     const auto read = [](const std::filesystem::path& file) { return read_cmake_file(file).text.toStdString(); };
-    if (const auto location = definition_location(project_, source_, name, read)) {
-        file_view_->load_file(location->file);
+    const auto location = read_only_ ? read_only_definition_location(project_, texts_, name)
+                                     : definition_location(project_, source_, name, read);
+    if (location) {
+        show_file(location->file);
         file_view_->show_lines(location->first_line, location->last_line);
     }
 }

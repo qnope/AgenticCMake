@@ -1,0 +1,626 @@
+{
+  "feature": "read-only-mode",
+  "status": "closed",
+  "created": "2026-12-04T16:00:50Z",
+  "test_command": "cmake --workflow --preset test",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Expand variable references",
+      "file": "tasks/T1.md",
+      "depends_on": [],
+      "status": "done",
+      "rejections": 0,
+      "note": "",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-04T16:08:26Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T16:32:42Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-04T16:34:36Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-04T16:50:54Z"
+        }
+      ],
+      "review": "APPROVED\n- VariableExpansion.ReferenceIsReplacedByItsValue\n- VariableExpansion.TextWithoutReferenceIsUnchanged\n- VariableExpansion.SeveralReferencesAreAllReplaced\n- VariableExpansion.NestedReferenceIsExpandedFromTheInside\n- VariableExpansion.MissingVariableGivesEmptyString\n- VariableExpansion.DollarThatStartsNoReferenceIsKept\n- VariableExpansion.AcceptanceMixedText",
+      "real_testing": "PASSED (real tester); see real-testing/T1"
+    },
+    {
+      "id": "T2",
+      "title": "Parse the command calls of a CMake file",
+      "file": "tasks/T2.md",
+      "depends_on": [
+        "T1"
+      ],
+      "status": "done",
+      "rejections": 0,
+      "note": "",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-04T16:56:07Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T17:02:06Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-04T17:02:52Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-04T17:04:58Z"
+        }
+      ],
+      "review": "APPROVED\n- CommandParser.CallOnOneLineGivesLowerCaseNameArgumentsAndLine\n- CommandParser.CallOnSeveralLinesStartsAtTheLineOfItsName\n- CommandParser.QuotedArgumentKeepsSpacesAndTurnsEscapesIntoCharacters\n- CommandParser.BracketArgumentsAreKeptAsIs\n- CommandParser.CommentsGiveNoCallAndNoArgument\n- CommandParser.ParenthesesInsideQuotedArgumentDoNotCloseTheCall\n- CommandParser.EachArgumentTellsWhetherItWasQuoted\n- CommandParser.UnquotedListGivesOneArgumentPerItemAndQuotedListStaysOne\n- CommandParser.UnquotedReferenceToAListGivesOneArgumentPerItem\n- CommandParser.UnquotedReferenceToUnknownVariableGivesNoArgument",
+      "real_testing": "PASSED\n- B1: parsed b1.cmake and five real CMakeLists.txt of the repo: calls in order, lower-case names, correct lines (multi-line too), escapes, brackets, comments; malformed input and CRLF without crash or sanitizer error.\n- B2: set(V ${LIST} \"${LIST}\" a;b \"a;b\" ${UNKNOWN} \";;\") with LIST=a;b -> V a b a;b a b a;b ;;\n- A1: two calls, add_library at line 2 (core STATIC a.cpp \"b c.cpp\" raw), set at line 4 (L x y).\n- A2: app, a, b, a;b\nEvidence: specs/read-only-mode/real-testing/T2/"
+    },
+    {
+      "id": "T3",
+      "title": "Evaluate if() conditions",
+      "file": "tasks/T3.md",
+      "depends_on": [
+        "T2"
+      ],
+      "status": "done",
+      "rejections": 2,
+      "note": "Real test FAILED: if(NOT NOT X) and if(NOT NOT NOT ON) are decided, but real CMake 4.5.1 rejects a chained NOT ('Unknown arguments specified') -> give Undecided (malformed).",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-04T17:06:39Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T17:12:05Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-04T17:13:19Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T17:14:25Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-04T17:16:02Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-04T17:20:20Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T17:21:22Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-04T17:22:06Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-04T17:25:39Z"
+        }
+      ],
+      "review": "APPROVED\n- Condition.TrueConstantsAreTrue\n- Condition.FalseConstantsAreFalse\n- Condition.KnownVariableIsTrueOrFalseByItsValue\n- Condition.DefinedIsTrueForAKnownVariable\n- Condition.DefinedIsUndecidedForAVariableNeverSet\n- Condition.NotNegates\n- Condition.ChainedNotIsMalformedAndUndecided\n- Condition.AndIsTrueOnlyWhenBothAreTrue\n- Condition.OrIsTrueWhenEitherIsTrue\n- Condition.NotBindsTighterThanAnd\n- Condition.AndAndOrAreReadLeftToRight\n- Condition.ParenthesesGroupFirst\n- Condition.StrequalComparesStrings\n- Condition.NumberComparisonsCompareNumbers\n- Condition.VersionComparisonsCompareEachComponent\n- Condition.QuotedArgumentIsNeverDereferenced\n- Condition.QuotedKeywordIsAString\n- Condition.VariableReferencesAreExpandedFirst\n- Condition.VariableNeverSetIsUndecided\n- Condition.OperatorOutsideTheSupportedOnesIsUndecided\n- Condition.KnownSideDecidesAndOrDespiteAnUndecidedSide\n- Condition.UndecidedSideKeepsAndNotUndecided\n- Condition.AcceptanceExample",
+      "real_testing": "PASSED\n- B4: 152 conditions from pass 1 plus 16 new ones, compared with real CMake 4.5 (unset variables given 4 values): no decided answer differs; NOT NOT forms are Undecided (CMake errors); AND/OR equal precedence left to right; constants, DEFINED, comparisons and VERSION_* match.\n- B5: WIN32, CMAKE_SYSTEM_NAME STREQUAL Linux, Foo_FOUND, TARGET, EXISTS, MATCHES, COMMAND, IS_DIRECTORY -> Undecided; FALSE AND WIN32 -> FALSE, TRUE OR WIN32 -> TRUE.\n- A1: TRUE, FALSE, UNDECIDED, FALSE as expected.\nEvidence: specs/read-only-mode/real-testing/T3/"
+    },
+    {
+      "id": "T4",
+      "title": "Conditional flag of a target",
+      "file": "tasks/T4.md",
+      "depends_on": [],
+      "status": "done",
+      "rejections": 0,
+      "note": "",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-04T16:08:26Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T16:32:42Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-04T16:34:36Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-04T17:32:36Z"
+        }
+      ],
+      "review": "APPROVED\n- ProjectModel.DefaultTargetIsNotConditional\n- ProjectModel.TargetBuiltAsConditionalIsConditional",
+      "real_testing": "PASSED\n- A1: conditional=true kept through targets(), find_target and a copy; default and unset targets not conditional; sanitizers clean.\nEvidence: specs/read-only-mode/real-testing/T4/"
+    },
+    {
+      "id": "T5",
+      "title": "Turn a URL into raw CMakeLists URLs",
+      "file": "tasks/T5.md",
+      "depends_on": [],
+      "status": "done",
+      "rejections": 0,
+      "note": "",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-04T16:08:27Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T16:32:42Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-04T16:34:36Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-04T16:52:48Z"
+        }
+      ],
+      "review": "APPROVED\n- RemoteUrl.GithubRepositoryGivesRootOfHead\n- RemoteUrl.GithubTreeGivesCMakeListsOfTheFolder\n- RemoteUrl.GithubBlobGivesTheRawFile\n- RemoteUrl.GitlabShapesGiveRawUrls\n- RemoteUrl.OtherUrlEndingWithCMakeListsIsKept\n- RemoteUrl.OtherUrlEndingWithSlashGetsCMakeListsAppended\n- RemoteUrl.RelativePathGivesTheFileNextToTheRoot\n- RemoteUrl.RelativePathIsNormalized\n- RemoteUrl.PathLeavingTheRootGivesAnError",
+      "real_testing": "PASSED (real tester); see real-testing/T5"
+    },
+    {
+      "id": "T6",
+      "title": "Read project files from disk or HTTP",
+      "file": "tasks/T6.md",
+      "depends_on": [
+        "T5"
+      ],
+      "status": "done",
+      "rejections": 1,
+      "note": "Real test FAILED: (1) local_file_reader on a folder ('lib') or on '' crashes with std::__ios_failure 'Is a directory' -> return an error that names the path; (2) an HTTP 404 from an HTTP/2 server gives 'server replied: ' with an empty reason -> include the HTTP status code (e.g. 'HTTP 404') in the error.",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-04T16:56:07Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T17:02:06Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-04T17:02:52Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-04T17:06:36Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T17:12:05Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-04T17:13:19Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-04T17:15:12Z"
+        }
+      ],
+      "review": "APPROVED\n- LocalFileReader.ExistingFileGivesItsText\n- LocalFileReader.MissingFileGivesAnErrorThatNamesThePath\n- LocalFileReader.FolderGivesAnErrorThatNamesThePath\n- LocalFileReader.EmptyPathGivesAnError\n- HttpFileReader.OkAnswerGivesItsBody\n- HttpFileReader.NotFoundAnswerGivesAnErrorThatNamesTheUrl\n- HttpFileReader.ServerThatNeverAnswersGivesAnErrorAfterTheTimeout\n- HttpFileReader.ClosedPortGivesAnErrorThatNamesTheUrl\n- HttpFileReader.RelativePathIsRequestedNextToTheRoot",
+      "real_testing": "PASSED\n- B16: local reader returns exact text for existing files; folder, '', '.', missing file and missing root give 'Cannot read <path>' (no crash). (Spec gap noted: the local reader reads ../x and /etc/passwd, outside the root.)\n- B17: local http.server 200 -> body; 404 -> 'HTTP 404 File not found' with URL; GitHub HTTP/2 404 -> 'HTTP 404' with URL; closed port, silent server (timeout), unresolvable host -> errors naming the URL; GitHub 200 through the proxy -> 11412 bytes.\n- A1: lib/CMakeLists.txt text; missing -> error naming it.\n- A2: served text for lib/CMakeLists.txt (server log GET /lib/CMakeLists.txt 200); 404 names the URL.\nEvidence: specs/read-only-mode/real-testing/T6/"
+    },
+    {
+      "id": "T7",
+      "title": "Read a project without cmake",
+      "file": "tasks/T7.md",
+      "depends_on": [
+        "T1",
+        "T2",
+        "T3",
+        "T4",
+        "T6"
+      ],
+      "status": "done",
+      "rejections": 9,
+      "note": "REJECTED\n- AgenticCMake/src/loader/static_targets.cpp: unknown_target_name's fallback 'raw (dir:line)' ignores the file, so targets from different included files on the same line collapse: root include(cmake/a.cmake), include(cmake/b.cmake), include(cmake/c.cmake), each with get_filename_component(NAME ${CMAKE_CURRENT_LIST_FILE} NAME_WE) then add_library(${NAME} STATIC x.c) on line 2 -> only two targets, c.cmake's is dropped -> make the fallback unique per call (list file and line, or a counter until free); add a test with three included files expecting three targets.",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-04T17:32:45Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T17:41:04Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-04T17:42:20Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-04T17:45:24Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T17:49:15Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-04T17:51:11Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T17:55:01Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-04T17:56:00Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T20:43:56Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-04T20:45:22Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T20:48:40Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-04T20:50:18Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T20:53:50Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-04T20:55:10Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-04T20:57:25Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T21:05:47Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-04T21:07:15Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-04T21:09:26Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T21:12:26Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-04T21:15:10Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T21:17:22Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-04T21:20:44Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T21:21:41Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-04T21:22:15Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-04T21:25:44Z"
+        }
+      ],
+      "review": "APPROVED\n- StaticCommands.AddCallsGiveTargetsOfTheirTypeWithFileAndLine\n- StaticCommands.ImportedLibraryIsAnExternalTarget\n- StaticCommands.LinkToAnAliasIsADependencyOnTheAliasedTarget\n- StaticCommands.LinkSkipsKeywordsAndGeneratorExpressions\n- StaticCommands.LinkToANameThatIsNoTargetGivesOneExternalUtilityTarget\n- StaticReader.SubdirectoryHoldsItsTargetsAndCannotChangeTheParent\n- StaticReader.IncludeReadsTheFileInTheSameScope\n- StaticReader.IncludeOfAModuleReadsNothing\n- StaticCommands.SetGivesTheVariableItsValueAsAList\n- StaticCommands.UnsetRemovesTheVariable\n- StaticCommands.OptionSetsItsValueOffByDefault\n- StaticCommands.ListAppendPrependAndRemoveItem\n- StaticCommands.ProjectSetsItsNameAndSourceFolder\n- StaticReader.ReaderSetsTheProjectVariables\n- StaticReader.VariablesChangeLaterConditions\n- StaticReader.OnlyTheTrueBranchIsRead\n- StaticReader.UndecidedConditionReadsItsBranchAndTheFollowingOnesAsConditional\n- StaticReader.BlockBodiesAreSkippedAndProjectFunctionsDoNothing\n- StaticCommands.OptionAndCacheSetGiveEntriesInReadingOrder\n- StaticReader.CacheEntriesInReadingOrderAcrossFiles\n- StaticReader.MissingSubdirectoryIsListedAndTheProjectStillRead\n- StaticReader.MissingIncludeIsListed\n- StaticReader.MissingRootGivesAnErrorThatNamesIt\n- StaticReader.TextOfEachFileReadIsReturnedUnderItsPath\n- StaticProjectSource.LoadGivesTheStaticReaderResultReadOnlyWithoutBuildFolder\n- StaticProjectSource.MissingRootGivesAnError\n- StaticReader.ReadsTheDemoProject\n- StaticReaderUnknown.TargetsNamedFromAnUnknownValueOnTheSameLineOfThreeIncludedFilesStayThree",
+      "real_testing": "PASSED\n- B6: one target per call, right type/file/line; types/names from unknown values are CONDITIONAL with raw-text names, unique per call.\n- B7: unknown link items -> conditional external targets; decided items resolve to project targets as real cmake; raw-named targets resolved in the same directory (a link from another directory shows a second, conditional external node: noted).\n- B8: repo and remote fmt/nlohmann read as before; unknown add_subdirectory/include paths listed as missing, no wrong directory read.\n- B9/B10: unknown flows undecided, decided resets decided, matching real cmake on both platforms.\n- B11: function bodies skipped (fmt).\n- B12: entries in reading order. B13: missing file listed; missing root error. B26: read_only, no build folder, texts returned.\n- A1, A2: as expected.\nEvidence: specs/read-only-mode/real-testing/T7/pass4/"
+    },
+    {
+      "id": "T8",
+      "title": "Read-only Variables panel",
+      "file": "tasks/T8.md",
+      "depends_on": [],
+      "status": "done",
+      "rejections": 0,
+      "note": "",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-04T16:08:27Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T16:32:42Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-04T16:34:36Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-04T17:32:40Z"
+        }
+      ],
+      "review": "APPROVED\n- VariablesModel.ReadOnlyCellsAreNeitherCheckableNorEditable\n- VariablesModel.ReadOnlyRefusesSetDataAndKeepsNoChange\n- VariablesModel.SetBackToEditableCellsBehaveAsBefore\n- VariablesPanel.ButtonsAreHiddenWhileTheModelIsReadOnly",
+      "real_testing": "PASSED\n- B18: read-only model: no editable/checkable cell; back to editable as before.\n- B21: real VariablesPanel offscreen: buttons hidden and clicks change nothing in read-only; back to normal buttons show, edits work (screenshots).\n- A1: setData refused while read-only, accepted after.\n- A2: panel read-only hides configure/cancel; set back shows them.\nEvidence: specs/read-only-mode/real-testing/T8/"
+    },
+    {
+      "id": "T9",
+      "title": "Show conditional targets",
+      "file": "tasks/T9.md",
+      "depends_on": [
+        "T4"
+      ],
+      "status": "done",
+      "rejections": 1,
+      "note": "Real test FAILED: in the High contrast palette the node outline pen is black on a black background, so the dashed outline of a conditional target cannot be seen. Draw the outline in a color that contrasts with the background in every built-in palette (Dark, Light, High contrast), and test that.",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-04T17:32:45Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T17:41:04Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-04T17:42:20Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-04T17:45:24Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T17:49:15Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-04T17:51:11Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-04T17:55:01Z"
+        }
+      ],
+      "review": "APPROVED\n- DependencyGraphSceneTest.ConditionalNodeHasADashedOutline\n- DependencyGraphSceneTest.NodeThatIsNotConditionalHasASolidOutline\n- DependencyGraphSceneTest.NodeOutlineStandsOutOnTheBackgroundOfEveryBuiltInPalette\n- ProjectTreeModel.ConditionalTargetHasTheConditionalToolTip\n- ProjectTreeModel.TargetThatIsNotConditionalHasNoToolTip",
+      "real_testing": "PASSED\n- B19 (graph): app DashLine, core SolidLine, pen in the palette text colour (#dfe1e5 dark, #1f2328 light, #ffffff high contrast); dashed outline clearly visible in every palette (high-contrast bug fixed); dashed kept when selected (orange).\n- B19 (tree): app row tooltip 'Conditional: defined under a condition that cannot be decided without cmake', core row none; readable in all palettes.\n- A1: as expected in every palette; no sanitizer report.\nEvidence: specs/read-only-mode/real-testing/T9/"
+    },
+    {
+      "id": "T10",
+      "title": "Open read-only / remote dialog",
+      "file": "tasks/T10.md",
+      "depends_on": [],
+      "status": "done",
+      "rejections": 1,
+      "note": "Real test FAILED: a folder gets the wrong message (says the file does not exist); an existing file that is not a CMakeLists.txt is accepted. Refuse both with a message that says why.",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-04T16:08:28Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T16:32:42Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-04T16:34:36Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-04T16:50:23Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T17:02:06Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-04T17:02:52Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-04T17:06:29Z"
+        }
+      ],
+      "review": "APPROVED\n- OpenReadOnlyDialogDisk.ExistingCMakeListsIsAcceptedWithoutMessage\n- OpenReadOnlyDialog.HttpsUrlIsAccepted\n- OpenReadOnlyDialog.HttpUrlIsAccepted\n- OpenReadOnlyDialog.UrlSurroundedBySpacesIsAccepted\n- OpenReadOnlyDialog.EmptyTextIsRefusedWithMessage\n- OpenReadOnlyDialog.BlankTextIsRefusedWithMessage\n- OpenReadOnlyDialogDisk.MissingLocalFileIsRefusedWithMessageNamingIt\n- OpenReadOnlyDialog.FtpUrlIsRefusedWithMessageNamingTheScheme\n- OpenReadOnlyDialog.FileUrlIsRefusedWithMessage\n- OpenReadOnlyDialog.UrlWithoutHostIsRefusedWithMessage\n- OpenReadOnlyDialogDisk.FolderIsRefusedWithMessageSayingAFolderIsNotACMakeLists\n- OpenReadOnlyDialogDisk.ExistingFileThatIsNotACMakeListsIsRefusedWithMessage",
+      "real_testing": "PASSED\n- B20: empty/blank refused with message; existing CMakeLists.txt (typed, trimmed, or via Browse) accepted; missing file refused naming it; a folder refused ('This is a folder, a CMakeLists.txt is expected'); notes.txt refused ('not a CMakeLists.txt'); http/https URLs accepted without download; no-host, ftp://, file:// refused; one line edit and Browse, no build folder field; clean layout (screenshots).\n- A1: open_read_only_check accepts sample/CMakeLists.txt and https://github.com/o/r, refuses empty, missing and ftp:// with messages.\nEvidence: specs/read-only-mode/real-testing/T10/"
+    },
+    {
+      "id": "T11",
+      "title": "Show a CMakeLists view from a text",
+      "file": "tasks/T11.md",
+      "depends_on": [],
+      "status": "done",
+      "rejections": 0,
+      "note": "",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-04T16:08:29Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T16:32:42Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-04T16:34:36Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-04T16:55:43Z"
+        }
+      ],
+      "review": "APPROVED\n- CMakeFileView.TextGivesTheSameFileTextAsAFileWithThisText\n- CMakeFileView.TextKeepsItsNameAndReadsNoFile",
+      "real_testing": "PASSED (real tester); see real-testing/T11"
+    },
+    {
+      "id": "T12",
+      "title": "Open a project read-only from the main window",
+      "file": "tasks/T12.md",
+      "depends_on": [
+        "T5",
+        "T6",
+        "T7",
+        "T8",
+        "T9",
+        "T10",
+        "T11"
+      ],
+      "status": "done",
+      "rejections": 2,
+      "note": "Real test FAILED: a URL with no folder in its path (http://127.0.0.1:8765/ or .../CMakeLists.txt) still gives an empty root row name -> never return an empty name: fall back to the host (with port).",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-04T21:25:45Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T21:30:47Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-04T21:31:31Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-04T21:36:08Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T21:38:05Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-04T21:38:45Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-04T21:40:38Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T21:41:48Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-04T21:42:17Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-04T21:44:15Z"
+        }
+      ],
+      "review": "APPROVED\n- ReadOnlyOpen.TitleIsTheLocationFollowedByReadOnly\n- ReadOnlyOpen.LocalPathReadsItsFolder\n- ReadOnlyOpen.UrlReadsOverHttpFromItsRootCMakeLists\n- ReadOnlyOpen.WarningListsEachMissingFileWithItsError\n- ReadOnlyOpen.NoMissingFileGivesNoWarning\n- ReadOnlyOpen.LoadGivesTheStaticReadersProjectEntriesAndTexts\n- ReadOnlyOpen.UnreadableRootGivesAnError\n- ReadOnlyOpen.DefinitionIsFoundInTheTextsReadNotOnDisk\n- ReadOnlyOpen.DirectoryShowsTheTextRead\n- ReadOnlyOpen.LocalProjectIsNamedAfterItsFolder\n- ReadOnlyOpen.RepositoryUrlIsNamedAfterTheRepository\n- ReadOnlyOpen.UrlOfASubfolderIsNamedAfterTheSubfolder\n- ReadOnlyOpen.UrlWithNoFolderIsNamedAfterItsHostAndPort\n- ReadOnlyOpen.LocationWithNoFolderNorHostIsNamedAfterItsWholeText\n- ReadOnlyOpen.TreeRootRowShowsTheProjectName\n- CMakeProjectSource.GivesTheProjectAndCacheOfLoadProjectWithItsBuildFolderAndTexts\n- CMakeProjectSource.FailedConfigureGivesItsError\n- MainWindowTest.* (existing, passing)",
+      "real_testing": "PASSED\n- B23: File > Open read-only / remote with a local CMakeLists.txt, local HTTP URLs, github.com/fmtlib/fmt and nlohmann/json: every tree root row named, graph, read-only variables without Configure/Discard, root file in a read-only view, title ' (read-only)', selecting a target or directory shows the read text at its definition line.\n- B24: missing files warning with HTTP 404 per file; unreadable roots (local 404, unknown GitHub repo, refused connection) show the error box, panels unchanged.\n- B25: normal File > Open runs real cmake once between read-only opens, editable again; read-only opens run no cmake.\n- A1: no build folder created, no cmake call logged; File menu has the entry.\n- A2: as expected. 406 tests pass, no sanitizer report.\nEvidence: specs/read-only-mode/real-testing/T12/pass3/"
+    }
+  ],
+  "review_comments": [
+    {
+      "task": "T3",
+      "time": "2026-12-04T17:13:19Z",
+      "comment": "REJECTED\n- AgenticCMake/src/cmake/condition.cpp: Evaluator::logic makes AND bind tighter than OR, but B4 says 'with the CMake rules': in CMake AND and OR have the same precedence, read left to right (cmake 4.5.1 -P: if(ON OR ON AND OFF) is false; evaluate_condition gives True) -> after NOT, read AND and OR in one left-to-right loop (keep combine with the absorbing value of each operator); the task line 'NOT first, then AND, then OR' does not match CMake\n- tests/cmake/condition_test.cpp: Condition.AndBindsTighterThanOr expects ON OR ON AND OFF to be True -> check left-to-right order (ON OR ON AND OFF is False, OFF AND ON OR ON is True), rename e.g. AndAndOrAreReadLeftToRight"
+    },
+    {
+      "task": "T7",
+      "time": "2026-12-04T17:51:11Z",
+      "comment": "REJECTED\n- AgenticCMake/src/cmake/condition.cpp: tokens_of turns an unquoted argument that expands to nothing into an empty quoted token; real CMake drops it. if(NOT ${X}) gives True (CMake: False, NOT alone is an undefined variable); if(${X} STREQUAL \"\"), if(${X} OR TRUE), if(${X} AND TRUE) are decided but CMake errors -> drop the empty unquoted argument as CMake does: empty condition False, a lone keyword (NOT, DEFINED) is a variable name, conditions CMake rejects stay Undecided; add tests for NOT ${X} and ${X} STREQUAL \"\" with X empty.\n- AgenticCMake/src/loader/static_commands.cpp: unset(X PARENT_SCOPE) erases X from the current scope; CMake leaves it (set(X ON); unset(X PARENT_SCOPE); if(X) is true) -> leave the current scope, record X as a shared name, add a test.\n- tests/loader/static_reader_test.cpp: 334 lines, over the 300-line limit -> move the scope/undefined-variable tests (UnsetVariableIsUndefinedInLaterConditions, VariableSetInAChildOrLaterIsUndefinedInTheParent, CacheOrParentScopeVariableOfAChildStaysUndecidedInTheParent, EachFileIsReadOnce) to their own file listed in tests/loader/CMakeLists.txt."
+    },
+    {
+      "task": "T7",
+      "time": "2026-12-04T17:56:00Z",
+      "comment": "REJECTED\n- AgenticCMake/src/loader/static_commands.cpp: run_unset treats unset(B CACHE) like unset(B) and erases the normal variable B. Real CMake 4.5 keeps it (set(B y)+unset(B CACHE) and set(C x CACHE STRING \"\")+set(C y)+unset(C CACHE): value still y); only a cache-only variable becomes undefined -> make unset(NAME CACHE) remove only the cache value: record in Scope which names hold a normal value and erase the scope variable only when there is none; add static-reader tests (if(B) stays true after set(B ON)+unset(B CACHE); if(DEFINED D) false after set(D z CACHE STRING \"\")+unset(D CACHE)).\n- tests/loader/static_commands_test.cpp: StaticCommands.UnsetRemovesTheVariable expects B <unset> after set(B y)+unset(B CACHE) -> expect \"y\", and add a case for a cache-only variable that becomes <unset>."
+    },
+    {
+      "task": "T7",
+      "time": "2026-12-04T20:45:22Z",
+      "comment": "REJECTED\n- AgenticCMake/src/loader/static_reader.cpp: run_if reads an undecided branch in the same scope, so a set()/option() inside it counts as certain afterwards: if(WIN32) set(X ON) endif() then if(X) add_library(t) endif() gives t unconditional; real cmake on Linux defines no t -> a variable that an undecided branch sets, changes or unsets is unknown after endif() (drop it from variables and from the set names), so later conditions on it are undecided and their targets conditional; add a reader test.\n- AgenticCMake/src/loader/static_commands.cpp: run_set ignores FORCE (try_emplace keeps the first cache value): set(C a CACHE STRING \"\") then set(C b CACHE STRING \"\" FORCE) decides if(C STREQUAL \"b\") False and shows C='a' -> with FORCE replace the cache value (keep a normal binding of the same name) and update the entry; add a test.\n- AgenticCMake/src/loader/static_commands.cpp: unset(D CACHE) in a subdirectory changes only the child scope; the cache is global (set(D z CACHE STRING \"\"), add_subdirectory(sub) with unset(D CACHE), then if(DEFINED D): reader True, cmake False) -> after add_subdirectory treat a name the child unset from the cache as unknown (or undefined when the parent has no normal value); add a test."
+    },
+    {
+      "task": "T7",
+      "time": "2026-12-04T20:50:17Z",
+      "comment": "REJECTED\n- AgenticCMake/src/loader/static_scopes.cpp: merge_child_directory brings only a child's unset(V CACHE) back to the parent, not a child's set(V ... CACHE ... FORCE). Input: root option(V \"\" ON), add_subdirectory(sub), if(V) add_custom_target(v) else() add_custom_target(nv) endif(); sub: set(V OFF CACHE BOOL \"\" FORCE). Reader gives v (not conditional); cmake 4.5 gives nv -> record a child's forced cache sets like its cache unsets (surely or maybe); in the parent give the name the new cache value when the parent holds no normal value, or make it unknown when the set is only possible. Add a test in static_reader_scope_test.cpp expecting nv and no v."
+    },
+    {
+      "task": "T7",
+      "time": "2026-12-04T21:15:10Z",
+      "comment": "REJECTED\n- AgenticCMake/src/loader/static_commands.cpp: a target named from an unknown value keeps only its raw text and add_target drops any second target of the same name, so two add_* calls with the same raw text collapse into one (B6 'one target per call'); the dropped target's links go to the first. Input /tmp/t7rev/p1: subdirectories a and b each with get_filename_component(NAME ${CMAKE_CURRENT_SOURCE_DIR} NAME), add_library(${NAME} STATIC x.c), target_link_libraries(${NAME} PRIVATE common) (b also ${CMAKE_DL_LIBS}) -> one conditional target ${NAME} in a with both dependencies, b shows none; cmake gives a in a and b in b -> keep one target per call for raw-named targets (identity by directory/definition), resolve target_link_libraries(${NAME} ...) against the raw-named target of the same directory; add a test with two subdirectories."
+    },
+    {
+      "task": "T7",
+      "time": "2026-12-04T21:20:44Z",
+      "comment": "REJECTED\n- AgenticCMake/src/loader/static_targets.cpp: unknown_target_name's fallback 'raw (dir:line)' ignores the file, so targets from different included files on the same line collapse: root include(cmake/a.cmake), include(cmake/b.cmake), include(cmake/c.cmake), each with get_filename_component(NAME ${CMAKE_CURRENT_LIST_FILE} NAME_WE) then add_library(${NAME} STATIC x.c) on line 2 -> only two targets, c.cmake's is dropped -> make the fallback unique per call (list file and line, or a counter until free); add a test with three included files expecting three targets."
+    }
+  ],
+  "user_comments": [
+    {
+      "task": "T10",
+      "time": "2026-12-04T16:50:23Z",
+      "comment": "FAILED\n- B20 (other): typed the path of an existing folder (holding a CMakeLists.txt) -> OK disabled, message 'This file does not exist: .../sample' -> the message must say why: it is a folder, a CMakeLists.txt is expected.\n- B20 (other): typed an existing file that is not a CMakeLists.txt (sample/notes.txt) -> OK enabled, no message -> B20 accepts only an existing local CMakeLists.txt.\n- (info) A1 otherwise matches: empty, blank, missing, ftp://, file:// refused; CMakeLists.txt, https/http URLs accepted; no build folder field.\nEvidence: specs/read-only-mode/real-testing/T10/"
+    },
+    {
+      "task": "T6",
+      "time": "2026-12-04T17:06:36Z",
+      "comment": "FAILED\n- B16 / other: local_file_reader(<proj>) with the relative path 'lib' (a folder) or '' (the root itself) -> the process aborts: std::__ios_failure 'basic_filebuf::underflow error reading the file: Is a directory' (exit 134) -> B16 expects the text of the file or an error that names the path, never a crash.\n- other (minor): HTTP reader on a real raw.githubusercontent.com 404 (HTTP/2) -> 'Cannot download <url>: Error transferring ... - server replied: ' with an empty reason -> the error should say why (404 / not found).\n- other (environment, info): ASan/LSan reports libproxy/glib leaks from QNetworkProxyFactory::systemProxyForQuery on real HTTPS downloads (tested with detect_leaks=0).\n- Passed: A1 local reader text and missing-file error; A2/B17 on a local http.server: 200 text, 404/closed port/timeout errors naming the URL, ../x refused; real GitHub download through the proxy works.\nEvidence: specs/read-only-mode/real-testing/T6/"
+    },
+    {
+      "task": "T3",
+      "time": "2026-12-04T17:20:20Z",
+      "comment": "FAILED\n- B4 (NOT): if(NOT NOT BUILD_TESTS) with BUILD_TESTS=ON -> TRUE; if(NOT NOT NOT ON) -> FALSE. Real CMake 4.5.1 rejects both ('Unknown arguments specified') -> a chained NOT NOT is malformed; condition.h says malformed gives Undecided, so expect Undecided.\n- (info) 152 other conditions matched real CMake 4.5.1 (constants, variables, quoted, DEFINED, comparisons, VERSION_*, AND/OR left to right, parentheses, absorbing FALSE AND X / TRUE OR X); B5 undecided cases and A1 pass.\nEvidence: specs/read-only-mode/real-testing/T3/"
+    },
+    {
+      "task": "T7",
+      "time": "2026-12-04T17:45:24Z",
+      "comment": "FAILED\n- B9: set(PLAIN 1), unset(PLAIN), then if(DEFINED PLAIN) / if(PLAIN) ... else() -> after_unset_defined and after_unset_true are defined and everything is marked CONDITIONAL; real cmake gives only after_unset_else. unset removes the variable from the table so the evaluator treats it as never set (B5). PLAIN is set by the project's files, so DEFINED PLAIN and if(PLAIN) must be false.\n- B8 (related): a variable only a child directory sets (set(SUBVAR 1) in sub/) makes the parent's if(SUBVAR) undecided; real cmake decides it false.\n- other: nlohmann/json over HTTP gives an INTERNAL cache entry NLOHMANN_JSON_CONFIG_INSTALL_DIR = '/cmake/nlohmann_json' (bogus, from an unknown variable); the cmake-backed mode hides INTERNAL entries, so read-only should too.\n- Passed: A1, A2, B6, B7, B8/B13 includes, B10, B11, B12 order, B26; this repo read statically gives the same targets and dependencies as real cmake; fmt over HTTP reads without crash.\nEvidence: specs/read-only-mode/real-testing/T7/"
+    },
+    {
+      "task": "T9",
+      "time": "2026-12-04T17:45:24Z",
+      "comment": "FAILED\n- B19 / A1 (graph, High contrast palette): API values right (app DashLine, core SolidLine) in all palettes, but in High contrast the outline pen is black (#000000, width 1) on a black background: the dashes cannot be seen (zoom_app_high-contrast.png), app looks like the solid core box except when selected. Dark and Light are fine. -> the user must be able to tell the dashed outline from the solid one in every built-in palette.\n- (info) tree tooltip correct in all palettes; core row has no tooltip.\nEvidence: specs/read-only-mode/real-testing/T9/"
+    },
+    {
+      "task": "T7",
+      "time": "2026-12-04T20:57:25Z",
+      "comment": "FAILED\n- B8/B9: sub/CMakeLists.txt with only unset(P1 PARENT_SCOPE), root set(P1 1), add_subdirectory(sub), if(DEFINED P1) add_custom_target(p1_still_defined), if(P1) add_custom_target(p1_still_true) -> both targets shown decided; real cmake 4.5 creates neither -> the parent must see the child's PARENT_SCOPE unset (absent, or at least conditional).\n- B9/B10/B12: set(X OFF); if(WIN32) set(X ON) endif(); option(OPT_FROM_X \"from X\" ${X}); if(OPT_FROM_X) add_custom_target(opt_from_x) endif() -> entry OPT_FROM_X=OFF and opt_from_x dropped as if decided false; cmake with -DWIN32=ON gives ON and creates it. Same on fmt: option(FMT_MODULE ... ${FMT_USE_MODULES}) shown OFF. set(Y ${X} CACHE BOOL ...) gives '' for the same unknown X -> a value computed from an unknown variable must stay unknown, and conditions on it undecided (B5, B10).\n- Passed: A1, A2, missing root; unset_case and sample/ now match real cmake; INTERNAL entry hidden; edge cases (empty expansion, FORCE, normal hides cache, child cache seen by parent) match cmake; this repo matches.\nEvidence: specs/read-only-mode/real-testing/T7/pass2/"
+    },
+    {
+      "task": "T7",
+      "time": "2026-12-04T21:09:26Z",
+      "comment": "FAILED\n- B9/B10: set(NAME lin) if(WIN32) set(NAME win) endif() add_custom_target(named_${NAME}) -> decided target named_ (exists in no configuration; cmake: named_lin / named_win) -> should be conditional, keeping the raw text (named_${NAME}).\n- B6: set(KIND STATIC) if(WIN32) set(KIND SHARED) endif() add_library(k ${KIND} k.c) -> k StaticLibrary decided; cmake STATIC on Linux, SHARED with WIN32 -> must not show a decided type that can be wrong.\n- B7: set(LIB core) if(WIN32) set(LIB core_win) endif() target_link_libraries(app INTERFACE ${LIB}) -> app has no dependency at all; cmake links core or core_win -> show it, at least as unsure.\n- B8/B13: add_subdirectory(${SD}) and include(${INC}) with an unknown path -> nothing read, nothing listed as missing; cmake always reads one of each -> list it at least as missing.\n- Fixed and matching cmake: pass2/unset_ps, pass2/opt_unknown, fmt FMT_MODULE raw text, A1, A2, edge, sample, unset_case, remote runs, other unknown-value flows.\nEvidence: specs/read-only-mode/real-testing/T7/pass3/"
+    },
+    {
+      "task": "T12",
+      "time": "2026-12-04T21:36:08Z",
+      "comment": "FAILED\n- other (B23, the tree): opening sample_local/CMakeLists.txt, https://github.com/fmtlib/fmt, https://github.com/nlohmann/json and a local server through File > Open read-only / remote -> the top row of the Project tree has a folder icon and no name (model returns ''); File > Open names it (e.g. sample_normal). Likely finish_loading sets source_ empty for a read-only project and calls tree_panel_->show_project(project_, source_). -> the root row needs a name (folder name, or the last part of the path or URL).\n- Everything else works: local, fmt and json over HTTPS (tree, dashed conditional target with tooltip, read-only Variables without buttons, root file in view, title ' (read-only)', definition line from the read text, no build folder and no cmake call), missing files warning with HTTP 404, unreadable root error box with panels unchanged, normal Open editable again after read-only.\nEvidence: specs/read-only-mode/real-testing/T12/"
+    },
+    {
+      "task": "T12",
+      "time": "2026-12-04T21:40:38Z",
+      "comment": "FAILED\n- other (B23 root row name): File > Open read-only / remote with http://127.0.0.1:8765/ or http://127.0.0.1:8765/CMakeLists.txt (project at the server root) -> root row still blank: read_only_project_name returns '' when the URL path has no folder -> fall back to the host (or the project() name).\n- No regression: local, fmt, json, subfolder URLs named; warnings, error box, normal Open all fine.\nEvidence: specs/read-only-mode/real-testing/T12/pass2/"
+    }
+  ]
+}

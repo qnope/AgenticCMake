@@ -1,0 +1,8 @@
+set(LP "(")
+set(RP ")")
+if(${LP} TRUE)
+if(TRUE ${RP})
+if(FALSE ${RP})
+if(${LP} WIN32)
+if(TRUE OR ${LP} FALSE)
+if((TRUE) ${RP})
