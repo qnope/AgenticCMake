@@ -1,0 +1,125 @@
+=== /home/claude/AgenticCMake/.worktrees/read-only-mode/T2/CMakeLists.txt
+L1 cmake_minimum_required raw: U<VERSION> U<4.5>
+     expanded: <VERSION> <4.5>
+L3 project raw: U<AgenticCMake> U<VERSION> U<0.1.0> U<LANGUAGES> U<CXX>
+     expanded: <AgenticCMake> <VERSION> <0.1.0> <LANGUAGES> <CXX>
+L5 include raw: U<cmake/msvc_cxx26.cmake>
+     expanded: <cmake/msvc_cxx26.cmake>
+L7 option raw: U<AGENTIC_CMAKE_BUILD_TESTS> Q<Build the Agentic CMake tests> U<${PROJECT_IS_TOP_LEVEL}>
+     expanded: <AGENTIC_CMAKE_BUILD_TESTS> <Build the Agentic CMake tests>
+L8 option raw: U<AGENTIC_CMAKE_SANITIZERS> Q<Build Agentic CMake with ASan + UBSan (ASan only with MSVC)> U<OFF>
+     expanded: <AGENTIC_CMAKE_SANITIZERS> <Build Agentic CMake with ASan + UBSan (ASan only with MSVC)> <OFF>
+L10 set raw: U<CMAKE_AUTOMOC> U<ON>
+     expanded: <CMAKE_AUTOMOC> <ON>
+L11 set raw: U<CMAKE_AUTOUIC> U<ON>
+     expanded: <CMAKE_AUTOUIC> <ON>
+L12 set raw: U<CMAKE_AUTORCC> U<ON>
+     expanded: <CMAKE_AUTORCC> <ON>
+L14 add_subdirectory raw: U<AgenticCMake>
+     expanded: <AgenticCMake>
+L16 if raw: U<AGENTIC_CMAKE_BUILD_TESTS>
+     expanded: <AGENTIC_CMAKE_BUILD_TESTS>
+L17 enable_testing raw:
+     expanded:
+L18 add_subdirectory raw: U<tests>
+     expanded: <tests>
+L19 endif raw:
+     expanded:
+L21 include raw: U<GNUInstallDirs>
+     expanded: <GNUInstallDirs>
+L22 install raw: U<TARGETS> U<AgenticCMake> U<RUNTIME> U<DESTINATION> U<${CMAKE_INSTALL_BINDIR}> U<BUNDLE> U<DESTINATION> U<.>
+     expanded: <TARGETS> <AgenticCMake> <RUNTIME> <DESTINATION> <BUNDLE> <DESTINATION> <.>
+L26 find_package raw: U<Qt6> U<REQUIRED> U<COMPONENTS> U<Core> U<Widgets>
+     expanded: <Qt6> <REQUIRED> <COMPONENTS> <Core> <Widgets>
+L27 qt_generate_deploy_app_script raw: U<TARGET> U<AgenticCMake> U<OUTPUT_SCRIPT> U<agentic_cmake_deploy_script> U<NO_UNSUPPORTED_PLATFORM_ERROR>
+     expanded: <TARGET> <AgenticCMake> <OUTPUT_SCRIPT> <agentic_cmake_deploy_script> <NO_UNSUPPORTED_PLATFORM_ERROR>
+L30 install raw: U<SCRIPT> U<${agentic_cmake_deploy_script}>
+     expanded: <SCRIPT>
+L33 if raw: U<WIN32>
+     expanded: <WIN32>
+L34 set raw: U<CPACK_GENERATOR> U<ZIP>
+     expanded: <CPACK_GENERATOR> <ZIP>
+L35 else raw:
+     expanded:
+L36 set raw: U<CPACK_GENERATOR> U<TGZ>
+     expanded: <CPACK_GENERATOR> <TGZ>
+L37 endif raw:
+     expanded:
+L38 set raw: U<CPACK_PACKAGE_NAME> U<AgenticCMake>
+     expanded: <CPACK_PACKAGE_NAME> <AgenticCMake>
+L39 include raw: U<CPack>
+     expanded: <CPack>
+=== /home/claude/AgenticCMake/.worktrees/read-only-mode/T2/AgenticCMake/CMakeLists.txt
+L3 add_subdirectory raw: U<config>
+     expanded: <config>
+L4 add_subdirectory raw: U<src>
+     expanded: <src>
+=== /home/claude/AgenticCMake/.worktrees/read-only-mode/T2/AgenticCMake/config/CMakeLists.txt
+L4 add_library raw: U<agentic_cmake_options> U<INTERFACE>
+     expanded: <agentic_cmake_options> <INTERFACE>
+L5 add_library raw: U<AgenticCMake::options> U<ALIAS> U<agentic_cmake_options>
+     expanded: <AgenticCMake::options> <ALIAS> <agentic_cmake_options>
+L10 target_compile_features raw: U<agentic_cmake_options> U<INTERFACE> U<cxx_std_26>
+     expanded: <agentic_cmake_options> <INTERFACE> <cxx_std_26>
+L11 set raw: U<agentic_cmake_gnu_like> Q<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>>
+     expanded: <agentic_cmake_gnu_like> <$<CXX_COMPILER_ID:GNU,Clang,AppleClang>>
+L12 set raw: U<agentic_cmake_msvc> Q<$<CXX_COMPILER_ID:MSVC>>
+     expanded: <agentic_cmake_msvc> <$<CXX_COMPILER_ID:MSVC>>
+L13 target_compile_options raw: U<agentic_cmake_options> U<INTERFACE> U<$<${agentic_cmake_gnu_like}:-std=c++26>>
+     expanded: <agentic_cmake_options> <INTERFACE> <$<:-std=c++26>>
+L18 target_compile_options raw: U<agentic_cmake_options> U<INTERFACE> U<$<${agentic_cmake_gnu_like}:-Wall> U<-Wextra> U<-Wpedantic> U<-Werror>> U<$<${agentic_cmake_msvc}:/W4> U</WX> U</external:anglebrackets> U</external:W0>>
+     expanded: <agentic_cmake_options> <INTERFACE> <$<:-Wall> <-Wextra> <-Wpedantic> <-Werror>> <$<:/W4> </WX> </external:anglebrackets> </external:W0>>
+L22 if raw: U<AGENTIC_CMAKE_SANITIZERS>
+     expanded: <AGENTIC_CMAKE_SANITIZERS>
+L23 set raw: U<agentic_cmake_sanitize_flags> U<-fsanitize=address,undefined> U<-fno-omit-frame-pointer> U<-fno-sanitize-recover=undefined>
+     expanded: <agentic_cmake_sanitize_flags> <-fsanitize=address,undefined> <-fno-omit-frame-pointer> <-fno-sanitize-recover=undefined>
+L24 target_compile_options raw: U<agentic_cmake_options> U<INTERFACE> U<$<${agentic_cmake_gnu_like}:${agentic_cmake_sanitize_flags}>> U<$<${agentic_cmake_msvc}:/fsanitize=address>>
+     expanded: <agentic_cmake_options> <INTERFACE> <$<:>> <$<:/fsanitize=address>>
+L27 target_link_options raw: U<agentic_cmake_options> U<INTERFACE> U<$<${agentic_cmake_gnu_like}:${agentic_cmake_sanitize_flags}>>
+     expanded: <agentic_cmake_options> <INTERFACE> <$<:>>
+L29 endif raw:
+     expanded:
+L35 function raw: U<agentic_cmake_apply_options> U<target>
+     expanded: <agentic_cmake_apply_options> <target>
+L36 target_link_libraries raw: U<${target}> U<PRIVATE> U<AgenticCMake::options>
+     expanded: <PRIVATE> <AgenticCMake::options>
+L37 if raw: U<AGENTIC_CMAKE_SANITIZERS>
+     expanded: <AGENTIC_CMAKE_SANITIZERS>
+L38 set_target_properties raw: U<${target}> U<PROPERTIES> U<MSVC_RUNTIME_CHECKS> Q<>
+     expanded: <PROPERTIES> <MSVC_RUNTIME_CHECKS> <>
+L39 endif raw:
+     expanded:
+L40 endfunction raw:
+     expanded:
+=== /home/claude/AgenticCMake/.worktrees/read-only-mode/T2/AgenticCMake/src/cmake/CMakeLists.txt
+L2 add_library raw: U<agentic_cmake_cmake> U<STATIC>
+     expanded: <agentic_cmake_cmake> <STATIC>
+L3 add_library raw: U<AgenticCMake::cmake> U<ALIAS> U<agentic_cmake_cmake>
+     expanded: <AgenticCMake::cmake> <ALIAS> <agentic_cmake_cmake>
+L4 target_sources raw: U<agentic_cmake_cmake> U<PRIVATE> U<build_folder.cpp> U<build_folder.h> U<call_extent.cpp> U<call_extent.h> U<command_parser.cpp> U<command_parser.h> U<cmake_cache.cpp> U<cmake_cache.h> U<configure_command.cpp> U<configure_command.h> U<configure_runner.cpp> U<configure_runner.h> U<configure_runner_windows.cpp> U<configure_runner_windows.h> U<file_api_query.cpp> U<file_api_query.h> U<fwd_decls.h> U<variable_expansion.cpp> U<variable_expansion.h>
+     expanded: <agentic_cmake_cmake> <PRIVATE> <build_folder.cpp> <build_folder.h> <call_extent.cpp> <call_extent.h> <command_parser.cpp> <command_parser.h> <cmake_cache.cpp> <cmake_cache.h> <configure_command.cpp> <configure_command.h> <configure_runner.cpp> <configure_runner.h> <configure_runner_windows.cpp> <configure_runner_windows.h> <file_api_query.cpp> <file_api_query.h> <fwd_decls.h> <variable_expansion.cpp> <variable_expansion.h>
+L24 target_link_libraries raw: U<agentic_cmake_cmake> U<PUBLIC> U<Qt6::Core> U<AgenticCMake::pch_core>
+     expanded: <agentic_cmake_cmake> <PUBLIC> <Qt6::Core> <AgenticCMake::pch_core>
+L25 target_include_directories raw: U<agentic_cmake_cmake> U<PUBLIC> U<${CMAKE_CURRENT_SOURCE_DIR}/..>
+     expanded: <agentic_cmake_cmake> <PUBLIC> </..>
+L26 agentic_cmake_apply_options raw: U<agentic_cmake_cmake>
+     expanded: <agentic_cmake_cmake>
+L27 target_precompile_headers raw: U<agentic_cmake_cmake> U<REUSE_FROM> U<agentic_cmake_pch_core>
+     expanded: <agentic_cmake_cmake> <REUSE_FROM> <agentic_cmake_pch_core>
+L28 set_target_properties raw: U<agentic_cmake_cmake> U<PROPERTIES> U<AUTOMOC> U<OFF>
+     expanded: <agentic_cmake_cmake> <PROPERTIES> <AUTOMOC> <OFF>
+=== /home/claude/AgenticCMake/.worktrees/read-only-mode/T2/tests/CMakeLists.txt
+L1 find_package raw: U<GTest> U<CONFIG> U<REQUIRED>
+     expanded: <GTest> <CONFIG> <REQUIRED>
+L2 include raw: U<GoogleTest>
+     expanded: <GoogleTest>
+L6 add_subdirectory raw: U<cmake>
+     expanded: <cmake>
+L7 add_subdirectory raw: U<model>
+     expanded: <model>
+L8 add_subdirectory raw: U<loader>
+     expanded: <loader>
+L9 add_subdirectory raw: U<settings>
+     expanded: <settings>
+L10 add_subdirectory raw: U<gui>
+     expanded: <gui>

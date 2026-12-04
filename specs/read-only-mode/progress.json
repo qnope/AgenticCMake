@@ -40,9 +40,29 @@
       "depends_on": [
         "T1"
       ],
-      "status": "new",
+      "status": "done",
       "rejections": 0,
-      "note": ""
+      "note": "",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-04T16:56:07Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T17:02:06Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-04T17:02:52Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-04T17:04:58Z"
+        }
+      ],
+      "review": "APPROVED\n- CommandParser.CallOnOneLineGivesLowerCaseNameArgumentsAndLine\n- CommandParser.CallOnSeveralLinesStartsAtTheLineOfItsName\n- CommandParser.QuotedArgumentKeepsSpacesAndTurnsEscapesIntoCharacters\n- CommandParser.BracketArgumentsAreKeptAsIs\n- CommandParser.CommentsGiveNoCallAndNoArgument\n- CommandParser.ParenthesesInsideQuotedArgumentDoNotCloseTheCall\n- CommandParser.EachArgumentTellsWhetherItWasQuoted\n- CommandParser.UnquotedListGivesOneArgumentPerItemAndQuotedListStaysOne\n- CommandParser.UnquotedReferenceToAListGivesOneArgumentPerItem\n- CommandParser.UnquotedReferenceToUnknownVariableGivesNoArgument",
+      "real_testing": "PASSED\n- B1: parsed b1.cmake and five real CMakeLists.txt of the repo: calls in order, lower-case names, correct lines (multi-line too), escapes, brackets, comments; malformed input and CRLF without crash or sanitizer error.\n- B2: set(V ${LIST} \"${LIST}\" a;b \"a;b\" ${UNKNOWN} \";;\") with LIST=a;b -> V a b a;b a b a;b ;;\n- A1: two calls, add_library at line 2 (core STATIC a.cpp \"b c.cpp\" raw), set at line 4 (L x y).\n- A2: app, a, b, a;b\nEvidence: specs/read-only-mode/real-testing/T2/"
     },
     {
       "id": "T3",
@@ -116,9 +136,25 @@
       "depends_on": [
         "T5"
       ],
-      "status": "new",
+      "status": "real-testing",
       "rejections": 0,
-      "note": ""
+      "note": "",
+      "worktree": ".worktrees/read-only-mode/T6",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-04T16:56:07Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T17:02:06Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-04T17:02:52Z"
+        }
+      ],
+      "review": "APPROVED\n- LocalFileReader.ExistingFileGivesItsText\n- LocalFileReader.MissingFileGivesAnErrorThatNamesThePath\n- HttpFileReader.OkAnswerGivesItsBody\n- HttpFileReader.NotFoundAnswerGivesAnErrorThatNamesTheUrl\n- HttpFileReader.ServerThatNeverAnswersGivesAnErrorAfterTheTimeout\n- HttpFileReader.ClosedPortGivesAnErrorThatNamesTheUrl\n- HttpFileReader.RelativePathIsRequestedNextToTheRoot\n- HttpFileReader.PathLeavingTheRootGivesAnError"
     },
     {
       "id": "T7",
@@ -176,7 +212,7 @@
       "title": "Open read-only / remote dialog",
       "file": "tasks/T10.md",
       "depends_on": [],
-      "status": "dev",
+      "status": "real-testing",
       "rejections": 1,
       "note": "Real test FAILED: a folder gets the wrong message (says the file does not exist); an existing file that is not a CMakeLists.txt is accepted. Refuse both with a message that says why.",
       "worktree": ".worktrees/read-only-mode/T10",
@@ -196,9 +232,17 @@
         {
           "status": "dev",
           "time": "2026-12-04T16:50:23Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T17:02:06Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-04T17:02:52Z"
         }
       ],
-      "review": "APPROVED\n- OpenReadOnlyDialogDisk.ExistingCMakeListsIsAcceptedWithoutMessage\n- OpenReadOnlyDialog.HttpUrlIsAccepted\n- OpenReadOnlyDialog.HttpsUrlIsAccepted\n- OpenReadOnlyDialog.EmptyTextIsRefusedWithMessage\n- OpenReadOnlyDialog.BlankTextIsRefusedWithMessage\n- OpenReadOnlyDialogDisk.MissingLocalFileIsRefusedWithMessageNamingIt\n- OpenReadOnlyDialog.FtpUrlIsRefusedWithMessageNamingTheScheme\n- OpenReadOnlyDialog.FileUrlIsRefusedWithMessage"
+      "review": "APPROVED\n- OpenReadOnlyDialogDisk.ExistingCMakeListsIsAcceptedWithoutMessage\n- OpenReadOnlyDialog.HttpsUrlIsAccepted\n- OpenReadOnlyDialog.HttpUrlIsAccepted\n- OpenReadOnlyDialog.UrlSurroundedBySpacesIsAccepted\n- OpenReadOnlyDialog.EmptyTextIsRefusedWithMessage\n- OpenReadOnlyDialog.BlankTextIsRefusedWithMessage\n- OpenReadOnlyDialogDisk.MissingLocalFileIsRefusedWithMessageNamingIt\n- OpenReadOnlyDialog.FtpUrlIsRefusedWithMessageNamingTheScheme\n- OpenReadOnlyDialog.FileUrlIsRefusedWithMessage\n- OpenReadOnlyDialog.UrlWithoutHostIsRefusedWithMessage\n- OpenReadOnlyDialogDisk.FolderIsRefusedWithMessageSayingAFolderIsNotACMakeLists\n- OpenReadOnlyDialogDisk.ExistingFileThatIsNotACMakeListsIsRefusedWithMessage"
     },
     {
       "id": "T11",
