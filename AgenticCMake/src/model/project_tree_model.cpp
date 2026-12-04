@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <utility>
 
+#include <QCoreApplication>
 #include <QString>
 #include <QVariant>
 
@@ -18,19 +19,47 @@ ProjectTreeModel::Roles roles() {
              [](const ProjectNode& node) { return QVariant{QString::fromStdString(node.value)}; }}};
 }
 
-// Adds the directory, then its subdirectories, then its targets sorted by name.
-void add_directory(ProjectNode& parent, const Project& project, std::size_t directory_id, std::string label) {
-    const auto& directory = project.directories()[directory_id];
-    auto& node = parent.add(NodeKind::Directory, std::move(label), directory.source_path);
-    for (const auto subdirectory : directory.subdirectories) {
-        const auto& path = project.directories()[subdirectory].source_path;
-        add_directory(node, project, subdirectory, std::filesystem::path{path}.filename().string());
-    }
-    auto targets = directory.targets;
+bool is_external(const Project& project, const std::string& name) {
+    const auto target = project.find_target(name);
+    return target && target->external;
+}
+
+void add_targets_sorted(ProjectNode& node, std::vector<std::string> targets) {
     std::ranges::sort(targets);
     for (auto& target : targets) {
         node.add(NodeKind::Target, target, target);
     }
+}
+
+// Adds the directory, then its subdirectories, then its targets sorted by name; external ones are left out.
+ProjectNode& add_directory(ProjectNode& parent, const Project& project, std::size_t directory_id, std::string label) {
+    const auto& directory = project.directories()[directory_id];
+    auto& node = parent.add(NodeKind::Directory, std::move(label), directory.source_path);
+    for (const auto subdirectory : directory.subdirectories) {
+        const auto& sub = project.directories()[subdirectory];
+        if (!sub.external) {
+            add_directory(node, project, subdirectory, std::filesystem::path{sub.source_path}.filename().string());
+        }
+    }
+    auto targets = directory.targets;
+    std::erase_if(targets, [&](const std::string& name) { return is_external(project, name); });
+    add_targets_sorted(node, std::move(targets));
+    return node;
+}
+
+// Adds the folder "External dependencies" with the external targets sorted by name, if there is any.
+void add_external_folder(ProjectNode& project_folder, const Project& project) {
+    std::vector<std::string> names;
+    for (const auto& target : project.targets()) {
+        if (target.external) {
+            names.push_back(target.name);
+        }
+    }
+    if (names.empty()) {
+        return;
+    }
+    const auto label = QCoreApplication::translate("ProjectTreeModel", "External dependencies").toStdString();
+    add_targets_sorted(project_folder.add(NodeKind::Directory, label, std::string{}), std::move(names));
 }
 
 // The invisible root, whose only child is the project folder.
@@ -39,8 +68,9 @@ std::unique_ptr<ProjectNode> root_of(const Project& project, const std::filesyst
     const auto& directories = project.directories();
     const auto top = std::ranges::find_if(directories, [](const auto& directory) { return !directory.parent; });
     if (top != directories.end()) {
-        add_directory(*root, project, static_cast<std::size_t>(top - directories.begin()),
-                      source_folder.filename().string());
+        auto& project_folder = add_directory(*root, project, static_cast<std::size_t>(top - directories.begin()),
+                                             source_folder.filename().string());
+        add_external_folder(project_folder, project);
     }
     return root;
 }

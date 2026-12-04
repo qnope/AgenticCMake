@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QObject>
+#include <QPointer>
 #include <QtGlobal>
 
 #include "gui/fwd_decls.h"
@@ -22,8 +23,8 @@ protected:
 
 private:
     QGraphicsView& view_;
-    // Taken once: the filter compares with it and calls no member of a view being destroyed.
-    const QObject* viewport_;
+    // Taken at construction: the view is not called while it is being torn down.
+    QPointer<QObject> viewport_;
 };
 
 }  // namespace agentic_cmake::gui

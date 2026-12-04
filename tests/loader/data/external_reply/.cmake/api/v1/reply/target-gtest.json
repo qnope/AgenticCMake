@@ -1,0 +1,15 @@
+{
+	"id": "gtest::@0003",
+	"name": "gtest",
+	"type": "STATIC_LIBRARY",
+	"codemodelVersion": {
+		"major": 2,
+		"minor": 12
+	},
+	"linkLibraries": [
+		{
+			"backtrace": 1,
+			"id": "gtest_dep::@0004"
+		}
+	]
+}

@@ -1,0 +1,9 @@
+{
+	"id": "gtest_dep::@0004",
+	"name": "gtest_dep",
+	"type": "STATIC_LIBRARY",
+	"codemodelVersion": {
+		"major": 2,
+		"minor": 12
+	}
+}

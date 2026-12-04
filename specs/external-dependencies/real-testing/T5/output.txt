@@ -1,0 +1,34 @@
+== A1 input
+  dir /src parent=- subs=[1 ] targets=[app zlib ] external=0
+  dir /src/lib parent=0 subs=[] targets=[lib ] external=0
+  target app dir=0 ext=0 deps=[lib zlib ] def=CMakeLists.txt:3
+  target lib dir=1 ext=0 deps=[] def=:0
+  target zlib dir=0 ext=1 deps=[] def=:0
+== A1 result
+  dir /src parent=- subs=[1 ] targets=[app ] external=0
+  dir /src/lib parent=0 subs=[] targets=[lib ] external=0
+  target app dir=0 ext=0 deps=[lib ] def=CMakeLists.txt:3
+  target lib dir=1 ext=0 deps=[] def=:0
+  OK   targets are app, lib
+  OK   app -> {lib}
+  OK   no zlib in directories
+  OK   parents/subdirs kept
+  OK   zlib not found, app info kept
+== no external result
+  dir /s parent=- subs=[] targets=[a b ] external=0
+  target a dir=0 ext=0 deps=[b ] def=:0
+  target b dir=0 ext=0 deps=[] def=:0
+  OK   unchanged
+== chain result
+  dir /s parent=- subs=[1 ] targets=[a b ] external=0
+  dir /build/_deps/fmt-src parent=0 subs=[] targets=[] external=1
+  target a dir=0 ext=0 deps=[b ] def=:0
+  target b dir=0 ext=0 deps=[pthread ] def=:0
+  OK   only a, b left
+  OK   a -> {b}
+  OK   b keeps non-target name 'pthread' (not a target in project)
+  OK   external dir kept, emptied
+  OK   dir parent kept
+  OK   empty project -> empty
+ALL OK 0
+exit=0

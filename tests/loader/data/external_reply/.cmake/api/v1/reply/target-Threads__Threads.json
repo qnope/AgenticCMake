@@ -1,0 +1,12 @@
+{
+	"id": "Threads::Threads::@0005",
+	"name": "Threads::Threads",
+	"type": "INTERFACE_LIBRARY",
+	"codemodelVersion": {
+		"major": 2,
+		"minor": 12
+	},
+	"imported": true,
+	"local": true,
+	"abstract": true
+}

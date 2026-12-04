@@ -1,0 +1,40 @@
+{
+	"configurations": [
+		{
+			"directories": [
+				{
+					"build": ".",
+					"source": ".",
+					"projectIndex": 0
+				}
+			],
+			"name": "",
+			"projects": [
+				{
+					"name": "InSource",
+					"directoryIndexes": [
+						0
+					]
+				}
+			],
+			"targets": [
+				{
+					"directoryIndex": 0,
+					"id": "app::@0000",
+					"jsonFile": "target-app.json",
+					"name": "app",
+					"projectIndex": 0
+				}
+			]
+		}
+	],
+	"kind": "codemodel",
+	"paths": {
+		"build": "/fixture/src",
+		"source": "/fixture/src"
+	},
+	"version": {
+		"major": 2,
+		"minor": 12
+	}
+}

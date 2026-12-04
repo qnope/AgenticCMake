@@ -1,0 +1,11 @@
+cmake_minimum_required(VERSION 3.28)
+project(t4_driver CXX)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets)
+set(B ${T4_ROOT}/build/test/AgenticCMake/src)
+add_executable(driver driver.cpp)
+target_compile_features(driver PRIVATE cxx_std_26)
+target_include_directories(driver PRIVATE ${T4_ROOT}/AgenticCMake/src)
+target_compile_options(driver PRIVATE -fsanitize=address,undefined)
+target_link_options(driver PRIVATE -fsanitize=address,undefined)
+target_link_libraries(driver PRIVATE ${B}/gui/libagentic_cmake_gui.a ${B}/model/libagentic_cmake_model.a
+  ${B}/cmake/libagentic_cmake_cmake.a Qt6::Widgets Qt6::Gui Qt6::Core)

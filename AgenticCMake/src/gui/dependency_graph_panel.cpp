@@ -2,13 +2,19 @@
 
 #include <utility>
 
+#include <QCheckBox>
 #include <QGraphicsRectItem>
 #include <QGraphicsView>
 
 #include "gui/graph_view.h"
+#include "model/external_filter.h"
 #include "model/project.h"
 
 namespace agentic_cmake::gui {
+
+model::Project graph_project(const model::Project& project, bool show_external) {
+    return show_external ? project : model::without_external_targets(project);
+}
 
 DependencyGraphPanel::DependencyGraphPanel(QWidget* parent) : QWidget(parent) {
     ui_.setupUi(this);
@@ -18,13 +24,19 @@ DependencyGraphPanel::DependencyGraphPanel(QWidget* parent) : QWidget(parent) {
         scene_.mark_selection();
         notify();
     });
+    connect(ui_.show_external, &QCheckBox::toggled, this, [this] { draw_project(); });
 }
 
 DependencyGraphPanel::~DependencyGraphPanel() { disconnect(&scene_, nullptr, this, nullptr); }
 
 void DependencyGraphPanel::show_project(const model::Project& project) {
+    project_ = project;
+    draw_project();
+}
+
+void DependencyGraphPanel::draw_project() {
     silent_ = true;
-    scene_.show_project(project);
+    scene_.show_project(graph_project(project_, ui_.show_external->isChecked()));
     silent_ = false;
 }
 

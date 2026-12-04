@@ -1,0 +1,109 @@
+{
+	"configurations": [
+		{
+			"abstractTargets": [
+				{
+					"directoryIndex": 0,
+					"id": "Threads::Threads::@0005",
+					"jsonFile": "target-Threads__Threads.json",
+					"name": "Threads::Threads",
+					"projectIndex": 0
+				},
+				{
+					"directoryIndex": 0,
+					"id": "Qt6::Widgets::@0006",
+					"jsonFile": "target-Qt6__Widgets.json",
+					"name": "Qt6::Widgets",
+					"projectIndex": 0
+				},
+				{
+					"directoryIndex": 0,
+					"id": "Qt6::Core::@0007",
+					"jsonFile": "target-Qt6__Core.json",
+					"name": "Qt6::Core",
+					"projectIndex": 0
+				}
+			],
+			"directories": [
+				{
+					"build": ".",
+					"childIndexes": [
+						1,
+						2
+					],
+					"source": ".",
+					"projectIndex": 0
+				},
+				{
+					"build": "third",
+					"parentIndex": 0,
+					"source": "/fixture/third",
+					"projectIndex": 0
+				},
+				{
+					"build": "_deps/googletest-build",
+					"parentIndex": 0,
+					"source": "build/_deps/googletest-src",
+					"projectIndex": 0
+				}
+			],
+			"name": "",
+			"projects": [
+				{
+					"name": "Ext",
+					"directoryIndexes": [
+						0,
+						1,
+						2
+					]
+				}
+			],
+			"targets": [
+				{
+					"directoryIndex": 0,
+					"id": "app::@0000",
+					"jsonFile": "target-app.json",
+					"name": "app",
+					"projectIndex": 0
+				},
+				{
+					"directoryIndex": 0,
+					"id": "tool::@0001",
+					"jsonFile": "target-tool.json",
+					"name": "tool",
+					"projectIndex": 0
+				},
+				{
+					"directoryIndex": 1,
+					"id": "third_lib::@0002",
+					"jsonFile": "target-third_lib.json",
+					"name": "third_lib",
+					"projectIndex": 0
+				},
+				{
+					"directoryIndex": 2,
+					"id": "gtest::@0003",
+					"jsonFile": "target-gtest.json",
+					"name": "gtest",
+					"projectIndex": 0
+				},
+				{
+					"directoryIndex": 2,
+					"id": "gtest_dep::@0004",
+					"jsonFile": "target-gtest_dep.json",
+					"name": "gtest_dep",
+					"projectIndex": 0
+				}
+			]
+		}
+	],
+	"kind": "codemodel",
+	"paths": {
+		"build": "/fixture/src/build",
+		"source": "/fixture/src"
+	},
+	"version": {
+		"major": 2,
+		"minor": 12
+	}
+}

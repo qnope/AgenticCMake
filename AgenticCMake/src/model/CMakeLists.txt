@@ -2,6 +2,8 @@
 add_library(agentic_cmake_model STATIC)
 add_library(AgenticCMake::model ALIAS agentic_cmake_model)
 target_sources(agentic_cmake_model PRIVATE
+    external_filter.cpp
+    external_filter.h
     fwd_decls.h
     graph_layout.cpp
     graph_layout.h

@@ -153,3 +153,64 @@ TEST(ProjectTreeModel, EmptyProjectHasNoRow) {
     const ProjectTreeModel model{Project{}, "/dev/MyEngine"};
     EXPECT_EQ(model.rowCount({}), 0);
 }
+
+namespace {
+
+Target external_target(std::string name, std::size_t directory) {
+    return Target{.name = std::move(name), .directory = directory, .external = true};
+}
+
+ProjectTreeModel project_with_external_targets() {
+    return ProjectTreeModel{
+        Project{{Directory{.source_path = ".", .targets = {"app", "zlib", "Threads::Threads"}}},
+                {target("app", 0), external_target("zlib", 0), external_target("Threads::Threads", 0)}},
+        "/dev/MyEngine"};
+}
+
+}  // namespace
+
+TEST(ProjectTreeModel, ExternalTargetsAreInALastFolderSortedByName) {
+    const auto model = project_with_external_targets();
+    const auto root = model.index(0, 0);
+    ASSERT_EQ(model.rowCount(root), 2);
+    EXPECT_EQ(text(model, model.index(0, 0, root)), "app");
+    const auto external = model.index(1, 0, root);
+    EXPECT_EQ(text(model, external), "External dependencies");
+    EXPECT_EQ(model.kind(external), NodeKind::Directory);
+    ASSERT_EQ(model.rowCount(external), 2);
+    EXPECT_EQ(text(model, model.index(0, 0, external)), "Threads::Threads");
+    EXPECT_EQ(text(model, model.index(1, 0, external)), "zlib");
+    EXPECT_EQ(model.kind(model.index(0, 0, external)), NodeKind::Target);
+}
+
+TEST(ProjectTreeModel, ExternalSubdirectoryIsHiddenAndItsTargetIsInTheExternalFolder) {
+    const ProjectTreeModel model{
+        Project{{Directory{.source_path = ".", .subdirectories = {1, 2}, .targets = {"app"}},
+                 Directory{.source_path = "lib", .parent = 0},
+                 Directory{.source_path = "build/_deps/gtest-src", .parent = 0, .targets = {"gtest"},
+                           .external = true}},
+                {target("app", 0), external_target("gtest", 2)}},
+        "/dev/MyEngine"};
+    const auto root = model.index(0, 0);
+    ASSERT_EQ(model.rowCount(root), 3);
+    EXPECT_EQ(text(model, model.index(0, 0, root)), "lib");
+    EXPECT_EQ(text(model, model.index(1, 0, root)), "app");
+    const auto external = model.index(2, 0, root);
+    EXPECT_EQ(text(model, external), "External dependencies");
+    ASSERT_EQ(model.rowCount(external), 1);
+    EXPECT_EQ(text(model, model.index(0, 0, external)), "gtest");
+}
+
+TEST(ProjectTreeModel, NoExternalFolderWithoutExternalTarget) {
+    const auto model = root_and_subdir_with_targets();
+    const auto root = model.index(0, 0);
+    for (int row = 0; row < model.rowCount(root); ++row) {
+        EXPECT_NE(text(model, model.index(row, 0, root)), "External dependencies");
+    }
+}
+
+TEST(ProjectTreeModel, FindTargetGivesAnExternalTargetInTheExternalFolder) {
+    const auto model = project_with_external_targets();
+    const auto external = model.index(1, 0, model.index(0, 0));
+    EXPECT_EQ(model.find_target("zlib"), model.index(1, 0, external));
+}

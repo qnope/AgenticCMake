@@ -123,6 +123,29 @@ TEST(DependencyGraphSceneTest, NodeTextIsReadableOnItsFill) {
     }
 }
 
+Target external(std::string name, TargetType type) {
+    auto result = target(std::move(name), type);
+    result.external = true;
+    return result;
+}
+
+TEST(DependencyGraphSceneTest, FillsExternalNodesWithTheExternalColorWhateverTheirType) {
+    const auto palette = palette_by_id("dark");
+    const auto boxes = node_boxes(palette, project({external("Qt6::Core", TargetType::InterfaceLibrary),
+                                                    target("core", TargetType::StaticLibrary)}));
+    EXPECT_EQ(box(boxes, "Qt6::Core").color, qcolor(palette.external));
+    EXPECT_EQ(box(boxes, "core").color, qcolor(palette.static_library));
+}
+
+TEST(DependencyGraphSceneTest, ExternalNodeTextIsReadableOnTheExternalColor) {
+    for (const auto& palette : built_in_palettes()) {
+        const auto boxes = node_boxes(palette, project({external("m", TargetType::Utility)}));
+        ASSERT_EQ(boxes.size(), 1u);
+        EXPECT_EQ(boxes[0].color, qcolor(palette.external)) << palette.id;
+        EXPECT_GE(contrast_ratio(color_of(boxes[0].text_color), palette.external), 4.5) << palette.id;
+    }
+}
+
 TEST(GraphView, WheelUpZoomsInAndDownZoomsOut) {
     EXPECT_GT(zoom_factor(120), 1.0);
     EXPECT_LT(zoom_factor(-120), 1.0);

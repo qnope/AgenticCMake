@@ -14,14 +14,15 @@ qreal zoom_factor(int delta) {
     return delta > 0 ? ZoomStep : 1 / ZoomStep;
 }
 
-GraphViewNavigation::GraphViewNavigation(QGraphicsView& view) : QObject(&view), view_(view), viewport_(view.viewport()) {
+GraphViewNavigation::GraphViewNavigation(QGraphicsView& view)
+    : QObject(&view), view_(view), viewport_(view.viewport()) {
     view.setDragMode(QGraphicsView::ScrollHandDrag);
     view.setTransformationAnchor(QGraphicsView::AnchorUnderMouse);
-    view.viewport()->installEventFilter(this);
+    viewport_->installEventFilter(this);
 }
 
 bool GraphViewNavigation::eventFilter(QObject* watched, QEvent* event) {
-    if (watched != viewport_ || event->type() != QEvent::Wheel) {
+    if (event->type() != QEvent::Wheel || watched != viewport_) {
         return QObject::eventFilter(watched, event);
     }
     const qreal factor = zoom_factor(static_cast<QWheelEvent*>(event)->angleDelta().y());
