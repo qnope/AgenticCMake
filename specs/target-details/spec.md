@@ -1,6 +1,6 @@
 # Spec: target-details
 
-Status: draft
+Status: approved
 
 ## Goal
 A new "Target" panel shows the details of the selected target: a header (name, type, definition file and line, "external dependency" or "conditional" mention) and a tree with a "Declared" section (the values written in the `CMakeLists.txt`: linked libraries, compile features, compile definitions, include directories, compile options and sources, each with its visibility `PUBLIC` / `PRIVATE` / `INTERFACE`) and an "Effective" section (the values cmake computed, read from the File API reply; only when cmake ran, so never in read-only mode). The declared values come from the static reader in both modes; in the normal mode it reads the same local files as cmake, and its values are matched to the File API targets by name.
