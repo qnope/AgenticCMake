@@ -89,8 +89,9 @@ FileText read_cmake_file(const std::filesystem::path& path) {
 }
 
 FileText cmake_file_text(const QString& name, const QString& text) {
-    // A file opened in text mode turns its "\r\n" line ends into "\n".
-    return {.name = name, .text = QString{text}.replace(QStringLiteral("\r\n"), QStringLiteral("\n")), .error = {}};
+    // A file opened in text mode turns its "\r\n" line ends into "\n", and QFile
+    // gives its name with '/' separators, also on Windows. QFile reads no disk here.
+    return {.name = QFile{name}.fileName(), .text = QString{text}.replace(QStringLiteral("\r\n"), QStringLiteral("\n")), .error = {}};
 }
 
 int line_number_digits(int line_count) {
