@@ -1,0 +1,23 @@
+== http https://raw.githubusercontent.com/nlohmann/json/HEAD/CMakeLists.txt CMakeLists.txt (timeout 20s)
+OK (11412 bytes, 403 ms)
+cmake_minimum_required(VERSION 3.5...4.0)
+
+##
+## PROJECT
+## name and version
+##
+project(nlohmann_json VERSION 3.12.0 LANGUAGES CXX)
+exit=0
+== http https://raw.githubusercontent.com/nlohmann/json/HEAD/CMakeLists.txt tests/CMakeLists.txt (timeout 20s)
+OK (24683 bytes, 327 ms)
+cmake_minimum_required(VERSION 3.13...4.0)
+
+# The unit tests use no C++ modules. Without this, CMake 4.5 scans the C++20 and
+# newer test targets and builds a `std` module for them, compiling the standard
+# library's module sources with the test warning flags (which fails with
+# -Werror) or failing to configure when the libc++ module sources are missing.
+# The module test in tests/module_cpp20 is 
+exit=0
+== http https://raw.githubusercontent.com/nlohmann/json/HEAD/CMakeLists.txt nope/CMakeLists.txt (timeout 20s)
+ERROR (386 ms): Cannot download https://raw.githubusercontent.com/nlohmann/json/HEAD/nope/CMakeLists.txt: Error transferring https://raw.githubusercontent.com/nlohmann/json/HEAD/nope/CMakeLists.txt - server replied: 
+exit=1

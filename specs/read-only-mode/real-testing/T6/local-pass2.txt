@@ -1,0 +1,48 @@
+== local proj 'lib/CMakeLists.txt'
+OK (45 bytes, 0 ms)
+add_library(core STATIC core.cpp)
+# lib file
+
+exit=0
+== local proj 'missing/CMakeLists.txt'
+ERROR (0 ms): Cannot read missing/CMakeLists.txt
+exit=1
+== local proj 'CMakeLists.txt'
+OK (73 bytes, 0 ms)
+cmake_minimum_required(VERSION 3.20)
+project(demo)
+add_subdirectory(lib)
+
+exit=0
+== local proj 'lib'
+ERROR (0 ms): Cannot read lib
+exit=1
+== local proj ''
+ERROR (0 ms): Cannot read 
+exit=1
+== local proj '.'
+ERROR (0 ms): Cannot read .
+exit=1
+== local proj '../x'
+ERROR (0 ms): Cannot read ../x
+exit=1
+== local proj '/etc/passwd'
+OK (2792 bytes, 1 ms)
+root:x:0:0:root:/root:/bin/bash
+daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin
+bin:x:2:2:bin:/bin:/usr/sbin/nologin
+sys:x:3:3:sys:/dev:/usr/sbin/nologin
+sync:x:4:65534:sync:/bin:/bin/sync
+games:x:5:60:games:/usr/games:/usr/sbin/nologin
+man:x:6:12:man:/var/cache/man:/usr/sbin/nologin
+lp:x:7:7:lp:/var/spool/lpd:/usr/sbin/nologin
+mail:x:8:8:mail:/var/mail:/usr/sbin/nologin
+news:x:9:9:news:/var/spool
+exit=0
+== local nonexistent root
+ERROR (0 ms): Cannot read lib/CMakeLists.txt
+exit=1
+== local proj '../fetch.cpp'
+OK (964 bytes, 0 ms)
+// Usage: fetch local <root> <relpath> | fetch http <root_url> <relpath> [timeout_ms]
+exit=0

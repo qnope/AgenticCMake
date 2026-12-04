@@ -1,5 +1,5 @@
 # Qt is found here so that every folder below sees its targets.
-find_package(Qt6 REQUIRED COMPONENTS Core Widgets)
+find_package(Qt6 REQUIRED COMPONENTS Core Network Widgets)
 
 # The order follows the dependencies: a folder only uses the targets added before it.
 add_subdirectory(pch)

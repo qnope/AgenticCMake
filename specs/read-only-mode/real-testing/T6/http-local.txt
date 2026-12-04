@@ -1,0 +1,18 @@
+== http http://127.0.0.1:8765/CMakeLists.txt lib/CMakeLists.txt
+OK (45 bytes, 14 ms)
+add_library(core STATIC core.cpp)
+# lib file
+
+exit=0
+== http http://127.0.0.1:8765/CMakeLists.txt missing/CMakeLists.txt
+ERROR (5 ms): Cannot download http://127.0.0.1:8765/missing/CMakeLists.txt: Error transferring http://127.0.0.1:8765/missing/CMakeLists.txt - server replied: File not found
+exit=1
+== http http://127.0.0.1:8765/CMakeLists.txt ../x
+ERROR (0 ms): The path ../x leaves the project root
+exit=1
+== closed port
+ERROR (5 ms): Cannot download http://127.0.0.1:8799/lib/CMakeLists.txt: Connection refused
+exit=1
+== silent server, timeout 1500ms
+ERROR (1428 ms): Cannot download http://127.0.0.1:8766/lib/CMakeLists.txt: Operation canceled
+exit=1

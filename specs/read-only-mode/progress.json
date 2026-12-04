@@ -71,9 +71,28 @@
       "depends_on": [
         "T2"
       ],
-      "status": "new",
-      "rejections": 0,
-      "note": ""
+      "status": "review",
+      "rejections": 1,
+      "note": "REJECTED\n- AgenticCMake/src/cmake/condition.cpp: Evaluator::logic makes AND bind tighter than OR, but B4 says 'with the CMake rules': in CMake AND and OR have the same precedence, read left to right (cmake 4.5.1 -P: if(ON OR ON AND OFF) is false; evaluate_condition gives True) -> after NOT, read AND and OR in one left-to-right loop (keep combine with the absorbing value of each operator); the task line 'NOT first, then AND, then OR' does not match CMake\n- tests/cmake/condition_test.cpp: Condition.AndBindsTighterThanOr expects ON OR ON AND OFF to be True -> check left-to-right order (ON OR ON AND OFF is False, OFF AND ON OR ON is True), rename e.g. AndAndOrAreReadLeftToRight",
+      "worktree": ".worktrees/read-only-mode/T3",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-04T17:06:39Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T17:12:05Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-04T17:13:19Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T17:14:25Z"
+        }
+      ]
     },
     {
       "id": "T4",
@@ -136,10 +155,9 @@
       "depends_on": [
         "T5"
       ],
-      "status": "real-testing",
-      "rejections": 0,
-      "note": "",
-      "worktree": ".worktrees/read-only-mode/T6",
+      "status": "done",
+      "rejections": 1,
+      "note": "Real test FAILED: (1) local_file_reader on a folder ('lib') or on '' crashes with std::__ios_failure 'Is a directory' -> return an error that names the path; (2) an HTTP 404 from an HTTP/2 server gives 'server replied: ' with an empty reason -> include the HTTP status code (e.g. 'HTTP 404') in the error.",
       "history": [
         {
           "status": "dev",
@@ -152,9 +170,26 @@
         {
           "status": "real-testing",
           "time": "2026-12-04T17:02:52Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-04T17:06:36Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T17:12:05Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-04T17:13:19Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-04T17:15:12Z"
         }
       ],
-      "review": "APPROVED\n- LocalFileReader.ExistingFileGivesItsText\n- LocalFileReader.MissingFileGivesAnErrorThatNamesThePath\n- HttpFileReader.OkAnswerGivesItsBody\n- HttpFileReader.NotFoundAnswerGivesAnErrorThatNamesTheUrl\n- HttpFileReader.ServerThatNeverAnswersGivesAnErrorAfterTheTimeout\n- HttpFileReader.ClosedPortGivesAnErrorThatNamesTheUrl\n- HttpFileReader.RelativePathIsRequestedNextToTheRoot\n- HttpFileReader.PathLeavingTheRootGivesAnError"
+      "review": "APPROVED\n- LocalFileReader.ExistingFileGivesItsText\n- LocalFileReader.MissingFileGivesAnErrorThatNamesThePath\n- LocalFileReader.FolderGivesAnErrorThatNamesThePath\n- LocalFileReader.EmptyPathGivesAnError\n- HttpFileReader.OkAnswerGivesItsBody\n- HttpFileReader.NotFoundAnswerGivesAnErrorThatNamesTheUrl\n- HttpFileReader.ServerThatNeverAnswersGivesAnErrorAfterTheTimeout\n- HttpFileReader.ClosedPortGivesAnErrorThatNamesTheUrl\n- HttpFileReader.RelativePathIsRequestedNextToTheRoot",
+      "real_testing": "PASSED\n- B16: local reader returns exact text for existing files; folder, '', '.', missing file and missing root give 'Cannot read <path>' (no crash). (Spec gap noted: the local reader reads ../x and /etc/passwd, outside the root.)\n- B17: local http.server 200 -> body; 404 -> 'HTTP 404 File not found' with URL; GitHub HTTP/2 404 -> 'HTTP 404' with URL; closed port, silent server (timeout), unresolvable host -> errors naming the URL; GitHub 200 through the proxy -> 11412 bytes.\n- A1: lib/CMakeLists.txt text; missing -> error naming it.\n- A2: served text for lib/CMakeLists.txt (server log GET /lib/CMakeLists.txt 200); 404 names the URL.\nEvidence: specs/read-only-mode/real-testing/T6/"
     },
     {
       "id": "T7",
@@ -295,12 +330,23 @@
       "note": ""
     }
   ],
-  "review_comments": [],
+  "review_comments": [
+    {
+      "task": "T3",
+      "time": "2026-12-04T17:13:19Z",
+      "comment": "REJECTED\n- AgenticCMake/src/cmake/condition.cpp: Evaluator::logic makes AND bind tighter than OR, but B4 says 'with the CMake rules': in CMake AND and OR have the same precedence, read left to right (cmake 4.5.1 -P: if(ON OR ON AND OFF) is false; evaluate_condition gives True) -> after NOT, read AND and OR in one left-to-right loop (keep combine with the absorbing value of each operator); the task line 'NOT first, then AND, then OR' does not match CMake\n- tests/cmake/condition_test.cpp: Condition.AndBindsTighterThanOr expects ON OR ON AND OFF to be True -> check left-to-right order (ON OR ON AND OFF is False, OFF AND ON OR ON is True), rename e.g. AndAndOrAreReadLeftToRight"
+    }
+  ],
   "user_comments": [
     {
       "task": "T10",
       "time": "2026-12-04T16:50:23Z",
       "comment": "FAILED\n- B20 (other): typed the path of an existing folder (holding a CMakeLists.txt) -> OK disabled, message 'This file does not exist: .../sample' -> the message must say why: it is a folder, a CMakeLists.txt is expected.\n- B20 (other): typed an existing file that is not a CMakeLists.txt (sample/notes.txt) -> OK enabled, no message -> B20 accepts only an existing local CMakeLists.txt.\n- (info) A1 otherwise matches: empty, blank, missing, ftp://, file:// refused; CMakeLists.txt, https/http URLs accepted; no build folder field.\nEvidence: specs/read-only-mode/real-testing/T10/"
+    },
+    {
+      "task": "T6",
+      "time": "2026-12-04T17:06:36Z",
+      "comment": "FAILED\n- B16 / other: local_file_reader(<proj>) with the relative path 'lib' (a folder) or '' (the root itself) -> the process aborts: std::__ios_failure 'basic_filebuf::underflow error reading the file: Is a directory' (exit 134) -> B16 expects the text of the file or an error that names the path, never a crash.\n- other (minor): HTTP reader on a real raw.githubusercontent.com 404 (HTTP/2) -> 'Cannot download <url>: Error transferring ... - server replied: ' with an empty reason -> the error should say why (404 / not found).\n- other (environment, info): ASan/LSan reports libproxy/glib leaks from QNetworkProxyFactory::systemProxyForQuery on real HTTPS downloads (tested with detect_leaks=0).\n- Passed: A1 local reader text and missing-file error; A2/B17 on a local http.server: 200 text, 404/closed port/timeout errors naming the URL, ../x refused; real GitHub download through the proxy works.\nEvidence: specs/read-only-mode/real-testing/T6/"
     }
   ]
 }
