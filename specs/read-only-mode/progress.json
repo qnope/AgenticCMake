@@ -120,10 +120,9 @@
       "title": "Conditional flag of a target",
       "file": "tasks/T4.md",
       "depends_on": [],
-      "status": "real-testing",
+      "status": "done",
       "rejections": 0,
       "note": "",
-      "worktree": ".worktrees/read-only-mode/T4",
       "history": [
         {
           "status": "dev",
@@ -136,9 +135,14 @@
         {
           "status": "real-testing",
           "time": "2026-12-04T16:34:36Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-04T17:32:36Z"
         }
       ],
-      "review": "APPROVED\n- ProjectModel.DefaultTargetIsNotConditional\n- ProjectModel.TargetBuiltAsConditionalIsConditional"
+      "review": "APPROVED\n- ProjectModel.DefaultTargetIsNotConditional\n- ProjectModel.TargetBuiltAsConditionalIsConditional",
+      "real_testing": "PASSED\n- A1: conditional=true kept through targets(), find_target and a copy; default and unset targets not conditional; sanitizers clean.\nEvidence: specs/read-only-mode/real-testing/T4/"
     },
     {
       "id": "T5",
