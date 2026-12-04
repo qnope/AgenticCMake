@@ -83,9 +83,14 @@ private:
 FileText read_cmake_file(const std::filesystem::path& path) {
     QFile file{QString::fromStdString(path.string())};
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        return {.text = {}, .error = tr("Cannot open %1").arg(file.fileName())};
+        return {.name = file.fileName(), .text = {}, .error = tr("Cannot open %1").arg(file.fileName())};
     }
-    return {.text = QString::fromUtf8(file.readAll()), .error = {}};
+    return {.name = file.fileName(), .text = QString::fromUtf8(file.readAll()), .error = {}};
+}
+
+FileText cmake_file_text(const QString& name, const QString& text) {
+    // A file opened in text mode turns its "\r\n" line ends into "\n".
+    return {.name = name, .text = QString{text}.replace(QStringLiteral("\r\n"), QStringLiteral("\n")), .error = {}};
 }
 
 int line_number_digits(int line_count) {
@@ -108,8 +113,11 @@ CMakeFileView::CMakeFileView(QWidget* parent) : QWidget{parent} {
     gutter_->update_geometry();
 }
 
-void CMakeFileView::load_file(const std::filesystem::path& path) {
-    const auto file = read_cmake_file(path);
+void CMakeFileView::load_file(const std::filesystem::path& path) { show_file(read_cmake_file(path)); }
+
+void CMakeFileView::load_text(const QString& name, const QString& text) { show_file(cmake_file_text(name, text)); }
+
+void CMakeFileView::show_file(const FileText& file) {
     ui_.text_edit->setPlainText(file.text);
     ui_.error_label->setText(file.error);
     ui_.error_label->setVisible(!file.error.isEmpty());

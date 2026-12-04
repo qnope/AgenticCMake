@@ -11,13 +11,19 @@
 
 namespace agentic_cmake::gui {
 
-// The text of a file, or why it cannot be read.
+// The text of a file shown under its name, or why it cannot be read.
 struct FileText {
+    QString name;
     QString text;
     QString error;
+
+    bool operator==(const FileText&) const = default;
 };
 
 FileText read_cmake_file(const std::filesystem::path& path);
+
+// The file `name` holding `text`, as read_cmake_file would read it, without reading the disk.
+FileText cmake_file_text(const QString& name, const QString& text);
 
 // The number of digits of the largest line number.
 int line_number_digits(int line_count);
@@ -33,11 +39,16 @@ public:
 
     void load_file(const std::filesystem::path& path);
 
+    // Shows `text` under `name`, as load_file shows a file holding it.
+    void load_text(const QString& name, const QString& text);
+
     // Scrolls to the 1-based `first` line and highlights every line from `first` to `last`;
     // a `first` line out of the file leaves the file at its top with no highlight.
     void show_lines(int first, int last);
 
 private:
+    void show_file(const FileText& file);
+
     Ui::CMakeFileView ui_;
     CMakeHighlighter* highlighter_ = nullptr;
     LineNumberGutter* gutter_ = nullptr;

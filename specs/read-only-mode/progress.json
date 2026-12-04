@@ -205,10 +205,9 @@
       "title": "Show a CMakeLists view from a text",
       "file": "tasks/T11.md",
       "depends_on": [],
-      "status": "real-testing",
+      "status": "done",
       "rejections": 0,
       "note": "",
-      "worktree": ".worktrees/read-only-mode/T11",
       "history": [
         {
           "status": "dev",
@@ -221,9 +220,14 @@
         {
           "status": "real-testing",
           "time": "2026-12-04T16:34:36Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-04T16:55:43Z"
         }
       ],
-      "review": "APPROVED\n- CMakeFileView.TextGivesTheSameFileTextAsAFileWithThisText\n- CMakeFileView.TextKeepsItsNameAndReadsNoFile"
+      "review": "APPROVED\n- CMakeFileView.TextGivesTheSameFileTextAsAFileWithThisText\n- CMakeFileView.TextKeepsItsNameAndReadsNoFile",
+      "real_testing": "PASSED (real tester); see real-testing/T11"
     },
     {
       "id": "T12",
