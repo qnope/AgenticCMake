@@ -1,6 +1,6 @@
 # Spec: read-only-mode
 
-Status: draft
+Status: approved
 
 ## Goal
 A read-only mode shows a CMake project without running `cmake` and without any build folder: the app reads the `CMakeLists.txt` files itself (a static reader), so it never writes anything in the project and never runs the project's CMake code. It opens a local `CMakeLists.txt`, or a remote one from a URL on any host (a GitHub or GitLab page URL is turned into its raw-file URL), downloading only the CMake files it reads, never the repository. The tree, the dependency graph, the CMakeLists view and the Variables panel show what the static reader finds, and nothing can be edited.
