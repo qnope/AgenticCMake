@@ -1,0 +1,7 @@
+set(LP "(")
+set(RP ")")
+if(FALSE ${RP})
+message(T)
+else()
+message(F)
+endif()

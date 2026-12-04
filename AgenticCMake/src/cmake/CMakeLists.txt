@@ -8,6 +8,8 @@ target_sources(agentic_cmake_cmake PRIVATE
     call_extent.h
     command_parser.cpp
     command_parser.h
+    condition.cpp
+    condition.h
     cmake_cache.cpp
     cmake_cache.h
     configure_command.cpp
