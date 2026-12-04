@@ -214,3 +214,27 @@ TEST(ProjectTreeModel, FindTargetGivesAnExternalTargetInTheExternalFolder) {
     const auto external = model.index(1, 0, model.index(0, 0));
     EXPECT_EQ(model.find_target("zlib"), model.index(1, 0, external));
 }
+
+namespace {
+
+ProjectTreeModel app_conditional_core_not() {
+    auto app = target("app", 0);
+    app.conditional = true;
+    return ProjectTreeModel{
+        Project{{Directory{.source_path = ".", .targets = {"app", "core"}}}, {app, target("core", 0)}},
+        "/dev/MyEngine"};
+}
+
+}  // namespace
+
+TEST(ProjectTreeModel, ConditionalTargetHasTheConditionalToolTip) {
+    const auto model = app_conditional_core_not();
+    EXPECT_EQ(model.data(model.find_target("app"), Qt::ToolTipRole).toString(),
+              "Conditional: defined under a condition that cannot be decided without cmake");
+}
+
+TEST(ProjectTreeModel, TargetThatIsNotConditionalHasNoToolTip) {
+    const auto model = app_conditional_core_not();
+    EXPECT_FALSE(model.data(model.find_target("core"), Qt::ToolTipRole).isValid());
+    EXPECT_FALSE(model.data(model.index(0, 0), Qt::ToolTipRole).isValid());
+}

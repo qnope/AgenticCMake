@@ -65,11 +65,13 @@ std::vector<NodeBox> node_boxes(const Palette& palette, const model::Project& pr
     }
     std::vector<NodeBox> boxes;
     for (const auto& placement : layout) {
-        const auto fill = node_color(palette, *project.find_target(placement.name));
+        const auto target = project.find_target(placement.name);
+        const auto fill = node_color(palette, *target);
         boxes.push_back({.name = placement.name,
                          .rect = QRectF(position_of(placement, top_row), QSizeF(NodeWidth, NodeHeight)),
                          .color = to_qcolor(fill),
-                         .text_color = to_qcolor(label_color(palette, fill))});
+                         .text_color = to_qcolor(label_color(palette, fill)),
+                         .conditional = target->conditional});
     }
     return boxes;
 }
@@ -95,10 +97,15 @@ std::vector<QLineF> dependency_lines(const model::Project& project, const std::v
     return lines;
 }
 
-QPen node_pen(bool selected) { return selected ? QPen(SelectionColor, 4) : QPen(Qt::black); }
+QPen node_pen(const Palette& palette, bool selected, bool conditional) {
+    auto pen = selected ? QPen(SelectionColor, 4) : QPen(to_qcolor(palette.text));
+    pen.setStyle(conditional ? Qt::DashLine : Qt::SolidLine);
+    return pen;
+}
 
 void DependencyGraphScene::show_project(const model::Project& project) {
     nodes_.clear();
+    conditional_nodes_.clear();
     clear();
     const auto boxes = node_boxes(palette_, project);
     for (const auto& box : boxes) {
@@ -117,7 +124,7 @@ QGraphicsRectItem* DependencyGraphScene::node(const std::string& name) const {
 
 void DependencyGraphScene::mark_selection() {
     for (const auto& [name, node] : nodes_) {
-        node->setPen(node_pen(node->isSelected()));
+        node->setPen(node_pen(palette_, node->isSelected(), conditional_nodes_.contains(name)));
     }
 }
 
@@ -133,7 +140,7 @@ std::string DependencyGraphScene::name_of(const QGraphicsItem* item) const {
 void DependencyGraphScene::set_palette(const Palette& palette) { palette_ = palette; }
 
 void DependencyGraphScene::add_node(const NodeBox& box) {
-    auto* node = addRect(0, 0, NodeWidth, NodeHeight, node_pen(false), QBrush(box.color));
+    auto* node = addRect(0, 0, NodeWidth, NodeHeight, node_pen(palette_, false, box.conditional), QBrush(box.color));
     node->setPos(box.rect.topLeft());
     node->setFlag(QGraphicsItem::ItemIsSelectable);
     node->setZValue(1);
@@ -142,6 +149,9 @@ void DependencyGraphScene::add_node(const NodeBox& box) {
     label->setPos((NodeWidth - label->boundingRect().width()) / 2,
                   (NodeHeight - label->boundingRect().height()) / 2);
     nodes_[box.name] = node;
+    if (box.conditional) {
+        conditional_nodes_.insert(box.name);
+    }
 }
 
 void DependencyGraphScene::add_arrow(const QLineF& line) {

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <map>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -22,6 +23,7 @@ struct NodeBox {
     QRectF rect;
     QColor color;
     QColor text_color;
+    bool conditional = false;
 };
 
 // One box per target, the targets of higher layout rows above the lower ones.
@@ -30,8 +32,10 @@ std::vector<NodeBox> node_boxes(const Palette& palette, const model::Project& pr
 // One line per dependency, from the target's box to its dependency's box.
 std::vector<QLineF> dependency_lines(const model::Project& project, const std::vector<NodeBox>& boxes);
 
-// A thick highlight outline for a selected node, a thin black one for the others.
-QPen node_pen(bool selected);
+// A thick highlight outline for a selected node, a thin one in the palette's
+// text color for the others, so that it stands out on the background;
+// dashed for a conditional target, solid for the others.
+QPen node_pen(const Palette& palette, bool selected, bool conditional);
 
 // The scene of the dependency graph: one node per target, one arrow per dependency.
 class DependencyGraphScene : public QGraphicsScene {
@@ -55,6 +59,7 @@ private:
     void add_arrow(const QLineF& line);
 
     std::map<std::string, QGraphicsRectItem*> nodes_;
+    std::set<std::string> conditional_nodes_;
     Palette palette_ = palette_by_id("dark");
 };
 

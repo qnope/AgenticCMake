@@ -29,6 +29,8 @@ struct ProjectNode : NodeBase<ProjectNode> {
     std::string label;
     // The source path of a directory, or the name of a target.
     std::string value;
+    // A target defined under a condition that the static reader cannot decide.
+    bool conditional = false;
     ProjectNode* owner = nullptr;
     std::vector<std::unique_ptr<ProjectNode>> nodes;
 };

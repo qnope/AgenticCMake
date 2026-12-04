@@ -1,0 +1,25 @@
+QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-root'
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+[dark] graph node app pen=DashLine color=#000000 width=1
+[dark] tree row app tooltip valid=1 text="Conditional: defined under a condition that cannot be decided without cmake"
+[dark] graph node core pen=SolidLine color=#000000 width=1
+[dark] tree row core tooltip valid=0 text=""
+[dark] app selected pen=DashLine; core pen=SolidLine
+[dark] core selected: app pen=DashLine core pen=SolidLine
+[light] graph node app pen=DashLine color=#000000 width=1
+[light] tree row app tooltip valid=1 text="Conditional: defined under a condition that cannot be decided without cmake"
+[light] graph node core pen=SolidLine color=#000000 width=1
+[light] tree row core tooltip valid=0 text=""
+[light] app selected pen=DashLine; core pen=SolidLine
+[light] core selected: app pen=DashLine core pen=SolidLine
+[high-contrast] graph node app pen=DashLine color=#000000 width=1
+[high-contrast] tree row app tooltip valid=1 text="Conditional: defined under a condition that cannot be decided without cmake"
+[high-contrast] graph node core pen=SolidLine color=#000000 width=1
+[high-contrast] tree row core tooltip valid=0 text=""
+[high-contrast] app selected pen=DashLine; core pen=SolidLine
+[high-contrast] core selected: app pen=DashLine core pen=SolidLine

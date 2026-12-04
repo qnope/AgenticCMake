@@ -227,9 +227,37 @@
         "T4",
         "T6"
       ],
-      "status": "new",
-      "rejections": 0,
-      "note": ""
+      "status": "dev",
+      "rejections": 2,
+      "note": "REJECTED\n- AgenticCMake/src/cmake/condition.cpp: tokens_of turns an unquoted argument that expands to nothing into an empty quoted token; real CMake drops it. if(NOT ${X}) gives True (CMake: False, NOT alone is an undefined variable); if(${X} STREQUAL \"\"), if(${X} OR TRUE), if(${X} AND TRUE) are decided but CMake errors -> drop the empty unquoted argument as CMake does: empty condition False, a lone keyword (NOT, DEFINED) is a variable name, conditions CMake rejects stay Undecided; add tests for NOT ${X} and ${X} STREQUAL \"\" with X empty.\n- AgenticCMake/src/loader/static_commands.cpp: unset(X PARENT_SCOPE) erases X from the current scope; CMake leaves it (set(X ON); unset(X PARENT_SCOPE); if(X) is true) -> leave the current scope, record X as a shared name, add a test.\n- tests/loader/static_reader_test.cpp: 334 lines, over the 300-line limit -> move the scope/undefined-variable tests (UnsetVariableIsUndefinedInLaterConditions, VariableSetInAChildOrLaterIsUndefinedInTheParent, CacheOrParentScopeVariableOfAChildStaysUndecidedInTheParent, EachFileIsReadOnce) to their own file listed in tests/loader/CMakeLists.txt.",
+      "worktree": ".worktrees/read-only-mode/T7",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-04T17:32:45Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T17:41:04Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-04T17:42:20Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-04T17:45:24Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T17:49:15Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-04T17:51:11Z"
+        }
+      ],
+      "review": "APPROVED\n- StaticCommands.AddCallsGiveTargetsOfTheirTypeWithFileAndLine\n- StaticCommands.ImportedLibraryIsAnExternalTarget\n- StaticCommands.LinkToAnAliasIsADependencyOnTheAliasedTarget\n- StaticCommands.LinkSkipsKeywordsAndGeneratorExpressions\n- StaticCommands.LinkToANameThatIsNoTargetGivesOneExternalUtilityTarget\n- StaticReader.SubdirectoryHoldsItsTargetsAndCannotChangeTheParent\n- StaticReader.IncludeReadsTheFileInTheSameScope\n- StaticReader.IncludeOfAModuleReadsNothing\n- StaticCommands.SetGivesTheVariableItsValueAsAList\n- StaticCommands.UnsetRemovesTheVariable\n- StaticCommands.OptionSetsItsValueOffByDefault\n- StaticCommands.ListAppendPrependAndRemoveItem\n- StaticCommands.ProjectSetsItsNameAndSourceFolder\n- StaticReader.ReaderSetsTheProjectVariables\n- StaticReader.VariablesChangeLaterConditions\n- StaticReader.OnlyTheTrueBranchIsRead\n- StaticReader.UndecidedConditionReadsItsBranchAndTheFollowingOnesAsConditional\n- StaticCommands.TargetOfAConditionalScopeIsConditional\n- StaticReader.BlockBodiesAreSkippedAndProjectFunctionsDoNothing\n- StaticCommands.OptionAndCacheSetGiveEntriesInReadingOrder\n- StaticReader.CacheEntriesInReadingOrderAcrossFiles\n- StaticReader.MissingSubdirectoryIsListedAndTheProjectStillRead\n- StaticReader.MissingIncludeIsListed\n- StaticReader.MissingRootGivesAnErrorThatNamesIt\n- StaticReader.TextOfEachFileReadIsReturnedUnderItsPath\n- StaticProjectSource.LoadGivesTheStaticReaderResultReadOnlyWithoutBuildFolder\n- StaticProjectSource.MissingRootGivesAnError\n- StaticReader.ReadsTheDemoProject"
     },
     {
       "id": "T8",
@@ -267,9 +295,41 @@
       "depends_on": [
         "T4"
       ],
-      "status": "new",
-      "rejections": 0,
-      "note": ""
+      "status": "done",
+      "rejections": 1,
+      "note": "Real test FAILED: in the High contrast palette the node outline pen is black on a black background, so the dashed outline of a conditional target cannot be seen. Draw the outline in a color that contrasts with the background in every built-in palette (Dark, Light, High contrast), and test that.",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-04T17:32:45Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T17:41:04Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-04T17:42:20Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-04T17:45:24Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T17:49:15Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-04T17:51:11Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-04T17:55:01Z"
+        }
+      ],
+      "review": "APPROVED\n- DependencyGraphSceneTest.ConditionalNodeHasADashedOutline\n- DependencyGraphSceneTest.NodeThatIsNotConditionalHasASolidOutline\n- DependencyGraphSceneTest.NodeOutlineStandsOutOnTheBackgroundOfEveryBuiltInPalette\n- ProjectTreeModel.ConditionalTargetHasTheConditionalToolTip\n- ProjectTreeModel.TargetThatIsNotConditionalHasNoToolTip",
+      "real_testing": "PASSED\n- B19 (graph): app DashLine, core SolidLine, pen in the palette text colour (#dfe1e5 dark, #1f2328 light, #ffffff high contrast); dashed outline clearly visible in every palette (high-contrast bug fixed); dashed kept when selected (orange).\n- B19 (tree): app row tooltip 'Conditional: defined under a condition that cannot be decided without cmake', core row none; readable in all palettes.\n- A1: as expected in every palette; no sanitizer report.\nEvidence: specs/read-only-mode/real-testing/T9/"
     },
     {
       "id": "T10",
@@ -364,6 +424,11 @@
       "task": "T3",
       "time": "2026-12-04T17:13:19Z",
       "comment": "REJECTED\n- AgenticCMake/src/cmake/condition.cpp: Evaluator::logic makes AND bind tighter than OR, but B4 says 'with the CMake rules': in CMake AND and OR have the same precedence, read left to right (cmake 4.5.1 -P: if(ON OR ON AND OFF) is false; evaluate_condition gives True) -> after NOT, read AND and OR in one left-to-right loop (keep combine with the absorbing value of each operator); the task line 'NOT first, then AND, then OR' does not match CMake\n- tests/cmake/condition_test.cpp: Condition.AndBindsTighterThanOr expects ON OR ON AND OFF to be True -> check left-to-right order (ON OR ON AND OFF is False, OFF AND ON OR ON is True), rename e.g. AndAndOrAreReadLeftToRight"
+    },
+    {
+      "task": "T7",
+      "time": "2026-12-04T17:51:11Z",
+      "comment": "REJECTED\n- AgenticCMake/src/cmake/condition.cpp: tokens_of turns an unquoted argument that expands to nothing into an empty quoted token; real CMake drops it. if(NOT ${X}) gives True (CMake: False, NOT alone is an undefined variable); if(${X} STREQUAL \"\"), if(${X} OR TRUE), if(${X} AND TRUE) are decided but CMake errors -> drop the empty unquoted argument as CMake does: empty condition False, a lone keyword (NOT, DEFINED) is a variable name, conditions CMake rejects stay Undecided; add tests for NOT ${X} and ${X} STREQUAL \"\" with X empty.\n- AgenticCMake/src/loader/static_commands.cpp: unset(X PARENT_SCOPE) erases X from the current scope; CMake leaves it (set(X ON); unset(X PARENT_SCOPE); if(X) is true) -> leave the current scope, record X as a shared name, add a test.\n- tests/loader/static_reader_test.cpp: 334 lines, over the 300-line limit -> move the scope/undefined-variable tests (UnsetVariableIsUndefinedInLaterConditions, VariableSetInAChildOrLaterIsUndefinedInTheParent, CacheOrParentScopeVariableOfAChildStaysUndecidedInTheParent, EachFileIsReadOnce) to their own file listed in tests/loader/CMakeLists.txt."
     }
   ],
   "user_comments": [
@@ -381,6 +446,16 @@
       "task": "T3",
       "time": "2026-12-04T17:20:20Z",
       "comment": "FAILED\n- B4 (NOT): if(NOT NOT BUILD_TESTS) with BUILD_TESTS=ON -> TRUE; if(NOT NOT NOT ON) -> FALSE. Real CMake 4.5.1 rejects both ('Unknown arguments specified') -> a chained NOT NOT is malformed; condition.h says malformed gives Undecided, so expect Undecided.\n- (info) 152 other conditions matched real CMake 4.5.1 (constants, variables, quoted, DEFINED, comparisons, VERSION_*, AND/OR left to right, parentheses, absorbing FALSE AND X / TRUE OR X); B5 undecided cases and A1 pass.\nEvidence: specs/read-only-mode/real-testing/T3/"
+    },
+    {
+      "task": "T7",
+      "time": "2026-12-04T17:45:24Z",
+      "comment": "FAILED\n- B9: set(PLAIN 1), unset(PLAIN), then if(DEFINED PLAIN) / if(PLAIN) ... else() -> after_unset_defined and after_unset_true are defined and everything is marked CONDITIONAL; real cmake gives only after_unset_else. unset removes the variable from the table so the evaluator treats it as never set (B5). PLAIN is set by the project's files, so DEFINED PLAIN and if(PLAIN) must be false.\n- B8 (related): a variable only a child directory sets (set(SUBVAR 1) in sub/) makes the parent's if(SUBVAR) undecided; real cmake decides it false.\n- other: nlohmann/json over HTTP gives an INTERNAL cache entry NLOHMANN_JSON_CONFIG_INSTALL_DIR = '/cmake/nlohmann_json' (bogus, from an unknown variable); the cmake-backed mode hides INTERNAL entries, so read-only should too.\n- Passed: A1, A2, B6, B7, B8/B13 includes, B10, B11, B12 order, B26; this repo read statically gives the same targets and dependencies as real cmake; fmt over HTTP reads without crash.\nEvidence: specs/read-only-mode/real-testing/T7/"
+    },
+    {
+      "task": "T9",
+      "time": "2026-12-04T17:45:24Z",
+      "comment": "FAILED\n- B19 / A1 (graph, High contrast palette): API values right (app DashLine, core SolidLine) in all palettes, but in High contrast the outline pen is black (#000000, width 1) on a black background: the dashes cannot be seen (zoom_app_high-contrast.png), app looks like the solid core box except when selected. Dark and Light are fine. -> the user must be able to tell the dashed outline from the solid one in every built-in palette.\n- (info) tree tooltip correct in all palettes; core row has no tooltip.\nEvidence: specs/read-only-mode/real-testing/T9/"
     }
   ]
 }
