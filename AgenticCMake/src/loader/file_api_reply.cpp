@@ -79,14 +79,39 @@ std::vector<model::Directory> read_directories(const json& configuration) {
     return directories;
 }
 
-// The node of the target's backtrace is its add_* call; files are source-relative.
-std::pair<std::string, int> read_definition(const json& reply_target) {
+struct Definition {
+    std::string file;
+    int line = 0;
+};
+
+// Files of the backtrace graph are source-relative, or absolute outside the source.
+std::string generic_path(const std::string& path) {
+    return fs::path{path}.lexically_normal().generic_string();
+}
+
+// Starts at the target's add_* call and follows the callers up to the call in the CMakeLists.txt
+// of the target's directory. A node without a positive line is not a call: the root of a file,
+// or the marker {line: -1} of a deferred call. Without such a call, no line.
+Definition read_definition(const json& reply_target, const std::string& directory_source) {
+    Definition definition{.file = generic_path(directory_source + "/CMakeLists.txt"), .line = 0};
     if (!reply_target.contains("backtrace")) {
-        return {};
+        return definition;
     }
     const auto& graph = reply_target.at("backtraceGraph");
-    const auto& node = graph.at("nodes").at(reply_target.at("backtrace").get<std::size_t>());
-    return {graph.at("files").at(node.at("file").get<std::size_t>()).get<std::string>(), node.value("line", 0)};
+    const auto& nodes = graph.at("nodes");
+    std::optional<std::size_t> index = reply_target.at("backtrace").get<std::size_t>();
+    // Bounded by the node count, so that a cycle of parents cannot loop forever.
+    for (std::size_t step = 0; index && step < nodes.size(); ++step) {
+        const auto& node = nodes.at(*index);
+        const auto file = graph.at("files").at(node.at("file").get<std::size_t>()).get<std::string>();
+        const auto line = node.value("line", 0);
+        if (line > 0 && generic_path(file) == definition.file) {
+            definition.line = line;
+            return definition;
+        }
+        index = node.contains("parent") ? std::optional{node.at("parent").get<std::size_t>()} : std::nullopt;
+    }
+    return definition;
 }
 
 // The targets of the codemodel by id, and the ids of those that sit in an external directory.
@@ -143,20 +168,22 @@ std::vector<json> target_entries(const json& configuration) {
     return entries;
 }
 
-model::Target make_target(const json& reply_target, const json& entry, const TargetIds& ids) {
-    auto [file, line] = read_definition(reply_target);
+model::Target make_target(const json& reply_target, const json& entry, const TargetIds& ids,
+                          const std::vector<model::Directory>& directories) {
+    const auto directory = entry.at("directoryIndex").get<std::size_t>();
+    auto definition = read_definition(reply_target, directories.at(directory).source_path);
     return model::Target{.name = entry.at("name").get<std::string>(),
                          .type = target_type(reply_target.at("type").get<std::string>()),
-                         .directory = entry.at("directoryIndex").get<std::size_t>(),
+                         .directory = directory,
                          .dependencies = read_dependencies(reply_target, ids),
-                         .definition_file = std::move(file),
-                         .definition_line = line,
+                         .definition_file = std::move(definition.file),
+                         .definition_line = definition.line,
                          .external = reply_target.value("imported", false)};
 }
 
 // A target must sit in one of the directories of the codemodel.
 Result<model::Target> read_target(const fs::path& reply, const json& entry, const TargetIds& ids,
-                                  std::size_t directory_count) {
+                                  const std::vector<model::Directory>& directories) {
     const auto target_file = reply / entry.at("jsonFile").get<std::string>();
     const auto reply_target = read_json(target_file);
     if (!reply_target) {
@@ -164,11 +191,10 @@ Result<model::Target> read_target(const fs::path& reply, const json& entry, cons
     }
     const auto malformed = std::unexpected("Malformed File API file " + target_file.string());
     try {
-        auto target = make_target(*reply_target, entry, ids);
-        if (target.directory >= directory_count) {
+        if (entry.at("directoryIndex").get<std::size_t>() >= directories.size()) {
             return malformed;
         }
-        return target;
+        return make_target(*reply_target, entry, ids, directories);
     } catch (const json::exception&) {
         return malformed;
     }
@@ -193,7 +219,7 @@ Result<std::vector<model::Target>> read_targets(const fs::path& reply, const jso
     const auto ids = target_ids(entries, directories);
     std::vector<model::Target> targets;
     for (const auto& entry : entries) {
-        auto target = read_target(reply, entry, ids, directories.size());
+        auto target = read_target(reply, entry, ids, directories);
         if (!target) {
             return std::unexpected(target.error());
         }

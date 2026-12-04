@@ -1,0 +1,120 @@
+{
+  "feature": "target-definition-line",
+  "status": "closed",
+  "created": "2026-12-03T22:38:23Z",
+  "test_command": "cmake --workflow --preset test",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Definition of a target from its backtrace",
+      "file": "tasks/T1.md",
+      "depends_on": [],
+      "status": "done",
+      "rejections": 1,
+      "note": "Fix: a backtrace node with line <= 0 (deferred-call marker, line -1) is not a call; skip it, so such targets get <dir>/CMakeLists.txt with line 0. Add a test with a node {file: <dir CMakeLists>, line: -1} between the call and the root.",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-03T22:44:20Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-03T22:50:05Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-03T22:50:49Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-03T22:55:33Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-03T22:56:35Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-03T22:57:13Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-03T23:01:01Z"
+        }
+      ],
+      "review": "APPROVED\n- FileApiReply.DefinitionFollowsTheBacktraceToTheDirectoryCMakeLists\n- FileApiReply.DefinitionSkipsFramesOutsideTheSource\n- FileApiReply.DirectDefinitionIsKept\n- FileApiReply.TargetWithoutBacktraceGetsItsDirectoryCMakeLists\n- FileApiReply.BacktraceWithoutFrameInItsDirectoryHasNoLine\n- FileApiReply.DeferredCallMarkerIsNotACall",
+      "real_testing": "PASSED\n- B1: helper targets (cmake/helpers.cmake, absolute outside file, macro, nested functions) -> app/CMakeLists.txt:2/4/5/6; qt_add_executable -> gui/CMakeLists.txt:3.\n- B2: direct add_* keep file and line (app 8, lib 3, top CMakeLists.txt:6).\n- B3: no backtrace -> <dir>/CMakeLists.txt:0; deferred calls (cmake_language DEFER, qt_private_link_library_targets) -> line 0, no -1 left.\n- A1: real cmake 4.5 + load_project: helper targets at helper call lines.\n- A2: direct targets kept; no backtrace -> line 0.\nEvidence: specs/target-definition-line/real-testing/T1/"
+    },
+    {
+      "id": "T2",
+      "title": "Highlight the whole definition call",
+      "file": "tasks/T2.md",
+      "depends_on": [],
+      "status": "done",
+      "rejections": 2,
+      "note": "Fix the quit abort: GraphViewNavigation::eventFilter must not call view_.viewport() (the view may be partly destroyed). Keep the viewport pointer from the constructor and compare watched with it. Test it headless (a QGraphicsView never shown, destroyed with the navigation installed, then a wheel event check still zooms) if possible.",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-03T22:44:20Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-03T22:50:05Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-03T22:50:49Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-03T22:55:33Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-03T22:56:35Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-03T22:57:13Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-03T23:01:09Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-03T23:01:57Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-03T23:02:31Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-03T23:05:15Z"
+        }
+      ],
+      "review": "APPROVED\n- CallExtent.OneLineCall\n- CallExtent.MultiLineCall\n- CallExtent.NestedParenthesesCount\n- CallExtent.QuotedParenthesesDoNotCount\n- CallExtent.CommentsDoNotCount\n- CallExtent.BracketArgumentsDoNotCount\n- CallExtent.UnclosedCallEndsAtTheLastLine\n- CallExtent.LineOutOfRangeGivesNothing\n- MainWindow.DefinitionLocationGivesFirstAndLastLine\n- MainWindow.DefinitionWithoutLineHasNoHighlight\n- MainWindow.UnknownTargetHasNoLocation",
+      "real_testing": "PASSED\n- Quit: File > Quit with no project / proj / proj_linked under ASan+UBSan: no runtime error (graph_view abort gone); only a libdbus leak also seen in a bare Qt app.\n- B4: call_last_line: one-line 1; escapes, bracket comment and argument 6; nested 3; unclosed 3; lines 0/-1/99 nothing.\n- B5: definition_location: line 2 -> first 2 last 6; line 0 -> no highlight; unknown -> none.\n- B6: click on far: scrolled, lines 60-64 highlighted; click on directory app: top, no highlight.\n- A1: click on app: lines 2-5 highlighted.\n- A2: tricky lines 2-7 highlighted up to the real ).\n- A3: line 0 -> file from line 1, no highlight, previous highlight cleared.\nEvidence: specs/target-definition-line/real-testing/T2/"
+    }
+  ],
+  "review_comments": [],
+  "user_comments": [
+    {
+      "task": "T1",
+      "time": "2026-12-03T22:55:33Z",
+      "comment": "FAILED\n- B3: lib/CMakeLists.txt:4 runs cmake_language(DEFER DIRECTORY ${CMAKE_SOURCE_DIR} CALL add_custom_target top_deferred_from_lib ...) -> loader gives CMakeLists.txt:-1: CMake puts a pseudo-frame {file: CMakeLists.txt, line: -1} (deferred-call marker) in the backtrace, taken as the call -> spec expects CMakeLists.txt with definition_line 0.\n- B3 / other: real Qt project with qt_add_executable(qt_gui main.cpp) in gui/CMakeLists.txt:3: qt_gui is correct, but the utility target qt_private_link_library_targets (deferred by Qt) gets gui/CMakeLists.txt:-1 -> spec expects line 0.\n- B1/A1, B2/A2: correct.\nEvidence: specs/target-definition-line/real-testing/T1/"
+    },
+    {
+      "task": "T2",
+      "time": "2026-12-03T22:55:33Z",
+      "comment": "FAILED\n- other: the real app (ASan+UBSan local build, g++-14) aborts as soon as a project loads: AddressSanitizer stack-use-after-scope in RowComputer::row_of, AgenticCMake/src/model/graph_layout.cpp:26 (for (const auto& dependency : project_.find_target(name)->dependencies) iterates a member of a temporary std::optional; only safe with C++23 P2718 range-for lifetime extension, which g++-14 lacks). Pre-existing (43f9d7c), not in T2's diff. With a no-sanitizer build, A1, A2, A3, B4, B5, B6 all work.\nEvidence: specs/target-definition-line/real-testing/T2/"
+    },
+    {
+      "task": "T2",
+      "time": "2026-12-03T23:01:09Z",
+      "comment": "FAILED\n- other: real ASan+UBSan build, File > Quit (with or without a project) aborts: AgenticCMake/src/gui/graph_view.cpp:24:34: runtime error: member call on address ... which does not point to an object of type 'QAbstractScrollArea' (object is of type 'QWidget'); stack GraphViewNavigation::eventFilter <- QWidget::~QWidget <- QGraphicsView::~QGraphicsView <- DependencyGraphPanel::~DependencyGraphPanel <- MainWindow::~MainWindow. The filter calls view_.viewport() on a partly destroyed QGraphicsView. Pre-existing (graph_view.cpp not changed by T2).\n- B4, B5, B6/A1, A2, A3: all as expected in the sanitizer build (project load no longer crashes).\nEvidence: specs/target-definition-line/real-testing/T2/"
+    }
+  ]
+}

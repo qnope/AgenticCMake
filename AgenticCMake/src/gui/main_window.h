@@ -24,10 +24,11 @@ class QAction;
 
 namespace agentic_cmake::gui {
 
-// A line of a file to show in the CMakeLists view.
+// The lines of a file to show in the CMakeLists view; a first line 0 shows the file from its top.
 struct FileLocation {
     std::filesystem::path file;
-    int line = 1;
+    int first_line = 0;
+    int last_line = 0;
     friend bool operator==(const FileLocation&, const FileLocation&) = default;
 };
 
@@ -38,9 +39,13 @@ QString load_error_text(const std::filesystem::path& source, const std::string& 
 // The CMakeLists.txt of a directory of the project, from its top.
 FileLocation directory_location(const std::filesystem::path& source, const std::string& directory);
 
-// Where the target is defined, or nothing for an unknown target.
+// Reads the text of a file.
+using FileReader = std::function<std::string(const std::filesystem::path&)>;
+
+// The lines of the call that defines the target, read with `read`; no line when the loader knows none,
+// nothing for an unknown target.
 std::optional<FileLocation> definition_location(const model::Project& project, const std::filesystem::path& source,
-                                                const std::string& name);
+                                                const std::string& name, const FileReader& read);
 
 // An entry of the View > Theme menu.
 struct ThemeEntry {
