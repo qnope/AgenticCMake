@@ -27,6 +27,8 @@ target_sources(agentic_cmake_gui PRIVATE
     palette.h
     project_tree_panel.cpp
     project_tree_panel.h
+    read_only_open.cpp
+    read_only_open.h
     theme.cpp
     theme.h
     variable_delegate.cpp

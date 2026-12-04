@@ -1,0 +1,11 @@
+# Scratch project for the real test of T12: builds the app's libraries and a program that drives the main window.
+cmake_minimum_required(VERSION 4.5)
+project(T12RealTest LANGUAGES CXX)
+option(AGENTIC_CMAKE_SANITIZERS "" ON)
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTOUIC ON)
+set(CMAKE_AUTORCC ON)
+find_package(Qt6 REQUIRED COMPONENTS Test Widgets)
+add_subdirectory(${SRC}/AgenticCMake AgenticCMake)
+add_executable(t12_drive drive.cpp)
+target_link_libraries(t12_drive PRIVATE AgenticCMake::gui AgenticCMake::options Qt6::Test)

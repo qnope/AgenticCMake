@@ -1,0 +1,7 @@
+/home/claude/AgenticCMake/specs/read-only-mode/real-testing/T12/sample_local
+/home/claude/AgenticCMake/specs/read-only-mode/real-testing/T12/sample_local/tool.cpp
+/home/claude/AgenticCMake/specs/read-only-mode/real-testing/T12/sample_local/CMakeLists.txt
+/home/claude/AgenticCMake/specs/read-only-mode/real-testing/T12/sample_local/lib
+/home/claude/AgenticCMake/specs/read-only-mode/real-testing/T12/sample_local/main.cpp
+/home/claude/AgenticCMake/specs/read-only-mode/real-testing/T12/sample_local/lib/CMakeLists.txt
+/home/claude/AgenticCMake/specs/read-only-mode/real-testing/T12/sample_local/lib/core.cpp

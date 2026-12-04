@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.20)
+project(Remote LANGUAGES CXX)
+option(REMOTE_EXTRA "Extra parts" OFF)
+include(cmake/warnings.cmake)
+add_subdirectory(present)
+add_subdirectory(absent)
+add_executable(remote_app main.cpp)
+target_link_libraries(remote_app PRIVATE present_lib)

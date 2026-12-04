@@ -1,0 +1,3 @@
+#!/bin/bash
+echo "cmake $*" >> "$CMAKE_CALL_LOG"
+exec /root/tools/bin/cmake "$@"

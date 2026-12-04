@@ -1,0 +1,54 @@
+QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-root'
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+
+#### File > Open read-only / remote… : http://127.0.0.1:8765/CMakeLists.txt
+This plugin does not support propagateSizeHints()
+  dialog 'Open read-only / remote' opened
+This plugin does not support propagateSizeHints()
+  screenshot url_1_dialog.png
+  OK enabled=1, clicking OK
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+  loaded after 511 ms
+  screenshot url_1_window.png
+  MESSAGE BOX title='Missing files' icon=2 text=
+----
+These files could not be read:
+cmake/warnings.cmake: Cannot download http://127.0.0.1:8765/cmake/warnings.cmake: HTTP 404 File not found
+absent/CMakeLists.txt: Cannot download http://127.0.0.1:8765/absent/CMakeLists.txt: HTTP 404 File not found
+----
+  screenshot url_1_messagebox.png
+== STATE url_1
+  title='http://127.0.0.1:8765/CMakeLists.txt (read-only)'
+  tree:
+    
+      present
+        present_lib
+      remote_app
+  graph nodes:
+    remote_app pen=solid
+    present_lib pen=solid
+  variables (1 rows):
+    REMOTE_EXTRA | OFF | BOOL | 
+  Configure visible=0, Cancel/Discard visible=0
+  file view: readOnly=1, 9 lines, first line='cmake_minimum_required(VERSION 3.20)'
+
+#### File > Open read-only / remote… : http://127.0.0.1:8765/present/CMakeLists.txt
+This plugin does not support propagateSizeHints()
+  dialog 'Open read-only / remote' opened
+This plugin does not support propagateSizeHints()
+  screenshot url_2_dialog.png
+  OK enabled=1, clicking OK
+  loaded after 506 ms
+  screenshot url_2_window.png
+== STATE url_2
+  title='http://127.0.0.1:8765/present/CMakeLists.txt (read-only)'
+  tree:
+    present
+      present_lib
+  graph nodes:
+    present_lib pen=solid
+  variables (0 rows):
+  Configure visible=0, Cancel/Discard visible=0
+  file view: readOnly=1, 2 lines, first line='add_library(present_lib INTERFACE)'

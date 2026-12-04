@@ -1,0 +1,130 @@
+QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-root'
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+
+#### File > Open read-only / remote… : http://127.0.0.1:8765/
+This plugin does not support propagateSizeHints()
+  dialog 'Open read-only / remote' opened
+This plugin does not support propagateSizeHints()
+  screenshot err_1_dialog.png
+  OK enabled=1, clicking OK
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+  loaded after 516 ms
+  screenshot err_1_window.png
+  MESSAGE BOX title='Missing files' icon=2 text=
+----
+These files could not be read:
+cmake/warnings.cmake: Cannot download http://127.0.0.1:8765/cmake/warnings.cmake: HTTP 404 File not found
+absent/CMakeLists.txt: Cannot download http://127.0.0.1:8765/absent/CMakeLists.txt: HTTP 404 File not found
+----
+  screenshot err_1_messagebox.png
+== STATE err_1
+  title='http://127.0.0.1:8765/ (read-only)'
+  tree:
+    
+      present
+        present_lib
+      remote_app
+  graph nodes:
+    remote_app pen=solid
+    present_lib pen=solid
+  variables (1 rows):
+    REMOTE_EXTRA | OFF | BOOL | 
+  Configure visible=0, Cancel/Discard visible=0
+  file view: readOnly=1, 9 lines, first line='cmake_minimum_required(VERSION 3.20)'
+  selected 'remote_app': view cursor line 7 = 'add_executable(remote_app main.cpp)', highlighted lines=1
+  screenshot err_2_select_remote_app.png
+
+#### File > Open read-only / remote… : http://127.0.0.1:8765/nope/CMakeLists.txt
+This plugin does not support propagateSizeHints()
+  dialog 'Open read-only / remote' opened
+This plugin does not support propagateSizeHints()
+  screenshot err_3_dialog.png
+  OK enabled=1, clicking OK
+This plugin does not support propagateSizeHints()
+  loaded after 512 ms
+  screenshot err_3_window.png
+  MESSAGE BOX title='Cannot open project' icon=3 text=
+----
+Cannot open the project in http://127.0.0.1:8765/nope/CMakeLists.txt:
+
+Cannot read the root CMakeLists.txt: Cannot download http://127.0.0.1:8765/nope/CMakeLists.txt: HTTP 404 File not found
+----
+  screenshot err_3_messagebox.png
+== STATE err_3
+  title='http://127.0.0.1:8765/ (read-only)'
+  tree:
+    
+      present
+        present_lib
+      remote_app
+  graph nodes:
+    remote_app pen=solid
+    present_lib pen=solid
+  variables (1 rows):
+    REMOTE_EXTRA | OFF | BOOL | 
+  Configure visible=0, Cancel/Discard visible=0
+  file view: readOnly=1, 9 lines, first line='cmake_minimum_required(VERSION 3.20)'
+
+#### File > Open read-only / remote… : https://github.com/no-such-owner-zz9q/no-such-repo-zz9q
+This plugin does not support propagateSizeHints()
+  dialog 'Open read-only / remote' opened
+This plugin does not support propagateSizeHints()
+  screenshot err_4_dialog.png
+  OK enabled=1, clicking OK
+This plugin does not support propagateSizeHints()
+  loaded after 777 ms
+  screenshot err_4_window.png
+  MESSAGE BOX title='Cannot open project' icon=3 text=
+----
+Cannot open the project in https://github.com/no-such-owner-zz9q/no-such-repo-zz9q:
+
+Cannot read the root CMakeLists.txt: Cannot download https://raw.githubusercontent.com/no-such-owner-zz9q/no-such-repo-zz9q/HEAD/CMakeLists.txt: HTTP 404
+----
+  screenshot err_4_messagebox.png
+== STATE err_4
+  title='http://127.0.0.1:8765/ (read-only)'
+  tree:
+    
+      present
+        present_lib
+      remote_app
+  graph nodes:
+    remote_app pen=solid
+    present_lib pen=solid
+  variables (1 rows):
+    REMOTE_EXTRA | OFF | BOOL | 
+  Configure visible=0, Cancel/Discard visible=0
+  file view: readOnly=1, 9 lines, first line='cmake_minimum_required(VERSION 3.20)'
+
+#### File > Open read-only / remote… : http://127.0.0.1:1/CMakeLists.txt
+This plugin does not support propagateSizeHints()
+  dialog 'Open read-only / remote' opened
+This plugin does not support propagateSizeHints()
+  screenshot err_5_dialog.png
+  OK enabled=1, clicking OK
+This plugin does not support propagateSizeHints()
+  loaded after 509 ms
+  screenshot err_5_window.png
+  MESSAGE BOX title='Cannot open project' icon=3 text=
+----
+Cannot open the project in http://127.0.0.1:1/CMakeLists.txt:
+
+Cannot read the root CMakeLists.txt: Cannot download http://127.0.0.1:1/CMakeLists.txt: Connection refused
+----
+  screenshot err_5_messagebox.png
+== STATE err_5
+  title='http://127.0.0.1:8765/ (read-only)'
+  tree:
+    
+      present
+        present_lib
+      remote_app
+  graph nodes:
+    remote_app pen=solid
+    present_lib pen=solid
+  variables (1 rows):
+    REMOTE_EXTRA | OFF | BOOL | 
+  Configure visible=0, Cancel/Discard visible=0
+  file view: readOnly=1, 9 lines, first line='cmake_minimum_required(VERSION 3.20)'

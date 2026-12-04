@@ -1,0 +1,1 @@
+cmake -S /home/claude/AgenticCMake/specs/read-only-mode/real-testing/T12/sample_normal -B /home/claude/AgenticCMake/specs/read-only-mode/real-testing/T12/sample_normal/build

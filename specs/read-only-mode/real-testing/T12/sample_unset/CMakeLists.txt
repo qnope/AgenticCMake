@@ -1,0 +1,5 @@
+project(Unset)
+add_library(gtest STATIC g.cpp)
+target_link_libraries(gtest ${CMAKE_THREAD_LIBS_INIT})
+set(MY_LIBS core2)
+target_link_libraries(gtest ${MY_LIBS} ${NOT_SET_ANYWHERE})

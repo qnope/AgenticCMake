@@ -490,9 +490,53 @@
         "T10",
         "T11"
       ],
-      "status": "new",
-      "rejections": 0,
-      "note": ""
+      "status": "done",
+      "rejections": 2,
+      "note": "Real test FAILED: a URL with no folder in its path (http://127.0.0.1:8765/ or .../CMakeLists.txt) still gives an empty root row name -> never return an empty name: fall back to the host (with port).",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-04T21:25:45Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T21:30:47Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-04T21:31:31Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-04T21:36:08Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T21:38:05Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-04T21:38:45Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-04T21:40:38Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-04T21:41:48Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-04T21:42:17Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-04T21:44:15Z"
+        }
+      ],
+      "review": "APPROVED\n- ReadOnlyOpen.TitleIsTheLocationFollowedByReadOnly\n- ReadOnlyOpen.LocalPathReadsItsFolder\n- ReadOnlyOpen.UrlReadsOverHttpFromItsRootCMakeLists\n- ReadOnlyOpen.WarningListsEachMissingFileWithItsError\n- ReadOnlyOpen.NoMissingFileGivesNoWarning\n- ReadOnlyOpen.LoadGivesTheStaticReadersProjectEntriesAndTexts\n- ReadOnlyOpen.UnreadableRootGivesAnError\n- ReadOnlyOpen.DefinitionIsFoundInTheTextsReadNotOnDisk\n- ReadOnlyOpen.DirectoryShowsTheTextRead\n- ReadOnlyOpen.LocalProjectIsNamedAfterItsFolder\n- ReadOnlyOpen.RepositoryUrlIsNamedAfterTheRepository\n- ReadOnlyOpen.UrlOfASubfolderIsNamedAfterTheSubfolder\n- ReadOnlyOpen.UrlWithNoFolderIsNamedAfterItsHostAndPort\n- ReadOnlyOpen.LocationWithNoFolderNorHostIsNamedAfterItsWholeText\n- ReadOnlyOpen.TreeRootRowShowsTheProjectName\n- CMakeProjectSource.GivesTheProjectAndCacheOfLoadProjectWithItsBuildFolderAndTexts\n- CMakeProjectSource.FailedConfigureGivesItsError\n- MainWindowTest.* (existing, passing)",
+      "real_testing": "PASSED\n- B23: File > Open read-only / remote with a local CMakeLists.txt, local HTTP URLs, github.com/fmtlib/fmt and nlohmann/json: every tree root row named, graph, read-only variables without Configure/Discard, root file in a read-only view, title ' (read-only)', selecting a target or directory shows the read text at its definition line.\n- B24: missing files warning with HTTP 404 per file; unreadable roots (local 404, unknown GitHub repo, refused connection) show the error box, panels unchanged.\n- B25: normal File > Open runs real cmake once between read-only opens, editable again; read-only opens run no cmake.\n- A1: no build folder created, no cmake call logged; File menu has the entry.\n- A2: as expected. 406 tests pass, no sanitizer report.\nEvidence: specs/read-only-mode/real-testing/T12/pass3/"
     }
   ],
   "review_comments": [
@@ -567,6 +611,16 @@
       "task": "T7",
       "time": "2026-12-04T21:09:26Z",
       "comment": "FAILED\n- B9/B10: set(NAME lin) if(WIN32) set(NAME win) endif() add_custom_target(named_${NAME}) -> decided target named_ (exists in no configuration; cmake: named_lin / named_win) -> should be conditional, keeping the raw text (named_${NAME}).\n- B6: set(KIND STATIC) if(WIN32) set(KIND SHARED) endif() add_library(k ${KIND} k.c) -> k StaticLibrary decided; cmake STATIC on Linux, SHARED with WIN32 -> must not show a decided type that can be wrong.\n- B7: set(LIB core) if(WIN32) set(LIB core_win) endif() target_link_libraries(app INTERFACE ${LIB}) -> app has no dependency at all; cmake links core or core_win -> show it, at least as unsure.\n- B8/B13: add_subdirectory(${SD}) and include(${INC}) with an unknown path -> nothing read, nothing listed as missing; cmake always reads one of each -> list it at least as missing.\n- Fixed and matching cmake: pass2/unset_ps, pass2/opt_unknown, fmt FMT_MODULE raw text, A1, A2, edge, sample, unset_case, remote runs, other unknown-value flows.\nEvidence: specs/read-only-mode/real-testing/T7/pass3/"
+    },
+    {
+      "task": "T12",
+      "time": "2026-12-04T21:36:08Z",
+      "comment": "FAILED\n- other (B23, the tree): opening sample_local/CMakeLists.txt, https://github.com/fmtlib/fmt, https://github.com/nlohmann/json and a local server through File > Open read-only / remote -> the top row of the Project tree has a folder icon and no name (model returns ''); File > Open names it (e.g. sample_normal). Likely finish_loading sets source_ empty for a read-only project and calls tree_panel_->show_project(project_, source_). -> the root row needs a name (folder name, or the last part of the path or URL).\n- Everything else works: local, fmt and json over HTTPS (tree, dashed conditional target with tooltip, read-only Variables without buttons, root file in view, title ' (read-only)', definition line from the read text, no build folder and no cmake call), missing files warning with HTTP 404, unreadable root error box with panels unchanged, normal Open editable again after read-only.\nEvidence: specs/read-only-mode/real-testing/T12/"
+    },
+    {
+      "task": "T12",
+      "time": "2026-12-04T21:40:38Z",
+      "comment": "FAILED\n- other (B23 root row name): File > Open read-only / remote with http://127.0.0.1:8765/ or http://127.0.0.1:8765/CMakeLists.txt (project at the server root) -> root row still blank: read_only_project_name returns '' when the URL path has no folder -> fall back to the host (or the project() name).\n- No regression: local, fmt, json, subfolder URLs named; warnings, error box, normal Open all fine.\nEvidence: specs/read-only-mode/real-testing/T12/pass2/"
     }
   ]
 }
