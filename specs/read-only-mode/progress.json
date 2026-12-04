@@ -212,10 +212,9 @@
       "title": "Open read-only / remote dialog",
       "file": "tasks/T10.md",
       "depends_on": [],
-      "status": "real-testing",
+      "status": "done",
       "rejections": 1,
       "note": "Real test FAILED: a folder gets the wrong message (says the file does not exist); an existing file that is not a CMakeLists.txt is accepted. Refuse both with a message that says why.",
-      "worktree": ".worktrees/read-only-mode/T10",
       "history": [
         {
           "status": "dev",
@@ -240,9 +239,14 @@
         {
           "status": "real-testing",
           "time": "2026-12-04T17:02:52Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-04T17:06:29Z"
         }
       ],
-      "review": "APPROVED\n- OpenReadOnlyDialogDisk.ExistingCMakeListsIsAcceptedWithoutMessage\n- OpenReadOnlyDialog.HttpsUrlIsAccepted\n- OpenReadOnlyDialog.HttpUrlIsAccepted\n- OpenReadOnlyDialog.UrlSurroundedBySpacesIsAccepted\n- OpenReadOnlyDialog.EmptyTextIsRefusedWithMessage\n- OpenReadOnlyDialog.BlankTextIsRefusedWithMessage\n- OpenReadOnlyDialogDisk.MissingLocalFileIsRefusedWithMessageNamingIt\n- OpenReadOnlyDialog.FtpUrlIsRefusedWithMessageNamingTheScheme\n- OpenReadOnlyDialog.FileUrlIsRefusedWithMessage\n- OpenReadOnlyDialog.UrlWithoutHostIsRefusedWithMessage\n- OpenReadOnlyDialogDisk.FolderIsRefusedWithMessageSayingAFolderIsNotACMakeLists\n- OpenReadOnlyDialogDisk.ExistingFileThatIsNotACMakeListsIsRefusedWithMessage"
+      "review": "APPROVED\n- OpenReadOnlyDialogDisk.ExistingCMakeListsIsAcceptedWithoutMessage\n- OpenReadOnlyDialog.HttpsUrlIsAccepted\n- OpenReadOnlyDialog.HttpUrlIsAccepted\n- OpenReadOnlyDialog.UrlSurroundedBySpacesIsAccepted\n- OpenReadOnlyDialog.EmptyTextIsRefusedWithMessage\n- OpenReadOnlyDialog.BlankTextIsRefusedWithMessage\n- OpenReadOnlyDialogDisk.MissingLocalFileIsRefusedWithMessageNamingIt\n- OpenReadOnlyDialog.FtpUrlIsRefusedWithMessageNamingTheScheme\n- OpenReadOnlyDialog.FileUrlIsRefusedWithMessage\n- OpenReadOnlyDialog.UrlWithoutHostIsRefusedWithMessage\n- OpenReadOnlyDialogDisk.FolderIsRefusedWithMessageSayingAFolderIsNotACMakeLists\n- OpenReadOnlyDialogDisk.ExistingFileThatIsNotACMakeListsIsRefusedWithMessage",
+      "real_testing": "PASSED\n- B20: empty/blank refused with message; existing CMakeLists.txt (typed, trimmed, or via Browse) accepted; missing file refused naming it; a folder refused ('This is a folder, a CMakeLists.txt is expected'); notes.txt refused ('not a CMakeLists.txt'); http/https URLs accepted without download; no-host, ftp://, file:// refused; one line edit and Browse, no build folder field; clean layout (screenshots).\n- A1: open_read_only_check accepts sample/CMakeLists.txt and https://github.com/o/r, refuses empty, missing and ftp:// with messages.\nEvidence: specs/read-only-mode/real-testing/T10/"
     },
     {
       "id": "T11",
