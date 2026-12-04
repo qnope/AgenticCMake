@@ -9,7 +9,9 @@ target_sources(agentic_cmake_loader PRIVATE
     file_api_reply.h
     fwd_decls.h
     project_loader.cpp
-    project_loader.h)
+    project_loader.h
+    remote_url.cpp
+    remote_url.h)
 target_link_libraries(agentic_cmake_loader
     PUBLIC AgenticCMake::cmake AgenticCMake::model AgenticCMake::pch_core
     PRIVATE nlohmann_json::nlohmann_json)

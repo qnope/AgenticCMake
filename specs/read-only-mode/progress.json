@@ -85,10 +85,9 @@
       "title": "Turn a URL into raw CMakeLists URLs",
       "file": "tasks/T5.md",
       "depends_on": [],
-      "status": "real-testing",
+      "status": "done",
       "rejections": 0,
       "note": "",
-      "worktree": ".worktrees/read-only-mode/T5",
       "history": [
         {
           "status": "dev",
@@ -101,9 +100,14 @@
         {
           "status": "real-testing",
           "time": "2026-12-04T16:34:36Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-04T16:52:48Z"
         }
       ],
-      "review": "APPROVED\n- RemoteUrl.GithubRepositoryGivesRootOfHead\n- RemoteUrl.GithubTreeGivesCMakeListsOfTheFolder\n- RemoteUrl.GithubBlobGivesTheRawFile\n- RemoteUrl.GitlabShapesGiveRawUrls\n- RemoteUrl.OtherUrlEndingWithCMakeListsIsKept\n- RemoteUrl.OtherUrlEndingWithSlashGetsCMakeListsAppended\n- RemoteUrl.RelativePathGivesTheFileNextToTheRoot\n- RemoteUrl.RelativePathIsNormalized\n- RemoteUrl.PathLeavingTheRootGivesAnError"
+      "review": "APPROVED\n- RemoteUrl.GithubRepositoryGivesRootOfHead\n- RemoteUrl.GithubTreeGivesCMakeListsOfTheFolder\n- RemoteUrl.GithubBlobGivesTheRawFile\n- RemoteUrl.GitlabShapesGiveRawUrls\n- RemoteUrl.OtherUrlEndingWithCMakeListsIsKept\n- RemoteUrl.OtherUrlEndingWithSlashGetsCMakeListsAppended\n- RemoteUrl.RelativePathGivesTheFileNextToTheRoot\n- RemoteUrl.RelativePathIsNormalized\n- RemoteUrl.PathLeavingTheRootGivesAnError",
+      "real_testing": "PASSED (real tester); see real-testing/T5"
     },
     {
       "id": "T6",
