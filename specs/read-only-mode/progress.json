@@ -236,10 +236,9 @@
       "title": "Read-only Variables panel",
       "file": "tasks/T8.md",
       "depends_on": [],
-      "status": "real-testing",
+      "status": "done",
       "rejections": 0,
       "note": "",
-      "worktree": ".worktrees/read-only-mode/T8",
       "history": [
         {
           "status": "dev",
@@ -252,9 +251,14 @@
         {
           "status": "real-testing",
           "time": "2026-12-04T16:34:36Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-04T17:32:40Z"
         }
       ],
-      "review": "APPROVED\n- VariablesModel.ReadOnlyCellsAreNeitherCheckableNorEditable\n- VariablesModel.ReadOnlyRefusesSetDataAndKeepsNoChange\n- VariablesModel.SetBackToEditableCellsBehaveAsBefore\n- VariablesPanel.ButtonsAreHiddenWhileTheModelIsReadOnly"
+      "review": "APPROVED\n- VariablesModel.ReadOnlyCellsAreNeitherCheckableNorEditable\n- VariablesModel.ReadOnlyRefusesSetDataAndKeepsNoChange\n- VariablesModel.SetBackToEditableCellsBehaveAsBefore\n- VariablesPanel.ButtonsAreHiddenWhileTheModelIsReadOnly",
+      "real_testing": "PASSED\n- B18: read-only model: no editable/checkable cell; back to editable as before.\n- B21: real VariablesPanel offscreen: buttons hidden and clicks change nothing in read-only; back to normal buttons show, edits work (screenshots).\n- A1: setData refused while read-only, accepted after.\n- A2: panel read-only hides configure/cancel; set back shows them.\nEvidence: specs/read-only-mode/real-testing/T8/"
     },
     {
       "id": "T9",
