@@ -64,6 +64,10 @@ that package from `vcpkg.json` (and the now-unused `find_package`).
 - **Qt Designer** – all UI is defined in `.ui` files; no widget layout in code
 - **vcpkg** for dependencies
 - **Sanitizers** (ASan + UBSan) behind `AGENTIC_CMAKE_SANITIZERS`, always ON for tests (test presets)
+- **Presets**: `debug` (Debug, tests, no sanitizers), `release` (Release, no
+  tests, packaged with CPack into `build/packages`), `test` / `test-windows`
+  (Debug with sanitizers, used by CI); each is a workflow preset
+  (`cmake --workflow --preset <name>`) building in `build/<name>`
 - **GoogleTest** for tests
 
 ## Tests
