@@ -410,10 +410,9 @@
         "T3",
         "T4"
       ],
-      "status": "real-testing",
+      "status": "done",
       "rejections": 1,
       "note": "Remarks to fix: (1) list fields split on ';' must trim the blanks around each entry and drop empty entries ('Release; Debug' -> [Release, Debug]); (2) setting a value equal to the current own value must ask no change, comparing by meaning: a list field whose own value is a string equal to the single entry typed (inherits 'base' vs [\"base\"]) is unchanged; when a list field's own value is a string and one entry is typed, keep it a string. Add tests for both.",
-      "worktree": ".worktrees/cmake-presets/T10",
       "history": [
         {
           "status": "dev",
@@ -438,9 +437,14 @@
         {
           "status": "real-testing",
           "time": "2026-12-05T18:56:01Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T19:03:59Z"
         }
       ],
-      "review": "APPROVED (all task tests present and checking the behaviors, full workflow passes)"
+      "review": "APPROVED (all task tests present and checking the behaviors, full workflow passes)",
+      "real_testing": "PASSED: real tester re-ran its scratch program on real files; results match the real cmake 4.5 (build folders for T9; edited files accepted by --list-presets for T10); every behavior and A1 checked. Evidence: worktree specs/cmake-presets/real-testing/T10/"
     },
     {
       "id": "T11",

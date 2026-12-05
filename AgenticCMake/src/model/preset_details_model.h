@@ -1,0 +1,70 @@
+#pragma once
+
+#include <filesystem>
+#include <functional>
+#include <string>
+#include <vector>
+
+#include <QModelIndex>
+#include <QString>
+#include <QStringList>
+
+#include "model/fwd_decls.h"
+#include "model/preset_details_rows.h"
+#include "model/presets_list_model.h"
+#include "model/tree_model.h"
+#include "presets/preset_edits.h"
+
+namespace agentic_cmake::model {
+
+// The details of one preset, with the columns Field and Value: the rows of preset_details_rows().
+// An inherited value is grey (Qt::ForegroundRole holds true on both cells: the model has no Qt Gui, the
+// view greys it) and its tooltip names the preset it comes from. hidden, cleanFirst and
+// output.outputOnFailure are checkboxes (Qt::CheckStateRole); the lists are text separated by ';'; the
+// Value cell of configurePreset gives the configure presets as choices (ChoicesRole).
+// Setting a Value cell (Qt::EditRole, or Qt::CheckStateRole for a checkbox) changes nothing in the model:
+// it asks the field change to the request function, which writes the file; an empty text removes the own
+// value, so an inherited one shows again. name, condition, the sections and the workflow steps are not
+// editable here.
+// A preset of an included file, or a model set read-only, has no editable or checkable cell.
+class PresetDetailsModel : public TreeModel<PresetDetailsNode> {
+public:
+    static constexpr int FieldColumn = 0;
+    static constexpr int ValueColumn = 1;
+    // The names of the configure presets, as a QStringList.
+    static constexpr int ChoicesRole = Qt::UserRole;
+
+    using FieldChangeRequest = std::function<void(const presets::FieldChange&)>;
+
+    // `entries` are the presets of the project, `main_file` the path of its CMakePresets.json.
+    PresetDetailsModel(const std::vector<PresetEntry>& entries, presets::PresetKind kind, std::string name,
+                       const std::filesystem::path& main_file, FieldChangeRequest request,
+                       QObject* parent = nullptr);
+
+    void set_read_only(bool read_only);
+
+    // The path of the file of a preset from an included file, empty for a preset of CMakePresets.json.
+    [[nodiscard]] QString included_file() const;
+
+    QModelIndex index(int row, int column, const QModelIndex& parent = {}) const override;
+    int columnCount(const QModelIndex& parent = {}) const override;
+    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
+    QVariant headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const override;
+    Qt::ItemFlags flags(const QModelIndex& index) const override;
+    bool setData(const QModelIndex& index, const QVariant& value, int role = Qt::EditRole) override;
+
+private:
+    [[nodiscard]] bool is_editable(const QModelIndex& index) const;
+    [[nodiscard]] QVariant value_data(const PresetDetailsNode& row, int role) const;
+    // Asks the change of the field of `row` to `value` (none removes it), unless it is its own value already.
+    void ask_change(const PresetDetailsNode& row, std::optional<presets::Json> value) const;
+
+    presets::PresetKind kind_;
+    std::string name_;
+    QStringList configure_presets_;
+    QString included_file_;
+    FieldChangeRequest request_;
+    bool read_only_ = false;
+};
+
+}  // namespace agentic_cmake::model

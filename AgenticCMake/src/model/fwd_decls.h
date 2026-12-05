@@ -38,6 +38,9 @@ class ApplyCommand;
 struct PresetEntry;
 struct PresetNode;
 class PresetsListModel;
+enum class DetailEditor;
+struct PresetDetailsNode;
+class PresetDetailsModel;
 
 template <class Node>
 class NodeBase;
