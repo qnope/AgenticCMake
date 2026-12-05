@@ -114,7 +114,7 @@
       "depends_on": [
         "T1"
       ],
-      "status": "dev",
+      "status": "real-testing",
       "rejections": 2,
       "note": "Remark to fix: add_preset of a build, test or package preset when there is no visible configure preset must be refused with a message (e.g. 'a build preset needs a configure preset first'), the same way as the workflow case, so that every file it writes is accepted by CMake. Add tests (empty text, and a file whose only configure preset is hidden), for build, test and package.",
       "worktree": ".worktrees/cmake-presets/T4",
@@ -146,9 +146,17 @@
         {
           "status": "dev",
           "time": "2026-12-05T17:43:49Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T18:00:14Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T18:07:18Z"
         }
       ],
-      "review": "APPROVED (reviewer: all tests of the task present, remarks fixed, full workflow passes)"
+      "review": "APPROVED (reviewer: all tests of the task present and checking the behaviors, full workflow passes)"
     },
     {
       "id": "T5",
@@ -200,10 +208,9 @@
       "depends_on": [
         "T1"
       ],
-      "status": "dev",
+      "status": "done",
       "rejections": 2,
       "note": "AgenticCMake/src/presets/CMakeLists.txt, tests/presets/CMakeLists.txt: merge conflict with the last commit of the project root -> in the worktree .worktrees/cmake-presets/T6, run `git merge a497d44a81aa1e18422d93b01204a1d30341ec89`, keep the work of both sides and make the tests pass",
-      "worktree": ".worktrees/cmake-presets/T6",
       "history": [
         {
           "status": "dev",
@@ -232,9 +239,22 @@
         {
           "status": "dev",
           "time": "2026-12-05T17:46:08Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T18:00:14Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T18:07:18Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T18:12:13Z"
         }
       ],
-      "review": "APPROVED (reviewer: all tests of the task present, remarks fixed, full workflow passes)"
+      "review": "APPROVED (reviewer: all tests of the task present and checking the behaviors, full workflow passes)",
+      "real_testing": "PASSED: real tester re-ran its scratch programs against the new build and the real cmake 4.5; every behavior and A1 checked, no sanitizer report. Evidence in the worktree under specs/cmake-presets/real-testing/T6/."
     },
     {
       "id": "T7",
@@ -318,9 +338,25 @@
         "T1",
         "T3"
       ],
-      "status": "new",
+      "status": "real-testing",
       "rejections": 0,
-      "note": ""
+      "note": "",
+      "worktree": ".worktrees/cmake-presets/T9",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-05T17:50:15Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T18:00:14Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T18:07:19Z"
+        }
+      ],
+      "review": "APPROVED (reviewer: all tests of the task present and checking the behaviors, full workflow passes)"
     },
     {
       "id": "T10",

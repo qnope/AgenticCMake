@@ -3,6 +3,7 @@ target_sources(agentic_cmake_presets_tests PRIVATE
     main.cpp
     preset_condition_test.cpp
     preset_inheritance_test.cpp
+    preset_run_command_test.cpp
     presets_file_test.cpp)
 target_link_libraries(agentic_cmake_presets_tests PRIVATE AgenticCMake::presets GTest::gtest)
 agentic_cmake_apply_options(agentic_cmake_presets_tests)

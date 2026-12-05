@@ -10,6 +10,8 @@ target_sources(agentic_cmake_presets PRIVATE
     preset_condition.h
     preset_inheritance.cpp
     preset_inheritance.h
+    preset_run_command.cpp
+    preset_run_command.h
     presets_file.cpp
     presets_file.h)
 target_link_libraries(agentic_cmake_presets

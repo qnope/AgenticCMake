@@ -3,3 +3,4 @@
 == testPresets: [ctest] [--preset] [ci] in "/tmp/t6-real/proj"
 == packagePresets: [cpack] [--preset] [pkg] in "/tmp/t6-real/proj"
 == workflowPresets: [cmake] [--workflow] [--preset] [all] in "/tmp/t6-real/proj"
+driver exit 0
