@@ -1,0 +1,15 @@
+-- app COMPILE_DEFINITIONS = [P1;R1;R2;A=hello world;L=a;b;MSG="hi";F(x)=x;P=C:\a b;X=1 2;Y="q";Z=a;b;W=(w)]
+-- app INTERFACE_COMPILE_DEFINITIONS = [P1;I1;X=1 2]
+-- app LINK_LIBRARIES = [core;m;n]
+-- app INTERFACE_LINK_LIBRARIES = [core]
+-- app SOURCES = [main.cpp]
+-- app INCLUDE_DIRECTORIES = [v-NOTFOUND]
+-- hdr IID = [/home/user/AgenticCMake/.worktrees/edit-targets/T3/specs/edit-targets/real-testing/T3/proj/a;/home/user/AgenticCMake/.worktrees/edit-targets/T3/specs/edit-targets/real-testing/T3/proj/b]
+-- core IID = [/home/user/AgenticCMake/.worktrees/edit-targets/T3/specs/edit-targets/real-testing/T3/proj/include]
+-- Configuring done (0.0s)
+WARNING: Function-style preprocessor definitions may not be passed on the compiler command line because many compilers do not support it.
+CMake is dropping a preprocessor definition: F(x)=x
+Consider defining the macro in a (configured) header file.
+
+-- Generating done (0.0s)
+-- Build files have been written to: /home/user/AgenticCMake/.worktrees/edit-targets/T3/specs/edit-targets/real-testing/T3/proj/build

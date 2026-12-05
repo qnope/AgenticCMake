@@ -5,6 +5,7 @@ target_sources(agentic_cmake_cmake_tests PRIVATE
     main.cpp
     build_folder_test.cpp
     call_extent_test.cpp
+    call_format_test.cpp
     command_parser_test.cpp
     condition_test.cpp
     cmake_cache_test.cpp

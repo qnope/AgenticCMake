@@ -1,0 +1,12 @@
+target_include_directories(app PRIVATE C:\dev\include)
+target_compile_definitions(app PRIVATE A#B)
+target_compile_definitions(app PRIVATE T=a	b)
+target_link_libraries(app
+    a
+    PRIVATE
+        b
+)
+target_link_libraries(app2
+    a
+    b
+)

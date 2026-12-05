@@ -67,10 +67,9 @@
       "title": "Call format",
       "file": "tasks/T3.md",
       "depends_on": [],
-      "status": "dev",
+      "status": "done",
       "rejections": 1,
       "note": "FAILED\n- other: target_call(\"target_include_directories\", \"app\", PRIVATE {\"C:\\dev\\include\"}) and real cmake 4.5.1 on the text -> written unquoted and unescaped, target_include_directories(app PRIVATE C:\\dev\\include); cmake stops with \"Invalid character escape '\\d'\" -> the written calls must be valid CMake; a value with \\ must be quoted with \\\\ escapes (or \\ added to the characters that cause quoting).\n- other: target_call(\"target_compile_definitions\", \"app\", PRIVATE {\"A#B\"}) -> target_compile_definitions(app PRIVATE A#B); cmake reads #B) as a comment, \"Parse error. Function missing ending )\" -> the written call must parse; # must cause quoting.\n- other: target_call(..., PRIVATE {\"T=a<TAB>b\"}) -> written unquoted with a raw tab, cmake reads two values T=a;b -> one value must stay one value; any whitespace (tab, newline) must cause quoting.\nAll other results matched the spec (A1 byte for byte, B4 forms, order and quoting, B5 all six add_* calls).\nEvidence: specs/edit-targets/real-testing/T3/",
-      "worktree": ".worktrees/edit-targets/T3",
       "history": [
         {
           "status": "dev",
@@ -87,9 +86,22 @@
         {
           "status": "dev",
           "time": "2026-12-05T09:32:03Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T09:45:21Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T09:56:25Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T10:03:10Z"
         }
       ],
-      "review": "APPROVED\n- CallFormat.SingleValueOnOneLine\n- CallFormat.SingleValueWithoutVisibilityOnOneLine\n- CallFormat.SeveralValuesOneKeywordAndValuePerLine\n- CallFormat.SeveralValuesInVisibilityOrderKeepingValueOrder\n- CallFormat.ValueWithSpecialCharacterIsQuoted\n- CallFormat.NoValueGivesEmptyText\n- CallFormat.AddCallOfEachType"
+      "review": "APPROVED\n- CallFormat.SingleValueOnOneLine\n- CallFormat.SingleValueWithoutVisibilityOnOneLine\n- CallFormat.SeveralValuesOneKeywordAndValuePerLine\n- CallFormat.SeveralValuesInVisibilityOrderKeepingValueOrder\n- CallFormat.ValueWithSpecialCharacterIsQuoted\n- CallFormat.ValueWithBackslashIsQuotedAndEscaped\n- CallFormat.ValueWithHashIsQuoted\n- CallFormat.ValueWithAnyWhitespaceIsQuoted\n- CallFormat.NoValueGivesEmptyText\n- CallFormat.AddCallOfEachType",
+      "real_testing": "PASSED\n- B4 (earlier remarks): values with \\, #, tab, newline, \\ with a space -> each quoted with \\\\ and \\\" escapes; real cmake 4.5.1 configures the text and reads back COMPILE_DEFINITIONS identical to the input (CMake itself warns it drops definitions containing # from the command line).\n- B4 (quoting): space, ;, \", (, ) -> quoted; plain_value unquoted; real cmake reads back the values.\n- B4 (one value): one line, with or without visibility; parsed as expected.\n- B4 (several values, order): name(app, no-visibility values indented 4, keywords indented 4 with values indented 8 in order PUBLIC, PRIVATE, INTERFACE, ) alone; parsed as [app;Z0;PUBLIC;P1;P2;PRIVATE;R1;INTERFACE;I1;I2].\n- B4 (no value): empty text.\n- B5: add_call for the six types; real cmake gives types EXECUTABLE, STATIC/SHARED/MODULE/OBJECT/INTERFACE_LIBRARY.\n- A1: PUBLIC core + PRIVATE m;n gives the multi-line form; cmake sets LINK_LIBRARIES=[core;m;n] and INTERFACE_LINK_LIBRARIES=[core]; PRIVATE m alone gives one line; add_library(core STATIC).\nEvidence: specs/edit-targets/real-testing/T3/"
     },
     {
       "id": "T4",
@@ -125,7 +137,7 @@
       "title": "find_package edit",
       "file": "tasks/T5.md",
       "depends_on": [],
-      "status": "dev",
+      "status": "real-testing",
       "rejections": 1,
       "note": "tests/cmake/CMakeLists.txt: merge conflict with the last commit of the project root -> in the worktree .worktrees/edit-targets/T5, run `git merge 00e176fff9600252ec64f45262651d5a6ffc5162`, keep the work of both sides and make the tests pass",
       "worktree": ".worktrees/edit-targets/T5",
@@ -145,6 +157,14 @@
         {
           "status": "dev",
           "time": "2026-12-05T09:40:00Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T09:56:25Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T09:58:43Z"
         }
       ],
       "review": "APPROVED\n- FindPackageEdit.AddedAfterTheLastUnconditionalFindPackage\n- FindPackageEdit.AddedAfterProjectWithoutFindPackage\n- FindPackageEdit.AddedAfterProjectWhenTheOnlyFindPackageIsConditional\n- FindPackageEdit.AddedAtTheTopWithoutProject\n- FindPackageEdit.NothingChangesWhenAnUnconditionalFindPackageExists\n- FindPackageEdit.AFindPackageUnderIfDoesNotCount\n- FindPackageEdit.RemovesTheUnconditionalCallsAndKeepsTheOthers"
@@ -154,7 +174,7 @@
       "title": "vcpkg manifest",
       "file": "tasks/T6.md",
       "depends_on": [],
-      "status": "dev",
+      "status": "real-testing",
       "rejections": 1,
       "note": "FAILED\n- other: add_port / remove_port (CLI manifest_tool against libagentic_cmake_vcpkg.a) on a broken vcpkg.json ({\"name\": \"x\", \"dependencies\": [) and on a top-level array ([]) -> the program aborts (exit 134): terminate called after throwing nlohmann parse_error (and type_error.305 for []). The exception comes from the private nlohmann dependency, and vcpkg_manifest.h says nothing about it -> a malformed vcpkg.json must not crash the app: the functions must report the error through their return type (e.g. std::expected with a message naming the problem), never leak a nlohmann exception; add a test for invalid JSON and for a non-object root.\nB9 and A1 otherwise behave as the spec says (order kept, dedup, object entries, missing dependencies created, 2-space output, byte-identical round trip on this repo's vcpkg.json).\nEvidence: specs/edit-targets/real-testing/T6/",
       "worktree": ".worktrees/edit-targets/T6",
@@ -174,6 +194,14 @@
         {
           "status": "dev",
           "time": "2026-12-05T09:32:03Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T09:45:21Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T09:56:25Z"
         }
       ],
       "review": "APPROVED\n- VcpkgManifest.AddingAPortAppendsItToTheDependencies\n- VcpkgManifest.AddingAPortAlreadyListedChangesNothing\n- VcpkgManifest.AddingAPortTwiceListsItOnce\n- VcpkgManifest.AnObjectEntryWithTheNameCountsAsThePort\n- VcpkgManifest.MissingDependenciesAreCreatedAfterTheOtherKeys\n- VcpkgManifest.AnEmptyTextGivesOnlyThePort\n- VcpkgManifest.TheOutputIsIndentedByTwoSpacesAndEndsWithANewline\n- VcpkgManifest.RemovingAPortGivesTheOriginalBack\n- VcpkgManifest.RemovingAPortRemovesItsStringAndObjectEntriesAndKeepsTheOthers"
@@ -185,9 +213,25 @@
       "depends_on": [
         "T2"
       ],
-      "status": "new",
+      "status": "real-testing",
       "rejections": 0,
-      "note": ""
+      "note": "",
+      "worktree": ".worktrees/edit-targets/T7",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-05T09:45:25Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T09:56:25Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T09:58:44Z"
+        }
+      ],
+      "review": "APPROVED\n- ProjectEdits.AddingAValueAppendsItAndMarksTheTargetChanged\n- ProjectEdits.EachCategoryReceivesItsOwnValue\n- ProjectEdits.RemovingAValueRemovesIt\n- ProjectEdits.ChangingAValueKeepsItsVisibilityAndCall\n- ProjectEdits.ChangingAVisibilityKeepsTheValue\n- ProjectEdits.EditsOfALockedValueAreRefusedWithAMessage\n- ProjectEdits.EditsOfAnExternalTargetAreRefusedWithAMessage\n- ProjectEdits.AVisibilityOtherThanInterfaceOnAnInterfaceLibraryIsRefused\n- ProjectEdits.AddingAValueAlreadyThereWithTheSameVisibilityChangesNothing\n- ProjectEditsDisk.ASourceOnDiskIsAddedPrivateAndNotMarkedToCreate\n- ProjectEditsDisk.AMissingSourceIsMarkedToCreateRelativeToTheSourceFolder\n- ProjectEdits.LinkingAVcpkgPackageAddsTheLinkAndRecordsThePackage\n- ProjectEdits.AcceptanceLinkPackageChangeVisibilityAndRefuseLockedRemoval"
     },
     {
       "id": "T8",
@@ -263,9 +307,25 @@
       "depends_on": [
         "T1"
       ],
-      "status": "new",
+      "status": "real-testing",
       "rejections": 0,
-      "note": ""
+      "note": "",
+      "worktree": ".worktrees/edit-targets/T12",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-05T09:45:26Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T09:56:25Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T09:58:44Z"
+        }
+      ],
+      "review": "APPROVED\n- VariableCommandsTest.SetDataPushesACommandThatUndoesAndRedoesTheValueAndItsBoldState\n- VariableCommandsTest.UndoOfTheSecondEditKeepsTheFirstPending\n- VariableCommandsTest.CancelUndoesThePendingEditsWhichStayRedoable\n- VariableCommandsTest.CancelUndoesEveryEditEvenWhenTheValueIsBackToTheOriginal\n- VariablesPanel.ButtonsAreDisabledOnceCancelUndidTheEdits\n- VariableCommandsTest.UndoOfConfigureReconfiguresWithTheOldValuesAndMakesTheChangesPendingAgain\n- VariableCommandsTest.ChangesStayPendingAfterTheReloadOfTheUndoneConfigure\n- VariableCommandsTest.ReadOnlyModelPushesNothing"
     },
     {
       "id": "T13",

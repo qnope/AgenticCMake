@@ -1,0 +1,33 @@
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- args=[app;main.cpp] argc=2
+-- args=[app;Z0;PUBLIC;P1;P2;PRIVATE;R1;INTERFACE;I1;I2] argc=10
+-- args=[app;INTERFACE;I1] argc=3
+-- core2 TYPE=STATIC_LIBRARY
+-- core3 TYPE=SHARED_LIBRARY
+-- core4 TYPE=MODULE_LIBRARY
+-- core5 TYPE=OBJECT_LIBRARY
+-- core6 TYPE=INTERFACE_LIBRARY
+-- app TYPE=EXECUTABLE
+-- Configuring done (0.2s)
+CMake Error at CMakeLists.txt:7 (add_library):
+  No SOURCES given to target: core2
+
+
+CMake Error at CMakeLists.txt:8 (add_library):
+  No SOURCES given to target: core3
+
+
+CMake Error at CMakeLists.txt:9 (add_library):
+  No SOURCES given to target: core4
+
+
+CMake Error at CMakeLists.txt:10 (add_library):
+  No SOURCES given to target: core5
+
+
+CMake Generate step failed.  Build files cannot be regenerated correctly.

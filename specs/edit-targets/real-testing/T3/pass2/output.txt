@@ -1,0 +1,51 @@
+# A1
+target_link_libraries(app
+    PUBLIC
+        core
+    PRIVATE
+        m
+        n
+)
+target_link_libraries(app PRIVATE m)
+add_library(core STATIC)
+# B4 one value, no visibility
+target_sources(app main.cpp)
+# B4 order
+target_compile_definitions(app
+    Z0
+    PUBLIC
+        P1
+        P2
+    PRIVATE
+        R1
+    INTERFACE
+        I1
+        I2
+)
+target_compile_definitions(app INTERFACE I1)
+# B4 quoting
+target_compile_definitions(q
+    PRIVATE
+        "MSG=hello world"
+        "L=a;b"
+        "Q=say \"hi\""
+        "F=f(x)"
+        "BS=C:\\dev\\inc"
+        "H=A#B"
+        "T=a	b"
+        "N=a
+b"
+        plain_value
+        "W=a\\b c"
+)
+target_compile_definitions(q1 PRIVATE "BS=C:\\dev")
+target_compile_definitions(q2 PRIVATE "H=#x")
+# B4 no value
+[]
+# B5
+add_executable(app)
+add_library(core STATIC)
+add_library(core SHARED)
+add_library(core MODULE)
+add_library(core OBJECT)
+add_library(core INTERFACE)
