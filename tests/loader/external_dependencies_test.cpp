@@ -5,6 +5,7 @@
 
 #include <gtest/gtest.h>
 
+#include "loader/external_dependencies.h"
 #include "loader/file_api_reply.h"
 #include "model/project.h"
 
@@ -119,4 +120,27 @@ TEST(FileApiReply, InSourceBuildKeepsTheProjectTargets) {
     ASSERT_TRUE(project.has_value()) << project.error();
     EXPECT_FALSE(project->directories().at(0).external);
     EXPECT_FALSE(target(*project, "app").external);
+}
+
+// find_package() in several directories imports the same target once per directory: the File API lists one
+// imported Qt6::Core per directory that linked it, all with the same name.
+TEST(ExternalDependencies, ExternalTargetImportedInSeveralDirectoriesIsOneTarget) {
+    const std::vector<model::Directory> directories{model::Directory{.source_path = "."},
+                                                    model::Directory{.source_path = "src/core"},
+                                                    model::Directory{.source_path = "src/gui"}};
+    const auto imported = [](std::size_t directory) {
+        return model::Target{.name = "Qt6::Core", .directory = directory, .external = true};
+    };
+    std::vector<model::Target> targets{
+        model::Target{.name = "core", .directory = 1, .dependencies = {"Qt6::Core"}},
+        imported(1),
+        model::Target{.name = "gui", .directory = 2, .dependencies = {"Qt6::Core", "core"}},
+        imported(2),
+        imported(0)};
+
+    const auto resolved = loader::resolve_external_targets(std::move(targets), directories);
+
+    EXPECT_EQ(std::ranges::count(resolved, std::string{"Qt6::Core"}, &model::Target::name), 1);
+    EXPECT_EQ(std::ranges::count(resolved, std::string{"core"}, &model::Target::name), 1);
+    EXPECT_EQ(std::ranges::count(resolved, std::string{"gui"}, &model::Target::name), 1);
 }
