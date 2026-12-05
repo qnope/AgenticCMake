@@ -1,3 +1,0 @@
-#!/bin/sh
-echo "WRAPPER ctest in $(pwd)" >> /tmp/t6-real/wrapper.log
-exec /usr/local/bin/ctest "$@"

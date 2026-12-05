@@ -1,4 +1,0 @@
-project(demo)
-
-
-add_executable(app)

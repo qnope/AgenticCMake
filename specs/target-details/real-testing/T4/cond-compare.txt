@@ -1,4 +1,0 @@
-OK  on_tool: declared lines=4 eff=present cond_ro=True ext_ro=False
-OK  plain: declared lines=6 eff=present cond_ro=False ext_ro=False
-only in readonly: off_tool target off_tool (CMakeLists.txt:8) conditional
-bad = 0

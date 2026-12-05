@@ -1,3 +1,0 @@
-Available configure presets:
-
-  "dev"

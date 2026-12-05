@@ -1,8 +1,0 @@
-cmake_minimum_required(VERSION 4.5)
-project(a1 LANGUAGES CXX)
-set(AGENTIC_CMAKE_BUILD_TESTS OFF)
-add_subdirectory(/Users/amorrier/Programmation/AgenticCMake/.worktrees/models-and-headless-tests/T2 agentic)
-add_executable(a1 a1.cpp)
-target_link_libraries(a1 PRIVATE AgenticCMake::model)
-target_compile_features(a1 PRIVATE cxx_std_26)
-set_target_properties(a1 PROPERTIES CXX_EXTENSIONS OFF AUTOMOC OFF)

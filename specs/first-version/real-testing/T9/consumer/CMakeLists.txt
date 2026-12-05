@@ -1,7 +1,0 @@
-cmake_minimum_required(VERSION 4.5)
-project(VariablesPanelTry LANGUAGES CXX)
-add_subdirectory(${AGENTIC_SRC} agentic)
-add_executable(try_panel main.cpp)
-target_link_libraries(try_panel PRIVATE AgenticCMake::gui)
-target_compile_features(try_panel PRIVATE cxx_std_26)
-set_target_properties(try_panel PROPERTIES CXX_EXTENSIONS OFF)

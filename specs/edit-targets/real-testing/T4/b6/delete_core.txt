@@ -1,8 +1,0 @@
-cmake_minimum_required(VERSION 4.5)
-project(demo LANGUAGES CXX)
-
-# a comment between calls
-
-target_link_libraries(core PUBLIC $<BUILD_INTERFACE:m>)
-add_executable(app main.cpp)
-target_link_libraries(app PRIVATE core)

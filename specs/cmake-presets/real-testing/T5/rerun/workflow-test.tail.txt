@@ -1,8 +1,0 @@
-794/794 Test #542: VcpkgManifest.AddingAPortAlreadyListedChangesNothing .................................................   Passed    0.06 sec
-
-100% tests passed out of 794
-
-Label Time Summary:
-slow    =  32.89 sec*proc (111 tests)
-
-Total Test time (real) =  49.64 sec

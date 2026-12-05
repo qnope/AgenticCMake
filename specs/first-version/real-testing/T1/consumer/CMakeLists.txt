@@ -1,6 +1,0 @@
-cmake_minimum_required(VERSION 4.0)
-project(consumer LANGUAGES CXX)
-add_subdirectory(/private/tmp/claude-501/-Users-amorrier-Programmation-AgenticCMake/0399c4bc-bd9c-45ff-9bbb-8cf9caec727d/scratchpad/clone agentic)
-add_executable(use main.cpp)
-target_link_libraries(use PRIVATE AgenticCMake::model)
-target_compile_features(use PRIVATE cxx_std_26)

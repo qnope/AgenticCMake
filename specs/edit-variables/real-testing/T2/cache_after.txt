@@ -1,2 +1,0 @@
-BAR:STRING=a b
-FOO:BOOL=OFF

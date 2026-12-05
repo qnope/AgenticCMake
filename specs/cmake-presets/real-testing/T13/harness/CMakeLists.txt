@@ -1,8 +1,0 @@
-cmake_minimum_required(VERSION 4.5)
-project(t13real LANGUAGES CXX)
-set(CMAKE_AUTOMOC ON)
-set(CMAKE_AUTOUIC ON)
-add_subdirectory(/home/user/AgenticCMake agentic_cmake EXCLUDE_FROM_ALL)
-find_package(Qt6 REQUIRED COMPONENTS Widgets Test)
-add_executable(t13real main.cpp)
-target_link_libraries(t13real PRIVATE AgenticCMake::gui AgenticCMake::model AgenticCMake::loader AgenticCMake::options Qt6::Test)

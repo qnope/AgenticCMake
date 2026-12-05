@@ -1,5 +1,0 @@
-add_library(plug SHARED plug.cpp)
-target_link_libraries(plug PRIVATE util)
-if(WIN32)
-  target_link_libraries(plug PRIVATE util)
-endif()

@@ -1,6 +1,0 @@
-OK  app: declared lines=18 eff=present cond_ro=False ext_ro=False
-OK  core: declared lines=9 eff=present cond_ro=False ext_ro=False
-OK  extra_tool: declared lines=4 eff=present cond_ro=False ext_ro=False
-OK  hdr: declared lines=4 eff=present cond_ro=False ext_ro=False
-OK  m: declared lines=0 eff=NONE cond_ro=False ext_ro=True
-bad = 0

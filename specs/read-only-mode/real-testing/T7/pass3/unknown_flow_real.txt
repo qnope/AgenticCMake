@@ -1,6 +1,0 @@
-== real 
-cmake_exit=0
-['cs_linux', 'from_a', 'in_sub2', 'list_linux', 'named_lin', 'u_defined', 'x_reset_decided', 'z_linux']
-== real -DWIN32=ON
-cmake_exit=0
-['from_b', 'from_sub_true', 'in_winsub', 'named_win', 'sub_x', 'x_reset_decided']

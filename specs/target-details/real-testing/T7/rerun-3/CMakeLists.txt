@@ -1,7 +1,0 @@
-cmake_minimum_required(VERSION 3.25)
-project(RealTestDriver CXX)
-add_subdirectory(/home/claude/AgenticCMake ac)
-find_package(Qt6 REQUIRED COMPONENTS Test)
-add_executable(driver driver.cpp)
-target_link_libraries(driver PRIVATE AgenticCMake::gui Qt6::Test)
-target_compile_features(driver PRIVATE cxx_std_26)

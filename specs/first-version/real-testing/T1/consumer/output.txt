@@ -1,4 +1,0 @@
-dir . parent=-1 subs=1 targets=1
-dir lib parent=0 subs=0 targets=1
-app type=0 dir=0 dep=core CMakeLists.txt:7
-unknown found=0

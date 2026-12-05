@@ -1,9 +1,0 @@
-empty: add build b: REFUSED: a build preset needs a configure preset first
-empty: add test t: REFUSED: a test preset needs a configure preset first
-empty: add package p: REFUSED: a package preset needs a configure preset first
-v2: set binaryDir: ok
-v2: set toolchainFile: ok
-v2: add configure c2: ok
-remove last cacheVariables entry: ok
-set cacheVariables entry object: ok
-set environment entry: ok

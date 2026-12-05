@@ -1,5 +1,0 @@
-cmake_minimum_required(VERSION 3.20)
-project(Sample CXX)
-add_subdirectory(lib)
-add_executable(zeta main.cpp)
-add_executable(alpha main.cpp)

@@ -1,8 +1,0 @@
-cmake_minimum_required(VERSION 4.5)
-project(t2 LANGUAGES NONE)
-add_library(a INTERFACE)
-add_library(b INTERFACE)
-add_library(c INTERFACE)
-add_library(d INTERFACE)
-add_library(app INTERFACE)
-target_compile_definitions(app INTERFACE P=C:\ab)

@@ -1,6 +1,0 @@
-cmake_minimum_required(VERSION 3.20)
-project(Tiny LANGUAGES NONE)
-option(A "Option A" OFF)
-option(B "Option B" OFF)
-set(C "hello" CACHE STRING "A string")
-message(STATUS "A=${A} B=${B} C=${C}")

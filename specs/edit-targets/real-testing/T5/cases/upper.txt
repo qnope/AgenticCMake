@@ -1,3 +1,0 @@
-PROJECT(x)
-FIND_PACKAGE(Qt6 REQUIRED)
-Find_Package(fmt CONFIG)

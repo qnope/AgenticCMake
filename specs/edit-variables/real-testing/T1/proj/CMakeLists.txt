@@ -1,6 +1,0 @@
-cmake_minimum_required(VERSION 3.20)
-project(Demo LANGUAGES NONE)
-option(DEMO_FEATURE "Enable the feature" ON)
-set(DEMO_FLAVOR "Debug" CACHE STRING "Build flavor")
-set_property(CACHE DEMO_FLAVOR PROPERTY STRINGS Debug Release MinSizeRel)
-set(DEMO_DATA_DIR "/opt/demo/data" CACHE PATH "Data folder")

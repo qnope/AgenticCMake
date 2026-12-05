@@ -1,7 +1,0 @@
-set(LP "(")
-set(RP ")")
-if(TRUE ${RP})
-  message("R2 TRUE")
-else()
-  message("R2 FALSE")
-endif()

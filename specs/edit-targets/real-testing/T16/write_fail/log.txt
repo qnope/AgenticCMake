@@ -1,9 +1,0 @@
-[T16] main window title: My_App - Agentic CMake -> window_before_new.png
-[T16] File menu: &New project… [Ctrl+N] | &Open… [Ctrl+O] | Open &read-only / remote… [] | --- | &Quit [Ctrl+Q]
-[T16] dialog title: New project
-[T16] dialog: OK enabled=0 message visible=1 message='The project name is empty.'
-[T16] dialog: OK enabled=1 message visible=0 message=''
-[T16] message box: title='Cannot create project' text='Cannot create the project in /tmp/t16_p_fail/Broken:
-[T16] main window title: My_App - Agentic CMake -> window_with_error_box.png
-[T16] main window title: My_App - Agentic CMake -> window_after_ok.png
-exit=0

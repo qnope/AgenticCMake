@@ -1,8 +1,0 @@
-for more information.
-/tmp/t8-real/extra-presets.json: includes=0
-row 0: Display='Configure' Foreground=<none> Font=<none> children=2 columns=1
-  row 0: Display='Included configure' Foreground=<none> Font=true children=0 columns=1
-  row 1: Display='included-nodisplay' Foreground=<none> Font=<none> children=0 columns=1
-row 1: Display='Package' Foreground=<none> Font=<none> children=1 columns=1
-  row 0: Display='included-hidden-pkg' Foreground=true Font=<none> children=0 columns=1
-find_preset(Configure,test) valid=0 display=

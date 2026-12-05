@@ -1,7 +1,0 @@
-{
-  "version": 6,
-  "configurePresets": [
-    {"name": "base", "hidden": true, "generator": "Unix Makefiles", "binaryDir": "${sourceDir}/b", "cacheVariables": {"K": "base", "L": "base"}, "environment": {"EK": "base"}},
-    {"name": "child", "inherits": "base", "cacheVariables": {"K": null}, "environment": {"EK": null}}
-  ]
-}

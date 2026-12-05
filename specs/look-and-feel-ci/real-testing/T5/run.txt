@@ -1,2 +1,0 @@
-sandbox_extension_issue_file_to_process failed for /var/folders/xm/59y4vvm14pz180q0bgvsdz4c0000gn/T/tmp.cCxVAE4qrL/AgenticCMake-0.1.0-Darwin/AgenticCMake.app: 1 (Operation not permitted)
-still-running

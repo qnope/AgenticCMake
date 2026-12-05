@@ -1,6 +1,0 @@
-add_library(core STATIC core.cpp)
-target_include_directories(core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/priv)
-target_compile_definitions(core PUBLIC CORE_PUBLIC PRIVATE CORE_PRIVATE=2 INTERFACE CORE_IFACE)
-target_compile_options(core PRIVATE -Wpedantic PUBLIC -fno-common)
-target_compile_features(core PUBLIC cxx_std_23)
-target_link_libraries(core PUBLIC iface PRIVATE m)

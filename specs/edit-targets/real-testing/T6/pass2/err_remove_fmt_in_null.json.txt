@@ -1,1 +1,0 @@
-ERROR: vcpkg.json is valid JSON, but its root is not an object

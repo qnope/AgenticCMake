@@ -1,7 +1,0 @@
-cmake_minimum_required(VERSION 4.5)
-project(t5_real LANGUAGES CXX)
-add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../../../../../AgenticCMake agentic)
-add_executable(t5_real main.cpp)
-target_link_libraries(t5_real PRIVATE AgenticCMake::gui)
-target_compile_features(t5_real PRIVATE cxx_std_26)
-set_target_properties(t5_real PROPERTIES CXX_EXTENSIONS OFF AUTOMOC OFF)
