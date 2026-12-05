@@ -1,1 +1,1 @@
-build: g++ -std=c++26 -fsanitize=address,undefined resolve.cpp libagentic_cmake_presets.a -lQt6Core -o /tmp/t3-real/resolve
+build: g++ -std=c++26 -fsanitize=address,undefined resolve.cpp build/test/.../libagentic_cmake_presets.a -lQt6Core -o /tmp/t3-real/resolve (exit 0)

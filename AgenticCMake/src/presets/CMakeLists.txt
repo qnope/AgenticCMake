@@ -8,6 +8,8 @@ target_sources(agentic_cmake_presets PRIVATE
     fwd_decls.h
     preset_condition.cpp
     preset_condition.h
+    preset_inheritance.cpp
+    preset_inheritance.h
     presets_file.cpp
     presets_file.h)
 target_link_libraries(agentic_cmake_presets

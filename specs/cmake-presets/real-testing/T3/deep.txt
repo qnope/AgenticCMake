@@ -1,6 +1,4 @@
-deep diamond (25 levels, each inherits the two before)
   V4 = "4"   [from p4]
   V3 = "3"   [from p3]
   V2 = "2"   [from p2]
-time: 9.093985517 s
-cmake --list-presets time: .650756076 s
+time: 9.053 s

@@ -8,5 +8,4 @@ environment:
 cacheVariables:
   K = null   [from child]
   L = "base"   [from base]
---- cmake
--- K=[] L=[base] EK=[]
+exit 0

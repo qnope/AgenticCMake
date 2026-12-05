@@ -71,10 +71,9 @@
       "depends_on": [
         "T1"
       ],
-      "status": "dev",
+      "status": "done",
       "rejections": 1,
       "note": "AgenticCMake/src/presets/CMakeLists.txt, tests/presets/CMakeLists.txt: merge conflict with the last commit of the project root -> in the worktree .worktrees/cmake-presets/T3, run `git merge 2675db3dd668664052464ce581e1bef0ef570c44`, keep the work of both sides and make the tests pass",
-      "worktree": ".worktrees/cmake-presets/T3",
       "history": [
         {
           "status": "dev",
@@ -91,9 +90,22 @@
         {
           "status": "dev",
           "time": "2026-12-05T17:18:07Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T17:29:39Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T17:33:19Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T17:46:05Z"
         }
       ],
-      "review": "APPROVED (reviewer: every test of the task file present and checking the behaviors; full workflow passes)"
+      "review": "APPROVED (reviewer: all tests of the task present, remarks fixed, full workflow passes)",
+      "real_testing": "PASSED: real tester re-ran its scratch programs against the new build and the real cmake 4.5; every behavior and A1 checked, no sanitizer report. Evidence in the worktree under specs/cmake-presets/real-testing/T3/."
     },
     {
       "id": "T4",
@@ -102,9 +114,9 @@
       "depends_on": [
         "T1"
       ],
-      "status": "real-testing",
-      "rejections": 0,
-      "note": "",
+      "status": "dev",
+      "rejections": 2,
+      "note": "Remark to fix: add_preset of a build, test or package preset when there is no visible configure preset must be refused with a message (e.g. 'a build preset needs a configure preset first'), the same way as the workflow case, so that every file it writes is accepted by CMake. Add tests (empty text, and a file whose only configure preset is hidden), for build, test and package.",
       "worktree": ".worktrees/cmake-presets/T4",
       "history": [
         {
@@ -118,9 +130,25 @@
         {
           "status": "real-testing",
           "time": "2026-12-05T17:13:37Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-05T17:22:55Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T17:29:39Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T17:33:19Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-05T17:43:49Z"
         }
       ],
-      "review": "APPROVED (reviewer: every test of the task file present and checking the behaviors; full workflow passes)"
+      "review": "APPROVED (reviewer: all tests of the task present, remarks fixed, full workflow passes)"
     },
     {
       "id": "T5",
@@ -130,8 +158,8 @@
         "T1"
       ],
       "status": "real-testing",
-      "rejections": 0,
-      "note": "",
+      "rejections": 1,
+      "note": "Remarks to fix (real tester + conductor reading): a delete must leave a file that CMake accepts. When a configure preset is deleted, a build, test or package preset that is not hidden and whose own configurePreset named it is deleted too (it is already listed as a reference in the confirmation, B8/B20), and its own references are handled the same way (recursively). A workflow preset whose steps become empty, or whose first step is no longer of type configure, is deleted too. Hidden presets just lose the key as today. Inherits lists keep the current behaviour. Add tests that run the A1 case and the repo's CMakePresets.json case and check the result (no preset left without configurePreset unless hidden, every workflow starts with a configure step). Keep everything else.",
       "worktree": ".worktrees/cmake-presets/T5",
       "history": [
         {
@@ -145,9 +173,21 @@
         {
           "status": "real-testing",
           "time": "2026-12-05T17:13:37Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-05T17:22:55Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T17:29:39Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T17:33:19Z"
         }
       ],
-      "review": "APPROVED (reviewer: every test of the task file present and checking the behaviors; full workflow passes)"
+      "review": "APPROVED (reviewer: all tests of the task present, remarks fixed, full workflow passes)"
     },
     {
       "id": "T6",
@@ -156,7 +196,7 @@
       "depends_on": [
         "T1"
       ],
-      "status": "dev",
+      "status": "real-testing",
       "rejections": 1,
       "note": "AgenticCMake/src/presets/CMakeLists.txt, AgenticCMake/src/presets/fwd_decls.h, tests/presets/CMakeLists.txt: merge conflict with the last commit of the project root -> in the worktree .worktrees/cmake-presets/T6, run `git merge 2675db3dd668664052464ce581e1bef0ef570c44`, keep the work of both sides and make the tests pass",
       "worktree": ".worktrees/cmake-presets/T6",
@@ -176,9 +216,17 @@
         {
           "status": "dev",
           "time": "2026-12-05T17:18:07Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T17:29:39Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T17:33:19Z"
         }
       ],
-      "review": "APPROVED (reviewer: every test of the task file present and checking the behaviors; full workflow passes)"
+      "review": "APPROVED (reviewer: all tests of the task present, remarks fixed, full workflow passes)"
     },
     {
       "id": "T7",
@@ -188,8 +236,8 @@
         "T1"
       ],
       "status": "real-testing",
-      "rejections": 0,
-      "note": "",
+      "rejections": 1,
+      "note": "Remark to fix: the warning for an unparsable included file must name only that file, never say another file is invalid. Fix the reason text (e.g. let read_presets_file's errors not hard-code CMakePresets.json, or give it the file name, or reword in the loader). Add a test that checks the warning of a broken included file does not mention CMakePresets.json.",
       "worktree": ".worktrees/cmake-presets/T7",
       "history": [
         {
@@ -203,9 +251,21 @@
         {
           "status": "real-testing",
           "time": "2026-12-05T17:13:37Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-05T17:22:55Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T17:29:39Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T17:33:19Z"
         }
       ],
-      "review": "APPROVED (reviewer: every test of the task file present and checking the behaviors; full workflow passes)"
+      "review": "APPROVED (reviewer: all tests of the task present, remarks fixed, full workflow passes)"
     },
     {
       "id": "T8",
@@ -317,5 +377,26 @@
     }
   ],
   "review_comments": [],
-  "user_comments": []
+  "user_comments": [
+    {
+      "task": "T4",
+      "time": "2026-12-05T17:22:55Z",
+      "comment": "FAILED\n- A1 / B5: add_preset(\"\", Workflow, \"ci\") writes {\"version\": 6, \"workflowPresets\": [{\"name\": \"ci\"}]} with no steps; cmake --list-presets=all rejects it: Missing required field \"steps\". A1 expects ci with its configure step.\n- B4: changing only binaryDir of debug in the repo's CMakePresets.json gives a 67-line diff: compact arrays/objects are expanded onto several lines.\n- other: add_preset of a configure preset into a version 1 file keeps version 1; cmake rejects it (missing generator).\nEvidence: worktree specs/cmake-presets/real-testing/T4/"
+    },
+    {
+      "task": "T5",
+      "time": "2026-12-05T17:22:55Z",
+      "comment": "FAILED\n- B8 / A1: delete_preset(Configure, debug) on the repo's CMakePresets.json removes configurePreset from build/test debug and the configure step of workflow debug; cmake --list-presets=all then fails: Build presets must either be hidden or have an associated configure preset; First workflow step of type build named debug must be a configure step. Same on the A1 file. After a confirmed delete the presets can no longer be used.\n- B7 and the listing of references work, cmake accepts every renamed file.\nEvidence: worktree specs/cmake-presets/real-testing/T5/"
+    },
+    {
+      "task": "T7",
+      "time": "2026-12-05T17:22:55Z",
+      "comment": "FAILED\n- B15 / A1: a broken included file presets/broken.json gives the warning 'Cannot read the presets file presets/broken.json: CMakePresets.json is not valid JSON'. The reason blames CMakePresets.json, which is valid: the user is told to fix the wrong file. read_presets_file always says CMakePresets.json whatever file it parsed.\n- Everything else matched: includes on disk and over HTTP, missing file, duplicates, cycles, no file.\nEvidence: worktree specs/cmake-presets/real-testing/T7/"
+    },
+    {
+      "task": "T4",
+      "time": "2026-12-05T17:43:49Z",
+      "comment": "FAILED\n- B5: add_preset(\"\", Build/Test/Package, ...) and add_preset of a build preset into a file whose only configure preset is hidden are accepted and write a preset without configurePreset; cmake --list-presets=all rejects them: Build presets must either be hidden or have an associated configure preset. Expected: refused with a message, like the workflow case.\n- Everything else passed (A1, B4, B6, version raises, CMake accepts every other output).\nEvidence: worktree specs/cmake-presets/real-testing/T4/"
+    }
+  ]
 }

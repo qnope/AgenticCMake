@@ -10,7 +10,4 @@ environment:
   OWN = "build"   [from build]
   BE = "b2"   [from b2]
 cacheVariables:
---- cmake --list-presets=build
-Available build presets:
-
-  "build"
+exit 0

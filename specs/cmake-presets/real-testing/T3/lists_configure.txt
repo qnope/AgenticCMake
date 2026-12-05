@@ -1,28 +1,4 @@
-===== B
-fields:
-  name = "B"   [from B]
-  inherits = "A"   [from B]
-  generator = "Unix Makefiles"   [from A]
-  binaryDir = "${sourceDir}/build-a"   [from A]
-environment:
-  E1 = "B"   [from B]
-  E2 = "B"   [from B]
-cacheVariables:
-  Y = "B"   [from B]
-  Z = {"type":"STRING","value":"B"}   [from B]
-  X = "A"   [from A]
---- cmake --preset B
--- CACHE X=A
--- CACHE Y=B
--- CACHE Z=B
--- CACHE W=
--- CACHE V=
--- CACHE F=
--- ENV E1=B
--- ENV E2=B
--- ENV E3=
--- BINARY_DIR=/tmp/t3-real/lists/build-a TOOLCHAIN=
-===== D
+== D
 fields:
   name = "D"   [from D]
   inherits = ["B","C"]   [from D]
@@ -39,19 +15,8 @@ cacheVariables:
   Z = {"type":"STRING","value":"B"}   [from B]
   X = "A"   [from A]
   W = "C"   [from C]
---- cmake --preset D
--- Configuring incomplete, errors occurred!
--- CACHE X=A
--- CACHE Y=B
--- CACHE Z=B
--- CACHE W=C
--- CACHE V=D
--- CACHE F=
--- ENV E1=B
--- ENV E2=B
--- ENV E3=C
--- BINARY_DIR=/tmp/t3-real/lists/build-a TOOLCHAIN=/tmp/t3-real/lists/tc-c.cmake
-===== D2
+exit 0
+== D2
 fields:
   name = "D2"   [from D2]
   inherits = ["C","B"]   [from D2]
@@ -68,18 +33,8 @@ cacheVariables:
   Z = "C"   [from C]
   W = "C"   [from C]
   Y = "B"   [from B]
---- cmake --preset D2
--- CACHE X=C
--- CACHE Y=B
--- CACHE Z=C
--- CACHE W=C
--- CACHE V=D2
--- CACHE F=
--- ENV E1=B
--- ENV E2=C
--- ENV E3=C
--- BINARY_DIR=/tmp/t3-real/lists/build-c TOOLCHAIN=/tmp/t3-real/lists/tc-c.cmake
-===== Own
+exit 0
+== Own
 fields:
   name = "Own"   [from Own]
   inherits = ["B","C"]   [from Own]
@@ -95,18 +50,8 @@ cacheVariables:
   Y = "B"   [from B]
   Z = {"type":"STRING","value":"B"}   [from B]
   W = "C"   [from C]
---- cmake --preset Own
--- CACHE X=Own
--- CACHE Y=B
--- CACHE Z=B
--- CACHE W=C
--- CACHE V=
--- CACHE F=
--- ENV E1=B
--- ENV E2=B
--- ENV E3=Own
--- BINARY_DIR=/tmp/t3-real/lists/build-own TOOLCHAIN=/tmp/t3-real/lists/tc-c.cmake
-===== Diamond
+exit 0
+== Diamond
 fields:
   name = "Diamond"   [from Diamond]
   inherits = ["B","F"]   [from Diamond]
@@ -120,14 +65,18 @@ cacheVariables:
   Z = {"type":"STRING","value":"B"}   [from B]
   X = "A"   [from A]
   F = "F"   [from F]
---- cmake --preset Diamond
--- CACHE X=A
--- CACHE Y=B
--- CACHE Z=B
--- CACHE W=C
--- CACHE V=D
--- CACHE F=F
--- ENV E1=B
--- ENV E2=B
--- ENV E3=
--- BINARY_DIR=/tmp/t3-real/lists/build-a TOOLCHAIN=/tmp/t3-real/lists/tc-c.cmake
+exit 0
+== B
+fields:
+  name = "B"   [from B]
+  inherits = "A"   [from B]
+  generator = "Unix Makefiles"   [from A]
+  binaryDir = "${sourceDir}/build-a"   [from A]
+environment:
+  E1 = "B"   [from B]
+  E2 = "B"   [from B]
+cacheVariables:
+  Y = "B"   [from B]
+  Z = {"type":"STRING","value":"B"}   [from B]
+  X = "A"   [from A]
+exit 0

@@ -12,3 +12,4 @@ cacheVariables:
   AGENTIC_CMAKE_SANITIZERS = "ON"   [from test]
   VCPKG_CHAINLOAD_TOOLCHAIN_FILE = "${sourceDir}/cmake/toolchain.cmake"   [from base]
   CMAKE_PREFIX_PATH = "$env{QT_ROOT_DIR}"   [from base]
+exit 0

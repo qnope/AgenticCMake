@@ -3,3 +3,4 @@ fields:
   configurePreset = "test"   [from test]
 environment:
 cacheVariables:
+exit 0

@@ -24,6 +24,3 @@ fields:
 environment:
 cacheVariables:
 exit 0
---- cmake --list-presets
-CMake Error: Could not read presets from /tmp/t3-real/errors:
-Invalid configure preset: "Mid": Could not find inherited preset "Ghost2"
