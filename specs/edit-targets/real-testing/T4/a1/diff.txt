@@ -1,0 +1,9 @@
+5,8c5,7
+< add_executable(app main.cpp)
+< target_link_libraries(app
+<     PRIVATE
+<         core)
+---
+> add_executable(app)
+> target_sources(app PRIVATE main.cpp)
+> target_link_libraries(app PRIVATE core m)

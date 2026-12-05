@@ -1,0 +1,6 @@
+project(x)
+# find_package(fmt REQUIRED)
+find_package(Qt6 REQUIRED) # trailing comment
+function(f)
+  find_package(Boost)
+endfunction()

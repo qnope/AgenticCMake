@@ -24,6 +24,8 @@ struct NodePlacement;
 struct ProjectNode;
 class ProjectTreeModel;
 class VariablesModel;
+class Command;
+class CommandStack;
 
 template <class Node>
 class NodeBase;
