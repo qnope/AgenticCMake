@@ -1,0 +1,18 @@
+Available configure presets:
+
+  "main"
+  "child"
+  "solo"
+
+Available build presets:
+
+  "b"
+
+Available test presets:
+
+  "t"
+
+Available workflow presets:
+
+  "w"
+exit=0

@@ -20,6 +20,8 @@ target_sources(agentic_cmake_loader PRIVATE
     fwd_decls.h
     project_loader.cpp
     project_loader.h
+    presets_loader.cpp
+    presets_loader.h
     project_source.h
     remote_url.cpp
     remote_url.h
@@ -38,7 +40,7 @@ target_sources(agentic_cmake_loader PRIVATE
     target_entries.cpp
     target_entries.h)
 target_link_libraries(agentic_cmake_loader
-    PUBLIC AgenticCMake::cmake AgenticCMake::model AgenticCMake::pch_core
+    PUBLIC AgenticCMake::cmake AgenticCMake::model AgenticCMake::pch_core AgenticCMake::presets
     PRIVATE Qt6::Network nlohmann_json::nlohmann_json)
 target_include_directories(agentic_cmake_loader PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
 agentic_cmake_apply_options(agentic_cmake_loader)

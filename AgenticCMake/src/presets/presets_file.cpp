@@ -22,13 +22,13 @@ std::expected<std::vector<Preset>, std::string> read_kind(const Json& root, Pres
         return std::vector<Preset>{};
     }
     if (!list->is_array()) {
-        return std::unexpected{std::format(R"(in CMakePresets.json, "{}" is not an array)", key)};
+        return std::unexpected{std::format(R"("{}" is not an array)", key)};
     }
     std::vector<Preset> presets;
     for (const Json& preset : *list) {
         const std::string_view name = preset_name(preset);
         if (name.empty()) {
-            return std::unexpected{std::format(R"(in CMakePresets.json, a preset of "{}" has no "name")", key)};
+            return std::unexpected{std::format(R"(a preset of "{}" has no "name")", key)};
         }
         presets.push_back(Preset{.name = std::string{name}, .fields = preset});
     }
@@ -73,10 +73,10 @@ const std::vector<Preset>& PresetsFile::of(PresetKind kind) const {
 PresetsResult read_presets_file(std::string_view text) {
     const Json root = Json::parse(text, nullptr, false);
     if (root.is_discarded()) {
-        return std::unexpected{std::string{"CMakePresets.json is not valid JSON"}};
+        return std::unexpected{std::string{"the file is not valid JSON"}};
     }
     if (!root.is_object()) {
-        return std::unexpected{std::string{"CMakePresets.json is valid JSON, but its root is not an object"}};
+        return std::unexpected{std::string{"the file is valid JSON, but its root is not an object"}};
     }
     PresetsFile file{.version = read_version(root), .includes = read_includes(root), .presets = {}};
     for (const PresetKind kind : AllPresetKinds) {

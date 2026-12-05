@@ -1,0 +1,5 @@
+{
+  "version": 6,
+  "configurePresets": [{"name": "common", "generator": "Ninja", "binaryDir": "${sourceDir}/build/${presetName}"}],
+  "buildPresets": [{"name": "common-build", "configurePreset": "common"}]
+}

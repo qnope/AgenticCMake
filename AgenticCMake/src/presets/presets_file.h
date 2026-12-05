@@ -43,7 +43,8 @@ struct PresetsFile {
 
 // Reads the text of a CMakePresets.json. A text that is not valid JSON, whose
 // root is not an object, whose kind is not an array or whose preset has no
-// "name" gives a message that says why. Never throws.
+// "name" gives a message that says why, without naming a file (it may be an
+// included file: the caller names it). Never throws.
 [[nodiscard]] std::expected<PresetsFile, std::string> read_presets_file(std::string_view text);
 
 } // namespace agentic_cmake::presets

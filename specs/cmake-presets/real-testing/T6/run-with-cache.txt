@@ -1,19 +1,19 @@
-== configurePresets: [/usr/local/lib/python3.13/dist-packages/cmake/data/bin/cmake] [--preset] [dev] in "/tmp/t6-real/proj"
+== configurePresets: [/usr/local/bin/cmake] [--preset] [dev] in "/tmp/t6-real/proj"
 -- The CXX compiler identification is GNU 15.3.0
 -- Detecting CXX compiler ABI info
 -- Detecting CXX compiler ABI info - done
 -- Check for working CXX compiler: /root/tools/env/bin/g++ - skipped
 -- Detecting CXX compile features
 -- Detecting CXX compile features - done
--- Configuring done (0.2s)
+-- Configuring done (0.4s)
 -- Generating done (0.0s)
 -- Build files have been written to: /tmp/t6-real/proj/build/dev
 -> exit 0
-== buildPresets: [/usr/local/lib/python3.13/dist-packages/cmake/data/bin/cmake] [--build] [--preset] [dev] in "/tmp/t6-real/proj"
+== buildPresets: [/usr/local/bin/cmake] [--build] [--preset] [dev] in "/tmp/t6-real/proj"
 [1/2] Building CXX object CMakeFiles/hello.dir/main.cpp.o
 [2/2] Linking CXX executable hello
 -> exit 0
-== testPresets: [/usr/local/lib/python3.13/dist-packages/cmake/data/bin/ctest] [--preset] [ci] in "/tmp/t6-real/proj"
+== testPresets: [/usr/local/bin/ctest] [--preset] [ci] in "/tmp/t6-real/proj"
 Test project /tmp/t6-real/proj/build/dev
     Start 1: hello
 1/1 Test #1: hello ............................   Passed    0.00 sec
@@ -22,14 +22,14 @@ Test project /tmp/t6-real/proj/build/dev
 
 Total Test time (real) =   0.00 sec
 -> exit 0
-== packagePresets: [/usr/local/lib/python3.13/dist-packages/cmake/data/bin/cpack] [--preset] [pkg] in "/tmp/t6-real/proj"
+== packagePresets: [/usr/local/bin/cpack] [--preset] [pkg] in "/tmp/t6-real/proj"
 CPack: Create package using TGZ
 CPack: Install projects
 CPack: - Install project: Scratch []
 CPack: Create package
 CPack: - package: /tmp/t6-real/proj/build/dev/Scratch-0.1.1-Linux.tar.gz generated.
 -> exit 0
-== workflowPresets: [/usr/local/lib/python3.13/dist-packages/cmake/data/bin/cmake] [--workflow] [--preset] [all] in "/tmp/t6-real/proj"
+== workflowPresets: [/usr/local/bin/cmake] [--workflow] [--preset] [all] in "/tmp/t6-real/proj"
 Executing workflow step 1 of 4: configure preset "dev"
 
 -- Configuring done (0.0s)
@@ -58,4 +58,3 @@ CPack: - Install project: Scratch []
 CPack: Create package
 CPack: - package: /tmp/t6-real/proj/build/dev/Scratch-0.1.1-Linux.tar.gz generated.
 -> exit 0
-driver exit 0

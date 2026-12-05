@@ -1,0 +1,9 @@
+{
+  "version": 6,
+  "include": ["presets/ci.json"],
+  "configurePresets": [
+    {"name": "base", "hidden": true, "generator": "Ninja", "binaryDir": "${sourceDir}/build/${presetName}"},
+    {"name": "dev", "inherits": "base"}
+  ],
+  "buildPresets": [{"name": "dev-build", "configurePreset": "dev"}]
+}

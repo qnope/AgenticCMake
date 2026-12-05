@@ -157,9 +157,9 @@
       "depends_on": [
         "T1"
       ],
-      "status": "real-testing",
-      "rejections": 1,
-      "note": "Remarks to fix (real tester + conductor reading): a delete must leave a file that CMake accepts. When a configure preset is deleted, a build, test or package preset that is not hidden and whose own configurePreset named it is deleted too (it is already listed as a reference in the confirmation, B8/B20), and its own references are handled the same way (recursively). A workflow preset whose steps become empty, or whose first step is no longer of type configure, is deleted too. Hidden presets just lose the key as today. Inherits lists keep the current behaviour. Add tests that run the A1 case and the repo's CMakePresets.json case and check the result (no preset left without configurePreset unless hidden, every workflow starts with a configure step). Keep everything else.",
+      "status": "dev",
+      "rejections": 2,
+      "note": "tests/presets/CMakeLists.txt: merge conflict with the last commit of the project root -> in the worktree .worktrees/cmake-presets/T5, run `git merge a497d44a81aa1e18422d93b01204a1d30341ec89`, keep the work of both sides and make the tests pass",
       "worktree": ".worktrees/cmake-presets/T5",
       "history": [
         {
@@ -185,6 +185,10 @@
         {
           "status": "real-testing",
           "time": "2026-12-05T17:33:19Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-05T17:46:08Z"
         }
       ],
       "review": "APPROVED (reviewer: all tests of the task present, remarks fixed, full workflow passes)"
@@ -196,9 +200,9 @@
       "depends_on": [
         "T1"
       ],
-      "status": "real-testing",
-      "rejections": 1,
-      "note": "AgenticCMake/src/presets/CMakeLists.txt, AgenticCMake/src/presets/fwd_decls.h, tests/presets/CMakeLists.txt: merge conflict with the last commit of the project root -> in the worktree .worktrees/cmake-presets/T6, run `git merge 2675db3dd668664052464ce581e1bef0ef570c44`, keep the work of both sides and make the tests pass",
+      "status": "dev",
+      "rejections": 2,
+      "note": "AgenticCMake/src/presets/CMakeLists.txt, tests/presets/CMakeLists.txt: merge conflict with the last commit of the project root -> in the worktree .worktrees/cmake-presets/T6, run `git merge a497d44a81aa1e18422d93b01204a1d30341ec89`, keep the work of both sides and make the tests pass",
       "worktree": ".worktrees/cmake-presets/T6",
       "history": [
         {
@@ -224,6 +228,10 @@
         {
           "status": "real-testing",
           "time": "2026-12-05T17:33:19Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-05T17:46:08Z"
         }
       ],
       "review": "APPROVED (reviewer: all tests of the task present, remarks fixed, full workflow passes)"
@@ -235,10 +243,9 @@
       "depends_on": [
         "T1"
       ],
-      "status": "real-testing",
+      "status": "done",
       "rejections": 1,
       "note": "Remark to fix: the warning for an unparsable included file must name only that file, never say another file is invalid. Fix the reason text (e.g. let read_presets_file's errors not hard-code CMakePresets.json, or give it the file name, or reword in the loader). Add a test that checks the warning of a broken included file does not mention CMakePresets.json.",
-      "worktree": ".worktrees/cmake-presets/T7",
       "history": [
         {
           "status": "dev",
@@ -263,9 +270,14 @@
         {
           "status": "real-testing",
           "time": "2026-12-05T17:33:19Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T17:50:04Z"
         }
       ],
-      "review": "APPROVED (reviewer: all tests of the task present, remarks fixed, full workflow passes)"
+      "review": "APPROVED (reviewer: all tests of the task present, remarks fixed, full workflow passes)",
+      "real_testing": "PASSED: real tester re-ran its scratch programs against the new build and the real cmake 4.5; every behavior and A1 checked, no sanitizer report. Evidence in the worktree under specs/cmake-presets/real-testing/T7/."
     },
     {
       "id": "T8",

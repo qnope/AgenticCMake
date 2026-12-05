@@ -1,0 +1,12 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {"name": "dev", "binaryDir": "${sourceDir}/build/${presetName}"},
+    {"name": "other", "hidden": true, "inherits": "dev"},
+    {"name": "child", "inherits": ["dev", "other"]},
+    {"name": "solo", "inherits": ["dev"], "binaryDir": "b"}
+  ],
+  "buildPresets": [{"name": "b", "configurePreset": "dev", "jobs": 2}],
+  "testPresets": [{"name": "t", "configurePreset": "dev"}],
+  "workflowPresets": [{"name": "w", "steps": [{"type": "configure", "name": "dev"}, {"type": "build", "name": "b"}, {"type": "test", "name": "t"}]}]
+}
