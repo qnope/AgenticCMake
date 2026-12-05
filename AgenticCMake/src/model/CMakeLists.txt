@@ -10,6 +10,8 @@ target_sources(agentic_cmake_model PRIVATE
     fwd_decls.h
     graph_layout.cpp
     graph_layout.h
+    new_project.cpp
+    new_project.h
     package_guess.cpp
     package_guess.h
     project.cpp

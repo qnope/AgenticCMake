@@ -23,6 +23,8 @@ target_sources(agentic_cmake_gui PRIVATE
     new_target_dialog.h
     main_window.cpp
     main_window.h
+    new_project_dialog.cpp
+    new_project_dialog.h
     open_project_dialog.cpp
     open_project_dialog.h
     open_read_only_dialog.cpp

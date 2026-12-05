@@ -16,6 +16,7 @@ enum class CallLock;
 struct DeclaringCall;
 struct SettingValue;
 struct PackageGuess;
+struct NewProjectFile;
 struct TargetSettings;
 struct DetailsNode;
 class TargetDetailsModel;

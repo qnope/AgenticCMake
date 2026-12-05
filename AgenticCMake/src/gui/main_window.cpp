@@ -17,6 +17,7 @@
 #include "loader/cmake_project_source.h"
 #include "gui/cmake_file_view.h"
 #include "gui/dependency_graph_panel.h"
+#include "gui/new_project_dialog.h"
 #include "gui/open_project_dialog.h"
 #include "gui/open_read_only_dialog.h"
 #include "gui/project_tree_panel.h"
@@ -72,6 +73,20 @@ ReconfigureRequest reconfigure_request(const std::filesystem::path& source, cons
 
 bool keeps_pending_changes(const LoadResult& result) { return !result.has_value(); }
 
+std::expected<ProjectFolders, std::string> create_new_project(std::string_view name,
+                                                              const std::filesystem::path& parent,
+                                                              const NewProjectWriter& write) {
+    if (auto written = write(name, parent); !written) {
+        return std::unexpected(std::move(written.error()));
+    }
+    return ProjectFolders{.source = parent / name, .build = std::nullopt};
+}
+
+QString new_project_error_text(const std::filesystem::path& folder, const std::string& error) {
+    return window_tr("Cannot create the project in %1:\n\n%2")
+        .arg(QString::fromStdString(folder.string()), QString::fromStdString(error));
+}
+
 MainWindow::MainWindow(CMakeSourceFactory cmake_sources, QWidget* parent)
     : QMainWindow(parent),
       cmake_sources_(std::move(cmake_sources)),
@@ -92,6 +107,7 @@ MainWindow::MainWindow(CMakeSourceFactory cmake_sources, QWidget* parent)
     ui_.target_dock->raise();
     resizeDocks({ui_.tree_dock, ui_.graph_dock}, {TreeDockWidth, RightDocksWidth}, Qt::Horizontal);
     resizeDocks({ui_.graph_dock, ui_.variables_dock}, {GraphDockHeight, VariablesDockHeight}, Qt::Vertical);
+    connect(ui_.action_new_project, &QAction::triggered, this, [this] { ask_new_project(); });
     connect(ui_.action_open, &QAction::triggered, this, [this] { ask_project(); });
     connect(ui_.action_open_read_only, &QAction::triggered, this, [this] { ask_read_only_project(); });
     connect(ui_.action_quit, &QAction::triggered, this, &QMainWindow::close);
@@ -186,6 +202,20 @@ void MainWindow::ask_project() {
     }
 }
 
+void MainWindow::ask_new_project() {
+    NewProjectDialog dialog(this);
+    if (dialog.exec() != QDialog::Accepted) {
+        return;
+    }
+    const auto folders = create_new_project(dialog.name(), dialog.parent_folder());
+    if (!folders) {
+        show_message(QMessageBox::Critical, window_tr("Cannot create project"),
+                     new_project_error_text(dialog.parent_folder() / dialog.name(), folders.error()));
+        return;
+    }
+    open_project(folders->source, folders->build);
+}
+
 void MainWindow::ask_read_only_project() {
     OpenReadOnlyDialog dialog(this);
     if (dialog.exec() == QDialog::Accepted) {
@@ -200,6 +230,7 @@ void MainWindow::reconfigure(std::vector<cmake::CacheEntry> changes) {
 }
 
 void MainWindow::set_loading(bool loading) {
+    ui_.action_new_project->setEnabled(!loading);
     ui_.action_open->setEnabled(!loading);
     ui_.action_open_read_only->setEnabled(!loading);
 }
@@ -232,8 +263,11 @@ void MainWindow::finish_loading(const std::filesystem::path& location, const Loa
 }
 
 void MainWindow::show_error(const std::filesystem::path& source, const std::string& error) {
-    auto* box = new QMessageBox(QMessageBox::Critical, window_tr("Cannot open project"),
-                                load_error_text(source, error), QMessageBox::Ok, this);
+    show_message(QMessageBox::Critical, window_tr("Cannot open project"), load_error_text(source, error));
+}
+
+void MainWindow::show_message(QMessageBox::Icon icon, const QString& title, const QString& text) {
+    auto* box = new QMessageBox(icon, title, text, QMessageBox::Ok, this);
     box->setAttribute(Qt::WA_DeleteOnClose);
     box->open();
 }
@@ -243,9 +277,7 @@ void MainWindow::show_missing_files(const std::vector<loader::MissingFile>& miss
     if (text.isEmpty()) {
         return;
     }
-    auto* box = new QMessageBox(QMessageBox::Warning, window_tr("Missing files"), text, QMessageBox::Ok, this);
-    box->setAttribute(Qt::WA_DeleteOnClose);
-    box->open();
+    show_message(QMessageBox::Warning, window_tr("Missing files"), text);
 }
 
 // A read-only project shows the texts read without cmake, a configured one its files on disk.

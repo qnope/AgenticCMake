@@ -12,6 +12,7 @@
 #include <vector>
 
 #include <QMainWindow>
+#include <QMessageBox>
 #include <QString>
 
 #include "cmake/cmake_cache.h"
@@ -19,6 +20,7 @@
 #include "gui/palette.h"
 #include "loader/project_source.h"
 #include "gui/read_only_open.h"
+#include "model/new_project.h"
 #include "model/project.h"
 #include "ui_main_window.h"
 
@@ -74,6 +76,25 @@ ReconfigureRequest reconfigure_request(const std::filesystem::path& source, cons
 // The pending changes stay when the load fails; a loaded project shows its new cache instead.
 bool keeps_pending_changes(const LoadResult& result);
 
+// The folders a project is opened with: its source folder and its build folder, none to let the loader configure
+// `<source>/build` like File > Open of a source folder that has no build folder yet.
+struct ProjectFolders {
+    std::filesystem::path source;
+    std::optional<std::filesystem::path> build;
+};
+
+// Writes the files of a new project (name, parent folder), or says why it cannot.
+using NewProjectWriter =
+    std::function<std::expected<void, std::string>(std::string_view, const std::filesystem::path&)>;
+
+// Writes the new project `name` in `<parent>/<name>` and gives the folders to open it with: no build folder yet,
+// so the loader configures `<parent>/<name>/build`; when writing fails, nothing is to be opened and the error is given.
+std::expected<ProjectFolders, std::string> create_new_project(std::string_view name,
+                                                              const std::filesystem::path& parent,
+                                                              const NewProjectWriter& write = model::write_new_project);
+
+QString new_project_error_text(const std::filesystem::path& folder, const std::string& error);
+
 // The main window: the CMakeLists view in the centre, the panels in docks, the selection linked between them.
 class MainWindow : public QMainWindow {
 public:
@@ -109,6 +130,7 @@ private:
     void connect_theme_menu();
     void connect_panels();
     void ask_project();
+    void ask_new_project();
     void ask_read_only_project();
     // Loads `source` in the background; `location` is the source folder, or the path or URL opened read-only.
     void load(std::shared_ptr<const loader::ProjectSource> source, const std::filesystem::path& location,
@@ -117,6 +139,8 @@ private:
     void set_loading(bool loading);
     void finish_loading(const std::filesystem::path& location, const LoadResult& result);
     void show_error(const std::filesystem::path& source, const std::string& error);
+    // Opens a box with the message, closed and deleted by its OK button.
+    void show_message(QMessageBox::Icon icon, const QString& title, const QString& text);
     void show_missing_files(const std::vector<loader::MissingFile>& missing_files);
     void show_file(const std::filesystem::path& file);
     void show_directory(const std::string& path);

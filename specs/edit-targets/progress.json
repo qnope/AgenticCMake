@@ -469,10 +469,9 @@
         "T3",
         "T6"
       ],
-      "status": "real-testing",
+      "status": "done",
       "rejections": 3,
       "note": "AgenticCMake/src/gui/fwd_decls.h, AgenticCMake/src/ui/CMakeLists.txt: merge conflict with the last commit of the project root -> in the worktree .worktrees/edit-targets/T16, run `git merge 167be7e7e5e80a347c59a536fc4b2d4698984599`, keep the work of both sides and make the tests pass",
-      "worktree": ".worktrees/edit-targets/T16",
       "history": [
         {
           "status": "dev",
@@ -521,9 +520,14 @@
         {
           "status": "real-testing",
           "time": "2026-12-05T11:17:15Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T11:24:29Z"
         }
       ],
-      "review": "APPROVED\n- NewProject.HasTheFiveFiles\n- NewProject.TopLevelCMakeListsDeclaresTheProjectAndItsSrcFolder\n- NewProject.SrcCMakeListsDefinesTheExecutableWithItsSourceAndCxx26\n- NewProject.MainReturnsZero\n- NewProject.VcpkgManifestNameIsLowerCaseWithDashes\n- NewProject.PresetsHaveTheDefaultPresetBuildingInBuildWithVcpkg\n- NewProject.EmptyNameIsRefused\n- NewProject.NameWithACharacterOutsideTheAllowedOnesIsRefused\n- NewProjectDisk.MissingParentIsRefused\n- NewProjectDisk.ExistingNonEmptyFolderIsRefused\n- NewProjectDisk.ExistingEmptyFolderIsAccepted\n- NewProjectDisk.WritingCreatesTheFilesInTheProjectFolder\n- NewProjectDisk.ParentThatIsAFileGivesTheError\n- NewProjectDisk.FileThatCannotBeWrittenGivesTheErrorNamingIt\n- NewProjectDialog.EmptyNameDisablesOkWithAMessage\n- NewProjectDialog.NameWithASpaceDisablesOkWithAMessage\n- NewProjectDialogDisk.ValidNameInAnExistingFolderEnablesOkWithoutMessage\n- NewProjectDialogDisk.MissingParentDisablesOkWithAMessage\n- NewProjectDialogDisk.ExistingNonEmptyFolderDisablesOkWithAMessage\n- NewProjectOpening.WrittenProjectIsOpenedFromItsFolderWithTheBuildFolderInside\n- NewProjectOpening.WriteFailureOpensNothingAndGivesTheError\n- NewProjectOpeningDisk.WrittenProjectIsConfiguredIntoTheBuildFolderInsideIt"
+      "review": "APPROVED\n- NewProject.HasTheFiveFiles\n- NewProject.TopLevelCMakeListsDeclaresTheProjectAndItsSrcFolder\n- NewProject.SrcCMakeListsDefinesTheExecutableWithItsSourceAndCxx26\n- NewProject.MainReturnsZero\n- NewProject.VcpkgManifestNameIsLowerCaseWithDashes\n- NewProject.PresetsHaveTheDefaultPresetBuildingInBuildWithVcpkg\n- NewProject.EmptyNameIsRefused\n- NewProject.NameWithACharacterOutsideTheAllowedOnesIsRefused\n- NewProjectDisk.MissingParentIsRefused\n- NewProjectDisk.ExistingNonEmptyFolderIsRefused\n- NewProjectDisk.ExistingEmptyFolderIsAccepted\n- NewProjectDisk.WritingCreatesTheFilesInTheProjectFolder\n- NewProjectDisk.ParentThatIsAFileGivesTheError\n- NewProjectDisk.FileThatCannotBeWrittenGivesTheErrorNamingIt\n- NewProjectDialog.EmptyNameDisablesOkWithAMessage\n- NewProjectDialog.NameWithASpaceDisablesOkWithAMessage\n- NewProjectDialogDisk.ValidNameInAnExistingFolderEnablesOkWithoutMessage\n- NewProjectDialogDisk.MissingParentDisablesOkWithAMessage\n- NewProjectDialogDisk.ExistingNonEmptyFolderDisablesOkWithAMessage\n- NewProjectOpening.WrittenProjectIsOpenedFromItsFolderWithTheBuildFolderInside\n- NewProjectOpening.WriteFailureOpensNothingAndGivesTheError\n- NewProjectOpeningDisk.WrittenProjectIsConfiguredIntoTheBuildFolderInsideIt",
+      "real_testing": "PASSED\n- Build after the T14 merge: cmake --workflow --preset test exit 0, every test passed (pass4/build.log).\n- B25/B27/A1 main scenario: File > New project, My_App, OK -> title \"My_App - Agentic CMake\", tree My_App > src > My_App, CMakeLists in the editor, My_App node in the graph; generated files byte-identical to pass2.\n- B26: \"My App\", empty name, missing parent, non-empty folder refused with their messages and OK disabled; empty existing folder accepted. Same as pass2.\n- Write error: pass2 evidence stands (this pass's inputs are correctly refused up front).\n- other: no crash, no sanitizer report, exit 0.\nEvidence: specs/edit-targets/real-testing/T16/"
     },
     {
       "id": "T17",

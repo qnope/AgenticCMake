@@ -21,6 +21,7 @@
     <property name="title">
      <string>&amp;File</string>
     </property>
+    <addaction name="action_new_project"/>
     <addaction name="action_open"/>
     <addaction name="action_open_read_only"/>
     <addaction name="separator"/>
@@ -72,6 +73,14 @@
    <attribute name="dockWidgetArea"><number>2</number></attribute>
    <widget class="QWidget" name="target_dock_contents"/>
   </widget>
+  <action name="action_new_project">
+   <property name="text">
+    <string>&amp;New project…</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+N</string>
+   </property>
+  </action>
   <action name="action_open">
    <property name="text">
     <string>&amp;Open…</string>
