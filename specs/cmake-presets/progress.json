@@ -1,6 +1,6 @@
 {
   "feature": "cmake-presets",
-  "status": "open",
+  "status": "closed",
   "created": "2026-12-05T16:05:45Z",
   "test_command": "cmake --workflow --preset test",
   "tasks": [
