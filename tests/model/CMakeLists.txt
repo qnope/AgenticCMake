@@ -24,6 +24,7 @@ target_sources(agentic_cmake_model_tests PRIVATE
     target_details_refresh_test.cpp
     target_details_test_helpers.h
     target_structure_edits_test.cpp
+    transitive_reduction_test.cpp
     tree_model_test.cpp
     variable_commands_test.cpp
     variables_model_test.cpp)

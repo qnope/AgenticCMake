@@ -16,7 +16,8 @@
 
 namespace agentic_cmake::gui {
 
-// The project the graph draws: the project itself, or without its external targets when they are hidden.
+// The project the graph draws: the project itself, or without its external targets when they are hidden,
+// in both cases without its transitive dependencies.
 model::Project graph_project(const model::Project& project, bool show_external);
 
 // Keeps the graph and the shared selection model of the project tree on the same target: the current target

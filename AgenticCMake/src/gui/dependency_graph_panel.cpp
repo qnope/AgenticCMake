@@ -11,11 +11,12 @@
 #include "gui/project_tree_panel.h"
 #include "model/external_filter.h"
 #include "model/project.h"
+#include "model/transitive_reduction.h"
 
 namespace agentic_cmake::gui {
 
 model::Project graph_project(const model::Project& project, bool show_external) {
-    return show_external ? project : model::without_external_targets(project);
+    return model::without_transitive_dependencies(show_external ? project : model::without_external_targets(project));
 }
 
 GraphSelectionLink::GraphSelectionLink(QItemSelectionModel& selection, Selector select_node)
