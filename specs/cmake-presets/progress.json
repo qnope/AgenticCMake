@@ -533,9 +533,29 @@
         "T10",
         "T11"
       ],
-      "status": "new",
+      "status": "done",
       "rejections": 0,
-      "note": ""
+      "note": "",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-05T19:24:54Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T19:33:45Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T19:34:31Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T19:39:23Z"
+        }
+      ],
+      "review": "APPROVED (all task tests present: preset buttons, selection, delete confirmation, panel state, new preset validation, output text)",
+      "real_testing": "PASSED: scratch Qt program with the three panels wired to PresetEditor on a copy of the repo's CMakePresets.json and on a folder without one; button states (normal/hidden/included/read-only/running), delete confirmation listing references, new/rename/condition edits written and accepted by cmake 4.5, No presets + Create a preset creating a version 6 file, undo; screenshots readable. Evidence: specs/cmake-presets/real-testing/T13/"
     },
     {
       "id": "T14",

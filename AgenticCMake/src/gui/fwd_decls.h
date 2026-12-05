@@ -2,6 +2,7 @@
 
 // The types of gui/ and the Qt classes it uses, declared without their definitions.
 class QAbstractItemModel;
+class QAbstractItemView;
 class QComboBox;
 class QGraphicsItem;
 class QGraphicsRectItem;
@@ -46,6 +47,14 @@ struct ValueRef;
 struct EditControls;
 struct EditActions;
 struct TreeMenuEntry;
+struct OutputLog;
+struct NewPresetContext;
+struct NewPresetValidation;
+struct PresetSelection;
+struct PresetsMode;
+struct PresetButtons;
+struct PresetsFileState;
+struct PresetsPanelState;
 enum class TreeAction;
 enum class LinkKind;
 enum class CMakeToken;
@@ -61,7 +70,12 @@ class GraphViewNavigation;
 class LinkPackageDialog;
 class LineNumberGutter;
 class MainWindow;
+class NewPresetDialog;
 class NewProjectDialog;
+class OutputPanel;
+class PresetDelegate;
+class PresetDetailsPanel;
+class PresetsPanel;
 class NewTargetDialog;
 class OpenProjectDialog;
 class ProjectTreePanel;

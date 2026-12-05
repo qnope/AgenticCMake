@@ -28,14 +28,22 @@ target_sources(agentic_cmake_gui PRIVATE
     main_window.cpp
     main_window.h
     main_window_editing.cpp
+    new_preset_dialog.cpp
+    new_preset_dialog.h
     new_project_dialog.cpp
     new_project_dialog.h
     open_project_dialog.cpp
     open_project_dialog.h
     open_read_only_dialog.cpp
     open_read_only_dialog.h
+    output_panel.cpp
+    output_panel.h
     palette.cpp
     palette.h
+    preset_details_panel.cpp
+    preset_details_panel.h
+    presets_panel.cpp
+    presets_panel.h
     project_tree_panel.cpp
     project_tree_panel.h
     read_only_open.cpp
