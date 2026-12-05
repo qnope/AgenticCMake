@@ -9,6 +9,8 @@ target_sources(agentic_cmake_loader PRIVATE
     declared_settings.h
     external_dependencies.cpp
     external_dependencies.h
+    file_api_definition.cpp
+    file_api_definition.h
     file_api_reply.cpp
     file_api_reply.h
     file_api_settings.cpp
@@ -32,7 +34,9 @@ target_sources(agentic_cmake_loader PRIVATE
     static_targets.cpp
     static_targets.h
     static_variables.cpp
-    static_variables.h)
+    static_variables.h
+    target_entries.cpp
+    target_entries.h)
 target_link_libraries(agentic_cmake_loader
     PUBLIC AgenticCMake::cmake AgenticCMake::model AgenticCMake::pch_core
     PRIVATE Qt6::Network nlohmann_json::nlohmann_json)

@@ -1,0 +1,45 @@
+directories:
+  [.] targets:
+  [AgenticCMake] targets:
+  [AgenticCMake/config] targets: agentic_cmake_options
+  [AgenticCMake/src] targets:
+  [AgenticCMake/src/pch] targets: agentic_cmake_pch_core agentic_cmake_pch_widgets
+  [AgenticCMake/src/cmake] targets: agentic_cmake_cmake
+  [AgenticCMake/src/model] targets: agentic_cmake_model
+  [AgenticCMake/src/loader] targets: agentic_cmake_loader
+  [AgenticCMake/src/settings] targets: agentic_cmake_settings
+  [AgenticCMake/src/vcpkg] targets: agentic_cmake_vcpkg
+  [AgenticCMake/src/ui] targets: agentic_cmake_ui
+  [AgenticCMake/src/gui] targets: agentic_cmake_gui
+  [AgenticCMake/src/app] targets: AgenticCMake
+  [tests] targets:
+  [tests/cmake] targets: agentic_cmake_cmake_tests
+  [tests/model] targets: agentic_cmake_model_tests
+  [tests/loader] targets: agentic_cmake_loader_tests
+  [tests/settings] targets: agentic_cmake_settings_tests
+  [tests/vcpkg] targets: agentic_cmake_vcpkg_tests
+  [tests/gui] targets: agentic_cmake_gui_tests
+targets (22):
+  agentic_cmake_options INTERFACE_LIBRARY def=AgenticCMake/config/CMakeLists.txt:4 deps:
+  agentic_cmake_pch_core STATIC_LIBRARY def=AgenticCMake/src/pch/CMakeLists.txt:3 deps: Qt6::Core
+  agentic_cmake_pch_widgets STATIC_LIBRARY def=AgenticCMake/src/pch/CMakeLists.txt:13 deps: Qt6::Widgets
+  agentic_cmake_cmake STATIC_LIBRARY def=AgenticCMake/src/cmake/CMakeLists.txt:2 deps: Qt6::Core agentic_cmake_pch_core
+  agentic_cmake_model STATIC_LIBRARY def=AgenticCMake/src/model/CMakeLists.txt:2 deps: Qt6::Core agentic_cmake_cmake agentic_cmake_pch_core agentic_cmake_vcpkg
+  agentic_cmake_loader STATIC_LIBRARY def=AgenticCMake/src/loader/CMakeLists.txt:3 deps: agentic_cmake_cmake agentic_cmake_model agentic_cmake_pch_core Qt6::Network nlohmann_json::nlohmann_json
+  agentic_cmake_settings STATIC_LIBRARY def=AgenticCMake/src/settings/CMakeLists.txt:2 deps: Qt6::Core agentic_cmake_pch_core
+  agentic_cmake_vcpkg STATIC_LIBRARY def=AgenticCMake/src/vcpkg/CMakeLists.txt:4 deps: agentic_cmake_pch_core nlohmann_json::nlohmann_json
+  agentic_cmake_ui INTERFACE_LIBRARY def=AgenticCMake/src/ui/CMakeLists.txt:16 deps:
+  agentic_cmake_gui STATIC_LIBRARY def=AgenticCMake/src/gui/CMakeLists.txt:2 deps: agentic_cmake_loader agentic_cmake_settings agentic_cmake_ui agentic_cmake_pch_widgets Qt6::Widgets
+  AgenticCMake EXECUTABLE def=AgenticCMake/src/app/CMakeLists.txt:2 deps: agentic_cmake_gui
+  agentic_cmake_cmake_tests EXECUTABLE def=tests/cmake/CMakeLists.txt:3 deps: agentic_cmake_cmake nlohmann_json::nlohmann_json GTest::gtest
+  agentic_cmake_model_tests EXECUTABLE def=tests/model/CMakeLists.txt:1 deps: agentic_cmake_model GTest::gtest
+  agentic_cmake_loader_tests EXECUTABLE def=tests/loader/CMakeLists.txt:4 deps: agentic_cmake_loader Qt6::Network nlohmann_json::nlohmann_json GTest::gtest
+  agentic_cmake_settings_tests EXECUTABLE def=tests/settings/CMakeLists.txt:1 deps: agentic_cmake_settings GTest::gtest
+  agentic_cmake_vcpkg_tests EXECUTABLE def=tests/vcpkg/CMakeLists.txt:1 deps: agentic_cmake_vcpkg GTest::gtest
+  agentic_cmake_gui_tests EXECUTABLE def=tests/gui/CMakeLists.txt:1 deps: agentic_cmake_gui GTest::gtest
+  Qt6::Core UTILITY external def=:0 deps:
+  Qt6::Widgets UTILITY external def=:0 deps:
+  Qt6::Network UTILITY external def=:0 deps:
+  nlohmann_json::nlohmann_json UTILITY external def=:0 deps:
+  GTest::gtest UTILITY external def=:0 deps:
+missing files: 0
