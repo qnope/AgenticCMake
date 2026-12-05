@@ -55,6 +55,9 @@ std::expected<std::string, std::string> run_process(ConfigureCommand command) {
     posix_spawn_file_actions_adddup2(&actions, fds[1], STDOUT_FILENO);
     posix_spawn_file_actions_adddup2(&actions, fds[1], STDERR_FILENO);
     posix_spawn_file_actions_addclose(&actions, fds[1]);
+    if (command.working_folder) {
+        posix_spawn_file_actions_addchdir_np(&actions, command.working_folder->c_str());
+    }
     auto argv = argv_of(command);
     pid_t pid = 0;
     const int error = posix_spawnp(&pid, command.program.c_str(), &actions, nullptr, argv.data(), environ);

@@ -1,5 +1,7 @@
 #include "loader/project_loader.h"
 
+#include <algorithm>
+#include <cstdlib>
 #include <fstream>
 #include <iterator>
 #include <optional>
@@ -9,6 +11,9 @@
 #include "cmake/configure_command.h"
 #include "cmake/file_api_query.h"
 #include "loader/file_api_reply.h"
+#include "loader/presets_loader.h"
+#include "presets/preset_run_command.h"
+#include "presets/presets_file.h"
 
 namespace agentic_cmake::loader {
 
@@ -62,7 +67,81 @@ LoadResult read_build_folder(const std::filesystem::path& build) {
     return LoadedProject{.project = std::move(*project), .cache = std::move(*cache), .build_folder = build};
 }
 
+// Configures the build folder with `command` after writing the File API query in it, then reads it.
+LoadResult configure_and_read(const std::filesystem::path& folder, const cmake::ConfigureCommand& command,
+                              const ConfigureRunner& run) {
+    if (const auto query = cmake::write_file_api_query(folder); !query) {
+        return std::unexpected(query.error());
+    }
+    if (const auto output = run(command); !output) {
+        return std::unexpected(output.error());
+    }
+    return read_build_folder(folder);
+}
+
+// The binaryDir of the configure preset `name`, with its macros expanded for `source` and `host`.
+std::expected<std::string, std::string> preset_binary_dir(const std::filesystem::path& source,
+                                                          const std::vector<SourcedPreset>& configure_presets,
+                                                          std::string_view name, const PresetHost& host) {
+    std::vector<presets::Preset> plain_presets;
+    plain_presets.reserve(configure_presets.size());
+    std::ranges::transform(configure_presets, std::back_inserter(plain_presets), &SourcedPreset::preset);
+    const auto named = std::ranges::find(configure_presets, name,
+                                         [](const SourcedPreset& sourced) { return sourced.preset.name; });
+    const auto file_dir = named == configure_presets.end() ? source : (source / named->file).parent_path();
+    return presets::resolve_binary_dir(plain_presets, name,
+                                       {.source_dir = source.generic_string(),
+                                        .file_dir = file_dir.generic_string(),
+                                        .host_system_name = host.system_name,
+                                        .process_environment = host.environment});
+}
+
+// The CMAKE_COMMAND of the cache of `build`, if it has one.
+std::optional<std::filesystem::path> cached_cmake_command(const std::filesystem::path& build) {
+    const auto cache = cmake::read_cmake_cache(build / "CMakeCache.txt");
+    if (!cache) {
+        return std::nullopt;
+    }
+    const auto found = std::ranges::find(*cache, std::string("CMAKE_COMMAND"), &cmake::CacheEntry::name);
+    return found == cache->end() ? std::nullopt : std::optional<std::filesystem::path>(found->value);
+}
+
+std::string host_system_name() {
+#if defined(_WIN32)
+    return "Windows";
+#elif defined(__APPLE__)
+    return "Darwin";
+#elif defined(__FreeBSD__)
+    return "FreeBSD";
+#else
+    return "Linux";
+#endif
+}
+
+std::optional<std::string> process_variable(std::string_view name) {
+    const char* value = std::getenv(std::string(name).c_str());
+    return value ? std::optional<std::string>(value) : std::nullopt;
+}
+
 }  // namespace
+
+PresetHost current_preset_host() {
+    return {.system_name = host_system_name(), .environment = process_variable};
+}
+
+LoadResult load_project(const std::filesystem::path& source, const std::vector<SourcedPreset>& configure_presets,
+                        std::string_view preset, const ConfigureRunner& run, const PresetHost& host) {
+    const auto binary_dir = preset_binary_dir(source, configure_presets, preset, host);
+    if (!binary_dir) {
+        return std::unexpected(binary_dir.error());
+    }
+    const std::filesystem::path build(*binary_dir);
+    const auto command =
+        presets::preset_run_command(presets::PresetKind::Configure, preset, source, cached_cmake_command(build));
+    return configure_and_read(
+        build, {.program = command.program, .arguments = command.arguments, .working_folder = command.working_folder},
+        run);
+}
 
 LoadResult load_project(const std::filesystem::path& source, const std::optional<std::filesystem::path>& build,
                         const ConfigureRunner& run) {

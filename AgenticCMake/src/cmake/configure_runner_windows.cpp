@@ -73,8 +73,9 @@ std::expected<std::string, std::string> run_process_windows(const ConfigureComma
     startup.hStdError = write_end;
     PROCESS_INFORMATION process{};
     auto line = command_line_of(command);
-    const bool started = CreateProcessA(nullptr, line.data(), nullptr, nullptr, TRUE, CREATE_NO_WINDOW,
-                                        nullptr, nullptr, &startup, &process);
+    const auto folder = command.working_folder ? command.working_folder->string() : std::string{};
+    const bool started = CreateProcessA(nullptr, line.data(), nullptr, nullptr, TRUE, CREATE_NO_WINDOW, nullptr,
+                                        command.working_folder ? folder.c_str() : nullptr, &startup, &process);
     auto error = started ? std::string{} : start_error(command);
     CloseHandle(write_end);
     if (!started) {

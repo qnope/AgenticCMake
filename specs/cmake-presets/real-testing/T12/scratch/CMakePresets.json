@@ -1,0 +1,12 @@
+{
+  "version": 6,
+  "configurePresets": [
+    { "name": "base", "hidden": true, "generator": "Ninja",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "MY_FLAG": "from-base" } },
+    { "name": "dev", "inherits": "base", "binaryDir": "${sourceDir}/out/${presetName}" },
+    { "name": "envdir", "inherits": "base", "environment": { "MYOUT": "envbuild" },
+      "binaryDir": "${sourceDir}/$env{MYOUT}/$env{T12_SUFFIX}" },
+    { "name": "child", "inherits": "dev", "cacheVariables": { "MY_FLAG": "from-child" } },
+    { "name": "nodir", "inherits": "base" }
+  ]
+}
