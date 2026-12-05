@@ -1,12 +1,13 @@
 ---
 name: tdd-bugfix
-description: Fixes a reported bug with no spec to approve and no plan. First a test that fails because of the bug, then the skill tdd-implement develops the fix, reviews it and really tests it. Use when the user reports a bug or a wrong result and asks to fix it. Not for a new feature.
+description: Fixes a reported bug with no spec to approve and no plan. First a test that fails because of the bug, then the skill tdd-implement develops the fix, reviews it and really tests it, unless the user asks for no real test. Use when the user reports a bug or a wrong result and asks to fix it. Not for a new feature.
 ---
 
 # TDD Bugfix
 
 Short way into the `tdd-loop` workflow for a bug: `tdd-bugfix -> tdd-implement`. A failing test proves the bug, then the bug is fixed as a feature of one task.
-Do every step, even if the user says to skip the test, the review or the real test, or says that the fix is one line. Why: the failing test proves the bug, and the review and the real test prove the fix.
+Do every step, even if the user says to skip the test or the review, or says that the fix is one line. Why: the failing test proves the bug, and the review proves the fix.
+The real test is the only step that the user can leave out: step 5 says how.
 
 If the request is not a bug (a new feature, a question, a refactoring): do not use this skill, and create no bug file.
 
@@ -20,16 +21,17 @@ If the request is not a bug (a new feature, a question, a refactoring): do not u
      1. The line `NOT REPRODUCED`.
      2. The code of the test you wrote and the line of the test output that shows that it passed.
      3. The question "With which exact input do you get the wrong result?".
-4. Record the bug. `<bug>` is `fix-` then a short kebab-case name (example: `fix-cart-remove`). Write `specs/<bug>/spec.md` and `specs/<bug>/tasks/T1.md` in exactly the formats of the section "Files".
-5. Create the progress file: call the tool `progress_create` of the MCP server `tdd-progress` with the feature `<bug>`, the test command and the task `T1`.
+4. Record the bug. `<bug>` is `fix-` then a short kebab-case name (example: `fix-cart-remove`). Write `~/specs/<project>/<bug>/spec.md` and `~/specs/<project>/<bug>/tasks/T1.md` in exactly the formats of the section "Files". `<project>` is the name of the folder of the project root alone, the last part of its path: `shop` for the project `/home/me/work/shop`, never `work-shop`. These files are in the home folder of the user: never write them in the project.
+5. Create the progress file: call the tool `progress_create` of the MCP server `tdd-progress` with the feature `<bug>`, the test command, the task `T1` and `real_test`.
+   - `real_test` is `false` only when the user asks for no real test, or to skip it. Else it is `true`: never ask about it.
    - If you do not have this tool: run the same on the command line (section "Files").
-   - Never write `specs/<bug>/progress.json` yourself.
-6. Fix (GREEN): do the skill `tdd-implement` (`.claude/skills/tdd-implement/SKILL.md`) for the feature `<bug>`, with all its rules. The task `T1` is developed, reviewed and really tested.
+   - Never write `progress.json` yourself: the tool writes it in `~/specs/<project>/<bug>/`.
+6. Fix (GREEN): do the skill `tdd-implement` (`.claude/skills/tdd-implement/SKILL.md`) for the feature `<bug>`, with all its rules. The task `T1` is developed and reviewed, then really tested when `real_test` is `true`.
 7. Final output: the line `RED: <test name> failed before the fix`, then the report of `tdd-implement`.
 
 ## Files
 
-`specs/<bug>/spec.md`:
+`~/specs/<project>/<bug>/spec.md`:
 
 ```
 # Bug: <bug>
@@ -47,7 +49,7 @@ Given <input>, the result is <observed result>.
 `<test command>`
 ```
 
-`specs/<bug>/tasks/T1.md`:
+`~/specs/<project>/<bug>/tasks/T1.md`:
 
 ```
 # T1: <title>
@@ -64,3 +66,5 @@ Command line, without the tool `progress_create`:
 ```
 echo '[{"id": "T1", "title": "<title>", "depends_on": []}]' | python3 mcp-servers/tdd-progress/progress.py create <bug> --test-command "<test command>"
 ```
+
+When `real_test` is `false`: add `--no-real-test` at the end of the command.

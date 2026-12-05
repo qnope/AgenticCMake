@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Stop hook: block the stop while a started feature has unfinished tasks or failing tests."""
+"""Stop hook: block the stop while a started feature has unfinished tasks, a real test to do or failing tests."""
 import json
 import subprocess
 import sys
 
 COMMAND = ["python3", "mcp-servers/tdd-progress/progress.py", "verify"]
-RESUME = ("Continue the skill tdd-implement where it stopped: call progress_next, then go on from the status of "
-          "each task. If an agent that you started still works on a task, wait for its output: do not start it again.")
+RESUME = ("Continue the skill tdd-implement where it stopped: call progress_next, then go on from what it says: the "
+          "status of each task, or the real test of the whole feature. If an agent that you started still works, wait "
+          "for its output: do not start it again.")
 
 
 def failures(command):
