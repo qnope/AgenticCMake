@@ -37,6 +37,4 @@ target_precompile_headers(agentic_cmake_model_tests REUSE_FROM agentic_cmake_pch
 # - ApplyCommandDisk.*: writes, restores and deletes the files of a project on disk.
 # - PresetCommandsDisk.*: writes, undoes and redoes the edits of a CMakePresets.json on disk.
 set(agentic_cmake_slow_model_tests "ProjectEditsDisk.*:NewProjectDisk.*:TargetStructureEditsDisk.*:ApplyCommandDisk.*:PresetCommandsDisk.*")
-gtest_discover_tests(agentic_cmake_model_tests TEST_FILTER "-${agentic_cmake_slow_model_tests}")
-gtest_discover_tests(agentic_cmake_model_tests TEST_FILTER "${agentic_cmake_slow_model_tests}"
-    PROPERTIES LABELS slow TIMEOUT 60)
+agentic_cmake_add_gtest(agentic_cmake_model_tests SLOW "${agentic_cmake_slow_model_tests}")
