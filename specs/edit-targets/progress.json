@@ -96,10 +96,9 @@
       "title": "Target rewrite in a file",
       "file": "tasks/T4.md",
       "depends_on": [],
-      "status": "real-testing",
+      "status": "done",
       "rejections": 0,
       "note": "",
-      "worktree": ".worktrees/edit-targets/T4",
       "history": [
         {
           "status": "dev",
@@ -112,9 +111,14 @@
         {
           "status": "real-testing",
           "time": "2026-12-05T09:29:49Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T09:39:58Z"
         }
       ],
-      "review": "APPROVED\n- TargetRewrite.NewCallsFollowTheAddCallInCategoryOrder\n- TargetRewrite.RewritesATargetKeepingTheOtherLines\n- TargetRewrite.RemovedMultiLineCallsLeaveNoBlankLine\n- TargetRewrite.KeepsCommentsBlankLinesOtherTargetsAndLockedCalls\n- TargetRewrite.NoNewCallRemovesTheTarget\n- TargetAppend.AppendsOneBlankLineThenTheCalls\n- TargetAppend.TextWithoutFinalNewlineGetsOne\n- TargetAppend.SubdirectoryAlreadyThereChangesNothing"
+      "review": "APPROVED\n- TargetRewrite.NewCallsFollowTheAddCallInCategoryOrder\n- TargetRewrite.RewritesATargetKeepingTheOtherLines\n- TargetRewrite.RemovedMultiLineCallsLeaveNoBlankLine\n- TargetRewrite.KeepsCommentsBlankLinesOtherTargetsAndLockedCalls\n- TargetRewrite.NoNewCallRemovesTheTarget\n- TargetAppend.AppendsOneBlankLineThenTheCalls\n- TargetAppend.TextWithoutFinalNewlineGetsOne\n- TargetAppend.SubdirectoryAlreadyThereChangesNothing",
+      "real_testing": "PASSED\n- A1: rewrite_target on a project with a comment, add_executable(app main.cpp), a 3-line target_link_libraries, a locked if(WIN32) block and add_library(core) -> comment unchanged, add_executable(app), target_sources, target_link_libraries in order, if() block and core unchanged, diff only lines 5-8; before and after configure and build with cmake 4.5.1.\n- B6 (rewrite): six categories passed in reverse order -> add_library first, then the B6 order; removed calls leave no blank line; comment, blank line, locked genex call and other target kept byte for byte; builds with real cmake.\n- B6 (deleted target): no new calls -> add_* and unlocked calls gone, other lines kept incl. locked call.\n- B6 (edge cases): ) in quoted argument, bracket argument, trailing comment, no final newline -> whole call removed, output keeps no final newline.\n- B7 (append_calls): newline-terminated, no final newline, empty text -> one blank line then calls; missing newline added; empty text gives only the calls.\n- B7 (append_subdirectory): existing (also spaced or quoted) -> identical text; new -> blank line then add_subdirectory(tool); project configures, builds and runs.\nEvidence: specs/edit-targets/real-testing/T4/"
     },
     {
       "id": "T5",
