@@ -181,10 +181,9 @@
       "depends_on": [
         "T1"
       ],
-      "status": "dev",
+      "status": "done",
       "rejections": 2,
       "note": "tests/presets/CMakeLists.txt: merge conflict with the last commit of the project root -> in the worktree .worktrees/cmake-presets/T5, run `git merge a497d44a81aa1e18422d93b01204a1d30341ec89`, keep the work of both sides and make the tests pass",
-      "worktree": ".worktrees/cmake-presets/T5",
       "history": [
         {
           "status": "dev",
@@ -213,9 +212,22 @@
         {
           "status": "dev",
           "time": "2026-12-05T17:46:08Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T18:37:44Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T18:38:42Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T18:41:47Z"
         }
       ],
-      "review": "APPROVED (reviewer: all tests of the task present, remarks fixed, full workflow passes)"
+      "review": "APPROVED (all task tests present and checking the behaviors, full workflow passes)",
+      "real_testing": "PASSED: after the merge, rename and delete re-run on the repo's CMakePresets.json copy and the A1 file; every written file accepted by cmake 4.5 --list-presets, byte-identical to the earlier accepted run. Evidence: worktree specs/cmake-presets/real-testing/T5/rerun2/"
     },
     {
       "id": "T6",
@@ -386,9 +398,29 @@
         "T3",
         "T4"
       ],
-      "status": "new",
-      "rejections": 0,
-      "note": ""
+      "status": "dev",
+      "rejections": 1,
+      "note": "Remarks to fix: (1) list fields split on ';' must trim the blanks around each entry and drop empty entries ('Release; Debug' -> [Release, Debug]); (2) setting a value equal to the current own value must ask no change, comparing by meaning: a list field whose own value is a string equal to the single entry typed (inherits 'base' vs [\"base\"]) is unchanged; when a list field's own value is a string and one entry is typed, keep it a string. Add tests for both.",
+      "worktree": ".worktrees/cmake-presets/T10",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-05T18:20:29Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T18:37:44Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T18:38:42Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-05T18:41:00Z"
+        }
+      ],
+      "review": "APPROVED (all task tests present and checking the behaviors, full workflow passes)"
     },
     {
       "id": "T11",
@@ -465,6 +497,11 @@
       "task": "T4",
       "time": "2026-12-05T17:43:49Z",
       "comment": "FAILED\n- B5: add_preset(\"\", Build/Test/Package, ...) and add_preset of a build preset into a file whose only configure preset is hidden are accepted and write a preset without configurePreset; cmake --list-presets=all rejects them: Build presets must either be hidden or have an associated configure preset. Expected: refused with a message, like the workflow case.\n- Everything else passed (A1, B4, B6, version raises, CMake accepts every other output).\nEvidence: worktree specs/cmake-presets/real-testing/T4/"
+    },
+    {
+      "task": "T10",
+      "time": "2026-12-05T18:41:00Z",
+      "comment": "FAILED\n- B11 lists: setData(configurations, \"Release; Debug\") asks [\"Release\",\" Debug\"]; entries are not trimmed, so the file gets a configuration \" Debug\". Same for targets.\n- B11 unchanged value: setData(inherits, \"base\") on a preset whose own value is the string \"base\" still asks inherits=[\"base\"], rewriting the file when a cell is just entered and left.\n- Everything else as specified (rows, grey inherited values, tooltips, checkboxes, choices, read-only, included, A1).\nEvidence: worktree specs/cmake-presets/real-testing/T10/"
     }
   ]
 }

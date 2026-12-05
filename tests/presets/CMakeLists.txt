@@ -2,8 +2,11 @@ add_executable(agentic_cmake_presets_tests)
 target_sources(agentic_cmake_presets_tests PRIVATE
     main.cpp
     preset_condition_test.cpp
+    preset_delete_test.cpp
     preset_edits_test.cpp
     preset_inheritance_test.cpp
+    preset_references_fixtures.h
+    preset_references_test.cpp
     preset_run_command_test.cpp
     presets_file_test.cpp
     presets_version_test.cpp)
