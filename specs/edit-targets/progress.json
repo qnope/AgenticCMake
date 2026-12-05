@@ -221,10 +221,9 @@
       "depends_on": [
         "T2"
       ],
-      "status": "real-testing",
+      "status": "done",
       "rejections": 0,
       "note": "",
-      "worktree": ".worktrees/edit-targets/T7",
       "history": [
         {
           "status": "dev",
@@ -237,9 +236,14 @@
         {
           "status": "real-testing",
           "time": "2026-12-05T09:58:44Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T10:09:03Z"
         }
       ],
-      "review": "APPROVED\n- ProjectEdits.AddingAValueAppendsItAndMarksTheTargetChanged\n- ProjectEdits.EachCategoryReceivesItsOwnValue\n- ProjectEdits.RemovingAValueRemovesIt\n- ProjectEdits.ChangingAValueKeepsItsVisibilityAndCall\n- ProjectEdits.ChangingAVisibilityKeepsTheValue\n- ProjectEdits.EditsOfALockedValueAreRefusedWithAMessage\n- ProjectEdits.EditsOfAnExternalTargetAreRefusedWithAMessage\n- ProjectEdits.AVisibilityOtherThanInterfaceOnAnInterfaceLibraryIsRefused\n- ProjectEdits.AddingAValueAlreadyThereWithTheSameVisibilityChangesNothing\n- ProjectEditsDisk.ASourceOnDiskIsAddedPrivateAndNotMarkedToCreate\n- ProjectEditsDisk.AMissingSourceIsMarkedToCreateRelativeToTheSourceFolder\n- ProjectEdits.LinkingAVcpkgPackageAddsTheLinkAndRecordsThePackage\n- ProjectEdits.AcceptanceLinkPackageChangeVisibilityAndRefuseLockedRemoval"
+      "review": "APPROVED\n- ProjectEdits.AddingAValueAppendsItAndMarksTheTargetChanged\n- ProjectEdits.EachCategoryReceivesItsOwnValue\n- ProjectEdits.RemovingAValueRemovesIt\n- ProjectEdits.ChangingAValueKeepsItsVisibilityAndCall\n- ProjectEdits.ChangingAVisibilityKeepsTheValue\n- ProjectEdits.EditsOfALockedValueAreRefusedWithAMessage\n- ProjectEdits.EditsOfAnExternalTargetAreRefusedWithAMessage\n- ProjectEdits.AVisibilityOtherThanInterfaceOnAnInterfaceLibraryIsRefused\n- ProjectEdits.AddingAValueAlreadyThereWithTheSameVisibilityChangesNothing\n- ProjectEditsDisk.ASourceOnDiskIsAddedPrivateAndNotMarkedToCreate\n- ProjectEditsDisk.AMissingSourceIsMarkedToCreateRelativeToTheSourceFolder\n- ProjectEdits.LinkingAVcpkgPackageAddsTheLinkAndRecordsThePackage\n- ProjectEdits.AcceptanceLinkPackageChangeVisibilityAndRefuseLockedRemoval",
+      "real_testing": "PASSED\n- B10 add: read_project_statically on proj/, add_value(app, CompileOptions, -Wall, PRIVATE) -> app got -Wall PRIVATE, changed_targets {app}.\n- B10 add again: same visibility -> identical pending project; PUBLIC -> second value.\n- B10 change and remove: change_value, change_visibility, remove_value -> new pending project each time, app changed.\n- B10 refusals: locked ${DEFS} and same-call APP_PLAIN=1, external Threads::Threads, non-INTERFACE on interface library iface -> refused with readable messages, pending project unchanged; INTERFACE on iface accepted; bad index and unknown target refused.\n- B14 sources: existing.cpp -> PRIVATE, not to create; new/missing.cpp -> PRIVATE, app/new/missing.cpp to create; again changes nothing; no file written.\n- B14 packages: link_package nlohmann-json PRIVATE -> link nlohmann_json::nlohmann_json, package recorded; fmt linked twice recorded once; PRIVATE on iface refused.\n- A1: link PUBLIC fmt::fmt as package fmt, core to PUBLIC -> fmt::fmt PUBLIC, core PUBLIC, package recorded, changed {app}; removing the locked definition refused with \"The value APP_PLAIN=1 is locked: it is kept as written\", pending project identical.\nEvidence: specs/edit-targets/real-testing/T7/"
     },
     {
       "id": "T8",

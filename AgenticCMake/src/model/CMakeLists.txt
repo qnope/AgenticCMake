@@ -14,6 +14,8 @@ target_sources(agentic_cmake_model PRIVATE
     package_guess.h
     project.cpp
     project.h
+    project_edits.cpp
+    project_edits.h
     project_tree_model.cpp
     project_tree_model.h
     table_model.h
