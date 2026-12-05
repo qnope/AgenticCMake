@@ -1,3 +1,0 @@
-CMake Error: Could not read presets from /tmp/t5-real/d2:
-Invalid build preset: "debug": Build presets must either be hidden or have an associated configure preset
-exit=1

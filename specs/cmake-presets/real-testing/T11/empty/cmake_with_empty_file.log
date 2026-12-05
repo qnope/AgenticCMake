@@ -1,7 +1,0 @@
--- Configuring done (0.0s)
--- Generating done (0.0s)
--- Build files have been written to: /tmp/t11-real/b-empty
-plain configure exit 0
-CMake Error: Could not read presets from /tmp/t11-real/proj-empty:
-A JSON document cannot be empty
-cmake --preset exit 1

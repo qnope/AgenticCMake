@@ -1,2 +1,0 @@
-OK  tool: declared lines=6 eff=present cond_ro=True ext_ro=False
-bad = 0

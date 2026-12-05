@@ -1,5 +1,0 @@
-set(FROM_CHILD_PS yes PARENT_SCOPE)
-unset(P1 PARENT_SCOPE)
-set(CHILD_CACHE cc CACHE STRING "child cache")
-set(CHILD_PLAIN 1)
-add_custom_target(in_sub)

@@ -1,4 +1,0 @@
-{"version": 6, "configurePresets": [
- {"name": "dev", "binaryDir": "${sourceDir}/build/${presetName}"},
- {"name": "base", "hidden": true, "binaryDir": "out/$env{FLAVOR}"},
- {"name": "child", "inherits": "base", "environment": {"FLAVOR": "rel"}}]}

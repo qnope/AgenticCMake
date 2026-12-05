@@ -1,9 +1,0 @@
--- The CXX compiler identification is AppleClang 21.0.0.21000401
--- Detecting CXX compiler ABI info
--- Detecting CXX compiler ABI info - done
--- Check for working CXX compiler: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang++ - skipped
--- Detecting CXX compile features
--- Detecting CXX compile features - done
--- Configuring done (4.8s)
--- Generating done (0.0s)
--- Build files have been written to: /private/tmp/claude-501/-Users-amorrier-Programmation-AgenticCMake/bd787b92-711d-4263-8600-c3b778c15b5f/scratchpad/xbuild dir

@@ -1,6 +1,0 @@
-cmake_minimum_required(VERSION 4.0)
-project(Consumer CXX)
-add_subdirectory(/Users/amorrier/Programmation/AgenticCMake ac)
-add_executable(probe probe.cpp)
-target_compile_features(probe PRIVATE cxx_std_26)
-target_link_libraries(probe PRIVATE AgenticCMake::gui)

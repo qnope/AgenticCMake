@@ -1,3 +1,0 @@
-CMake Error: Could not read presets from /tmp/t5-real/a1d:
-Invalid build preset: "b": Build presets must either be hidden or have an associated configure preset
-exit=1

@@ -1,3 +1,0 @@
-ok .github/workflows/ci.yml
-ok .github/workflows/release.yml
-ok .github/actions/setup/action.yml

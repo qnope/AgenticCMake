@@ -1,8 +1,0 @@
-/tmp/realtest-T3/sample/direct.cpp
-   /usr/bin/g++-14    -o CMakeFiles/direct.dir/direct.cpp.o -c /tmp/realtest-T3/sample/direct.cpp
-/tmp/realtest-T3/sample/main.cpp
-   /usr/bin/g++-14 -DAPP_DEF=1 -DCORE_IFACE -DCORE_PUBLIC -DIFACE_DEF -DSHARED_DEF -I/tmp/realtest-T3/sample/appinc -I/tmp/realtest-T3/sample/lib/include -I/tmp/realtest-T3/sample/iface/include -std=gnu++26 -Wall -Wextra -fno-common -Wshadow -o CMakeFiles/app.dir/main.cpp.o -c /tmp/realtest-T3/sample/main.cpp
-/tmp/realtest-T3/sample/extra.c
-   /usr/bin/gcc-14 -DAPP_DEF=1 -DCORE_IFACE -DCORE_PUBLIC -DIFACE_DEF -DSHARED_DEF -DEXTRA_ONLY -I/tmp/realtest-T3/sample/appinc -I/tmp/realtest-T3/sample/lib/include -I/tmp/realtest-T3/sample/iface/include -Wall -Wextra -fno-common -Wshadow -O1 -o CMakeFiles/app.dir/extra.c.o -c /tmp/realtest-T3/sample/extra.c
-/tmp/realtest-T3/sample/lib/core.cpp
-   /usr/bin/g++-14 -DCORE_PRIVATE=2 -DCORE_PUBLIC -DIFACE_DEF -DSHARED_DEF -I/tmp/realtest-T3/sample/lib/include -I/tmp/realtest-T3/sample/lib/priv -I/tmp/realtest-T3/sample/iface/include -std=gnu++23 -Wpedantic -fno-common -Wshadow -o CMakeFiles/core.dir/core.cpp.o -c /tmp/realtest-T3/sample/lib/core.cpp

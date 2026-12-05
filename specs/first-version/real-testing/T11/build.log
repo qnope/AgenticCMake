@@ -1,5 +1,0 @@
-[0/2] Re-checking globbed directories...
-[1/5] Scanning /private/tmp/claude-501/-Users-amorrier-Programmation-AgenticCMake/0399c4bc-bd9c-45ff-9bbb-8cf9caec727d/scratchpad/t11/consumer/demo.cpp for CXX dependencies
-[2/5] Generating CXX dyndep file CMakeFiles/demo.dir/CXX.dd
-[3/5] Building CXX object CMakeFiles/demo.dir/demo.cpp.o
-[4/5] Linking CXX executable demo

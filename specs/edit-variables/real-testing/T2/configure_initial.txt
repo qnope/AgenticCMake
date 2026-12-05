@@ -1,4 +1,0 @@
--- FOO=OFF BAR=[start]
--- Configuring done (0.0s)
--- Generating done (0.0s)
--- Build files have been written to: /home/claude/AgenticCMake/.worktrees/edit-variables/T2/specs/edit-variables/real-testing/T2/build

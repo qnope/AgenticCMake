@@ -1,6 +1,0 @@
-cmake_minimum_required(VERSION 3.28)
-project(Consumer CXX)
-add_subdirectory(/Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T4/AgenticCMake agentic)
-add_executable(read_reply main.cpp)
-target_link_libraries(read_reply PRIVATE AgenticCMake::model)
-target_compile_features(read_reply PRIVATE cxx_std_26)

@@ -1,9 +1,0 @@
-# c
-
-//Line one
-//Line two
-A:STRING=a=b
-E:STRING=
-X:BOOL=ON
-X-ADVANCED:INTERNAL=1
-Y:INTERNAL=1

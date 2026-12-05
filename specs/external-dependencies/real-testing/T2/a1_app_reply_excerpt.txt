@@ -1,2 +1,0 @@
-dependencies: ['core::@6890427a1f51a3e7e1df', 'thirddep::@030d3a4c021ff43624c7', 'thirdlib::@030d3a4c021ff43624c7', 'foo::@4e1ee2a94130e82ba53c']
-linkLibraries: ['core::@6890427a1f51a3e7e1df', 'Threads::Threads::@6890427a1f51a3e7e1df', 'ximp::@6890427a1f51a3e7e1df', 'thirdlib::@030d3a4c021ff43624c7', 'foo::@4e1ee2a94130e82ba53c', 'm', '-pthread']

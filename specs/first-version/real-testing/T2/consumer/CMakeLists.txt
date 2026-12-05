@@ -1,6 +1,0 @@
-cmake_minimum_required(VERSION 4.0)
-project(cache_consumer LANGUAGES CXX)
-add_subdirectory(${REPO}/AgenticCMake agentic)
-add_executable(dump main.cpp)
-target_link_libraries(dump PRIVATE AgenticCMake::model)
-target_compile_features(dump PRIVATE cxx_std_26)

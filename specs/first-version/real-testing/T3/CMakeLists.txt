@@ -1,8 +1,0 @@
-cmake_minimum_required(VERSION 4.5)
-project(T3RealTest LANGUAGES CXX)
-add_subdirectory(/Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T3 agentic EXCLUDE_FROM_ALL)
-add_executable(layout_demo main.cpp)
-target_link_libraries(layout_demo PRIVATE AgenticCMake::model)
-target_compile_features(layout_demo PRIVATE cxx_std_26)
-target_compile_options(layout_demo PRIVATE -fsanitize=address,undefined)
-target_link_options(layout_demo PRIVATE -fsanitize=address,undefined)

@@ -1,6 +1,0 @@
-add_executable(app main.cpp) # app ) comment
-target_compile_definitions(app PRIVATE
-    "MSG=\"a ) b\""
-    [[X=(]]
-)
-message(STATUS "kept")

@@ -1,5 +1,0 @@
-[0/2] Re-checking globbed directories...
-[1/5] Scanning /Users/amorrier/Programmation/AgenticCMake/.worktrees/first-version/T6/specs/first-version/real-testing/T6/demo.cpp for CXX dependencies
-[2/5] Generating CXX dyndep file CMakeFiles/demo.dir/CXX.dd
-[3/5] Building CXX object CMakeFiles/demo.dir/demo.cpp.o
-[4/5] Linking CXX executable demo

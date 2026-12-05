@@ -1,6 +1,0 @@
-cmake_minimum_required(VERSION 3.25)
-project(b3 C)
-add_executable(one main.c)
-add_executable(two main.c)
-target_link_libraries(one PRIVATE m /usr/lib/x86_64-linux-gnu/libz.so -pthread)
-target_link_libraries(two PRIVATE m /usr/lib/x86_64-linux-gnu/libz.so)

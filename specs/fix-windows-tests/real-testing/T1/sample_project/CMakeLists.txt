@@ -1,6 +1,0 @@
-cmake_minimum_required(VERSION 3.20)
-project(demo CXX)
-add_library(greet greet.cpp)
-add_executable(app main.cpp)
-target_link_libraries(app PRIVATE greet)
-install(TARGETS app)

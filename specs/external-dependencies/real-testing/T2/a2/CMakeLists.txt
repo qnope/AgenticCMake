@@ -1,7 +1,0 @@
-cmake_minimum_required(VERSION 3.25)
-project(a2 C)
-add_library(Qt6::Core INTERFACE IMPORTED)
-add_library(Qt6::Widgets INTERFACE IMPORTED)
-target_link_libraries(Qt6::Widgets INTERFACE Qt6::Core)
-add_executable(app main.c)
-target_link_libraries(app PRIVATE Qt6::Widgets)

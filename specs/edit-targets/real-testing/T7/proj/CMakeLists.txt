@@ -1,6 +1,0 @@
-cmake_minimum_required(VERSION 3.20)
-project(a1 LANGUAGES CXX)
-find_package(Threads REQUIRED)
-add_library(core STATIC core.cpp)
-add_subdirectory(app)
-add_subdirectory(iface)

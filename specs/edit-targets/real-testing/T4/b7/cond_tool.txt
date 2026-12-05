@@ -1,6 +1,0 @@
-if(X)
-  add_subdirectory(lib)
-endif()
-# add_subdirectory(tool)
-
-add_subdirectory(tool)

@@ -1,2 +1,0 @@
-      9 translate(TargetDetailsModel, Value)
-      9 translate(TargetDetailsModel, Visibility)

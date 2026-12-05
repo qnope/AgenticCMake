@@ -1,9 +1,0 @@
-build folder: "/home/claude/AgenticCMake/.worktrees/external-dependencies/T2/specs/external-dependencies/real-testing/T2/b3/build"
-DIRECTORIES
-  [0] . external=0 targets: one two m /usr/lib/x86_64-linux-gnu/libz.so
-TARGETS
-  one type=Executable dir=0 external=0 deps: m /usr/lib/x86_64-linux-gnu/libz.so
-  two type=Executable dir=0 external=0 deps: m /usr/lib/x86_64-linux-gnu/libz.so
-  m type=Utility dir=0 external=1 deps:
-  /usr/lib/x86_64-linux-gnu/libz.so type=Utility dir=0 external=1 deps:
-exit 0

@@ -1,9 +1,0 @@
-{
-  "version": 6,
-  "configurePresets": [
-    { "name": "inc-cfg", "generator": "Ninja", "binaryDir": "${sourceDir}/build/inc" }
-  ],
-  "buildPresets": [
-    { "name": "inc-build", "configurePreset": "inc-cfg", "jobs": 2, "cleanFirst": true }
-  ]
-}

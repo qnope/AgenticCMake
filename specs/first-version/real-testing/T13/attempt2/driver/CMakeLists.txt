@@ -1,7 +1,0 @@
-cmake_minimum_required(VERSION 4.5)
-project(Consumer LANGUAGES CXX)
-add_subdirectory(/Users/amorrier/Programmation/AgenticCMake agentic)
-find_package(Qt6 REQUIRED COMPONENTS Widgets)
-add_executable(driver /Users/amorrier/Programmation/AgenticCMake/specs/first-version/real-testing/T13/attempt2/driver/driver.cpp)
-target_link_libraries(driver PRIVATE AgenticCMake::gui)
-target_compile_features(driver PRIVATE cxx_std_26)

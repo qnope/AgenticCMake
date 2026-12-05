@@ -1,6 +1,0 @@
-cmake_minimum_required(VERSION 4.5)
-project(Consumer LANGUAGES CXX)
-add_subdirectory(/home/claude/AgenticCMake/.worktrees/target-details/T3 agentic)
-add_executable(print_settings main.cpp)
-target_link_libraries(print_settings PRIVATE AgenticCMake::loader)
-target_compile_features(print_settings PRIVATE cxx_std_26)

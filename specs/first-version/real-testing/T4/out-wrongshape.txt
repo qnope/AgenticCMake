@@ -1,1 +1,0 @@
-ERROR: Malformed File API reply in /Users/amorrier/Programmation/AgenticCMake/specs/first-version/real-testing/T4/bad-build3/.cmake/api/v1/reply: [json.exception.out_of_range.403] key 'type' not found

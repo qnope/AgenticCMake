@@ -1,8 +1,0 @@
-[T16] main window title: Agentic CMake -> window_start.png
-[T16] File menu: &New project… [Ctrl+N] | &Open… [Ctrl+O] | Open &read-only / remote… [] | --- | &Quit [Ctrl+Q]
-QString::arg: Argument missing: "The project name is empty.", ""
-[T16] dialog title: New project
-[T16] dialog: OK enabled=0 message visible=1 message='The project name is empty.'
-[T16] dialog: OK enabled=0 message visible=1 message='The project name "My App" may only have the characters A-Z, a-z, 0-9, _ and -.'
-[T16] main window title: Agentic CMake -> window_after_cancel.png
-exit=0

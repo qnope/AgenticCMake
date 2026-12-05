@@ -128,7 +128,6 @@ Keep every UI simple and split into small pieces:
 │   └── assets/     icons, translations, other resources
 ├── tests/
 ├── prototype/      throwaway prototypes (see the prototype skill)
-├── specs/          specs of past features (new ones go in ~/specs/AgenticCMake/)
 ├── .github/        CI (GitHub Actions)
 ├── hooks/          Claude Code hooks
 └── mcp-servers/    local MCP servers (tdd-progress)

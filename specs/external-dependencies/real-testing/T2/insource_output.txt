@@ -1,8 +1,0 @@
-build folder: "/home/claude/AgenticCMake/.worktrees/external-dependencies/T2/specs/external-dependencies/real-testing/T2/insrc"
-DIRECTORIES
-  [0] . external=0 targets: lib tool m
-TARGETS
-  lib type=StaticLibrary dir=0 external=0 deps:
-  tool type=Executable dir=0 external=0 deps: lib m
-  m type=Utility dir=0 external=1 deps:
-exit 0

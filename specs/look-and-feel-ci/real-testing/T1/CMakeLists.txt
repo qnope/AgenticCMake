@@ -1,7 +1,0 @@
-cmake_minimum_required(VERSION 4.5)
-project(PaletteUser LANGUAGES CXX)
-add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../../../.. agentic)
-add_executable(palette_user main.cpp)
-target_compile_features(palette_user PRIVATE cxx_std_26)
-set_target_properties(palette_user PROPERTIES CXX_SCAN_FOR_MODULES ON)
-target_link_libraries(palette_user PRIVATE AgenticCMake::gui)
