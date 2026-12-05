@@ -124,7 +124,6 @@ Keep every UI simple and split into small pieces:
 │   └── assets/     icons, translations, other resources
 ├── tests/
 ├── prototype/      throwaway prototypes (see the prototype skill)
-├── specs/          feature specs and task files (tdd-loop workflow)
 ├── .github/        CI (GitHub Actions)
 ├── hooks/          Claude Code hooks
 └── mcp-servers/    local MCP servers (tdd-progress)
