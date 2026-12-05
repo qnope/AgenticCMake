@@ -22,6 +22,8 @@ target_sources(agentic_cmake_cmake PRIVATE
     configure_runner_windows.h
     file_api_query.cpp
     file_api_query.h
+    find_package_edit.cpp
+    find_package_edit.h
     fwd_decls.h
     target_rewrite.cpp
     target_rewrite.h

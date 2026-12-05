@@ -137,10 +137,9 @@
       "title": "find_package edit",
       "file": "tasks/T5.md",
       "depends_on": [],
-      "status": "real-testing",
+      "status": "done",
       "rejections": 1,
       "note": "tests/cmake/CMakeLists.txt: merge conflict with the last commit of the project root -> in the worktree .worktrees/edit-targets/T5, run `git merge 00e176fff9600252ec64f45262651d5a6ffc5162`, keep the work of both sides and make the tests pass",
-      "worktree": ".worktrees/edit-targets/T5",
       "history": [
         {
           "status": "dev",
@@ -165,9 +164,14 @@
         {
           "status": "real-testing",
           "time": "2026-12-05T09:58:43Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T10:08:20Z"
         }
       ],
-      "review": "APPROVED\n- FindPackageEdit.AddedAfterTheLastUnconditionalFindPackage\n- FindPackageEdit.AddedAfterProjectWithoutFindPackage\n- FindPackageEdit.AddedAfterProjectWhenTheOnlyFindPackageIsConditional\n- FindPackageEdit.AddedAtTheTopWithoutProject\n- FindPackageEdit.NothingChangesWhenAnUnconditionalFindPackageExists\n- FindPackageEdit.AFindPackageUnderIfDoesNotCount\n- FindPackageEdit.RemovesTheUnconditionalCallsAndKeepsTheOthers"
+      "review": "APPROVED\n- FindPackageEdit.AddedAfterTheLastUnconditionalFindPackage\n- FindPackageEdit.AddedAfterProjectWithoutFindPackage\n- FindPackageEdit.AddedAfterProjectWhenTheOnlyFindPackageIsConditional\n- FindPackageEdit.AddedAtTheTopWithoutProject\n- FindPackageEdit.NothingChangesWhenAnUnconditionalFindPackageExists\n- FindPackageEdit.AFindPackageUnderIfDoesNotCount\n- FindPackageEdit.RemovesTheUnconditionalCallsAndKeepsTheOthers",
+      "real_testing": "PASSED\n- B8 (add after last unconditional find_package): after the merge, rebuilt (543/543 pass), CLI fp_cli against libagentic_cmake_cmake.a with ASan/UBSan -> find_package(fmt CONFIG REQUIRED) on its own line after the last top-level find_package, before a later if(), after a multi-line find_package, after a trailing comment; commented calls and calls in if/function ignored.\n- B8 (after project(), else top): after project(x LANGUAGES CXX); first line without project(); only line in an empty file.\n- B8 (no change): multi-line and mixed-case unconditional fmt -> identical; fmt only under if(WIN32) -> line added.\n- B8 (remove): top-level fmt calls removed, if(A) fmt, Qt6, fmtlib kept; CRLF and missing final newline kept.\n- A1: add -> next line; add again byte-identical; remove byte-identical to original; real cmake 4.5.1 configures both, rc=0.\nEvidence: specs/edit-targets/real-testing/T5/"
     },
     {
       "id": "T6",
