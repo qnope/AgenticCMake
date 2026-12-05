@@ -1,0 +1,8 @@
+Change Dir: '/tmp/t3-real/lists/build-a'
+
+Run Clean Command: /usr/local/lib/python3.13/dist-packages/cmake/data/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile -j4 clean
+/usr/bin/gmake  -f CMakeFiles/Makefile2 clean
+gmake[1]: Entering directory '/tmp/t3-real/lists/build-a'
+gmake[1]: Nothing to be done for 'clean'.
+gmake[1]: Leaving directory '/tmp/t3-real/lists/build-a'
+

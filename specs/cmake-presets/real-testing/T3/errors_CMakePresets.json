@@ -1,0 +1,14 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {"name": "ok", "generator": "Unix Makefiles", "binaryDir": "${sourceDir}/b"},
+    {"name": "P1", "inherits": "P2", "binaryDir": "${sourceDir}/b"},
+    {"name": "P2", "inherits": ["ok", "P3"]},
+    {"name": "P3", "inherits": "P1"},
+    {"name": "Self", "inherits": "Self"},
+    {"name": "Into", "inherits": ["ok", "P1"]},
+    {"name": "Unknown", "inherits": ["ok", "Ghost"]},
+    {"name": "DeepUnknown", "inherits": "Mid"},
+    {"name": "Mid", "inherits": "Ghost2"}
+  ]
+}

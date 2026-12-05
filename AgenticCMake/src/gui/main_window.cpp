@@ -1,17 +1,14 @@
 #include "gui/main_window.h"
 
 #include <memory>
-#include <ranges>
 #include <utility>
 
 #include <QAction>
-#include <QActionGroup>
 #include <QApplication>
 #include <QCoreApplication>
 #include <QItemSelectionModel>
 #include <QMessageBox>
 #include <QMetaObject>
-#include <QSettings>
 #include <QStatusBar>
 
 #include "loader/cmake_project_source.h"
@@ -19,11 +16,15 @@
 #include "gui/dependency_graph_panel.h"
 #include "gui/open_project_dialog.h"
 #include "gui/open_read_only_dialog.h"
+#include "gui/output_panel.h"
+#include "gui/preset_details_panel.h"
+#include "gui/presets_controller.h"
+#include "gui/presets_panel.h"
+#include "gui/presets_use.h"
 #include "gui/project_tree_panel.h"
 #include "gui/target_details_panel.h"
 #include "gui/theme.h"
 #include "gui/variables_panel.h"
-#include "settings/theme_setting.h"
 
 namespace agentic_cmake::gui {
 
@@ -42,32 +43,10 @@ QString load_error_title(model::LoadKind kind) {
                                                 : window_tr("Cannot open project");
 }
 
-QString load_error_text(const std::filesystem::path& source, const std::string& error) {
-    return window_tr("Cannot open the project in %1:\n\n%2")
-        .arg(QString::fromStdString(source.string()), QString::fromStdString(error));
-}
-
-ThemeMenu theme_menu(std::string_view current_id) {
-    ThemeMenu menu;
-    for (const auto& palette : built_in_palettes()) {
-        menu.entries.push_back({.id = std::string(palette.id), .name = display_name(palette),
-                                .checked = palette.id == current_id});
-    }
-    return menu;
-}
-
-Palette choose_palette(QSettings& settings, std::string_view id) {
-    const auto palette = palette_by_id(id);
-    settings::write_theme_id(settings, palette.id);
-    return palette;
-}
-
-Palette startup_palette(const QSettings& settings) { return palette_by_id(settings::read_theme_id(settings)); }
-
-void apply_to_application(const Palette& palette) {
-    QApplication::setStyle(application_style());
-    QApplication::setPalette(to_qpalette(palette));
-    static_cast<QApplication*>(QCoreApplication::instance())->setStyleSheet(to_stylesheet(palette));
+QString load_error_text(const std::filesystem::path& source, model::LoadKind kind, const std::string& error) {
+    const auto text = kind == model::LoadKind::Reconfigure ? window_tr("Cannot reconfigure the project in %1:\n\n%2")
+                                                           : window_tr("Cannot open the project in %1:\n\n%2");
+    return text.arg(QString::fromStdString(source.string()), QString::fromStdString(error));
 }
 
 ReconfigureRequest reconfigure_request(const std::filesystem::path& source, const std::filesystem::path& build,
@@ -84,19 +63,12 @@ MainWindow::MainWindow(CMakeSourceFactory cmake_sources, QWidget* parent)
       tree_panel_(new ProjectTreePanel),
       graph_panel_(new DependencyGraphPanel),
       variables_panel_(new VariablesPanel),
-      target_panel_(new TargetDetailsPanel) {
+      target_panel_(new TargetDetailsPanel),
+      presets_panel_(new PresetsPanel),
+      preset_details_panel_(new PresetDetailsPanel),
+      output_panel_(new OutputPanel) {
     ui_.setupUi(this);
-    ui_.central_layout->addWidget(file_view_);
-    ui_.tree_dock->setWidget(tree_panel_);
-    ui_.graph_dock->setWidget(graph_panel_);
-    ui_.variables_dock->setWidget(variables_panel_);
-    ui_.target_dock->setWidget(target_panel_);
-    splitDockWidget(ui_.graph_dock, ui_.variables_dock, Qt::Vertical);
-    // Target and Variables share the lower right area; Target, which follows the selection, is raised.
-    tabifyDockWidget(ui_.variables_dock, ui_.target_dock);
-    ui_.target_dock->raise();
-    resizeDocks({ui_.tree_dock, ui_.graph_dock}, {TreeDockWidth, RightDocksWidth}, Qt::Horizontal);
-    resizeDocks({ui_.graph_dock, ui_.variables_dock}, {GraphDockHeight, VariablesDockHeight}, Qt::Vertical);
+    place_panels();
     connect(ui_.action_new_project, &QAction::triggered, this, [this] { ask_new_project(); });
     connect(ui_.action_open, &QAction::triggered, this, [this] { ask_project(); });
     connect(ui_.action_open_read_only, &QAction::triggered, this, [this] { ask_read_only_project(); });
@@ -104,40 +76,58 @@ MainWindow::MainWindow(CMakeSourceFactory cmake_sources, QWidget* parent)
     connect_theme_menu();
     connect_panels();
     connect_editing();
+    connect_presets();
+}
+
+MainWindow::~MainWindow() = default;
+
+void MainWindow::place_panels() {
+    ui_.central_layout->addWidget(file_view_);
+    ui_.tree_dock->setWidget(tree_panel_);
+    ui_.graph_dock->setWidget(graph_panel_);
+    ui_.variables_dock->setWidget(variables_panel_);
+    ui_.target_dock->setWidget(target_panel_);
+    ui_.presets_dock->setWidget(presets_panel_);
+    ui_.preset_details_dock->setWidget(preset_details_panel_);
+    ui_.output_dock->setWidget(output_panel_);
+    splitDockWidget(ui_.graph_dock, ui_.variables_dock, Qt::Vertical);
+    // Target and Variables share the lower right area; Target, which follows the selection, is raised.
+    tabifyDockWidget(ui_.variables_dock, ui_.target_dock);
+    ui_.target_dock->raise();
+    // Presets and their details share the left area with the project tree, below it.
+    splitDockWidget(ui_.tree_dock, ui_.presets_dock, Qt::Vertical);
+    // The details of the selected preset show below the list, both visible at once.
+    splitDockWidget(ui_.presets_dock, ui_.preset_details_dock, Qt::Vertical);
+    resizeDocks({ui_.tree_dock, ui_.graph_dock}, {TreeDockWidth, RightDocksWidth}, Qt::Horizontal);
+    resizeDocks({ui_.graph_dock, ui_.variables_dock}, {GraphDockHeight, VariablesDockHeight}, Qt::Vertical);
 }
 
 void MainWindow::open_project(const std::filesystem::path& source, const std::optional<std::filesystem::path>& build) {
-    load(cmake_sources_(source, build, {}), source, window_tr("Configuring…"), model::LoadKind::Open);
+    load({.source = cmake_sources_(source, build, {}), .presets_reader = loader::local_file_reader(source),
+          .location = source, .message = window_tr("Configuring…"), .kind = model::LoadKind::Open});
 }
 
 void MainWindow::open_read_only(const QString& location) {
-    load(read_only_source(make_reader(reader_choice(location))), location.toStdString(), window_tr("Reading…"),
-         model::LoadKind::Open);
+    const auto reader = make_reader(reader_choice(location));
+    load({.source = read_only_source(reader), .presets_reader = reader, .location = location.toStdString(),
+          .message = window_tr("Reading…"), .kind = model::LoadKind::Open});
 }
 
-void MainWindow::load(std::shared_ptr<const loader::ProjectSource> source, const std::filesystem::path& location,
-                      const QString& message, model::LoadKind kind) {
+// The project and its presets are read in the worker: an HTTP reader runs its own event loop in its thread.
+void MainWindow::load(LoadRequest request) {
     if (worker_.joinable()) {
         worker_.join();
     }
     set_loading(true);
-    statusBar()->showMessage(message);
-    worker_ = std::jthread([this, source = std::move(source), location, kind] {
-        auto result = std::make_shared<LoadResult>(source->load());
+    statusBar()->showMessage(request.message);
+    worker_ = std::jthread([this, request = std::move(request)] {
+        auto result = std::make_shared<LoadResult>(request.source->load());
+        auto presets = std::make_shared<loader::LoadedPresets>(
+            result->has_value() ? loader::load_presets(request.presets_reader) : loader::LoadedPresets{});
         QMetaObject::invokeMethod(
-            this, [this, location, kind, result] { finish_loading(location, kind, *result); }, Qt::QueuedConnection);
+            this, [this, request, result, presets] { finish_loading(request, *result, std::move(*presets)); },
+            Qt::QueuedConnection);
     });
-}
-
-void MainWindow::apply_palette(const Palette& palette) {
-    apply_to_application(palette);
-    graph_panel_->set_palette(palette);
-    show_pending();
-    file_view_->set_palette(palette);
-    const auto menu = theme_menu(palette.id);
-    for (const auto& [action, entry] : std::views::zip(theme_actions(), menu.entries)) {
-        action->setChecked(entry.checked);
-    }
 }
 
 ProjectTreePanel& MainWindow::tree_panel() const { return *tree_panel_; }
@@ -145,29 +135,13 @@ DependencyGraphPanel& MainWindow::graph_panel() const { return *graph_panel_; }
 VariablesPanel& MainWindow::variables_panel() const { return *variables_panel_; }
 CMakeFileView& MainWindow::file_view() const { return *file_view_; }
 TargetDetailsPanel& MainWindow::target_panel() const { return *target_panel_; }
+PresetsPanel& MainWindow::presets_panel() const { return *presets_panel_; }
 
 CMakeSourceFactory MainWindow::default_cmake_sources() {
     return [](const std::filesystem::path& source, const std::optional<std::filesystem::path>& build,
               std::vector<cmake::CacheEntry> changes) -> std::unique_ptr<loader::ProjectSource> {
         return std::make_unique<loader::CMakeProjectSource>(source, build, std::move(changes));
     };
-}
-
-std::array<QAction*, 3> MainWindow::theme_actions() const {
-    return {ui_.action_theme_dark, ui_.action_theme_light, ui_.action_theme_high_contrast};
-}
-
-void MainWindow::connect_theme_menu() {
-    const auto menu = theme_menu("");
-    auto* group = new QActionGroup(this);
-    group->setExclusive(menu.exclusive);
-    for (const auto& [action, entry] : std::views::zip(theme_actions(), menu.entries)) {
-        group->addAction(action);
-        connect(action, &QAction::triggered, this, [this, id = entry.id] {
-            QSettings settings;
-            apply_palette(choose_palette(settings, id));
-        });
-    }
 }
 
 void MainWindow::connect_panels() {
@@ -187,6 +161,16 @@ void MainWindow::connect_panels() {
     variables_panel_->on_configure([this](std::vector<cmake::CacheEntry> changes) { reconfigure(std::move(changes)); });
 }
 
+void MainWindow::connect_presets() {
+    presets_ = std::make_unique<PresetsController>(
+        *presets_panel_, *preset_details_panel_, *output_panel_, editing_.stack(),
+        PresetsController::Hooks{
+            .configure_with = [this](const std::string& preset) { reconfigure_with_preset(preset); },
+            .show_error = [this](const QString& title,
+                                 const QString& text) { show_message(QMessageBox::Critical, title, text); },
+            .details_shown = [this] { ui_.preset_details_dock->raise(); }});
+}
+
 void MainWindow::ask_project() {
     OpenProjectDialog dialog(this);
     if (dialog.exec() == QDialog::Accepted) {
@@ -203,8 +187,15 @@ void MainWindow::ask_read_only_project() {
 
 void MainWindow::reconfigure(std::vector<cmake::CacheEntry> changes) {
     auto request = reconfigure_request(source_, build_folder_, std::move(changes));
-    load(cmake_sources_(request.source, request.build, std::move(request.changes)), request.source,
-         window_tr("Configuring…"), model::LoadKind::Reconfigure);
+    load({.source = cmake_sources_(request.source, request.build, std::move(request.changes)),
+          .presets_reader = loader::local_file_reader(request.source), .location = request.source,
+          .message = window_tr("Configuring…"), .kind = model::LoadKind::Reconfigure});
+}
+
+void MainWindow::reconfigure_with_preset(const std::string& preset) {
+    load({.source = preset_project_source(source_, presets_->configure_presets(), preset),
+          .presets_reader = loader::local_file_reader(source_), .location = source_,
+          .message = window_tr("Configuring…"), .kind = model::LoadKind::Reconfigure, .preset = preset});
 }
 
 void MainWindow::set_loading(bool loading) {
@@ -213,8 +204,10 @@ void MainWindow::set_loading(bool loading) {
     ui_.action_open_read_only->setEnabled(!loading);
 }
 
-void MainWindow::finish_loading(const std::filesystem::path& location, model::LoadKind kind,
-                                const LoadResult& result) {
+void MainWindow::finish_loading(const LoadRequest& request, const LoadResult& result,
+                                loader::LoadedPresets presets) {
+    const auto& location = request.location;
+    const auto kind = request.kind;
     statusBar()->clearMessage();
     set_loading(false);
     if (keeps_pending_changes(result)) {
@@ -232,12 +225,15 @@ void MainWindow::finish_loading(const std::filesystem::path& location, model::Lo
     variables_panel_->show_entries(result->variables);
     variables_panel_->set_read_only(read_only_);
     show_file(read_only_ ? std::filesystem::path{"CMakeLists.txt"} : source_ / "CMakeLists.txt");
-    setWindowTitle(read_only_ ? read_only_title(location_text) : window_title(source_));
+    presets_->loaded({.kind = kind, .preset = request.preset, .succeeded = true, .source = source_,
+                      .read_only = read_only_, .cmake_command = cmake_command_of(result->variables)},
+                     std::move(presets));
+    setWindowTitle(read_only_ ? read_only_title(location_text) : window_title(source_, presets_->active()));
     show_missing_files(result->missing_files);
 }
 
 void MainWindow::show_error(const std::filesystem::path& source, model::LoadKind kind, const std::string& error) {
-    show_message(QMessageBox::Critical, load_error_title(kind), load_error_text(source, error));
+    show_message(QMessageBox::Critical, load_error_title(kind), load_error_text(source, kind, error));
 }
 
 void MainWindow::show_message(QMessageBox::Icon icon, const QString& title, const QString& text) {

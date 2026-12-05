@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "x-unknown": {
+    "a": 1
+  },
+  "configurePresets": [
+    {
+      "name": "cfg",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/out",
+      "vendor": {
+        "me": true
+      }
+    }
+  ]
+}

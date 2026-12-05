@@ -1,0 +1,9 @@
+empty: add build b: ok
+empty: add test t: ok
+empty: add package p: ok
+v2: set binaryDir: ok
+v2: set toolchainFile: ok
+v2: add configure c2: ok
+remove last cacheVariables entry: ok
+set cacheVariables entry object: ok
+set environment entry: ok

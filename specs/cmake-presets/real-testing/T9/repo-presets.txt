@@ -1,0 +1,5 @@
+base -> /home/user/AgenticCMake/.worktrees/cmake-presets/T9/build/base
+debug -> /home/user/AgenticCMake/.worktrees/cmake-presets/T9/build/debug
+release -> /home/user/AgenticCMake/.worktrees/cmake-presets/T9/build/release
+test -> /home/user/AgenticCMake/.worktrees/cmake-presets/T9/build/test
+test-windows -> /home/user/AgenticCMake/.worktrees/cmake-presets/T9/build/test-windows

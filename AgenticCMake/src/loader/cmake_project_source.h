@@ -2,6 +2,7 @@
 
 #include <expected>
 #include <filesystem>
+#include <functional>
 #include <optional>
 #include <string>
 #include <vector>
@@ -21,13 +22,15 @@ public:
     CMakeProjectSource(std::filesystem::path source, std::optional<std::filesystem::path> build,
                        std::vector<cmake::CacheEntry> changes, ConfigureRunner run = cmake::run_configure);
 
+    // Configures and reads the project with `load`, such as load_project with a configure preset.
+    using ProjectLoad = std::function<std::expected<LoadedProject, std::string>()>;
+    CMakeProjectSource(std::filesystem::path source, ProjectLoad load);
+
     [[nodiscard]] std::expected<SourcedProject, std::string> load() const override;
 
 private:
     std::filesystem::path source_;
-    std::optional<std::filesystem::path> build_;
-    std::vector<cmake::CacheEntry> changes_;
-    ConfigureRunner run_;
+    ProjectLoad load_;
 };
 
 }  // namespace agentic_cmake::loader

@@ -35,6 +35,15 @@ class ProjectEditing;
 enum class LoadKind;
 class EditCommand;
 class ApplyCommand;
+struct PresetEntry;
+struct PresetNode;
+class PresetsListModel;
+struct PresetsStorage;
+class PresetEditor;
+class PresetCommand;
+enum class DetailEditor;
+struct PresetDetailsNode;
+class PresetDetailsModel;
 
 template <class Node>
 class NodeBase;

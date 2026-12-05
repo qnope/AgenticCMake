@@ -1,0 +1,3 @@
+#!/bin/sh
+echo "WRAPPER cpack in $(pwd)" >> /tmp/t6-real/wrapper.log
+exec /usr/local/bin/cpack "$@"

@@ -18,6 +18,8 @@
 #include "cmake/cmake_cache.h"
 #include "gui/fwd_decls.h"
 #include "gui/palette.h"
+#include "loader/file_fetcher.h"
+#include "loader/presets_loader.h"
 #include "loader/project_source.h"
 #include "gui/read_only_open.h"
 #include "model/new_project.h"
@@ -34,7 +36,8 @@ QString window_title(const std::filesystem::path& source);
 // The title of the box that says why a project could not be opened or configured again.
 QString load_error_title(model::LoadKind kind);
 
-QString load_error_text(const std::filesystem::path& source, const std::string& error);
+// The text of that box: what could not be done with the project in `source`, then the error of cmake.
+QString load_error_text(const std::filesystem::path& source, model::LoadKind kind, const std::string& error);
 
 // An entry of the View > Theme menu.
 struct ThemeEntry {
@@ -62,6 +65,17 @@ void apply_to_application(const Palette& palette);
 
 // What a ProjectSource gives: the project, or why it cannot be read.
 using LoadResult = std::expected<loader::SourcedProject, std::string>;
+
+// A load of the project in the background: its source, the reader of its presets files, its location (the
+// source folder, or the path or URL opened read-only), the status message, and the configure preset it uses.
+struct LoadRequest {
+    std::shared_ptr<const loader::ProjectSource> source;
+    loader::FileReader presets_reader;
+    std::filesystem::path location;
+    QString message;
+    model::LoadKind kind = model::LoadKind::Open;
+    std::optional<std::string> preset = std::nullopt;
+};
 
 // The source that configures a project from its source folder and an optional build folder, with the changes.
 using CMakeSourceFactory = std::function<std::unique_ptr<loader::ProjectSource>(
@@ -105,6 +119,11 @@ QString new_project_error_text(const std::filesystem::path& folder, const std::s
 class MainWindow : public QMainWindow {
 public:
     explicit MainWindow(CMakeSourceFactory cmake_sources = default_cmake_sources(), QWidget* parent = nullptr);
+    MainWindow(const MainWindow&) = delete;
+    MainWindow& operator=(const MainWindow&) = delete;
+    MainWindow(MainWindow&&) = delete;
+    MainWindow& operator=(MainWindow&&) = delete;
+    ~MainWindow() override;
 
     // Loads the project in the background; the panels change only when it succeeds.
     void open_project(const std::filesystem::path& source, const std::optional<std::filesystem::path>& build);
@@ -121,6 +140,7 @@ public:
     [[nodiscard]] VariablesPanel& variables_panel() const;
     [[nodiscard]] CMakeFileView& file_view() const;
     [[nodiscard]] TargetDetailsPanel& target_panel() const;
+    [[nodiscard]] PresetsPanel& presets_panel() const;
 
 private:
     static constexpr int TreeDockWidth = 260;
@@ -133,8 +153,11 @@ private:
     // The actions of View > Theme, in the order of built_in_palettes().
     [[nodiscard]] std::array<QAction*, 3> theme_actions() const;
 
+    // Puts the panels in the centre and in their docks.
+    void place_panels();
     void connect_theme_menu();
     void connect_panels();
+    void connect_presets();
     // main_window_editing.cpp: the command stack, the edit session and the edit actions.
     void connect_editing();
     void update_edit_actions();
@@ -148,12 +171,13 @@ private:
     void ask_project();
     void ask_new_project();
     void ask_read_only_project();
-    // Loads `source` in the background; `location` is the source folder, or the path or URL opened read-only.
-    void load(std::shared_ptr<const loader::ProjectSource> source, const std::filesystem::path& location,
-              const QString& message, model::LoadKind kind);
+    // Loads the project and its presets in the background.
+    void load(LoadRequest request);
     void reconfigure(std::vector<cmake::CacheEntry> changes);
+    // Configures the project again with the configure preset `preset`, in the background.
+    void reconfigure_with_preset(const std::string& preset);
     void set_loading(bool loading);
-    void finish_loading(const std::filesystem::path& location, model::LoadKind kind, const LoadResult& result);
+    void finish_loading(const LoadRequest& request, const LoadResult& result, loader::LoadedPresets presets);
     void show_error(const std::filesystem::path& source, model::LoadKind kind, const std::string& error);
     // Opens a box with the message, closed and deleted by its OK button.
     void show_message(QMessageBox::Icon icon, const QString& title, const QString& text);
@@ -169,6 +193,9 @@ private:
     DependencyGraphPanel* graph_panel_;
     VariablesPanel* variables_panel_;
     TargetDetailsPanel* target_panel_;
+    PresetsPanel* presets_panel_;
+    PresetDetailsPanel* preset_details_panel_;
+    OutputPanel* output_panel_;
     std::filesystem::path source_;
     std::filesystem::path build_folder_;
     model::Project project_;
@@ -177,6 +204,8 @@ private:
     std::filesystem::path tree_folder_;
     bool read_only_ = false;
     model::ProjectEditing editing_;
+    // After the stack, whose preset commands it creates.
+    std::unique_ptr<PresetsController> presets_;
     std::jthread worker_;
 };
 

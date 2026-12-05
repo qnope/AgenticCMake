@@ -5,12 +5,15 @@
 #include <functional>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "cmake/cmake_cache.h"
 #include "cmake/configure_runner.h"
 #include "cmake/fwd_decls.h"
+#include "loader/fwd_decls.h"
 #include "model/project.h"
+#include "presets/preset_macros.h"
 
 namespace agentic_cmake::loader {
 
@@ -34,5 +37,25 @@ std::expected<LoadedProject, std::string> load_project(const std::filesystem::pa
                                                        const std::optional<std::filesystem::path>& build,
                                                        const std::vector<cmake::CacheEntry>& changes,
                                                        const ConfigureRunner& run = cmake::run_configure);
+
+// What the macros of a preset read from the host: its CMake system name ("Linux", "Windows", "Darwin") and
+// its process environment.
+struct PresetHost {
+    std::string system_name;
+    presets::EnvironmentLookup environment;
+};
+
+// The host this program runs on, with its real process environment.
+PresetHost current_preset_host();
+
+// Configures `source` with the configure preset `preset` of `configure_presets` (`cmake --preset <name>`, run
+// in `source`, with the CMAKE_COMMAND of the cache of its binaryDir when there is one), then reads the
+// project and its cache from the binaryDir of the preset, resolved with its inherited values and macros.
+// A preset without binaryDir gives "no binaryDir" and runs nothing.
+std::expected<LoadedProject, std::string> load_project(const std::filesystem::path& source,
+                                                       const std::vector<SourcedPreset>& configure_presets,
+                                                       std::string_view preset,
+                                                       const ConfigureRunner& run = cmake::run_configure,
+                                                       const PresetHost& host = current_preset_host());
 
 }  // namespace agentic_cmake::loader

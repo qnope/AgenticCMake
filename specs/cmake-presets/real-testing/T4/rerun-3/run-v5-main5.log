@@ -1,0 +1,12 @@
+configurePresets -> 1
+buildPresets -> 2
+testPresets -> 2
+toolchainFile -> 3
+condition -> 3
+include -> 4
+packagePresets -> 6
+workflowPresets -> 6
+binaryDir -> 1
+{"version":4,"include":[]}
+{"version":7}
+{"version":4,"configurePresets":[]}

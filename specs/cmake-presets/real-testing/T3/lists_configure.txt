@@ -1,0 +1,82 @@
+== D
+fields:
+  name = "D"   [from D]
+  inherits = ["B","C"]   [from D]
+  generator = "Unix Makefiles"   [from A]
+  binaryDir = "${sourceDir}/build-a"   [from A]
+  toolchainFile = "${sourceDir}/tc-c.cmake"   [from C]
+environment:
+  E1 = "B"   [from B]
+  E2 = "B"   [from B]
+  E3 = "C"   [from C]
+cacheVariables:
+  V = "D"   [from D]
+  Y = "B"   [from B]
+  Z = {"type":"STRING","value":"B"}   [from B]
+  X = "A"   [from A]
+  W = "C"   [from C]
+exit 0
+== D2
+fields:
+  name = "D2"   [from D2]
+  inherits = ["C","B"]   [from D2]
+  binaryDir = "${sourceDir}/build-c"   [from C]
+  toolchainFile = "${sourceDir}/tc-c.cmake"   [from C]
+  generator = "Unix Makefiles"   [from A]
+environment:
+  E2 = "C"   [from C]
+  E3 = "C"   [from C]
+  E1 = "B"   [from B]
+cacheVariables:
+  V = "D2"   [from D2]
+  X = "C"   [from C]
+  Z = "C"   [from C]
+  W = "C"   [from C]
+  Y = "B"   [from B]
+exit 0
+== Own
+fields:
+  name = "Own"   [from Own]
+  inherits = ["B","C"]   [from Own]
+  binaryDir = "${sourceDir}/build-own"   [from Own]
+  generator = "Unix Makefiles"   [from A]
+  toolchainFile = "${sourceDir}/tc-c.cmake"   [from C]
+environment:
+  E3 = "Own"   [from Own]
+  E1 = "B"   [from B]
+  E2 = "B"   [from B]
+cacheVariables:
+  X = "Own"   [from Own]
+  Y = "B"   [from B]
+  Z = {"type":"STRING","value":"B"}   [from B]
+  W = "C"   [from C]
+exit 0
+== Diamond
+fields:
+  name = "Diamond"   [from Diamond]
+  inherits = ["B","F"]   [from Diamond]
+  generator = "Unix Makefiles"   [from A]
+  binaryDir = "${sourceDir}/build-a"   [from A]
+environment:
+  E1 = "B"   [from B]
+  E2 = "B"   [from B]
+cacheVariables:
+  Y = "B"   [from B]
+  Z = {"type":"STRING","value":"B"}   [from B]
+  X = "A"   [from A]
+  F = "F"   [from F]
+exit 0
+== B
+fields:
+  name = "B"   [from B]
+  inherits = "A"   [from B]
+  generator = "Unix Makefiles"   [from A]
+  binaryDir = "${sourceDir}/build-a"   [from A]
+environment:
+  E1 = "B"   [from B]
+  E2 = "B"   [from B]
+cacheVariables:
+  Y = "B"   [from B]
+  Z = {"type":"STRING","value":"B"}   [from B]
+  X = "A"   [from A]
+exit 0

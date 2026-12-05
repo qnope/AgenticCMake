@@ -47,10 +47,16 @@ model::Project with_static_read(const model::Project& loaded, const std::filesys
 
 CMakeProjectSource::CMakeProjectSource(std::filesystem::path source, std::optional<std::filesystem::path> build,
                                        std::vector<cmake::CacheEntry> changes, ConfigureRunner run)
-    : source_{std::move(source)}, build_{std::move(build)}, changes_{std::move(changes)}, run_{std::move(run)} {}
+    : source_{source},
+      load_{[source, build = std::move(build), changes = std::move(changes), run = std::move(run)] {
+          return load_project(source, build, changes, run);
+      }} {}
+
+CMakeProjectSource::CMakeProjectSource(std::filesystem::path source, ProjectLoad load)
+    : source_{std::move(source)}, load_{std::move(load)} {}
 
 std::expected<SourcedProject, std::string> CMakeProjectSource::load() const {
-    return load_project(source_, build_, changes_, run_).transform([this](LoadedProject loaded) {
+    return load_().transform([this](LoadedProject loaded) {
         auto texts = read_texts(loaded.project, source_);
         return SourcedProject{.project = with_static_read(loaded.project, source_),
                               .variables = std::move(loaded.cache),

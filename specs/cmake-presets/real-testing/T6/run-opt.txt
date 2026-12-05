@@ -1,0 +1,61 @@
+== configurePresets: [/tmp/t6-real/opt/bin/cmake] [--preset] [dev] in "/tmp/t6-real/proj"
+-- The CXX compiler identification is GNU 15.3.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /root/tools/env/bin/g++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.3s)
+-- Generating done (0.0s)
+-- Build files have been written to: /tmp/t6-real/proj/build/dev
+-> exit 0
+== buildPresets: [/tmp/t6-real/opt/bin/cmake] [--build] [--preset] [dev] in "/tmp/t6-real/proj"
+[1/2] Building CXX object CMakeFiles/hello.dir/main.cpp.o
+[2/2] Linking CXX executable hello
+-> exit 0
+== testPresets: [/tmp/t6-real/opt/bin/ctest] [--preset] [ci] in "/tmp/t6-real/proj"
+Test project /tmp/t6-real/proj/build/dev
+    Start 1: hello
+1/1 Test #1: hello ............................   Passed    0.00 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.00 sec
+-> exit 0
+== packagePresets: [/tmp/t6-real/opt/bin/cpack] [--preset] [pkg] in "/tmp/t6-real/proj"
+CPack: Create package using TGZ
+CPack: Install projects
+CPack: - Install project: Scratch []
+CPack: Create package
+CPack: - package: /tmp/t6-real/proj/build/dev/Scratch-0.1.1-Linux.tar.gz generated.
+-> exit 0
+== workflowPresets: [/tmp/t6-real/opt/bin/cmake] [--workflow] [--preset] [all] in "/tmp/t6-real/proj"
+Executing workflow step 1 of 4: configure preset "dev"
+
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /tmp/t6-real/proj/build/dev
+
+Executing workflow step 2 of 4: build preset "dev"
+
+ninja: no work to do.
+
+Executing workflow step 3 of 4: test preset "ci"
+
+Test project /tmp/t6-real/proj/build/dev
+    Start 1: hello
+1/1 Test #1: hello ............................   Passed    0.00 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.00 sec
+
+Executing workflow step 4 of 4: package preset "pkg"
+
+CPack: Create package using TGZ
+CPack: Install projects
+CPack: - Install project: Scratch []
+CPack: Create package
+CPack: - package: /tmp/t6-real/proj/build/dev/Scratch-0.1.1-Linux.tar.gz generated.
+-> exit 0
+driver exit 0

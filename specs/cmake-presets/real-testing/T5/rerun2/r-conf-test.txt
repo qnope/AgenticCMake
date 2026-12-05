@@ -1,0 +1,30 @@
+== r-conf-test: rename configure test san
+OK, written /tmp/t5-real/v3/r-conf-test/CMakePresets.json
+tool rc=0
+Available configure presets:
+
+  "debug"   - Debug
+  "release" - Release (no tests)
+  "san"     - Debug with ASan + UBSan
+
+Available build presets:
+
+  "debug"
+  "release"
+  "test"
+
+Available test presets:
+
+  "debug"
+  "test"
+
+Available package presets:
+
+  "release"
+
+Available workflow presets:
+
+  "debug"
+  "release"
+  "test"
+cmake rc=0

@@ -1,0 +1,7 @@
+{
+  "version": 6,
+  "include": ["presets/ci.json", "presets/missing.json", "presets/broken.json", "common.json"],
+  "configurePresets": [
+    {"name": "dev", "generator": "Ninja", "binaryDir": "${sourceDir}/build/${presetName}"}
+  ]
+}

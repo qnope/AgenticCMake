@@ -1,0 +1,5 @@
+{
+  "version": 6,
+  "include": ["../common.json"],
+  "configurePresets": [{"name": "ci", "inherits": "common"}]
+}

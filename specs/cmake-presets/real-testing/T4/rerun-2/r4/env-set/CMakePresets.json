@@ -1,0 +1,18 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "a",
+      "binaryDir": "${sourceDir}/a",
+      "cacheVariables": {
+        "X": "1"
+      },
+      "vendor": {
+        "z": 1
+      },
+      "environment": {
+        "CC": "gcc"
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "version": 2,
+  "vendor": {
+    "example.com/tool": {
+      "a": 1
+    }
+  },
+  "configurePresets": [
+    {
+      "name": "cfg",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/out",
+      "vendor": {
+        "me": true
+      }
+    }
+  ]
+}

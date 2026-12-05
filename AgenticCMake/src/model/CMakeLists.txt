@@ -24,6 +24,14 @@ target_sources(agentic_cmake_model PRIVATE
     project_editing.h
     project_edits.cpp
     project_edits.h
+    preset_commands.cpp
+    preset_commands.h
+    preset_details_model.cpp
+    preset_details_model.h
+    preset_details_rows.cpp
+    preset_details_rows.h
+    presets_list_model.cpp
+    presets_list_model.h
     project_writer.cpp
     project_workspace.cpp
     project_workspace.h
@@ -46,6 +54,7 @@ target_sources(agentic_cmake_model PRIVATE
     variables_model.h)
 target_link_libraries(agentic_cmake_model PUBLIC Qt6::Core AgenticCMake::cmake AgenticCMake::pch_core
     PRIVATE AgenticCMake::vcpkg)
+target_link_libraries(agentic_cmake_model PUBLIC AgenticCMake::presets)
 target_include_directories(agentic_cmake_model PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
 agentic_cmake_apply_options(agentic_cmake_model)
 target_precompile_headers(agentic_cmake_model REUSE_FROM agentic_cmake_pch_core)

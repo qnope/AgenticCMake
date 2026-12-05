@@ -1,6 +1,7 @@
 #pragma once
 
 #include <filesystem>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -8,10 +9,11 @@
 
 namespace agentic_cmake::cmake {
 
-// A program and its arguments, run without a shell.
+// A program and its arguments, run without a shell, in `working_folder` when given, else in the current folder.
 struct ConfigureCommand {
     std::string program;
     std::vector<std::string> arguments;
+    std::optional<std::filesystem::path> working_folder = std::nullopt;
 };
 
 // Reconfigures an existing build folder with the cmake that created its cache.

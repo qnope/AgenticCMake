@@ -1,0 +1,23 @@
+Available configure presets:
+
+  "debug" - Debug (edited)
+  "rel"   - Release (no tests)
+
+Available build presets:
+
+  "debug"
+  "release"
+  "fast"
+
+Available test presets:
+
+  "debug"
+
+Available package presets:
+
+  "release"
+
+Available workflow presets:
+
+  "debug"
+  "release"

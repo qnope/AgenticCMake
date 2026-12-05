@@ -1,0 +1,76 @@
+=== valid (disk)
+  fetch CMakePresets.json
+  fetch presets/ci.json
+  fetch common.json
+fetches: 3
+presets_text: present
+configurePresets: base  [CMakePresets.json]
+configurePresets: dev  [CMakePresets.json]
+configurePresets: ci  [presets/ci.json]
+configurePresets: common  [common.json]
+buildPresets: dev-build  [CMakePresets.json]
+buildPresets: common-build  [common.json]
+testPresets: ci-test  [presets/ci.json]
+warnings: 0
+exit 0
+=== bad (disk)
+  fetch CMakePresets.json
+  fetch presets/ci.json
+  fetch common.json
+  fetch presets/missing.json
+  fetch presets/broken.json
+fetches: 5
+presets_text: present
+configurePresets: dev  [CMakePresets.json]
+configurePresets: ci  [presets/ci.json]
+configurePresets: common  [common.json]
+configurePresets: dev  [common.json]
+WARNING: Cannot read the presets file presets/missing.json: Cannot read presets/missing.json
+WARNING: Cannot read the presets file presets/broken.json: the file is not valid JSON
+WARNING: The preset name dev is used twice in configurePresets
+warnings: 3
+exit 0
+=== empty (disk)
+  fetch CMakePresets.json
+fetches: 1
+presets_text: absent
+warnings: 0
+exit 0
+=== cycle (disk)
+  fetch CMakePresets.json
+  fetch sub/a.json
+  fetch sub/b.json
+fetches: 3
+presets_text: present
+configurePresets: root  [CMakePresets.json]
+buildPresets: a  [sub/a.json]
+buildPresets: b  [sub/b.json]
+warnings: 0
+exit 0
+=== rootbroken (disk)
+  fetch CMakePresets.json
+fetches: 1
+presets_text: present
+WARNING: Cannot read the presets file CMakePresets.json: the file is not valid JSON
+warnings: 1
+exit 0
+=== rootobj (disk)
+  fetch CMakePresets.json
+fetches: 1
+presets_text: present
+WARNING: Cannot read the presets file CMakePresets.json: the file is valid JSON, but its root is not an object
+warnings: 1
+exit 0
+=== extra (disk)
+  fetch CMakePresets.json
+  fetch p/notarray.json
+  fetch p/noname.json
+  fetch p/array.json
+fetches: 4
+presets_text: present
+configurePresets: ok  [CMakePresets.json]
+WARNING: Cannot read the presets file p/notarray.json: "configurePresets" is not an array
+WARNING: Cannot read the presets file p/noname.json: a preset of "buildPresets" has no "name"
+WARNING: Cannot read the presets file p/array.json: the file is valid JSON, but its root is not an object
+warnings: 3
+exit 0

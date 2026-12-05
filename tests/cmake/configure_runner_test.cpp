@@ -54,6 +54,20 @@ TEST(ConfigureRunner, ZeroExitIsSuccessWithOutput) {
     EXPECT_NE(result->find("fine"), std::string::npos);
 }
 
+TEST(ConfigureRunner, RunsInTheWorkingFolder) {
+    const auto folder = fresh_dir("working_folder");
+    std::ofstream(folder / "marker_in_working_folder.txt") << "here\n";
+#ifdef _WIN32
+    auto command = shell("dir /b");
+#else
+    auto command = shell("ls");
+#endif
+    command.working_folder = folder;
+    const auto result = run_configure(command);
+    ASSERT_TRUE(result.has_value()) << result.error();
+    EXPECT_NE(result->find("marker_in_working_folder.txt"), std::string::npos);
+}
+
 TEST(ConfigureRunner, RealCMakeConfiguresSourceWithoutBuildFolder) {
     const auto source = fresh_dir("tiny");
     std::ofstream(source / "CMakeLists.txt") << "cmake_minimum_required(VERSION 3.20)\nproject(tiny LANGUAGES NONE)\n";

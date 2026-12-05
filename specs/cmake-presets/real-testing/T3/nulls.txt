@@ -1,0 +1,11 @@
+fields:
+  name = "child"   [from child]
+  inherits = "base"   [from child]
+  generator = "Unix Makefiles"   [from base]
+  binaryDir = "${sourceDir}/b"   [from base]
+environment:
+  EK = null   [from child]
+cacheVariables:
+  K = null   [from child]
+  L = "base"   [from base]
+exit 0

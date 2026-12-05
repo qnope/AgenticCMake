@@ -11,6 +11,7 @@ target_sources(agentic_cmake_loader_tests PRIVATE
     file_api_settings_test.cpp
     file_fetcher_test.cpp
     project_loader_test.cpp
+    presets_loader_test.cpp
     remote_url_test.cpp
     static_commands_test.cpp
     static_reader_scope_test.cpp
@@ -32,7 +33,8 @@ target_precompile_headers(agentic_cmake_loader_tests REUSE_FROM agentic_cmake_pc
 # - FileApiReply.*: writes and reads the File API JSON files on disk (1-6 ms), external_dependencies_test.cpp too.
 # - LocalFileReader.*: writes and reads files on disk.
 # - HttpFileReader.*: talks to a local QTcpServer over TCP; one test waits for a 200 ms timeout.
-set(agentic_cmake_slow_loader_tests "ProjectLoader.*:CMakeProjectSource.*:FileApiReply.*:LocalFileReader.*:HttpFileReader.*")
+# - PresetsLoaderOnDisk.*: writes CMakePresets.json and the files it includes on disk, then reads them.
+set(agentic_cmake_slow_loader_tests "ProjectLoader.*:CMakeProjectSource.*:FileApiReply.*:LocalFileReader.*:HttpFileReader.*:PresetsLoaderOnDisk.*")
 gtest_discover_tests(agentic_cmake_loader_tests TEST_FILTER "-${agentic_cmake_slow_loader_tests}")
 gtest_discover_tests(agentic_cmake_loader_tests TEST_FILTER "${agentic_cmake_slow_loader_tests}"
     PROPERTIES LABELS slow TIMEOUT 60)

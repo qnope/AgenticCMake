@@ -1,0 +1,9 @@
+Available configure presets:
+
+  "cfg"
+  "inc-cfg"
+
+Available build presets:
+
+  "child"
+  "inc-build"

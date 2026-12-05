@@ -1,0 +1,20 @@
+{
+  "version": 3,
+  "x-unknown": {
+    "a": 1
+  },
+  "configurePresets": [
+    {
+      "name": "cfg",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build",
+      "vendor": {
+        "me": true
+      },
+      "condition": {
+        "type": "const",
+        "value": true
+      }
+    }
+  ]
+}

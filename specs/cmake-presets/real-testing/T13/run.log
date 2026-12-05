@@ -1,0 +1,166 @@
+Detected locale "C" with character encoding "ANSI_X3.4-1968", which is not UTF-8.
+Qt depends on a UTF-8 locale, and has switched to "C.UTF-8" instead.
+If this causes problems, reconfigure your locale. See the locale(1) manual
+for more information.
+This plugin does not support propagateSizeHints()
+[shot] 01-list-nothing-selected.png
+[buttons nothing selected] use=0 new=1 rename=0 delete=0 create_visible=0
+[buttons kind row Configure] use=0 new=1 rename=0 delete=0 create_visible=0
+[buttons configure debug] use=1 new=1 rename=1 delete=1 create_visible=0
+[details configure debug]
+  name | flags=33 ; debug | flags=33 ; 
+  displayName | flags=33 ; Debug | flags=35 ; 
+  hidden | flags=33 ;  | flags=49 ; 
+  inherits | flags=33 ; base | flags=35 ; 
+  environment | flags=33 ;  | flags=33 ; 
+  condition | flags=33 ;  | flags=33 ; 
+  generator | (grey, tip=Inherited from base) flags=33 ; Ninja | (grey, tip=Inherited from base) flags=35 ; 
+  binaryDir | (grey, tip=Inherited from base) flags=33 ; ${sourceDir}/build/${presetName} | (grey, tip=Inherited from base) flags=35 ; 
+  toolchainFile | (grey, tip=Inherited from base) flags=33 ; $env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake | (grey, tip=Inherited from base) flags=35 ; 
+  architecture | flags=33 ;  | flags=35 ; 
+  toolset | flags=33 ;  | flags=35 ; 
+  cacheVariables | flags=33 ;  | flags=33 ; 
+    CMAKE_BUILD_TYPE | flags=33 ; Debug | flags=35 ; 
+    VCPKG_CHAINLOAD_TOOLCHAIN_FILE | (grey, tip=Inherited from base) flags=33 ; ${sourceDir}/cmake/toolchain.cmake | (grey, tip=Inherited from base) flags=35 ; 
+    CMAKE_PREFIX_PATH | (grey, tip=Inherited from base) flags=33 ; $env{QT_ROOT_DIR} | (grey, tip=Inherited from base) flags=35 ; 
+[shot] 02-configure-debug-selected-inherited-grey.png
+[buttons hidden configure base] use=0 new=1 rename=1 delete=1 create_visible=0
+[shot] 03-hidden-base-selected.png
+[details test debug]
+  name | flags=33 ; debug | flags=33 ; 
+  displayName | flags=33 ;  | flags=35 ; 
+  hidden | flags=33 ;  | flags=49 ; 
+  inherits | flags=33 ; base | flags=35 ; 
+  environment | flags=33 ;  | flags=33 ; 
+  condition | flags=33 ;  | flags=33 ; 
+  configurePreset | flags=33 ; debug | flags=35 ; 
+  configuration | flags=33 ;  | flags=35 ; 
+  filter.include.name | flags=33 ;  | flags=35 ; 
+  filter.exclude.name | flags=33 ;  | flags=35 ; 
+  output.outputOnFailure | (grey, tip=Inherited from base) flags=33 ;  | (grey, tip=Inherited from base) flags=49 ; 
+  execution.jobs | (grey, tip=Inherited from base) flags=33 ;  | (grey, tip=Inherited from base) flags=35 ; 
+[shot] 04-test-debug-inherited.png
+[use] kind=2 name=debug
+[buttons test debug running] use=0 new=1 rename=1 delete=1 create_visible=0
+[shot] 05-running.png
+[buttons test debug after running] use=1 new=1 rename=1 delete=1 create_visible=0
+[buttons test debug read-only] use=0 new=0 rename=0 delete=0 create_visible=0
+[details test debug read-only]
+  name | flags=33 ; debug | flags=33 ; 
+  displayName | flags=33 ;  | flags=33 ; 
+  hidden | flags=33 ;  | flags=33 ; 
+  inherits | flags=33 ; base | flags=33 ; 
+  environment | flags=33 ;  | flags=33 ; 
+  condition | flags=33 ;  | flags=33 ; 
+  configurePreset | flags=33 ; debug | flags=33 ; 
+  configuration | flags=33 ;  | flags=33 ; 
+  filter.include.name | flags=33 ;  | flags=33 ; 
+  filter.exclude.name | flags=33 ;  | flags=33 ; 
+  output.outputOnFailure | (grey, tip=Inherited from base) flags=33 ;  | (grey, tip=Inherited from base) flags=33 ; 
+  execution.jobs | (grey, tip=Inherited from base) flags=33 ;  | (grey, tip=Inherited from base) flags=33 ; 
+[shot] 06-read-only.png
+[shot] 07-output-fake-run.png
+[shot] 07b-output-panel-only.png
+[displayName row valid] 1
+[edit set_field] ok
+[cmake --list-presets=all after 08-field-edit] exit 0
+[edit set_field] ok
+[cmake --list-presets=all after 09-override-inherited] exit 0
+[details configure debug after edits]
+  name | flags=33 ; debug | flags=33 ; 
+  displayName | flags=33 ; Debug (edited) | flags=35 ; 
+  hidden | flags=33 ;  | flags=49 ; 
+  inherits | flags=33 ; base | flags=35 ; 
+  environment | flags=33 ;  | flags=33 ; 
+  condition | flags=33 ;  | flags=33 ; 
+  generator | flags=33 ; Unix Makefiles | flags=35 ; 
+  binaryDir | (grey, tip=Inherited from base) flags=33 ; ${sourceDir}/build/${presetName} | (grey, tip=Inherited from base) flags=35 ; 
+  toolchainFile | (grey, tip=Inherited from base) flags=33 ; $env{This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake | (grey, tip=Inherited from base) flags=35 ; 
+  architecture | flags=33 ;  | flags=35 ; 
+  toolset | flags=33 ;  | flags=35 ; 
+  cacheVariables | flags=33 ;  | flags=33 ; 
+    CMAKE_BUILD_TYPE | flags=33 ; Debug | flags=35 ; 
+    VCPKG_CHAINLOAD_TOOLCHAIN_FILE | (grey, tip=Inherited from base) flags=33 ; ${sourceDir}/cmake/toolchain.cmake | (grey, tip=Inherited from base) flags=35 ; 
+    CMAKE_PREFIX_PATH | (grey, tip=Inherited from base) flags=33 ; $env{QT_ROOT_DIR} | (grey, tip=Inherited from base) flags=35 ; 
+[shot] 09-after-field-edits.png
+[new dialog] kinds: Configure Build Test Package Workflow
+[shot] 10a-new-dialog-empty.png
+[new dialog empty] ok=0 error=Enter the name of the preset.
+[shot] 10b-new-dialog-used-name.png
+[new dialog used] ok=0 error=A preset of this kind already has this name.
+[shot] 10c-new-dialog-valid.png
+[new dialog valid] ok=1
+[edit add fast] ok
+[cmake --list-presets=all after 10-new-build-fast] exit 0
+[shot] 10d-after-new.png
+[shot] 11a-rename-dialog.png
+[edit rename release->rel] ok
+[cmake --list-presets=all after 11-rename-release-rel] exit 0
+[shot] 11b-after-rename.png
+[shot] 12a-delete-confirmation.png
+[delete text]
+Delete the Configure preset "test"?
+
+These presets reference it and lose their reference (or are deleted with it):
+- Build preset "test"
+- Test preset "test"
+- Workflow preset "test"
+[/delete text]
+[edit remove test] ok
+[cmake --list-presets=all after 12-delete-test] exit 0
+[shot] 12b-after-delete.png
+[delete debug text]
+Delete the Configure preset "debug"?
+
+These presets reference it and lose their reference (or are deleted with it):
+- Build preset "debug"
+- Build preset "fast"
+- Test preset "debug"
+- Workflow preset "debug"
+[/delete debug text]
+[shot] 13a-delete-debug-confirmation.png
+[cmake --list-presets=all after 13-delete-cancelled] exit 0
+[condition row valid] 1
+[shot] 14a-condition-dialog.png
+[shot] 14b-condition-dialog-edited.png
+[edit set_field] ok
+[cmake --list-presets=all after 14-condition] exit 0
+[shot] 14c-after-condition.png
+[cmake --list-presets=all after 15-undo-condition] exit 0
+[buttons included preset] use=1 new=1 rename=0 delete=0 create_visible=0
+[details included extra]
+  name | flags=33 ; extra | flags=33 ; 
+  displayName | flags=33 ;  | flags=33 ; 
+  hidden | flags=33 ;  | flags=33 ; 
+  inherits | flags=33 ; main | flags=33 ; 
+  environment | flags=33 ;  | flags=33 ; 
+  condition | flags=33 ;  | flags=33 ; 
+  generator | flags=33 ; Ninja | flags=33 ; 
+  binaryDir | (grey, tip=Inherited from main) flags=33 ; ${sourceDir}/build | (grey, tip=Inherited from main) flags=33 ; 
+  toolchainFile | flags=33 ;  | flags=33 ; 
+  architecture | flags=33 ;  | flags=33 ; 
+  toolset | flags=33 ;  | flags=33 ; 
+  cacheVariables | flags=33 ;  | flags=33 ; 
+[shot] 16-included-preset.png
+[buttons no presets normal] use=0 new=1 rename=0 delete=0 create_visible=1
+[shot] 17-no-presets-normal.png
+[buttons no presets read-only] use=0 new=0 rename=0 delete=0 create_visible=0
+[shot] 18-no-presets-read-only.png
+[shot] 19a-create-dialog.png
+[shot] 19b-create-dialog-filled.png
+[edit add dev] ok
+[file exists after create] 1
+[cmake --list-presets=all after 19-created] exit 0
+[buttons after create dev] use=1 new=1 rename=1 delete=1 create_visible=0
+[shot] 19c-after-create.png
+[file exists after undo create] 0
+[shot] 20-after-undo-create.png

@@ -1,0 +1,6 @@
+fields:
+  name = "test"   [from test]
+  configurePreset = "test"   [from test]
+environment:
+cacheVariables:
+exit 0

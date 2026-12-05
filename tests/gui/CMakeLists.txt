@@ -5,10 +5,15 @@ target_sources(agentic_cmake_gui_tests PRIVATE
     choice_list_test.cpp
     cmake_file_view_test.cpp
     cmake_highlighter_test.cpp
+    condition_dialog_test.cpp
     dependency_graph_panel_test.cpp
     dependency_graph_scene_test.cpp
     link_package_dialog_test.cpp
+    new_preset_dialog_test.cpp
     new_target_dialog_test.cpp
+    output_panel_test.cpp
+    presets_panel_test.cpp
+    presets_use_test.cpp
     main_window_test.cpp
     new_project_dialog_test.cpp
     new_project_main_window_test.cpp
@@ -31,8 +36,9 @@ target_precompile_headers(agentic_cmake_gui_tests REUSE_FROM agentic_cmake_pch_w
 # OpenReadOnlyDialogDisk.* creates a CMakeLists.txt on disk: about 1 ms, labelled "slow".
 # NewProjectDialogDisk.* checks a new project folder on disk: about 1 ms, labelled "slow".
 # NewProjectOpeningDisk.* writes a new project on disk, then plans its configure: about 1 ms, labelled "slow".
+# PresetsUseDisk.* runs the real cmake: configures a project with a preset, runs a command with QProcess.
 # ThemeChoice.* writes a QSettings file in a temporary folder: about 1 ms, labelled "slow".
-set(agentic_cmake_slow_gui_tests "OpenProjectDialog.*:OpenReadOnlyDialogDisk.*:BuildFolderFilter.*:ThemeChoice.*:NewProjectDialogDisk.*:NewProjectOpeningDisk.*")
+set(agentic_cmake_slow_gui_tests "OpenProjectDialog.*:OpenReadOnlyDialogDisk.*:BuildFolderFilter.*:ThemeChoice.*:NewProjectDialogDisk.*:NewProjectOpeningDisk.*:PresetsUseDisk.*")
 gtest_discover_tests(agentic_cmake_gui_tests TEST_FILTER "-${agentic_cmake_slow_gui_tests}" DISCOVERY_MODE PRE_TEST)
 gtest_discover_tests(agentic_cmake_gui_tests TEST_FILTER "${agentic_cmake_slow_gui_tests}"
     PROPERTIES LABELS slow TIMEOUT 60 DISCOVERY_MODE PRE_TEST)

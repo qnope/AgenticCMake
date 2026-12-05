@@ -1,0 +1,9 @@
+{
+  "version": 5,
+  "configurePresets": [
+    {
+      "name": "c",
+      "binaryDir": "${sourceDir}/build/${presetName}"
+    }
+  ]
+}

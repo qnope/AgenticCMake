@@ -7,5 +7,7 @@
 namespace agentic_cmake::loader {
 
 struct LoadedProject;
+struct SourcedPreset;
+struct LoadedPresets;
 
 }  // namespace agentic_cmake::loader

@@ -1,0 +1,55 @@
+Detected locale "C" with character encoding "ANSI_X3.4-1968", which is not UTF-8.
+Qt depends on a UTF-8 locale, and has switched to "C.UTF-8" instead.
+If this causes problems, reconfigure your locale. See the locale(1) manual
+for more information.
+  OK   no file at start
+  OK   storage.read on no file gives nullopt
+[1] nofile (file exists: 0, 0 bytes)
+  OK   file bytes == expected
+  OK   undo_text '' == ''
+  OK   redo_text '' == ''
+  OK   add on no file ok
+[2] add_dev (file exists: 1, 135 bytes)
+  OK   file bytes == expected
+  OK   undo_text 'Add preset dev' == 'Add preset dev'
+  OK   redo_text '' == ''
+  OK   read_presets_file ok, configure presets: dev 
+  cmake --list-presets=all exit 0:
+Available configure presets:
+
+  "dev"
+--- file:
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "dev",
+      "binaryDir": "${sourceDir}/build/${presetName}"
+    }
+  ]
+}
+---
+[3] undo_add_dev (file exists: 0, 0 bytes)
+  OK   file bytes == expected
+  OK   undo_text '' == ''
+  OK   redo_text 'Add preset dev' == 'Add preset dev'
+  OK   file removed after undo
+  OK   storage.read after undo gives nullopt
+  OK   no error after undo: ''
+  OK   listener called on undo (2)
+[4] redo_add_dev (file exists: 1, 135 bytes)
+  OK   file bytes == expected
+  OK   undo_text 'Add preset dev' == 'Add preset dev'
+  OK   redo_text '' == ''
+  OK   read_presets_file ok, configure presets: dev 
+  cmake --list-presets=all exit 0:
+Available configure presets:
+
+  "dev"
+  OK   file written again after redo
+  OK   storage.read after redo gives text
+  OK   listener called on redo (3)
+  OK   second undo removes file again
+  OK   second redo writes file again
+  OK   no error at end: ''
+FAILURES: 0

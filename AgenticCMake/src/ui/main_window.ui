@@ -81,6 +81,27 @@
    <attribute name="dockWidgetArea"><number>2</number></attribute>
    <widget class="QWidget" name="target_dock_contents"/>
   </widget>
+  <widget class="QDockWidget" name="presets_dock">
+   <property name="windowTitle">
+    <string>Presets</string>
+   </property>
+   <attribute name="dockWidgetArea"><number>1</number></attribute>
+   <widget class="QWidget" name="presets_dock_contents"/>
+  </widget>
+  <widget class="QDockWidget" name="preset_details_dock">
+   <property name="windowTitle">
+    <string>Preset details</string>
+   </property>
+   <attribute name="dockWidgetArea"><number>1</number></attribute>
+   <widget class="QWidget" name="preset_details_dock_contents"/>
+  </widget>
+  <widget class="QDockWidget" name="output_dock">
+   <property name="windowTitle">
+    <string>Output</string>
+   </property>
+   <attribute name="dockWidgetArea"><number>8</number></attribute>
+   <widget class="QWidget" name="output_dock_contents"/>
+  </widget>
   <action name="action_new_project">
    <property name="text">
     <string>&amp;New project…</string>

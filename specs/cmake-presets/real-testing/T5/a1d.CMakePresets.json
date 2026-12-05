@@ -1,0 +1,45 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "other",
+      "hidden": true
+    },
+    {
+      "name": "child",
+      "inherits": [
+        "other"
+      ]
+    },
+    {
+      "name": "solo",
+      "binaryDir": "b"
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "b",
+      "jobs": 2
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "t"
+    }
+  ],
+  "workflowPresets": [
+    {
+      "name": "w",
+      "steps": [
+        {
+          "type": "build",
+          "name": "b"
+        },
+        {
+          "type": "test",
+          "name": "t"
+        }
+      ]
+    }
+  ]
+}

@@ -12,7 +12,9 @@
 #include "cmake/cmake_cache.h"
 #include "cmake/configure_command.h"
 #include "cmake/configure_runner.h"
+#include "loader/presets_loader.h"
 #include "loader/project_loader.h"
+#include "presets/presets_file.h"
 
 namespace {
 
@@ -21,6 +23,9 @@ using agentic_cmake::cmake::CacheEntry;
 using agentic_cmake::cmake::ConfigureCommand;
 using agentic_cmake::loader::LoadedProject;
 using agentic_cmake::loader::load_project;
+using agentic_cmake::loader::PresetHost;
+using agentic_cmake::loader::SourcedPreset;
+using ConfigureResult = std::expected<std::string, std::string>;
 
 // A fresh copy of a fixture project of tests/model/data in a temp folder.
 fs::path copy_fixture(const std::string& fixture, const std::string& name) {
@@ -160,6 +165,97 @@ TEST(ProjectLoader, SuccessfulConfigureWithChangesKeepsTheNewCache) {
     const auto loaded = load_project(source, source / "build", changes, rewriting_cache(cache, "configured"));
     ASSERT_TRUE(loaded.has_value()) << loaded.error();
     EXPECT_EQ(file_text(cache), before + "DEMO_LEVEL:STRING=fail\n");
+}
+
+// The configure presets of a CMakePresets.json: "dev" and "nobin", which has no binaryDir.
+std::vector<SourcedPreset> configure_presets(const std::string& binary_dir) {
+    return {{.preset = {.name = "dev", .fields = {{"name", "dev"}, {"binaryDir", binary_dir}}},
+             .file = "CMakePresets.json"},
+            {.preset = {.name = "nobin", .fields = {{"name", "nobin"}}}, .file = "CMakePresets.json"}};
+}
+
+// A host whose environment has only OUT_ROOT = `out_root`.
+PresetHost host_with_out_root(const fs::path& out_root) {
+    return {.system_name = "Linux", .environment = [out_root](std::string_view name) -> std::optional<std::string> {
+                if (name == "OUT_ROOT") {
+                    return out_root.generic_string();
+                }
+                return std::nullopt;
+            }};
+}
+
+// A runner that configures `source` into `build` with the real cmake, whatever the command.
+agentic_cmake::loader::ConfigureRunner configuring_into(const fs::path& source, const fs::path& build) {
+    return [source, build](const ConfigureCommand&) {
+        return agentic_cmake::cmake::run_configure({.program = "cmake", .arguments = {"-S", source.string(), "-B", build.string()}});
+    };
+}
+
+// A runner that records the command it receives in `seen`, then fails.
+agentic_cmake::loader::ConfigureRunner recording_into(std::optional<ConfigureCommand>& seen) {
+    return [&seen](const ConfigureCommand& command) {
+        seen = command;
+        return ConfigureResult(std::unexpected("stop"));
+    };
+}
+
+TEST(ProjectLoader, PresetRunnerReceivesThePresetCommandInTheSourceFolder) {
+    const auto source = copy_fixture("fixture_project", "preset_command");
+    std::optional<ConfigureCommand> seen;
+    const auto loaded = load_project(source, configure_presets("${sourceDir}/out/${presetName}"), "dev",
+                                     recording_into(seen));
+    ASSERT_TRUE(seen.has_value());
+    EXPECT_EQ(seen->program, "cmake");
+    EXPECT_EQ(seen->arguments, (std::vector<std::string>{"--preset", "dev"}));
+    EXPECT_EQ(seen->working_folder, source);
+}
+
+TEST(ProjectLoader, PresetProjectAndCacheAreReadFromTheResolvedBinaryDir) {
+    const auto source = copy_fixture("fixture_project", "preset_binary_dir");
+    const auto out_root = source.parent_path() / "preset_binary_dir_out";
+    fs::remove_all(out_root);
+    const auto build = out_root / "dev";
+    const auto loaded = load_project(source, configure_presets("$env{OUT_ROOT}/${presetName}"), "dev",
+                                     configuring_into(source, build), host_with_out_root(out_root));
+    ASSERT_TRUE(loaded.has_value()) << loaded.error();
+    EXPECT_EQ(fs::weakly_canonical(loaded->build_folder), fs::weakly_canonical(build));
+    EXPECT_TRUE(has_query(build));
+    expect_fixture(*loaded);
+}
+
+TEST(ProjectLoader, PresetCommandUsesTheCMakeOfTheBinaryDirCache) {
+    const auto source = copy_fixture("fixture_project", "preset_cmake_command");
+    const auto build = source / "out/dev";
+    fs::create_directories(build);
+    std::ofstream(build / "CMakeCache.txt") << "CMAKE_COMMAND:INTERNAL=/opt/cmake/bin/cmake\n";
+    std::optional<ConfigureCommand> seen;
+    const auto loaded = load_project(source, configure_presets("${sourceDir}/out/${presetName}"), "dev",
+                                     recording_into(seen));
+    ASSERT_TRUE(seen.has_value());
+    EXPECT_EQ(seen->program, "/opt/cmake/bin/cmake");
+}
+
+TEST(ProjectLoader, PresetWithoutBinaryDirGivesTheErrorWithoutRunning) {
+    const auto source = copy_fixture("fixture_project", "preset_no_binary_dir");
+    bool ran = false;
+    const auto loaded = load_project(source, configure_presets("${sourceDir}/out"), "nobin",
+                                     [&](const ConfigureCommand&) {
+                                         ran = true;
+                                         return ConfigureResult("configured");
+                                     });
+    ASSERT_FALSE(loaded.has_value());
+    EXPECT_EQ(loaded.error(), "no binaryDir");
+    EXPECT_FALSE(ran);
+}
+
+TEST(ProjectLoader, PresetFailingRunnerGivesItsOutputAsTheError) {
+    const auto source = copy_fixture("fixture_project", "preset_failing");
+    const auto loaded = load_project(source, configure_presets("${sourceDir}/out/${presetName}"), "dev",
+                                     [](const ConfigureCommand&) {
+                                         return ConfigureResult(std::unexpected("CMake Error: preset failed"));
+                                     });
+    ASSERT_FALSE(loaded.has_value());
+    EXPECT_EQ(loaded.error(), "CMake Error: preset failed");
 }
 
 }  // namespace

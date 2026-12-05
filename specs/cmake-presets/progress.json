@@ -1,0 +1,645 @@
+{
+  "feature": "cmake-presets",
+  "status": "closed",
+  "created": "2026-12-05T16:05:45Z",
+  "test_command": "cmake --workflow --preset test",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Presets file reading",
+      "file": "tasks/T1.md",
+      "depends_on": [],
+      "status": "done",
+      "rejections": 0,
+      "note": "",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-05T16:20:59Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T16:22:54Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T16:27:21Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T16:28:35Z"
+        }
+      ],
+      "review": "APPROVED\n- PresetsFile.AValidFileGivesItsVersionIncludesAndPresetsInFileOrder\n- PresetsFile.EachPresetKeepsItsOwnFields\n- PresetsFile.AMissingKindGivesAnEmptyList\n- PresetsFile.InvalidJsonGivesAnErrorWithoutException\n- PresetsFile.ARootThatIsNotAnObjectGivesAnError\n- PresetsFile.APresetWithoutNameGivesAnErrorThatNamesItsKind",
+      "real_testing": "PASSED (see real tester output above in previous attempt)\n- B1: real CMakePresets.json of the repo read correctly; broken files give clear errors, no exception; A1 checked with out-of-order kinds and includes. Evidence: /tmp/t1-real/"
+    },
+    {
+      "id": "T2",
+      "title": "Condition form and dialog",
+      "file": "tasks/T2.md",
+      "depends_on": [
+        "T1"
+      ],
+      "status": "done",
+      "rejections": 0,
+      "note": "",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-05T16:28:44Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T17:11:09Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T17:13:37Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T17:18:05Z"
+        }
+      ],
+      "review": "APPROVED (reviewer: every test of the task file present and checking the behaviors; full workflow passes)",
+      "real_testing": "PASSED: real tester used the code on real files and real cmake (see specs/cmake-presets/real-testing/T2/ in its worktree); every behavior and A1 checked, no sanitizer report."
+    },
+    {
+      "id": "T3",
+      "title": "Preset inheritance",
+      "file": "tasks/T3.md",
+      "depends_on": [
+        "T1"
+      ],
+      "status": "done",
+      "rejections": 1,
+      "note": "AgenticCMake/src/presets/CMakeLists.txt, tests/presets/CMakeLists.txt: merge conflict with the last commit of the project root -> in the worktree .worktrees/cmake-presets/T3, run `git merge 2675db3dd668664052464ce581e1bef0ef570c44`, keep the work of both sides and make the tests pass",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-05T16:28:46Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T17:11:09Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T17:13:37Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-05T17:18:07Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T17:29:39Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T17:33:19Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T17:46:05Z"
+        }
+      ],
+      "review": "APPROVED (reviewer: all tests of the task present, remarks fixed, full workflow passes)",
+      "real_testing": "PASSED: real tester re-ran its scratch programs against the new build and the real cmake 4.5; every behavior and A1 checked, no sanitizer report. Evidence in the worktree under specs/cmake-presets/real-testing/T3/."
+    },
+    {
+      "id": "T4",
+      "title": "Field edits, new preset and version",
+      "file": "tasks/T4.md",
+      "depends_on": [
+        "T1"
+      ],
+      "status": "done",
+      "rejections": 3,
+      "note": "AgenticCMake/src/presets/CMakeLists.txt, tests/presets/CMakeLists.txt: merge conflict with the last commit of the project root -> in the worktree .worktrees/cmake-presets/T4, run `git merge 74977919fd48bc0667af95414adb2f38cfad36ce`, keep the work of both sides and make the tests pass",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-05T16:28:47Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T17:11:10Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T17:13:37Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-05T17:22:55Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T17:29:39Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T17:33:19Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-05T17:43:49Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T18:00:14Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T18:07:18Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-05T18:12:15Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T18:17:11Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T18:17:45Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T18:20:22Z"
+        }
+      ],
+      "review": "APPROVED (merge resolution checked, all task tests present and passing)",
+      "real_testing": "PASSED: after the merge, scratch programs re-run on real files; every output accepted by cmake 4.5 --list-presets; refusals without configure preset; A1 sequence. Evidence: worktree specs/cmake-presets/real-testing/T4/rerun-4/"
+    },
+    {
+      "id": "T5",
+      "title": "Rename and delete with references",
+      "file": "tasks/T5.md",
+      "depends_on": [
+        "T1"
+      ],
+      "status": "done",
+      "rejections": 2,
+      "note": "tests/presets/CMakeLists.txt: merge conflict with the last commit of the project root -> in the worktree .worktrees/cmake-presets/T5, run `git merge a497d44a81aa1e18422d93b01204a1d30341ec89`, keep the work of both sides and make the tests pass",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-05T16:28:49Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T17:11:10Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T17:13:37Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-05T17:22:55Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T17:29:39Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T17:33:19Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-05T17:46:08Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T18:37:44Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T18:38:42Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T18:41:47Z"
+        }
+      ],
+      "review": "APPROVED (all task tests present and checking the behaviors, full workflow passes)",
+      "real_testing": "PASSED: after the merge, rename and delete re-run on the repo's CMakePresets.json copy and the A1 file; every written file accepted by cmake 4.5 --list-presets, byte-identical to the earlier accepted run. Evidence: worktree specs/cmake-presets/real-testing/T5/rerun2/"
+    },
+    {
+      "id": "T6",
+      "title": "Preset run commands",
+      "file": "tasks/T6.md",
+      "depends_on": [
+        "T1"
+      ],
+      "status": "done",
+      "rejections": 2,
+      "note": "AgenticCMake/src/presets/CMakeLists.txt, tests/presets/CMakeLists.txt: merge conflict with the last commit of the project root -> in the worktree .worktrees/cmake-presets/T6, run `git merge a497d44a81aa1e18422d93b01204a1d30341ec89`, keep the work of both sides and make the tests pass",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-05T16:28:50Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T17:11:10Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T17:13:37Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-05T17:18:07Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T17:29:39Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T17:33:19Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-05T17:46:08Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T18:00:14Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T18:07:18Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T18:12:13Z"
+        }
+      ],
+      "review": "APPROVED (reviewer: all tests of the task present and checking the behaviors, full workflow passes)",
+      "real_testing": "PASSED: real tester re-ran its scratch programs against the new build and the real cmake 4.5; every behavior and A1 checked, no sanitizer report. Evidence in the worktree under specs/cmake-presets/real-testing/T6/."
+    },
+    {
+      "id": "T7",
+      "title": "Presets loading with includes",
+      "file": "tasks/T7.md",
+      "depends_on": [
+        "T1"
+      ],
+      "status": "done",
+      "rejections": 1,
+      "note": "Remark to fix: the warning for an unparsable included file must name only that file, never say another file is invalid. Fix the reason text (e.g. let read_presets_file's errors not hard-code CMakePresets.json, or give it the file name, or reword in the loader). Add a test that checks the warning of a broken included file does not mention CMakePresets.json.",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-05T16:28:52Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T17:11:10Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T17:13:37Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-05T17:22:55Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T17:29:39Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T17:33:19Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T17:50:04Z"
+        }
+      ],
+      "review": "APPROVED (reviewer: all tests of the task present, remarks fixed, full workflow passes)",
+      "real_testing": "PASSED: real tester re-ran its scratch programs against the new build and the real cmake 4.5; every behavior and A1 checked, no sanitizer report. Evidence in the worktree under specs/cmake-presets/real-testing/T7/."
+    },
+    {
+      "id": "T8",
+      "title": "Presets list model",
+      "file": "tasks/T8.md",
+      "depends_on": [
+        "T1"
+      ],
+      "status": "done",
+      "rejections": 0,
+      "note": "",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-05T16:28:53Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T17:11:10Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T17:13:37Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T17:22:34Z"
+        }
+      ],
+      "review": "APPROVED (reviewer: every test of the task file present and checking the behaviors; full workflow passes)",
+      "real_testing": "PASSED: real tester used the code on real files and real cmake (see specs/cmake-presets/real-testing/T8/ in its worktree); every behavior and A1 checked, no sanitizer report."
+    },
+    {
+      "id": "T9",
+      "title": "Macro expansion",
+      "file": "tasks/T9.md",
+      "depends_on": [
+        "T1",
+        "T3"
+      ],
+      "status": "done",
+      "rejections": 1,
+      "note": "AgenticCMake/src/presets/CMakeLists.txt, AgenticCMake/src/presets/fwd_decls.h, tests/presets/CMakeLists.txt: merge conflict with the last commit of the project root -> in the worktree .worktrees/cmake-presets/T9, run `git merge 74977919fd48bc0667af95414adb2f38cfad36ce`, keep the work of both sides and make the tests pass",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-05T17:50:15Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T18:00:14Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T18:07:19Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-05T18:12:15Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T18:54:09Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T18:56:01Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T18:59:22Z"
+        }
+      ],
+      "review": "APPROVED (all task tests present and checking the behaviors, full workflow passes)",
+      "real_testing": "PASSED: real tester re-ran its scratch program on real files; results match the real cmake 4.5 (build folders for T9; edited files accepted by --list-presets for T10); every behavior and A1 checked. Evidence: worktree specs/cmake-presets/real-testing/T9/"
+    },
+    {
+      "id": "T10",
+      "title": "Preset details model",
+      "file": "tasks/T10.md",
+      "depends_on": [
+        "T3",
+        "T4"
+      ],
+      "status": "done",
+      "rejections": 1,
+      "note": "Remarks to fix: (1) list fields split on ';' must trim the blanks around each entry and drop empty entries ('Release; Debug' -> [Release, Debug]); (2) setting a value equal to the current own value must ask no change, comparing by meaning: a list field whose own value is a string equal to the single entry typed (inherits 'base' vs [\"base\"]) is unchanged; when a list field's own value is a string and one entry is typed, keep it a string. Add tests for both.",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-05T18:20:29Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T18:37:44Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T18:38:42Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-05T18:41:00Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T18:54:09Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T18:56:01Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T19:03:59Z"
+        }
+      ],
+      "review": "APPROVED (all task tests present and checking the behaviors, full workflow passes)",
+      "real_testing": "PASSED: real tester re-ran its scratch program on real files; results match the real cmake 4.5 (build folders for T9; edited files accepted by --list-presets for T10); every behavior and A1 checked. Evidence: worktree specs/cmake-presets/real-testing/T10/"
+    },
+    {
+      "id": "T11",
+      "title": "Preset edit commands",
+      "file": "tasks/T11.md",
+      "depends_on": [
+        "T4",
+        "T5"
+      ],
+      "status": "done",
+      "rejections": 1,
+      "note": "Remark to fix: when the edit created CMakePresets.json (it did not exist before), undo must delete the file instead of writing an empty text, and redo writes it again. Represent 'no file' explicitly (e.g. std::optional<std::string> text before; PresetsStorage read gives nullopt for a missing file and a remove operation), and add tests (fake storage and on disk).",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-05T18:41:55Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T18:54:09Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T18:56:01Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-05T18:57:50Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T19:15:22Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T19:16:55Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T19:21:33Z"
+        }
+      ],
+      "review": "APPROVED (all task tests present and checking the behaviors, full workflow passes)",
+      "real_testing": "PASSED: real tester used the code with the real runner / real files and cmake 4.5; every behavior and A1 checked. Evidence: worktree specs/cmake-presets/real-testing/T11/"
+    },
+    {
+      "id": "T12",
+      "title": "Configure with a preset",
+      "file": "tasks/T12.md",
+      "depends_on": [
+        "T3",
+        "T6",
+        "T9"
+      ],
+      "status": "done",
+      "rejections": 0,
+      "note": "",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-05T19:04:08Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T19:15:22Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T19:16:55Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T19:24:47Z"
+        }
+      ],
+      "review": "APPROVED (all task tests present and checking the behaviors, full workflow passes)",
+      "real_testing": "PASSED: real tester used the code with the real runner / real files and cmake 4.5; every behavior and A1 checked. Evidence: worktree specs/cmake-presets/real-testing/T12/"
+    },
+    {
+      "id": "T13",
+      "title": "Presets, details and output panels",
+      "file": "tasks/T13.md",
+      "depends_on": [
+        "T2",
+        "T8",
+        "T10",
+        "T11"
+      ],
+      "status": "done",
+      "rejections": 0,
+      "note": "",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-05T19:24:54Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T19:33:45Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T19:34:31Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T19:39:23Z"
+        }
+      ],
+      "review": "APPROVED (all task tests present: preset buttons, selection, delete confirmation, panel state, new preset validation, output text)",
+      "real_testing": "PASSED: scratch Qt program with the three panels wired to PresetEditor on a copy of the repo's CMakePresets.json and on a folder without one; button states (normal/hidden/included/read-only/running), delete confirmation listing references, new/rename/condition edits written and accepted by cmake 4.5, No presets + Create a preset creating a version 6 file, undo; screenshots readable. Evidence: specs/cmake-presets/real-testing/T13/"
+    },
+    {
+      "id": "T14",
+      "title": "Main window: use presets",
+      "file": "tasks/T14.md",
+      "depends_on": [
+        "T6",
+        "T7",
+        "T12",
+        "T13"
+      ],
+      "status": "done",
+      "rejections": 1,
+      "note": "Remarks to fix: (1) place the Preset details dock so it is visible at the same time as the Presets list (e.g. stacked below Presets in the same dock area with splitDockWidget, not tabified), and raise it on selection if it is ever tabified; (2) the error text of a failed reconfigure with a preset must say it could not reconfigure (match the box title), not 'Cannot open the project'. Add a test for the error text (pure function).",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-05T19:39:24Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T19:47:53Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T19:48:51Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-05T19:54:54Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T19:56:37Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T19:57:19Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T19:59:24Z"
+        }
+      ],
+      "review": "APPROVED (remarks fixed: details dock split below Presets; reconfigure error text tested)",
+      "real_testing": "PASSED: real MainWindow offscreen on a scratch project: details dock visible below the list on selection; Use configure -> binaryDir, bold, title; failed reconfigure box says Cannot reconfigure and keeps the active preset; build/test/package/workflow output streamed with exit code, Use disabled while running, no reload; edits + undo/redo byte-exact; read-only over HTTP disables Use and edits; no presets file shows Create a preset. Evidence: specs/cmake-presets/real-testing/T14/"
+    }
+  ],
+  "review_comments": [],
+  "user_comments": [
+    {
+      "task": "T4",
+      "time": "2026-12-05T17:22:55Z",
+      "comment": "FAILED\n- A1 / B5: add_preset(\"\", Workflow, \"ci\") writes {\"version\": 6, \"workflowPresets\": [{\"name\": \"ci\"}]} with no steps; cmake --list-presets=all rejects it: Missing required field \"steps\". A1 expects ci with its configure step.\n- B4: changing only binaryDir of debug in the repo's CMakePresets.json gives a 67-line diff: compact arrays/objects are expanded onto several lines.\n- other: add_preset of a configure preset into a version 1 file keeps version 1; cmake rejects it (missing generator).\nEvidence: worktree specs/cmake-presets/real-testing/T4/"
+    },
+    {
+      "task": "T5",
+      "time": "2026-12-05T17:22:55Z",
+      "comment": "FAILED\n- B8 / A1: delete_preset(Configure, debug) on the repo's CMakePresets.json removes configurePreset from build/test debug and the configure step of workflow debug; cmake --list-presets=all then fails: Build presets must either be hidden or have an associated configure preset; First workflow step of type build named debug must be a configure step. Same on the A1 file. After a confirmed delete the presets can no longer be used.\n- B7 and the listing of references work, cmake accepts every renamed file.\nEvidence: worktree specs/cmake-presets/real-testing/T5/"
+    },
+    {
+      "task": "T7",
+      "time": "2026-12-05T17:22:55Z",
+      "comment": "FAILED\n- B15 / A1: a broken included file presets/broken.json gives the warning 'Cannot read the presets file presets/broken.json: CMakePresets.json is not valid JSON'. The reason blames CMakePresets.json, which is valid: the user is told to fix the wrong file. read_presets_file always says CMakePresets.json whatever file it parsed.\n- Everything else matched: includes on disk and over HTTP, missing file, duplicates, cycles, no file.\nEvidence: worktree specs/cmake-presets/real-testing/T7/"
+    },
+    {
+      "task": "T4",
+      "time": "2026-12-05T17:43:49Z",
+      "comment": "FAILED\n- B5: add_preset(\"\", Build/Test/Package, ...) and add_preset of a build preset into a file whose only configure preset is hidden are accepted and write a preset without configurePreset; cmake --list-presets=all rejects them: Build presets must either be hidden or have an associated configure preset. Expected: refused with a message, like the workflow case.\n- Everything else passed (A1, B4, B6, version raises, CMake accepts every other output).\nEvidence: worktree specs/cmake-presets/real-testing/T4/"
+    },
+    {
+      "task": "T10",
+      "time": "2026-12-05T18:41:00Z",
+      "comment": "FAILED\n- B11 lists: setData(configurations, \"Release; Debug\") asks [\"Release\",\" Debug\"]; entries are not trimmed, so the file gets a configuration \" Debug\". Same for targets.\n- B11 unchanged value: setData(inherits, \"base\") on a preset whose own value is the string \"base\" still asks inherits=[\"base\"], rewriting the file when a cell is just entered and left.\n- Everything else as specified (rows, grey inherited values, tooltips, checkboxes, choices, read-only, included, A1).\nEvidence: worktree specs/cmake-presets/real-testing/T10/"
+    },
+    {
+      "task": "T11",
+      "time": "2026-12-05T18:57:50Z",
+      "comment": "FAILED\n- B14: in a folder with no CMakePresets.json, add(Configure, dev) then undo leaves an empty 0-byte CMakePresets.json; cmake --list-presets and cmake --preset fail (A JSON document cannot be empty) and the panel would warn instead of showing No presets. Undo should restore the state before: no file.\n- Everything else as specified (byte-exact texts, undo/redo texts, listener, read-only file refused, cmake accepts every step).\nEvidence: worktree specs/cmake-presets/real-testing/T11/"
+    },
+    {
+      "task": "T14",
+      "time": "2026-12-05T19:54:54Z",
+      "comment": "FAILED\n- Dock layout: the Preset details dock is a tab behind Presets; selecting a preset changes nothing visible, and raising the details tab hides the list and its buttons. The details must be visible together with the list.\n- B18 wording: the error box of a failed reconfigure with a preset is titled Cannot reconfigure the project but its text starts Cannot open the project in ...\n- Everything else passed (Use configure/build/test/package/workflow, streaming, edits + undo/redo byte-exact, read-only, no presets file).\nEvidence: specs/cmake-presets/real-testing/T14/"
+    }
+  ]
+}

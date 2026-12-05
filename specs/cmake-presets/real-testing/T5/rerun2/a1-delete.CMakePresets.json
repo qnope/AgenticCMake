@@ -1,0 +1,22 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "other",
+      "hidden": true
+    },
+    {
+      "name": "child",
+      "inherits": [
+        "other"
+      ]
+    },
+    {
+      "name": "solo",
+      "binaryDir": "b"
+    }
+  ],
+  "buildPresets": [],
+  "testPresets": [],
+  "workflowPresets": []
+}

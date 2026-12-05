@@ -1,0 +1,19 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "a",
+      "binaryDir": "${sourceDir}/a",
+      "cacheVariables": {
+        "X": "1",
+        "Y": {
+          "type": "BOOL",
+          "value": "ON"
+        }
+      },
+      "vendor": {
+        "z": 1
+      }
+    }
+  ]
+}

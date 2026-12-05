@@ -1,0 +1,88 @@
+for more information.
+repo preset test:
+OK   roundtrip {"type":"notEquals","lhs":"${hostSystemName}","rhs":"Windows"} -> {"type":"notEquals","lhs":"${hostSystemName}","rhs":"Windows"}
+repo preset test-windows:
+OK   roundtrip {"type":"equals","lhs":"${hostSystemName}","rhs":"Windows"} -> {"type":"equals","lhs":"${hostSystemName}","rhs":"Windows"}
+OK   roundtrip {"type":"equals","lhs":"a","rhs":"b"} -> {"type":"equals","lhs":"a","rhs":"b"}
+OK   roundtrip {"type":"notEquals","lhs":"a","rhs":"b"} -> {"type":"notEquals","lhs":"a","rhs":"b"}
+OK   roundtrip {"type":"inList","string":"${hostSystemName}","list":["Linux","Darwin"]} -> {"type":"inList","string":"${hostSystemName}","list":["Linux","Darwin"]}
+OK   roundtrip {"type":"notInList","string":"x","list":[]} -> {"type":"notInList","string":"x","list":[]}
+OK   roundtrip {"type":"matches","string":"abc","regex":"^a.*"} -> {"type":"matches","string":"abc","regex":"^a.*"}
+OK   roundtrip {"type":"notMatches","string":"abc","regex":"z"} -> {"type":"notMatches","string":"abc","regex":"z"}
+OK   roundtrip {"type":"const","value":true} -> {"type":"const","value":true}
+OK   roundtrip {"type":"const","value":false} -> {"type":"const","value":false}
+OK   no form for {"type":"allOf","conditions":[{"type":"const","value":true}]}
+   text:
+{
+  "type": "allOf",
+  "conditions": [
+    {
+      "type": "const",
+      "value": true
+    }
+  ]
+}
+OK   no form for {"type":"anyOf","conditions":[]}
+   text:
+{
+  "type": "anyOf",
+  "conditions": []
+}
+OK   no form for {"type":"not","condition":{"type":"const","value":true}}
+   text:
+{
+  "type": "not",
+  "condition": {
+    "type": "const",
+    "value": true
+  }
+}
+OK   no form for null
+   text:
+null
+This plugin does not support propagateSizeHints()
+   field lhs visible=1
+   field rhs visible=1
+   field string visible=0
+   field list visible=0
+   field regex visible=0
+   field value visible=0
+OK   OK accepts
+OK   equals editable
+OK   OK gives {"type":"equals","lhs":"${hostSystemName}","rhs":"Linux"} expected {"type":"equals","lhs":"${hostSystemName}","rhs":"Linux"}
+OK   same key order
+This plugin does not support propagateSizeHints()
+OK   allOf not editable
+OK   json read-only and visible
+OK   json page shown
+OK   type combo hidden
+OK   no OK button
+   json text: {
+  "type": "allOf",
+  "conditions": [
+    {
+      "type": "equals",
+      "lhs": "${hostSystemName}",
+      "rhs": "Linux"
+    },
+    {
+      "type": "const",
+      "value": true
+    }
+  ]
+}
+This plugin does not support propagateSizeHints()
+   field lhs visible=0
+   field string visible=1
+   field list visible=1
+   field regex visible=0
+OK   inList unchanged OK gives same
+This plugin does not support propagateSizeHints()
+   field list visible=0
+   field regex visible=1
+   after type->matches: {"type":"matches","string":"${hostSystemName}","regex":""}
+This plugin does not support propagateSizeHints()
+OK   const OK same
+This plugin does not support propagateSizeHints()
+OK   null not editable
+fails=0

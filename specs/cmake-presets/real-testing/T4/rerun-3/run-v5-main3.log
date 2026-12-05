@@ -1,0 +1,13 @@
+empty: add workflow ci directly: refused: a workflow preset needs a configure preset first
+empty: add configure dev: ok
+then add workflow ci: ok
+only hidden configure: add workflow: refused: a workflow preset needs a configure preset first
+only hidden configure: add build: REFUSED: a build preset needs a configure preset first
+v2: set binaryDir: ok
+v2: set toolchainFile: ok
+v2: add configure c2: ok
+v1: add configure c2: ok
+v5: add configure c: ok
+v8: add workflow: ok
+remove last cacheVariables entry: ok
+set cacheVariables entry object: ok
