@@ -1,6 +1,6 @@
 {
   "feature": "fix-hide-autogen-targets",
-  "status": "open",
+  "status": "closed",
   "created": "2026-12-05T13:41:43Z",
   "test_command": "bash /home/claude/sync.sh && cmake --build /home/claude/build && cd /home/claude/build && QT_QPA_PLATFORM=offscreen ctest --output-on-failure -j4",
   "tasks": [
