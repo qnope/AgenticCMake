@@ -1,6 +1,6 @@
 {
   "feature": "target-details",
-  "status": "open",
+  "status": "closed",
   "created": "2026-12-04T23:56:49Z",
   "test_command": "cmake --workflow --preset test",
   "tasks": [
