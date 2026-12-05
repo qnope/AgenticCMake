@@ -174,10 +174,9 @@
       "title": "vcpkg manifest",
       "file": "tasks/T6.md",
       "depends_on": [],
-      "status": "real-testing",
+      "status": "done",
       "rejections": 1,
       "note": "FAILED\n- other: add_port / remove_port (CLI manifest_tool against libagentic_cmake_vcpkg.a) on a broken vcpkg.json ({\"name\": \"x\", \"dependencies\": [) and on a top-level array ([]) -> the program aborts (exit 134): terminate called after throwing nlohmann parse_error (and type_error.305 for []). The exception comes from the private nlohmann dependency, and vcpkg_manifest.h says nothing about it -> a malformed vcpkg.json must not crash the app: the functions must report the error through their return type (e.g. std::expected with a message naming the problem), never leak a nlohmann exception; add a test for invalid JSON and for a non-object root.\nB9 and A1 otherwise behave as the spec says (order kept, dedup, object entries, missing dependencies created, 2-space output, byte-identical round trip on this repo's vcpkg.json).\nEvidence: specs/edit-targets/real-testing/T6/",
-      "worktree": ".worktrees/edit-targets/T6",
       "history": [
         {
           "status": "dev",
@@ -202,9 +201,14 @@
         {
           "status": "real-testing",
           "time": "2026-12-05T09:56:25Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T10:07:31Z"
         }
       ],
-      "review": "APPROVED\n- VcpkgManifest.AddingAPortAppendsItToTheDependencies\n- VcpkgManifest.AddingAPortAlreadyListedChangesNothing\n- VcpkgManifest.AddingAPortTwiceListsItOnce\n- VcpkgManifest.AnObjectEntryWithTheNameCountsAsThePort\n- VcpkgManifest.MissingDependenciesAreCreatedAfterTheOtherKeys\n- VcpkgManifest.AnEmptyTextGivesOnlyThePort\n- VcpkgManifest.TheOutputIsIndentedByTwoSpacesAndEndsWithANewline\n- VcpkgManifest.RemovingAPortGivesTheOriginalBack\n- VcpkgManifest.RemovingAPortRemovesItsStringAndObjectEntriesAndKeepsTheOthers"
+      "review": "APPROVED\n- VcpkgManifest.AddingAPortAppendsItToTheDependencies\n- VcpkgManifest.AddingAPortAlreadyListedChangesNothing\n- VcpkgManifest.AddingAPortTwiceListsItOnce\n- VcpkgManifest.AnObjectEntryWithTheNameCountsAsThePort\n- VcpkgManifest.MissingDependenciesAreCreatedAfterTheOtherKeys\n- VcpkgManifest.AnEmptyTextGivesOnlyThePort\n- VcpkgManifest.TheOutputIsIndentedByTwoSpacesAndEndsWithANewline\n- VcpkgManifest.RemovingAPortGivesTheOriginalBack\n- VcpkgManifest.RemovingAPortRemovesItsStringAndObjectEntriesAndKeepsTheOthers",
+      "real_testing": "PASSED\n- B9 (malformed manifest, earlier remark): CLI with ASan/UBSan on 9 broken inputs (truncated, trailing garbage, comment, bad UTF-8, array/string/null root, dependencies as string or object), add and remove -> no crash, exit 1 with \"vcpkg.json is not valid JSON\", \"vcpkg.json is valid JSON, but its root is not an object\" or \"in vcpkg.json, \\\"dependencies\\\" is not an array\"; no sanitizer output.\n- B9 (append): fmt and spdlog appended at the end of dependencies; adding fmt again byte-identical.\n- B9 (already present): string entry, object entry with features, object entry -> nothing changed.\n- B9 (missing array): created after the other keys, key order kept.\n- B9 (empty text): empty, blank -> {\"dependencies\": [\"fmt\"]} with 2-space indent and final newline.\n- B9 (format): every output valid JSON (python), 2-space indent, final newline, UTF-8 kept.\n- B9 (remove): both string and object entries removed, others kept.\n- A1: add fmt to this repo's vcpkg.json -> key order kept, [\"gtest\",\"nlohmann-json\",\"fmt\"]; removing fmt gives a byte-identical file (cmp).\nEvidence: specs/edit-targets/real-testing/T6/"
     },
     {
       "id": "T7",

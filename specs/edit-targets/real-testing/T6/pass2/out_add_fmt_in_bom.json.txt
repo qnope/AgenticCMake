@@ -1,0 +1,6 @@
+{
+  "name": "bom",
+  "dependencies": [
+    "fmt"
+  ]
+}

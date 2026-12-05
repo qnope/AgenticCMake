@@ -1,0 +1,9 @@
+{
+  "name": "mixed",
+  "dependencies": [
+    "zlib",
+    {
+      "name": "spdlog"
+    }
+  ]
+}
