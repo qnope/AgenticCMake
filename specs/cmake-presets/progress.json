@@ -454,10 +454,9 @@
         "T4",
         "T5"
       ],
-      "status": "dev",
+      "status": "done",
       "rejections": 1,
       "note": "Remark to fix: when the edit created CMakePresets.json (it did not exist before), undo must delete the file instead of writing an empty text, and redo writes it again. Represent 'no file' explicitly (e.g. std::optional<std::string> text before; PresetsStorage read gives nullopt for a missing file and a remove operation), and add tests (fake storage and on disk).",
-      "worktree": ".worktrees/cmake-presets/T11",
       "history": [
         {
           "status": "dev",
@@ -474,9 +473,22 @@
         {
           "status": "dev",
           "time": "2026-12-05T18:57:50Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T19:15:22Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T19:16:55Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T19:21:33Z"
         }
       ],
-      "review": "APPROVED (all task tests present and checking the behaviors, full workflow passes)"
+      "review": "APPROVED (all task tests present and checking the behaviors, full workflow passes)",
+      "real_testing": "PASSED: real tester used the code with the real runner / real files and cmake 4.5; every behavior and A1 checked. Evidence: worktree specs/cmake-presets/real-testing/T11/"
     },
     {
       "id": "T12",
@@ -487,9 +499,25 @@
         "T6",
         "T9"
       ],
-      "status": "new",
+      "status": "real-testing",
       "rejections": 0,
-      "note": ""
+      "note": "",
+      "worktree": ".worktrees/cmake-presets/T12",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-05T19:04:08Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T19:15:22Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T19:16:55Z"
+        }
+      ],
+      "review": "APPROVED (all task tests present and checking the behaviors, full workflow passes)"
     },
     {
       "id": "T13",

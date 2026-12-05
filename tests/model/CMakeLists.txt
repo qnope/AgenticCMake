@@ -12,6 +12,7 @@ target_sources(agentic_cmake_model_tests PRIVATE
     project_edits_test.cpp
     project_writer_test.cpp
     project_test.cpp
+    preset_commands_test.cpp
     preset_details_edit_test.cpp
     preset_details_model_test.cpp
     preset_details_test_helpers.h
@@ -34,7 +35,8 @@ target_precompile_headers(agentic_cmake_model_tests REUSE_FROM agentic_cmake_pch
 # - NewProjectDisk.*: checks and writes the folders and files of a new project on disk.
 # - TargetStructureEditsDisk.*: creates a directory on disk to check whether a new subdirectory exists.
 # - ApplyCommandDisk.*: writes, restores and deletes the files of a project on disk.
-set(agentic_cmake_slow_model_tests "ProjectEditsDisk.*:NewProjectDisk.*:TargetStructureEditsDisk.*:ApplyCommandDisk.*")
+# - PresetCommandsDisk.*: writes, undoes and redoes the edits of a CMakePresets.json on disk.
+set(agentic_cmake_slow_model_tests "ProjectEditsDisk.*:NewProjectDisk.*:TargetStructureEditsDisk.*:ApplyCommandDisk.*:PresetCommandsDisk.*")
 gtest_discover_tests(agentic_cmake_model_tests TEST_FILTER "-${agentic_cmake_slow_model_tests}")
 gtest_discover_tests(agentic_cmake_model_tests TEST_FILTER "${agentic_cmake_slow_model_tests}"
     PROPERTIES LABELS slow TIMEOUT 60)

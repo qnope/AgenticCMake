@@ -24,6 +24,8 @@ target_sources(agentic_cmake_model PRIVATE
     project_editing.h
     project_edits.cpp
     project_edits.h
+    preset_commands.cpp
+    preset_commands.h
     preset_details_model.cpp
     preset_details_model.h
     preset_details_rows.cpp
