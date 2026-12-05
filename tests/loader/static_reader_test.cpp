@@ -240,5 +240,52 @@ TEST(StaticProjectSource, MissingRootGivesAnError) {
     EXPECT_NE(loaded.error().find("CMakeLists.txt"), std::string::npos) << loaded.error();
 }
 
+
+TEST(StaticReader, ProjectHasTheAliasesOfItsTargets) {
+    const auto result = read({{"CMakeLists.txt", "add_subdirectory(core)\nadd_executable(app main.cpp)\n"
+                                                 "add_executable(demo::app ALIAS app)\n"},
+                              {"core/CMakeLists.txt", "add_library(core)\nadd_library(demo::core ALIAS core)\n"}});
+
+    EXPECT_EQ(result.project.aliases(),
+              (model::Project::Aliases{{"demo::app", "app"}, {"demo::core", "core"}}));
+}
+
+TEST(StaticReader, TargetDefinedInBothBranchesDeclaresTheSourcesOfEachDefinition) {
+    const auto result = read({{"CMakeLists.txt", "if(CMAKE_CXX_COMPILER_ID STREQUAL \"MSVC\")\n"
+                                                 "  add_executable(tool msvc.cpp)\n"
+                                                 "  target_compile_definitions(tool PRIVATE MSVC_BRANCH)\n"
+                                                 "else()\n"
+                                                 "  add_executable(tool main.cpp)\n"
+                                                 "  target_compile_definitions(tool PRIVATE GNU_BRANCH)\n"
+                                                 "endif()\n"}});
+
+    const auto& tool = target(result.project, "tool");
+    using model::SettingValue;
+    using model::Visibility;
+    EXPECT_EQ(tool.declared.sources, (std::vector<SettingValue>{{.value = "msvc.cpp", .visibility = Visibility::Private},
+                                                                {.value = "main.cpp", .visibility = Visibility::Private}}));
+    EXPECT_EQ(tool.declared.compile_definitions,
+              (std::vector<SettingValue>{{.value = "MSVC_BRANCH", .visibility = Visibility::Private},
+                                         {.value = "GNU_BRANCH", .visibility = Visibility::Private}}));
+    EXPECT_EQ(tool.definition_line, 2);
+    EXPECT_EQ(result.project.targets().size(), 1u);
+}
+
+TEST(StaticProjectSource, ReadOnlyProjectHasDeclaredAndNoEffectiveSettings) {
+    const StaticProjectSource source{memory_reader(
+        {{"CMakeLists.txt", "add_executable(app main.cpp)\ntarget_compile_definitions(app PRIVATE A=1)\n"
+                            "add_library(core)\n"}})};
+
+    const auto loaded = source.load();
+
+    ASSERT_TRUE(loaded.has_value()) << loaded.error();
+    EXPECT_EQ(target(loaded->project, "app").declared.compile_definitions,
+              (std::vector<model::SettingValue>{{.value = "A=1", .visibility = model::Visibility::Private}}));
+    ASSERT_FALSE(loaded->project.targets().empty());
+    for (const auto& each : loaded->project.targets()) {
+        EXPECT_FALSE(each.effective.has_value()) << each.name;
+    }
+}
+
 }  // namespace
 }  // namespace agentic_cmake::loader

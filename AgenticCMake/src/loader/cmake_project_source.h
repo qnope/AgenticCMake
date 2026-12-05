@@ -14,7 +14,8 @@
 namespace agentic_cmake::loader {
 
 // The ProjectSource that configures the project with cmake, as load_project does, then reads the
-// CMake files of its directories and targets from disk.
+// CMake files of its directories and targets from disk, and gives each target the declared settings (and
+// the project the aliases) that the static reader finds in the same source folder.
 class CMakeProjectSource final : public ProjectSource {
 public:
     CMakeProjectSource(std::filesystem::path source, std::optional<std::filesystem::path> build,

@@ -1,0 +1,36 @@
+> theme:light
+> cmake:/tmp/realtest-T7/demo:/tmp/realtest-T7/demo-build
+> wait:8000
+> click:app
+> info
+   name='app' visible=1
+  current='app' graphSelected=app  treeCurrent='app'
+> theme:dark
+> info
+   name='app' visible=1
+  current='app' graphSelected= treeCurrent='app'
+> shot:graph_after_dark
+> click:core
+> click:app
+> info
+   name='app' visible=1
+  current='app' graphSelected=app  treeCurrent='app'
+> shot:graph_dark_reclick
+> theme:light
+> theme:light
+> cmake:/tmp/realtest-T7/demo:/tmp/realtest-T7/demo-build
+> wait:8000
+> click:app
+> info
+  current='app' graphSelected=app  treeCurrent='app'
+> ext
+  checkbox 'Show external dependencies' now 0
+> info
+  current='app' graphSelected= treeCurrent='app'
+> ext
+  checkbox 'Show external dependencies' now 1
+> info
+  current='app' graphSelected= treeCurrent='app'
+> theme:hc
+> info
+  current='app' graphSelected= treeCurrent='app'

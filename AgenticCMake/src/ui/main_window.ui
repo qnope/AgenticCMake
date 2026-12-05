@@ -65,6 +65,13 @@
    <attribute name="dockWidgetArea"><number>2</number></attribute>
    <widget class="QWidget" name="variables_dock_contents"/>
   </widget>
+  <widget class="QDockWidget" name="target_dock">
+   <property name="windowTitle">
+    <string>Target</string>
+   </property>
+   <attribute name="dockWidgetArea"><number>2</number></attribute>
+   <widget class="QWidget" name="target_dock_contents"/>
+  </widget>
   <action name="action_open">
    <property name="text">
     <string>&amp;Open…</string>

@@ -1,0 +1,5 @@
+if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+  add_library(other STATIC a.cpp)
+else()
+  add_library(other STATIC b.cpp)
+endif()

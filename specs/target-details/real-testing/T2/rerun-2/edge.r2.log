@@ -1,0 +1,46 @@
+target app  (CMakeLists.txt:5) deps: core m hdr
+    links:
+      [PUBLIC] core
+      [PRIVATE] m
+      [-] hdr
+    compile_features:
+      [PUBLIC] cxx_std_26
+    compile_definitions:
+      [PRIVATE] A=1
+      [PRIVATE] B
+      [PUBLIC] a
+      [PRIVATE] b
+      [INTERFACE] c
+      [PRIVATE] X=1
+      [PRIVATE] Y=2
+      [PRIVATE] ${UNKNOWN_VAR}
+      [PRIVATE] $<$<CONFIG:Debug>:DBG>
+    include_directories:
+      [INTERFACE] inc
+      [PRIVATE] include/sub
+    compile_options:
+      [PRIVATE] -Wall
+      [PRIVATE] $<$<CXX_COMPILER_ID:GNU>:-Wextra -Wshadow>
+    sources:
+      [PRIVATE] main.cpp
+      [PRIVATE] a.cpp
+      [PUBLIC] a.h
+target core  (CMakeLists.txt:6) deps: z w v dbglib optlib
+    links:
+      [PRIVATE] z
+      [PUBLIC] w
+      [INTERFACE] v
+      [PRIVATE] dbglib
+      [PRIVATE] optlib
+    sources:
+      [PRIVATE] core.cpp
+      [PUBLIC] p1.h
+      [PUBLIC] p2.h
+      [PRIVATE] c2.cpp
+target hdr  (CMakeLists.txt:7) deps:
+target m  (:0) external deps:
+target z  (:0) external deps:
+target w  (:0) external deps:
+target v  (:0) external deps:
+target dbglib  (:0) external deps:
+target optlib  (:0) external deps:

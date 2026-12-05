@@ -1,0 +1,6 @@
+[1/15] Scanning /home/claude/AgenticCMake/.worktrees/target-details/T2/AgenticCMake/src/cmake/command_parser.cpp for CXX dependencies
+[2/15] Generating CXX dyndep file AgenticCMake/src/cmake/CMakeFiles/agentic_cmake_cmake.dir/CXX.dd
+[3/6] Building CXX object AgenticCMake/src/cmake/CMakeFiles/agentic_cmake_cmake.dir/command_parser.cpp.o
+[4/6] Linking CXX static library AgenticCMake/src/cmake/libagentic_cmake_cmake.a
+[5/6] Linking CXX executable t2_user
+[6/6] Linking CXX executable AgenticCMake/src/app/AgenticCMake

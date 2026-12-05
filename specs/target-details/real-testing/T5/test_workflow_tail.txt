@@ -1,0 +1,8 @@
+424/424 Test #140: TargetDetailsModel.SectionsHoldTheNonEmptyCategoriesInTheFixedOrder ............................   Passed    0.03 sec
+
+100% tests passed out of 424
+
+Label Time Summary:
+slow    =   6.34 sec*proc (83 tests)
+
+Total Test time (real) =   5.09 sec

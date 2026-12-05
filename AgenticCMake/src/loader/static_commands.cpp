@@ -7,6 +7,7 @@
 #include <span>
 #include <string_view>
 
+#include "loader/static_target_settings.h"
 #include "loader/static_targets.h"
 
 namespace agentic_cmake::loader {
@@ -180,10 +181,18 @@ void run_command(const cmake::CommandCall& call, Scope& scope, ReadState& state)
         {"add_custom_target", [&](const Values& args) { run_add(call, args, scope, state); }},
         {"target_link_libraries", [&](const Values& args) { run_link(args, scope, state); }},
     };
-    if (const auto runner = value_runners.find(call.name); runner != value_runners.end()) {
+    const auto value_runner = value_runners.find(call.name);
+    const auto declares_settings = is_settings_command(call.name);
+    if (value_runner != value_runners.end() || declares_settings) {
         const auto values = expand_values(call.arguments, scope, state.set_names);
-        if (!values.items.empty()) {
-            runner->second(values);
+        if (values.items.empty()) {
+            return;
+        }
+        if (value_runner != value_runners.end()) {
+            value_runner->second(values);
+        }
+        if (declares_settings) {
+            run_settings(call, values, scope, state);
         }
         return;
     }

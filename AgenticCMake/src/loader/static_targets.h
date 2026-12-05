@@ -18,4 +18,8 @@ void run_add(const cmake::CommandCall& call, const Values& args, const Scope& sc
 // same directory, if any.
 void run_link(const Values& args, const Scope& scope, ReadState& state);
 
+// A `target_*` call of `is_settings_command`: its values, as expanded, are added to the declared settings
+// of the target, unless the target is not defined or is imported.
+void run_settings(const cmake::CommandCall& call, const Values& args, const Scope& scope, ReadState& state);
+
 }  // namespace agentic_cmake::loader

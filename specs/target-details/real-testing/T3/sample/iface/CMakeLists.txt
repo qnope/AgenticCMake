@@ -1,0 +1,5 @@
+add_library(iface INTERFACE)
+target_include_directories(iface INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_compile_definitions(iface INTERFACE IFACE_DEF SHARED_DEF)
+target_compile_features(iface INTERFACE cxx_std_20)
+target_compile_options(iface INTERFACE -Wshadow)

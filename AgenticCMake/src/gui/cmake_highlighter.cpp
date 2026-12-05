@@ -34,20 +34,22 @@ void add_strings_and_comment(const QString& text, std::vector<TokenSpan>& spans)
 
 }  // namespace
 
-QTextCharFormat format_of(CMakeToken token) {
-    QTextCharFormat format;
+Color syntax_color(const Palette& palette, CMakeToken token) {
     switch (token) {
-    case CMakeToken::Command:
-        format.setForeground(QColor{0x1f, 0x4f, 0xb0});
-        format.setFontWeight(QFont::Bold);
-        break;
-    case CMakeToken::Variable: format.setForeground(QColor{0x8a, 0x3f, 0xa8}); break;
-    case CMakeToken::String: format.setForeground(QColor{0x2e, 0x7d, 0x32}); break;
-    case CMakeToken::Comment:
-        format.setForeground(QColor{0x80, 0x80, 0x80});
-        format.setFontItalic(true);
-        break;
+    case CMakeToken::Command: return palette.syntax_command;
+    case CMakeToken::Variable: return palette.syntax_variable;
+    case CMakeToken::String: return palette.syntax_string;
+    case CMakeToken::Comment: return palette.syntax_comment;
     }
+    return palette.text;
+}
+
+QTextCharFormat format_of(CMakeToken token, const Palette& palette) {
+    const Color color = syntax_color(palette, token);
+    QTextCharFormat format;
+    format.setForeground(QColor{color.red, color.green, color.blue});
+    format.setFontWeight(token == CMakeToken::Command ? QFont::Bold : QFont::Normal);
+    format.setFontItalic(token == CMakeToken::Comment);
     return format;
 }
 
@@ -66,11 +68,17 @@ std::vector<TokenSpan> cmake_tokens(const QString& text) {
     return spans;
 }
 
-CMakeHighlighter::CMakeHighlighter(QTextDocument* document) : QSyntaxHighlighter{document} {}
+CMakeHighlighter::CMakeHighlighter(QTextDocument* document, const Palette& palette)
+    : QSyntaxHighlighter{document}, palette_{palette} {}
+
+void CMakeHighlighter::set_palette(const Palette& palette) {
+    palette_ = palette;
+    rehighlight();
+}
 
 void CMakeHighlighter::highlightBlock(const QString& text) {
     for (const auto& span : cmake_tokens(text)) {
-        setFormat(static_cast<int>(span.start), static_cast<int>(span.length), format_of(span.token));
+        setFormat(static_cast<int>(span.start), static_cast<int>(span.length), format_of(span.token, palette_));
     }
 }
 

@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.20)
+project(edge3 CXX)
+set(V vv)
+add_executable(app main.cpp)
+target_compile_definitions(app PRIVATE DIR="${CMAKE_CURRENT_SOURCE_DIR}/.." K="${V}/x" P="plain" Q=1)
+get_target_property(d app COMPILE_DEFINITIONS)
+message("DEFS=${d}")

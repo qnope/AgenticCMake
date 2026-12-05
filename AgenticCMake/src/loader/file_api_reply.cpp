@@ -11,6 +11,7 @@
 #include <nlohmann/json.hpp>
 
 #include "loader/external_dependencies.h"
+#include "loader/file_api_settings.h"
 #include "model/project.h"
 
 namespace agentic_cmake::loader {
@@ -120,16 +121,6 @@ struct TargetIds {
     std::set<std::string> external;
 };
 
-// The target that a link item names: a target by its id, or a library by its name or path; a flag names none.
-std::optional<std::string> dependency_name(const json& dependency, const std::map<std::string, std::string>& names) {
-    if (!dependency.contains("id")) {
-        const auto fragment = dependency.value("fragment", "");
-        return fragment.empty() || fragment.starts_with('-') ? std::nullopt : std::optional{fragment};
-    }
-    const auto found = names.find(dependency.at("id").get<std::string>());
-    return found == names.end() ? std::nullopt : std::optional{found->second};
-}
-
 // Build-order dependencies miss interface libraries, which only appear as link items. CMake fills them
 // transitively, so an external target among them counts only when a link item names it too.
 std::vector<std::string> read_dependencies(const json& reply_target, const TargetIds& ids) {
@@ -139,7 +130,7 @@ std::vector<std::string> read_dependencies(const json& reply_target, const Targe
             if (key == "dependencies" && ids.external.contains(dependency.value("id", ""))) {
                 continue;
             }
-            const auto name = dependency_name(dependency, ids.names);
+            const auto name = link_item_name(dependency, ids.names);
             if (name && std::ranges::find(dependencies, *name) == dependencies.end()) {
                 dependencies.push_back(*name);
             }
@@ -178,7 +169,8 @@ model::Target make_target(const json& reply_target, const json& entry, const Tar
                          .dependencies = read_dependencies(reply_target, ids),
                          .definition_file = std::move(definition.file),
                          .definition_line = definition.line,
-                         .external = reply_target.value("imported", false)};
+                         .external = reply_target.value("imported", false),
+                         .effective = read_effective_settings(reply_target, ids.names)};
 }
 
 // A target must sit in one of the directories of the codemodel.
