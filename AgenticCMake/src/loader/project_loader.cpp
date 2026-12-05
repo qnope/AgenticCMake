@@ -7,6 +7,8 @@
 #include <optional>
 #include <utility>
 
+#include <QtGlobal>
+
 #include "cmake/build_folder.h"
 #include "cmake/configure_command.h"
 #include "cmake/file_api_query.h"
@@ -119,8 +121,12 @@ std::string host_system_name() {
 }
 
 std::optional<std::string> process_variable(std::string_view name) {
-    const char* value = std::getenv(std::string(name).c_str());
-    return value ? std::optional<std::string>(value) : std::nullopt;
+    // Qt's reading of the environment: portable, and without the getenv deprecation of MSVC.
+    const auto key = std::string(name);
+    if (!qEnvironmentVariableIsSet(key.c_str())) {
+        return std::nullopt;
+    }
+    return qEnvironmentVariable(key.c_str()).toStdString();
 }
 
 }  // namespace
