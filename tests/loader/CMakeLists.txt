@@ -15,6 +15,7 @@ target_sources(agentic_cmake_loader_tests PRIVATE
     static_reader_scope_test.cpp
     static_reader_test.cpp
     static_reader_unknown_test.cpp
+    static_target_settings_test.cpp
     static_reader_test_helpers.h)
 target_link_libraries(agentic_cmake_loader_tests PRIVATE
     AgenticCMake::loader Qt6::Network nlohmann_json::nlohmann_json GTest::gtest)

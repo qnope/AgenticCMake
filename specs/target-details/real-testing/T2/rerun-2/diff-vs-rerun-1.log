@@ -1,0 +1,11 @@
+== repo
+206,207c206
+<       [PRIVATE] AGENTIC_CMAKE_TESTS_DIR=
+<       [PRIVATE] ${CMAKE_CURRENT_SOURCE_DIR}/..
+---
+>       [PRIVATE] AGENTIC_CMAKE_TESTS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/.."
+== repo-sub
+== json
+== fmt
+== a1
+== edge

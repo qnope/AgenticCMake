@@ -36,7 +36,8 @@ struct ReadState {
 };
 
 // Runs `call` as cmake would for what the static reader knows: `set`, `unset`, `option`, `list`,
-// `project`, `add_executable`, `add_library`, `add_custom_target` and `target_link_libraries`.
+// `project`, `add_executable`, `add_library`, `add_custom_target`, `target_link_libraries` and the
+// `target_*` calls whose values are declared settings (see static_target_settings.h).
 // Any other command does nothing. An argument that depends on an unknown value keeps its raw text: a
 // target named or typed from one is conditional (of the default type), and a link item from one gives a
 // conditional external target, unless it names a target named from the same raw text in its directory.

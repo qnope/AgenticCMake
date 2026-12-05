@@ -122,6 +122,32 @@ TEST(CommandParser, BracketArgumentIsNeitherExpandedNorSplit) {
     EXPECT_EQ(expand_arguments(arguments_of("f([[${A};b]])"), variables), (Strings{"${A};b"}));
 }
 
+TEST(CommandParser, QuotedPartOfAnUnquotedArgumentStaysInItWithItsQuotes) {
+    const auto arguments = arguments_of(R"(f(DIR="${A}/.." K="b c" a"x"b"y"z Q=1))");
+    EXPECT_EQ(arguments, (std::vector<Argument>{{R"(DIR="${A}/..")", ArgumentKind::Unquoted},
+                                                {R"(K="b c")", ArgumentKind::Unquoted},
+                                                {R"(a"x"b"y"z)", ArgumentKind::Unquoted},
+                                                {"Q=1", ArgumentKind::Unquoted}}));
+}
+
+TEST(CommandParser, QuotedPartOfAnUnquotedArgumentResolvesEscapesAndAllowsMakeVariables) {
+    EXPECT_EQ(values_of(parse_commands(R"(f(a="b\"c" -Da="$(X) y" g))").front()),
+              (Strings{R"(a="b"c")", R"(-Da="$(X) y")", "g"}));
+}
+
+TEST(CommandParser, QuotedPartWithAParenthesisIsAQuotedArgumentOfItsOwn) {
+    EXPECT_EQ(arguments_of(R"x(f(a="b(c)" e))x"),
+              (std::vector<Argument>{{"a=", ArgumentKind::Unquoted},
+                                     {"b(c)", ArgumentKind::Quoted},
+                                     {"e", ArgumentKind::Unquoted}}));
+}
+
+TEST(CommandParser, QuotedPartOfAnUnquotedArgumentIsExpandedAndSplitLikeIt) {
+    const Variables variables{{"V", "vv"}};
+    EXPECT_EQ(expand_arguments(arguments_of(R"(f(K="${V}/x" a="b;c"))"), variables),
+              (Strings{R"(K="vv/x")", R"(a="b)", R"(c")"}));
+}
+
 TEST(CommandParser, AcceptanceCallsOfAFile) {
     const auto calls = parse_commands(
         "# the core library\n"

@@ -1,0 +1,8 @@
+target app  (CMakeLists.txt:4) deps:
+    compile_definitions:
+      [PRIVATE] DIR="${CMAKE_CURRENT_SOURCE_DIR}/.."
+      [PRIVATE] K="vv/x"
+      [PRIVATE] P="plain"
+      [PRIVATE] Q=1
+    sources:
+      [PRIVATE] main.cpp

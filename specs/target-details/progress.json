@@ -40,10 +40,9 @@
       "depends_on": [
         "T1"
       ],
-      "status": "dev",
+      "status": "done",
       "rejections": 2,
       "note": "FAILED\n- B1/B4: `target_compile_definitions(agentic_cmake_loader_tests PRIVATE AGENTIC_CMAKE_TESTS_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/..\")` (tests/loader/CMakeLists.txt:21-22), and isolated `DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/..\" K=\"${V}/x\" P=\"plain\" Q=1` -> the reader splits one definition into two broken values and drops the quotes: `AGENTIC_CMAKE_TESTS_DIR=` + `${CMAKE_CURRENT_SOURCE_DIR}/..`, `K=` + `vv/x`, `P=` + `plain`. Real cmake 4.5.1 stores `DIR=\"/.../edge3/..\";K=\"vv/x\";P=\"plain\";Q=1`: one value per argument, quotes kept. The split seems to come from the cmake/ command parser, which treats the quoted part of an unquoted argument `A=\"b\"` as a separate Quoted argument. -> Expected `AGENTIC_CMAKE_TESTS_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/..\"` and `K=\"vv/x\"`.\n- Earlier remarks (1) generator expressions and (2) source-folder variables: fixed, values match cmake.\n- No regression on A1, A2, B2, B3, rest of B4, targets, links, conditions.\nEvidence: specs/target-details/real-testing/T2/rerun-1/ (edge3.log, cmake-compare.log)",
-      "worktree": ".worktrees/target-details/T2",
       "history": [
         {
           "status": "dev",
@@ -72,9 +71,22 @@
         {
           "status": "dev",
           "time": "2026-12-05T00:49:29Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T00:53:59Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T00:54:47Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T00:57:35Z"
         }
       ],
-      "review": "APPROVED (reviewer: all tests of the task listed, no remark)"
+      "review": "APPROVED (reviewer, no remark)",
+      "real_testing": "PASSED: B1-B4, A1, A2 re-checked on crafted files, this repository and nlohmann_json/fmt; generator expressions one value as cmake stores them; source-folder variables kept as written; A=\"b\" arguments read like cmake 4.5.1 (edge4 compared to cmake). Evidence: specs/target-details/real-testing/T2/rerun-2/"
     },
     {
       "id": "T3",

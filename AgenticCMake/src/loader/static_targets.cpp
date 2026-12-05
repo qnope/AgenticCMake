@@ -11,9 +11,17 @@
 #include <vector>
 
 #include "loader/external_dependencies.h"
+#include "loader/static_target_settings.h"
 
 namespace agentic_cmake::loader {
 namespace {
+
+// The values of `call` after the target name, expanded, those from the source folder placeholder as written.
+std::vector<std::string> written_values(const cmake::CommandCall& call, const Scope& scope, const ReadState& state) {
+    return call.arguments.empty()
+               ? std::vector<std::string>{}
+               : expand_as_written(std::span{call.arguments}.subspan(1), scope, state.set_names);
+}
 
 using model::TargetType;
 
@@ -104,13 +112,17 @@ void run_add(const cmake::CommandCall& call, const Values& args, const Scope& sc
         name = unknown_target_name(items[0], scope, call.line, state);
         state.unknown_named_targets.insert_or_assign(std::pair{scope.directory, items[0]}, name);
     }
+    const auto is_custom = call.name == "add_custom_target";
+    const auto external = !is_custom && contains(items, "IMPORTED");
     add_target({.name = std::move(name),
                 .type = type,
                 .directory = scope.directory,
                 .definition_file = scope.list_file,
                 .definition_line = call.line,
-                .external = call.name != "add_custom_target" && contains(items, "IMPORTED"),
-                .conditional = scope.conditional || args.unknown[0] || unknown_type},
+                .external = external,
+                .conditional = scope.conditional || args.unknown[0] || unknown_type,
+                .declared = is_custom || external ? model::TargetSettings{}
+                                                  : add_settings(is_library, written_values(call, scope, state))},
                scope, state);
 }
 
@@ -124,6 +136,14 @@ void run_link(const Values& args, const Scope& scope, ReadState& state) {
         }
     }
     state.links.emplace_back(target_name_in(args.items.front(), args.unknown[0], scope, state), std::move(items));
+}
+
+void run_settings(const cmake::CommandCall& call, const Values& args, const Scope& scope, ReadState& state) {
+    const auto name = target_name_in(args.items.front(), args.unknown[0], scope, state);
+    const auto target = std::ranges::find(state.targets, name, &model::Target::name);
+    if (target != state.targets.end() && !target->external) {
+        append_settings(target->declared, call_settings(call.name, written_values(call, scope, state)));
+    }
 }
 
 model::Project build_project(ReadState state) {

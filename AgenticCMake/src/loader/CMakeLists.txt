@@ -25,6 +25,8 @@ target_sources(agentic_cmake_loader PRIVATE
     static_reader.h
     static_scopes.cpp
     static_scopes.h
+    static_target_settings.cpp
+    static_target_settings.h
     static_targets.cpp
     static_targets.h
     static_variables.cpp

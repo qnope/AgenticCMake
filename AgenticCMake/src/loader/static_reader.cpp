@@ -19,8 +19,6 @@
 namespace agentic_cmake::loader {
 namespace {
 
-// The value of CMAKE_SOURCE_DIR: the reader knows no real folder, only paths relative to the root.
-constexpr std::string_view SourceRoot = "/static-reader-source";
 // Bounds the nesting of the files read, so that a file that includes itself cannot loop forever.
 constexpr int MaxFileDepth = 100;
 
@@ -35,7 +33,7 @@ std::string parent_folder(const std::string& path) {
 
 // The absolute value that cmake gives the project folder `relative`.
 std::string source_dir(const std::string& relative) {
-    return relative == "." ? std::string{SourceRoot} : std::string{SourceRoot} + "/" + relative;
+    return relative == "." ? std::string{SourceRootPlaceholder} : std::string{SourceRootPlaceholder} + "/" + relative;
 }
 
 std::string tr(const char* text, const std::string& argument) {
@@ -62,7 +60,7 @@ public:
         state_.directories.push_back(model::Directory{.source_path = "."});
         Scope scope{.directory = 0, .directory_path = ".", .list_file = "CMakeLists.txt"};
         for (const auto* name : {"CMAKE_SOURCE_DIR", "CMAKE_CURRENT_SOURCE_DIR", "CMAKE_CURRENT_LIST_DIR"}) {
-            scope.variables.insert_or_assign(name, std::string{SourceRoot});
+            scope.variables.insert_or_assign(name, std::string{SourceRootPlaceholder});
             scope.normal_names.insert(name);
         }
         run(*calls, 0, calls->size(), scope);
@@ -150,8 +148,8 @@ private:
 
     // The path relative to the project root of the path `written` in `scope`, or nothing outside the root.
     std::optional<std::string> project_path(const std::string& written, const Scope& scope) {
-        if (written.starts_with(SourceRoot)) {
-            const auto relative = std::string_view{written}.substr(SourceRoot.size());
+        if (written.starts_with(SourceRootPlaceholder)) {
+            const auto relative = std::string_view{written}.substr(SourceRootPlaceholder.size());
             return normal_path(std::filesystem::path{"."} / relative.substr(relative.starts_with('/') ? 1 : 0));
         }
         if (std::filesystem::path{written}.has_root_path()) {
