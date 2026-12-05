@@ -1,0 +1,173 @@
+{
+  "feature": "cmake-presets",
+  "status": "open",
+  "created": "2026-12-05T16:05:45Z",
+  "test_command": "cmake --workflow --preset test",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Presets file reading",
+      "file": "tasks/T1.md",
+      "depends_on": [],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T2",
+      "title": "Condition form and dialog",
+      "file": "tasks/T2.md",
+      "depends_on": [
+        "T1"
+      ],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T3",
+      "title": "Preset inheritance",
+      "file": "tasks/T3.md",
+      "depends_on": [
+        "T1"
+      ],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T4",
+      "title": "Field edits, new preset and version",
+      "file": "tasks/T4.md",
+      "depends_on": [
+        "T1"
+      ],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T5",
+      "title": "Rename and delete with references",
+      "file": "tasks/T5.md",
+      "depends_on": [
+        "T1"
+      ],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T6",
+      "title": "Preset run commands",
+      "file": "tasks/T6.md",
+      "depends_on": [
+        "T1"
+      ],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T7",
+      "title": "Presets loading with includes",
+      "file": "tasks/T7.md",
+      "depends_on": [
+        "T1"
+      ],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T8",
+      "title": "Presets list model",
+      "file": "tasks/T8.md",
+      "depends_on": [
+        "T1"
+      ],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T9",
+      "title": "Macro expansion",
+      "file": "tasks/T9.md",
+      "depends_on": [
+        "T1",
+        "T3"
+      ],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T10",
+      "title": "Preset details model",
+      "file": "tasks/T10.md",
+      "depends_on": [
+        "T3",
+        "T4"
+      ],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T11",
+      "title": "Preset edit commands",
+      "file": "tasks/T11.md",
+      "depends_on": [
+        "T4",
+        "T5"
+      ],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T12",
+      "title": "Configure with a preset",
+      "file": "tasks/T12.md",
+      "depends_on": [
+        "T3",
+        "T6",
+        "T9"
+      ],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T13",
+      "title": "Presets, details and output panels",
+      "file": "tasks/T13.md",
+      "depends_on": [
+        "T2",
+        "T8",
+        "T10",
+        "T11"
+      ],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T14",
+      "title": "Main window: use presets",
+      "file": "tasks/T14.md",
+      "depends_on": [
+        "T6",
+        "T7",
+        "T12",
+        "T13"
+      ],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    }
+  ],
+  "review_comments": [],
+  "user_comments": []
+}
