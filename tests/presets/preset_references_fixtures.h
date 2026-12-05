@@ -52,7 +52,7 @@ inline Json presets_at(const Json& root, std::string_view key) {
 
 inline Json preset_named(const Json& root, std::string_view key, std::string_view name) {
     for (const Json& preset : root.at(key)) {
-        if (preset.at("name") == name) {
+        if (preset.at("name").get<std::string>() == name) {
             return preset;
         }
     }
