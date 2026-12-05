@@ -5,6 +5,7 @@ target_sources(agentic_cmake_presets_tests PRIVATE
     preset_delete_test.cpp
     preset_edits_test.cpp
     preset_inheritance_test.cpp
+    preset_macros_test.cpp
     preset_references_fixtures.h
     preset_references_test.cpp
     preset_run_command_test.cpp

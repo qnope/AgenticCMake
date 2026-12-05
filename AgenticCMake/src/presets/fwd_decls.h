@@ -12,6 +12,8 @@ enum class ConditionType;
 struct Preset;
 struct PresetsFile;
 struct ConditionForm;
+struct MacroContext;
+struct MacroHost;
 struct PresetRunCommand;
 
 } // namespace agentic_cmake::presets

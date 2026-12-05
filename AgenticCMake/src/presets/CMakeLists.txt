@@ -12,6 +12,8 @@ target_sources(agentic_cmake_presets PRIVATE
     preset_edits.h
     preset_inheritance.cpp
     preset_inheritance.h
+    preset_macros.cpp
+    preset_macros.h
     preset_references.cpp
     preset_references.h
     preset_run_command.cpp

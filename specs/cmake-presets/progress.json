@@ -366,10 +366,9 @@
         "T1",
         "T3"
       ],
-      "status": "dev",
+      "status": "done",
       "rejections": 1,
       "note": "AgenticCMake/src/presets/CMakeLists.txt, AgenticCMake/src/presets/fwd_decls.h, tests/presets/CMakeLists.txt: merge conflict with the last commit of the project root -> in the worktree .worktrees/cmake-presets/T9, run `git merge 74977919fd48bc0667af95414adb2f38cfad36ce`, keep the work of both sides and make the tests pass",
-      "worktree": ".worktrees/cmake-presets/T9",
       "history": [
         {
           "status": "dev",
@@ -386,9 +385,22 @@
         {
           "status": "dev",
           "time": "2026-12-05T18:12:15Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T18:54:09Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T18:56:01Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T18:59:22Z"
         }
       ],
-      "review": "APPROVED (reviewer: all tests of the task present and checking the behaviors, full workflow passes)"
+      "review": "APPROVED (all task tests present and checking the behaviors, full workflow passes)",
+      "real_testing": "PASSED: real tester re-ran its scratch program on real files; results match the real cmake 4.5 (build folders for T9; edited files accepted by --list-presets for T10); every behavior and A1 checked. Evidence: worktree specs/cmake-presets/real-testing/T9/"
     },
     {
       "id": "T10",
@@ -398,7 +410,7 @@
         "T3",
         "T4"
       ],
-      "status": "dev",
+      "status": "real-testing",
       "rejections": 1,
       "note": "Remarks to fix: (1) list fields split on ';' must trim the blanks around each entry and drop empty entries ('Release; Debug' -> [Release, Debug]); (2) setting a value equal to the current own value must ask no change, comparing by meaning: a list field whose own value is a string equal to the single entry typed (inherits 'base' vs [\"base\"]) is unchanged; when a list field's own value is a string and one entry is typed, keep it a string. Add tests for both.",
       "worktree": ".worktrees/cmake-presets/T10",
@@ -418,6 +430,14 @@
         {
           "status": "dev",
           "time": "2026-12-05T18:41:00Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T18:54:09Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T18:56:01Z"
         }
       ],
       "review": "APPROVED (all task tests present and checking the behaviors, full workflow passes)"
@@ -430,9 +450,29 @@
         "T4",
         "T5"
       ],
-      "status": "new",
-      "rejections": 0,
-      "note": ""
+      "status": "dev",
+      "rejections": 1,
+      "note": "Remark to fix: when the edit created CMakePresets.json (it did not exist before), undo must delete the file instead of writing an empty text, and redo writes it again. Represent 'no file' explicitly (e.g. std::optional<std::string> text before; PresetsStorage read gives nullopt for a missing file and a remove operation), and add tests (fake storage and on disk).",
+      "worktree": ".worktrees/cmake-presets/T11",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-05T18:41:55Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T18:54:09Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T18:56:01Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-05T18:57:50Z"
+        }
+      ],
+      "review": "APPROVED (all task tests present and checking the behaviors, full workflow passes)"
     },
     {
       "id": "T12",
@@ -502,6 +542,11 @@
       "task": "T10",
       "time": "2026-12-05T18:41:00Z",
       "comment": "FAILED\n- B11 lists: setData(configurations, \"Release; Debug\") asks [\"Release\",\" Debug\"]; entries are not trimmed, so the file gets a configuration \" Debug\". Same for targets.\n- B11 unchanged value: setData(inherits, \"base\") on a preset whose own value is the string \"base\" still asks inherits=[\"base\"], rewriting the file when a cell is just entered and left.\n- Everything else as specified (rows, grey inherited values, tooltips, checkboxes, choices, read-only, included, A1).\nEvidence: worktree specs/cmake-presets/real-testing/T10/"
+    },
+    {
+      "task": "T11",
+      "time": "2026-12-05T18:57:50Z",
+      "comment": "FAILED\n- B14: in a folder with no CMakePresets.json, add(Configure, dev) then undo leaves an empty 0-byte CMakePresets.json; cmake --list-presets and cmake --preset fail (A JSON document cannot be empty) and the panel would warn instead of showing No presets. Undo should restore the state before: no file.\n- Everything else as specified (byte-exact texts, undo/redo texts, listener, read-only file refused, cmake accepts every step).\nEvidence: worktree specs/cmake-presets/real-testing/T11/"
     }
   ]
 }
