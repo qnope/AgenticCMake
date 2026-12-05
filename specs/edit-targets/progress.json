@@ -1,0 +1,194 @@
+{
+  "feature": "edit-targets",
+  "status": "open",
+  "created": "2026-12-05T01:36:31Z",
+  "test_command": "cmake --workflow --preset test",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Command stack",
+      "file": "tasks/T1.md",
+      "depends_on": [],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T2",
+      "title": "Locked calls in the static reader",
+      "file": "tasks/T2.md",
+      "depends_on": [],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T3",
+      "title": "Call format",
+      "file": "tasks/T3.md",
+      "depends_on": [],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T4",
+      "title": "Target rewrite in a file",
+      "file": "tasks/T4.md",
+      "depends_on": [],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T5",
+      "title": "find_package edit",
+      "file": "tasks/T5.md",
+      "depends_on": [],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T6",
+      "title": "vcpkg manifest",
+      "file": "tasks/T6.md",
+      "depends_on": [],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T7",
+      "title": "Value edits of the pending project",
+      "file": "tasks/T7.md",
+      "depends_on": [
+        "T2"
+      ],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T8",
+      "title": "Structure edits: rename, retype, create, delete",
+      "file": "tasks/T8.md",
+      "depends_on": [
+        "T7"
+      ],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T9",
+      "title": "Link package dialog",
+      "file": "tasks/T9.md",
+      "depends_on": [],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T10",
+      "title": "Project writer",
+      "file": "tasks/T10.md",
+      "depends_on": [
+        "T3",
+        "T4",
+        "T5",
+        "T6",
+        "T8"
+      ],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T11",
+      "title": "Edit and apply commands",
+      "file": "tasks/T11.md",
+      "depends_on": [
+        "T1",
+        "T10"
+      ],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T12",
+      "title": "Variables on the command stack",
+      "file": "tasks/T12.md",
+      "depends_on": [
+        "T1"
+      ],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T13",
+      "title": "Editable details model",
+      "file": "tasks/T13.md",
+      "depends_on": [
+        "T11"
+      ],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T14",
+      "title": "New target dialog",
+      "file": "tasks/T14.md",
+      "depends_on": [
+        "T8"
+      ],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T15",
+      "title": "Target panel edit controls",
+      "file": "tasks/T15.md",
+      "depends_on": [
+        "T9",
+        "T13"
+      ],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T16",
+      "title": "New project",
+      "file": "tasks/T16.md",
+      "depends_on": [
+        "T3",
+        "T6"
+      ],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    },
+    {
+      "id": "T17",
+      "title": "Main window: Edit menu and tree actions",
+      "file": "tasks/T17.md",
+      "depends_on": [
+        "T11",
+        "T12",
+        "T14",
+        "T15",
+        "T16"
+      ],
+      "status": "new",
+      "rejections": 0,
+      "note": ""
+    }
+  ],
+  "review_comments": [],
+  "user_comments": []
+}

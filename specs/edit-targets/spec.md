@@ -1,6 +1,6 @@
 # Spec: edit-targets
 
-Status: draft
+Status: approved
 
 ## Goal
 The user creates, edits, renames, retypes and deletes the targets of the project from the UI, and creates a new project. Every edit is a command on one undo stack of the project (Edit > Undo `Ctrl+Z`, Redo `Ctrl+Shift+Z`): an edit stays pending (bold) in a "pending project" shown by the project tree, the dependency graph and the Target panel, until "Apply" writes the files (`CMakeLists.txt`, `vcpkg.json`, created source files) and reconfigures, or "Cancel" undoes the pending edits. "Apply" is itself a command: undoing it restores the files and reconfigures. The edits of the variables panel move to the same command stack.
