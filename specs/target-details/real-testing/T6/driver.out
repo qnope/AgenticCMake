@@ -1,0 +1,199 @@
+QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-root'
+=== normal mode, title=proj - Agentic CMake
+[normal_00_loaded]
+  current= (target='') tree.view.current= tree.selected=[] same_model=1
+  graph.selected=[] -
+  file first line='cmake_minimum_required(VERSION 3.20)' highlighted=[] firstVisible=1
+  counts: currentChanged=0 sceneSelChanged=0 textChanged=1
+[normal_01_tree_click_target_core]
+  current=core (target='core') tree.view.current=core tree.selected=[core] same_model=1
+  graph.selected=[core] node@(139,309) viewport-center(228,258)
+  file first line='# core directory' highlighted=[7,8,9] firstVisible=1
+  counts: currentChanged=1 sceneSelChanged=1 textChanged=1
+[normal_02_zoomed_tree_click_target_demo_tool]
+  current=demo_tool (target='demo_tool') tree.view.current=demo_tool tree.selected=[demo_tool] same_model=1
+  graph.selected=[demo_tool] node@(222,252) viewport-center(221,251)
+  file first line='# app directory' highlighted=[14] firstVisible=1
+  counts: currentChanged=1 sceneSelChanged=2 textChanged=1
+[normal_03_zoomed_tree_click_target_top_iface]
+  current=top_iface (target='top_iface') tree.view.current=top_iface tree.selected=[top_iface] same_model=1
+  graph.selected=[top_iface] node@(222,262) viewport-center(221,251)
+  file first line='cmake_minimum_required(VERSION 3.20)' highlighted=[12] firstVisible=1
+  counts: currentChanged=1 sceneSelChanged=2 textChanged=1
+[normal_04_zoomed_graph_click_util]
+  current=util (target='util') tree.view.current=util tree.selected=[util] same_model=1
+  graph.selected=[util] node@(112,133) viewport-center(221,251)
+  file first line='# util directory' highlighted=[3] firstVisible=1
+  counts: currentChanged=1 sceneSelChanged=1 textChanged=1
+[normal_05_zoomed_tree_click_current_util_again]
+  current=util (target='util') tree.view.current=util tree.selected=[util] same_model=1
+  graph.selected=[util] node@(112,133) viewport-center(221,251)
+  file first line='# util directory' highlighted=[3] firstVisible=1
+  counts: currentChanged=0 sceneSelChanged=0 textChanged=0
+[normal_0_loaded]
+  current=util (target='util') tree.view.current=util tree.selected=[util] same_model=1
+  graph.selected=[util] node@(319,209) viewport-center(228,258)
+  file first line='# util directory' highlighted=[3] firstVisible=1
+  counts: currentChanged=0 sceneSelChanged=0 textChanged=0
+[normal_1_tree_click_core]
+  current=core (target='') tree.view.current=core tree.selected=[core] same_model=1
+  graph.selected=[util] node@(319,209) viewport-center(228,258)
+  file first line='# core directory' highlighted=[] firstVisible=1
+  counts: currentChanged=1 sceneSelChanged=0 textChanged=1
+[normal_2_graph_click_util]
+  current=core (target='') tree.view.current=core tree.selected=[core] same_model=1
+  graph.selected=[util] node@(319,209) viewport-center(228,258)
+  file first line='# core directory' highlighted=[] firstVisible=1
+  counts: currentChanged=0 sceneSelChanged=0 textChanged=0
+[normal_3_tree_click_dir_app]
+  current=app (target='') tree.view.current=app tree.selected=[app] same_model=1
+  graph.selected=[util] node@(319,209) viewport-center(228,258)
+  file first line='# app directory' highlighted=[] firstVisible=1
+  counts: currentChanged=1 sceneSelChanged=0 textChanged=1
+[normal_4_graph_click_demo_tool]
+  current=demo_tool (target='demo_tool') tree.view.current=demo_tool tree.selected=[demo_tool] same_model=1
+  graph.selected=[demo_tool] node@(139,209) viewport-center(228,258)
+  file first line='# app directory' highlighted=[14] firstVisible=1
+  counts: currentChanged=1 sceneSelChanged=1 textChanged=1
+[normal_5_tree_click_demo_app]
+  current=demo_app (target='demo_app') tree.view.current=demo_app tree.selected=[demo_app] same_model=1
+  graph.selected=[demo_app] node@(139,109) viewport-center(228,258)
+  file first line='# app directory' highlighted=[11,12] firstVisible=1
+  counts: currentChanged=1 sceneSelChanged=2 textChanged=1
+[normal_6_tree_key_down]
+  current=demo_tool (target='demo_tool') tree.view.current=demo_tool tree.selected=[demo_tool] same_model=1
+  graph.selected=[demo_tool] node@(139,209) viewport-center(228,258)
+  file first line='# app directory' highlighted=[14] firstVisible=1
+  counts: currentChanged=1 sceneSelChanged=2 textChanged=1
+[normal_7_graph_click_util_twice]
+  current=util (target='util') tree.view.current=util tree.selected=[util] same_model=1
+  graph.selected=[util] node@(319,209) viewport-center(228,258)
+  file first line='# util directory' highlighted=[3] firstVisible=1
+  counts: currentChanged=1 sceneSelChanged=1 textChanged=1
+[normal_8_graph_click_empty]
+  current=util (target='util') tree.view.current=util tree.selected=[util] same_model=1
+  graph.selected=[] -
+  file first line='# util directory' highlighted=[3] firstVisible=1
+  counts: currentChanged=0 sceneSelChanged=1 textChanged=0
+[normal_9_tree_click_root]
+  current=proj (target='') tree.view.current=proj tree.selected=[proj] same_model=1
+  graph.selected=[] -
+  file first line='cmake_minimum_required(VERSION 3.20)' highlighted=[] firstVisible=1
+  counts: currentChanged=1 sceneSelChanged=0 textChanged=1
+[normal_10_tree_click_top_iface]
+  current=top_iface (target='top_iface') tree.view.current=top_iface tree.selected=[top_iface] same_model=1
+  graph.selected=[top_iface] node@(139,409) viewport-center(228,258)
+  file first line='cmake_minimum_required(VERSION 3.20)' highlighted=[12] firstVisible=1
+  counts: currentChanged=1 sceneSelChanged=1 textChanged=1
+=== read-only mode, title=/tmp/realtest-T6/proj/CMakeLists.txt (read-only)
+[ro_00_loaded]
+  current= (target='') tree.view.current= tree.selected=[] same_model=1
+  graph.selected=[] -
+  file first line='cmake_minimum_required(VERSION 3.20)' highlighted=[] firstVisible=1
+  counts: currentChanged=0 sceneSelChanged=1 textChanged=1
+[ro_01_tree_click_target_core]
+  current=core (target='core') tree.view.current=core tree.selected=[core] same_model=1
+  graph.selected=[core] node@(139,309) viewport-center(228,258)
+  file first line='# core directory' highlighted=[7,8,9] firstVisible=1
+  counts: currentChanged=1 sceneSelChanged=1 textChanged=1
+[ro_02_zoomed_tree_click_target_demo_tool]
+  current=demo_tool (target='demo_tool') tree.view.current=demo_tool tree.selected=[demo_tool] same_model=1
+  graph.selected=[demo_tool] node@(222,252) viewport-center(221,251)
+  file first line='# app directory' highlighted=[14] firstVisible=1
+  counts: currentChanged=1 sceneSelChanged=2 textChanged=1
+[ro_03_zoomed_tree_click_target_top_iface]
+  current=top_iface (target='top_iface') tree.view.current=top_iface tree.selected=[top_iface] same_model=1
+  graph.selected=[top_iface] node@(222,262) viewport-center(221,251)
+  file first line='cmake_minimum_required(VERSION 3.20)' highlighted=[12] firstVisible=1
+  counts: currentChanged=1 sceneSelChanged=2 textChanged=1
+[ro_04_zoomed_graph_click_util]
+  current=util (target='util') tree.view.current=util tree.selected=[util] same_model=1
+  graph.selected=[util] node@(112,133) viewport-center(221,251)
+  file first line='# util directory' highlighted=[3] firstVisible=1
+  counts: currentChanged=1 sceneSelChanged=1 textChanged=1
+[ro_05_zoomed_tree_click_current_util_again]
+  current=util (target='util') tree.view.current=util tree.selected=[util] same_model=1
+  graph.selected=[util] node@(112,133) viewport-center(221,251)
+  file first line='# util directory' highlighted=[3] firstVisible=1
+  counts: currentChanged=0 sceneSelChanged=0 textChanged=0
+[ro_0_loaded]
+  current=util (target='util') tree.view.current=util tree.selected=[util] same_model=1
+  graph.selected=[util] node@(139,209) viewport-center(228,258)
+  file first line='# util directory' highlighted=[3] firstVisible=1
+  counts: currentChanged=0 sceneSelChanged=0 textChanged=0
+[ro_1_tree_click_core]
+  current=core (target='') tree.view.current=core tree.selected=[core] same_model=1
+  graph.selected=[util] node@(139,209) viewport-center(228,258)
+  file first line='# core directory' highlighted=[] firstVisible=1
+  counts: currentChanged=1 sceneSelChanged=0 textChanged=1
+[ro_2_graph_click_util]
+  current=core (target='') tree.view.current=core tree.selected=[core] same_model=1
+  graph.selected=[util] node@(139,209) viewport-center(228,258)
+  file first line='# core directory' highlighted=[] firstVisible=1
+  counts: currentChanged=0 sceneSelChanged=0 textChanged=0
+[ro_3_tree_click_dir_app]
+  current=app (target='') tree.view.current=app tree.selected=[app] same_model=1
+  graph.selected=[util] node@(139,209) viewport-center(228,258)
+  file first line='# app directory' highlighted=[] firstVisible=1
+  counts: currentChanged=1 sceneSelChanged=0 textChanged=1
+[ro_4_graph_click_demo_tool]
+  current=demo_tool (target='demo_tool') tree.view.current=demo_tool tree.selected=[demo_tool] same_model=1
+  graph.selected=[demo_tool] node@(319,209) viewport-center(228,258)
+  file first line='# app directory' highlighted=[14] firstVisible=1
+  counts: currentChanged=1 sceneSelChanged=1 textChanged=1
+[ro_5_tree_click_demo_app]
+  current=demo_app (target='demo_app') tree.view.current=demo_app tree.selected=[demo_app] same_model=1
+  graph.selected=[demo_app] node@(139,109) viewport-center(228,258)
+  file first line='# app directory' highlighted=[11,12] firstVisible=1
+  counts: currentChanged=1 sceneSelChanged=2 textChanged=1
+[ro_6_tree_key_down]
+  current=demo_tool (target='demo_tool') tree.view.current=demo_tool tree.selected=[demo_tool] same_model=1
+  graph.selected=[demo_tool] node@(319,209) viewport-center(228,258)
+  file first line='# app directory' highlighted=[14] firstVisible=1
+  counts: currentChanged=1 sceneSelChanged=2 textChanged=1
+[ro_7_graph_click_util_twice]
+  current=util (target='util') tree.view.current=util tree.selected=[util] same_model=1
+  graph.selected=[util] node@(139,209) viewport-center(228,258)
+  file first line='# util directory' highlighted=[3] firstVisible=1
+  counts: currentChanged=1 sceneSelChanged=1 textChanged=1
+[ro_8_graph_click_empty]
+  current=util (target='util') tree.view.current=util tree.selected=[util] same_model=1
+  graph.selected=[] -
+  file first line='# util directory' highlighted=[3] firstVisible=1
+  counts: currentChanged=0 sceneSelChanged=1 textChanged=0
+[ro_9_tree_click_root]
+  current=proj (target='') tree.view.current=proj tree.selected=[proj] same_model=1
+  graph.selected=[] -
+  file first line='cmake_minimum_required(VERSION 3.20)' highlighted=[] firstVisible=1
+  counts: currentChanged=1 sceneSelChanged=0 textChanged=1
+[ro_10_tree_click_top_iface]
+  current=top_iface (target='top_iface') tree.view.current=top_iface tree.selected=[top_iface] same_model=1
+  graph.selected=[top_iface] node@(139,409) viewport-center(228,258)
+  file first line='cmake_minimum_required(VERSION 3.20)' highlighted=[12] firstVisible=1
+  counts: currentChanged=1 sceneSelChanged=1 textChanged=1
+=== normal mode again, title=proj - Agentic CMake
+[again_0_loaded]
+  current= (target='') tree.view.current= tree.selected=[] same_model=1
+  graph.selected=[] -
+  file first line='cmake_minimum_required(VERSION 3.20)' highlighted=[] firstVisible=1
+  counts: currentChanged=0 sceneSelChanged=1 textChanged=1
+[again_1_tree_click_util]
+  current=util (target='') tree.view.current=util tree.selected=[util] same_model=1
+  graph.selected=[] -
+  file first line='# util directory' highlighted=[] firstVisible=1
+  counts: currentChanged=1 sceneSelChanged=0 textChanged=1
+[again_2_graph_click_core]
+  current=core (target='core') tree.view.current=core tree.selected=[core] same_model=1
+  graph.selected=[core] node@(139,309) viewport-center(228,258)
+  file first line='# core directory' highlighted=[7,8,9] firstVisible=1
+  counts: currentChanged=1 sceneSelChanged=1 textChanged=1
+[again_3_toggle_external]
+  current=core (target='core') tree.view.current=core tree.selected=[core] same_model=1
+  graph.selected=[] -
+  file first line='# core directory' highlighted=[7,8,9] firstVisible=1
+  counts: currentChanged=0 sceneSelChanged=1 textChanged=0
+[again_4_graph_click_demo_app]
+  current=demo_app (target='demo_app') tree.view.current=demo_app tree.selected=[demo_app] same_model=1
+  graph.selected=[demo_app] node@(139,109) viewport-center(228,258)
+  file first line='# app directory' highlighted=[11,12] firstVisible=1
+  counts: currentChanged=1 sceneSelChanged=1 textChanged=1

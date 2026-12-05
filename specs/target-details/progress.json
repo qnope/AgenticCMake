@@ -9,9 +9,29 @@
       "title": "Target settings in the model",
       "file": "tasks/T1.md",
       "depends_on": [],
-      "status": "new",
+      "status": "done",
       "rejections": 0,
-      "note": ""
+      "note": "",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-05T00:02:48Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T00:12:15Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T00:13:05Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T00:22:29Z"
+        }
+      ],
+      "review": "APPROVED\n- ProjectModel.DefaultTargetHasEmptyDeclaredAndNoEffectiveSettings\n- ProjectModel.TargetSettingsAreReturnedAsGiven",
+      "real_testing": "PASSED: consumer project via add_subdirectory reads back declared/effective settings through targets() and find_target (17 checks OK, ASan/UBSan clean); header self-contained; 408/408 tests. Evidence: specs/target-details/real-testing/T1/"
     },
     {
       "id": "T2",
@@ -63,9 +83,25 @@
       "title": "Shared selection model",
       "file": "tasks/T6.md",
       "depends_on": [],
-      "status": "new",
+      "status": "real-testing",
       "rejections": 0,
-      "note": ""
+      "note": "",
+      "worktree": ".worktrees/target-details/T6",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-05T00:02:49Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T00:12:15Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T00:13:05Z"
+        }
+      ],
+      "review": "APPROVED\n- GraphSelectionLinkTest.SettingTheCurrentIndexToATargetSelectsItsNodeInTheGraph\n- GraphSelectionLinkTest.ClickingANodeMakesItsTargetTheCurrentIndex\n- GraphSelectionLinkTest.OneChangeOfTheCurrentIndexNotifiesItsObserversOnce"
     },
     {
       "id": "T7",

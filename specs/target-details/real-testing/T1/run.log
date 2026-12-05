@@ -1,0 +1,67 @@
+target app
+  declared
+    links: [core|PUBLIC] [m|PRIVATE] [z|None]
+    compile_features: [cxx_std_26|PUBLIC]
+    compile_definitions: [A=1|PRIVATE] [B|PRIVATE] [$<$<CONFIG:Debug>:DBG>|INTERFACE]
+    include_directories: [inc|INTERFACE]
+    compile_options: [-Wall|PRIVATE]
+    sources: [main.cpp|PRIVATE] [a.cpp|PRIVATE] [a.h|PUBLIC]
+  effective
+    links: [core|None] [m|None]
+    compile_features: [CXX 26|None]
+    compile_definitions: [A=1|None] [B|None]
+    include_directories: [/src/inc|None]
+    compile_options: [-Wall|None] [-g|None]
+    sources: [main.cpp|None] [a.cpp|None]
+target core
+  declared
+    links:
+    compile_features:
+    compile_definitions:
+    include_directories:
+    compile_options:
+    sources:
+  effective: <none>
+target declonly
+  declared
+    links: [core|INTERFACE]
+    compile_features:
+    compile_definitions:
+    include_directories:
+    compile_options:
+    sources:
+  effective: <none>
+target effempty
+  declared
+    links:
+    compile_features:
+    compile_definitions:
+    include_directories:
+    compile_options:
+    sources:
+  effective
+    links:
+    compile_features:
+    compile_definitions:
+    include_directories:
+    compile_options:
+    sources:
+OK  : 4 targets in targets()
+OK  : app declared via targets() same order/visibility
+OK  : app effective via targets()
+OK  : find_target(app) found
+OK  : find_target(app) declared equal
+OK  : find_target(app) effective equal
+OK  : first link core PUBLIC
+OK  : link without keyword has None
+OK  : other fields kept
+OK  : core: empty declared, no effective
+OK  : core declared categories empty
+OK  : declonly: declared only, no effective
+OK  : effempty: effective present but empty (distinct from none)
+OK  : unknown target not found
+OK  : default Target: empty declared, no effective
+OK  : default Project: no targets
+OK  : copied+moved Project keeps settings
+ALL OK (0 failures)
+exit=0

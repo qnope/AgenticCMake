@@ -11,6 +11,9 @@ class QVariant;
 namespace agentic_cmake::model {
 
 enum class TargetType;
+enum class Visibility;
+struct SettingValue;
+struct TargetSettings;
 enum class NodeKind;
 struct Directory;
 struct Target;

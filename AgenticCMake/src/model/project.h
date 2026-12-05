@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "model/fwd_decls.h"
+#include "model/target_settings.h"
 
 namespace agentic_cmake::model {
 
@@ -44,6 +45,10 @@ struct Target {
     bool external = false;
     // True for a target defined under a condition that cannot be decided without running cmake.
     bool conditional = false;
+    // The settings written in the CMakeLists.txt, read by the static reader.
+    TargetSettings declared{};
+    // The settings computed by cmake (File API); none when cmake did not run.
+    std::optional<TargetSettings> effective{};
 };
 
 class Project {
