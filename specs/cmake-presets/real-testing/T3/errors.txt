@@ -1,0 +1,29 @@
+== resolve P1
+ERROR: the presets inherit from each other in a cycle: P1 -> P2 -> P3 -> P1
+exit 1
+== resolve P3
+ERROR: the presets inherit from each other in a cycle: P3 -> P1 -> P2 -> P3
+exit 1
+== resolve Self
+ERROR: the presets inherit from each other in a cycle: Self -> Self
+exit 1
+== resolve Into
+ERROR: the presets inherit from each other in a cycle: P1 -> P2 -> P3 -> P1
+exit 1
+== resolve Unknown
+ERROR: the preset "Unknown" inherits the unknown preset "Ghost"
+exit 1
+== resolve DeepUnknown
+ERROR: the preset "Mid" inherits the unknown preset "Ghost2"
+exit 1
+== resolve ok
+fields:
+  name = "ok"   [from ok]
+  generator = "Unix Makefiles"   [from ok]
+  binaryDir = "${sourceDir}/b"   [from ok]
+environment:
+cacheVariables:
+exit 0
+--- cmake --list-presets
+CMake Error: Could not read presets from /tmp/t3-real/errors:
+Invalid configure preset: "Mid": Could not find inherited preset "Ghost2"

@@ -71,9 +71,9 @@
       "depends_on": [
         "T1"
       ],
-      "status": "real-testing",
-      "rejections": 0,
-      "note": "",
+      "status": "dev",
+      "rejections": 1,
+      "note": "AgenticCMake/src/presets/CMakeLists.txt, tests/presets/CMakeLists.txt: merge conflict with the last commit of the project root -> in the worktree .worktrees/cmake-presets/T3, run `git merge 2675db3dd668664052464ce581e1bef0ef570c44`, keep the work of both sides and make the tests pass",
       "worktree": ".worktrees/cmake-presets/T3",
       "history": [
         {
@@ -87,6 +87,10 @@
         {
           "status": "real-testing",
           "time": "2026-12-05T17:13:37Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-05T17:18:07Z"
         }
       ],
       "review": "APPROVED (reviewer: every test of the task file present and checking the behaviors; full workflow passes)"
@@ -152,9 +156,9 @@
       "depends_on": [
         "T1"
       ],
-      "status": "real-testing",
-      "rejections": 0,
-      "note": "",
+      "status": "dev",
+      "rejections": 1,
+      "note": "AgenticCMake/src/presets/CMakeLists.txt, AgenticCMake/src/presets/fwd_decls.h, tests/presets/CMakeLists.txt: merge conflict with the last commit of the project root -> in the worktree .worktrees/cmake-presets/T6, run `git merge 2675db3dd668664052464ce581e1bef0ef570c44`, keep the work of both sides and make the tests pass",
       "worktree": ".worktrees/cmake-presets/T6",
       "history": [
         {
@@ -168,6 +172,10 @@
         {
           "status": "real-testing",
           "time": "2026-12-05T17:13:37Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-05T17:18:07Z"
         }
       ],
       "review": "APPROVED (reviewer: every test of the task file present and checking the behaviors; full workflow passes)"
@@ -206,10 +214,9 @@
       "depends_on": [
         "T1"
       ],
-      "status": "real-testing",
+      "status": "done",
       "rejections": 0,
       "note": "",
-      "worktree": ".worktrees/cmake-presets/T8",
       "history": [
         {
           "status": "dev",
@@ -222,9 +229,14 @@
         {
           "status": "real-testing",
           "time": "2026-12-05T17:13:37Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T17:22:34Z"
         }
       ],
-      "review": "APPROVED (reviewer: every test of the task file present and checking the behaviors; full workflow passes)"
+      "review": "APPROVED (reviewer: every test of the task file present and checking the behaviors; full workflow passes)",
+      "real_testing": "PASSED: real tester used the code on real files and real cmake (see specs/cmake-presets/real-testing/T8/ in its worktree); every behavior and A1 checked, no sanitizer report."
     },
     {
       "id": "T9",

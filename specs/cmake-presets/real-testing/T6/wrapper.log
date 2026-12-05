@@ -1,0 +1,5 @@
+WRAPPER cmake in /tmp/t6-real/proj
+WRAPPER cmake in /tmp/t6-real/proj
+WRAPPER ctest in /tmp/t6-real/proj
+WRAPPER cpack in /tmp/t6-real/proj
+WRAPPER cmake in /tmp/t6-real/proj
