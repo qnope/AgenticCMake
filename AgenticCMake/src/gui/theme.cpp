@@ -11,21 +11,20 @@ QColor to_qcolor(Color color) {
     return QColor(color.red, color.green, color.blue);
 }
 
-QString name(Color color) {
-    return to_qcolor(color).name();
-}
-
 }  // namespace
 
 QPalette to_qpalette(const Palette& palette) {
     QPalette result;
-    const std::array<std::pair<QPalette::ColorRole, Color>, 12> roles{{
+    // Fusion draws the frames, separators and button outlines with Mid and Dark.
+    const std::array<std::pair<QPalette::ColorRole, Color>, 15> roles{{
         {QPalette::Window, palette.window},       {QPalette::WindowText, palette.text},
         {QPalette::Base, palette.base},           {QPalette::AlternateBase, palette.window},
         {QPalette::Text, palette.text},           {QPalette::Button, palette.base},
         {QPalette::ButtonText, palette.text},     {QPalette::ToolTipBase, palette.base},
         {QPalette::ToolTipText, palette.text},    {QPalette::Highlight, palette.selection},
         {QPalette::HighlightedText, palette.text}, {QPalette::Link, palette.accent},
+        {QPalette::Mid, palette.border},          {QPalette::Dark, palette.border},
+        {QPalette::PlaceholderText, palette.muted},
     }};
     for (const auto& [role, color] : roles) {
         result.setColor(role, to_qcolor(color));
@@ -34,34 +33,6 @@ QPalette to_qpalette(const Palette& palette) {
         result.setColor(QPalette::Disabled, role, to_qcolor(palette.muted));
     }
     return result;
-}
-
-QString to_stylesheet(const Palette& palette) {
-    // %1 border, %2 accent, %3 window, %4 base, %5 text, %6 selection, %7 muted
-    return QString(
-               "QAbstractScrollArea, QLineEdit, QComboBox, QDockWidget { border: 1px solid %1; }\n"
-               "QLineEdit:focus, QComboBox:focus, QAbstractScrollArea:focus { border: 1px solid %2; }\n"
-               "QSplitter::handle { background: %1; }\n"
-               "QPushButton { color: %5; background: %4; border: 1px solid %1; padding: 3px 12px; }\n"
-               "QPushButton:hover, QToolButton:hover { border: 1px solid %2; }\n"
-               "QPushButton:pressed, QToolButton:pressed { background: %6; }\n"
-               "QPushButton:disabled, QToolButton:disabled { color: %7; }\n"
-               "QToolButton { color: %5; background: %4; border: 1px solid %1; padding: 2px; }\n"
-               "QDockWidget { color: %5; }\n"
-               "QDockWidget::title { background: %3; color: %5; padding: 4px; }\n"
-               "QDockWidget::close-button, QDockWidget::float-button { background: transparent; border: 1px solid transparent; }\n"
-               "QDockWidget::close-button:hover, QDockWidget::float-button:hover { border: 1px solid %2; }\n"
-               "QHeaderView::section { color: %5; background: %3; border: 1px solid %1; padding: 2px; }\n"
-               "QMenuBar { color: %5; background: %3; }\n"
-               "QMenuBar::item:selected { background: %6; }\n"
-               "QMenu { color: %5; background: %4; border: 1px solid %1; }\n"
-               "QMenu::item:selected { background: %6; }\n"
-               "QMenu::item:disabled { color: %7; }\n"
-               "QCheckBox { color: %5; }\n"
-               "QComboBox { color: %5; background: %4; }\n"
-               "QComboBox QAbstractItemView { color: %5; background: %4; selection-background-color: %6; }\n")
-        .arg(name(palette.border), name(palette.accent), name(palette.window), name(palette.base),
-             name(palette.text), name(palette.selection), name(palette.muted));
 }
 
 QString application_style() {

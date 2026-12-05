@@ -6,7 +6,6 @@
 #include <QAction>
 #include <QActionGroup>
 #include <QApplication>
-#include <QCoreApplication>
 #include <QSettings>
 
 #include "gui/cmake_file_view.h"
@@ -34,9 +33,7 @@ Palette choose_palette(QSettings& settings, std::string_view id) {
 Palette startup_palette(const QSettings& settings) { return palette_by_id(settings::read_theme_id(settings)); }
 
 void apply_to_application(const Palette& palette) {
-    QApplication::setStyle(application_style());
     QApplication::setPalette(to_qpalette(palette));
-    static_cast<QApplication*>(QCoreApplication::instance())->setStyleSheet(to_stylesheet(palette));
 }
 
 void MainWindow::apply_palette(const Palette& palette) {
