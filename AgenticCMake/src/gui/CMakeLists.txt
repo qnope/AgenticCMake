@@ -17,6 +17,8 @@ target_sources(agentic_cmake_gui PRIVATE
     fwd_decls.h
     graph_view.cpp
     graph_view.h
+    link_package_dialog.cpp
+    link_package_dialog.h
     main_window.cpp
     main_window.h
     open_project_dialog.cpp

@@ -125,9 +125,9 @@
       "title": "find_package edit",
       "file": "tasks/T5.md",
       "depends_on": [],
-      "status": "real-testing",
-      "rejections": 0,
-      "note": "",
+      "status": "dev",
+      "rejections": 1,
+      "note": "tests/cmake/CMakeLists.txt: merge conflict with the last commit of the project root -> in the worktree .worktrees/edit-targets/T5, run `git merge 00e176fff9600252ec64f45262651d5a6ffc5162`, keep the work of both sides and make the tests pass",
       "worktree": ".worktrees/edit-targets/T5",
       "history": [
         {
@@ -141,6 +141,10 @@
         {
           "status": "real-testing",
           "time": "2026-12-05T09:29:49Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-05T09:40:00Z"
         }
       ],
       "review": "APPROVED\n- FindPackageEdit.AddedAfterTheLastUnconditionalFindPackage\n- FindPackageEdit.AddedAfterProjectWithoutFindPackage\n- FindPackageEdit.AddedAfterProjectWhenTheOnlyFindPackageIsConditional\n- FindPackageEdit.AddedAtTheTopWithoutProject\n- FindPackageEdit.NothingChangesWhenAnUnconditionalFindPackageExists\n- FindPackageEdit.AFindPackageUnderIfDoesNotCount\n- FindPackageEdit.RemovesTheUnconditionalCallsAndKeepsTheOthers"
@@ -201,10 +205,9 @@
       "title": "Link package dialog",
       "file": "tasks/T9.md",
       "depends_on": [],
-      "status": "real-testing",
+      "status": "done",
       "rejections": 0,
       "note": "",
-      "worktree": ".worktrees/edit-targets/T9",
       "history": [
         {
           "status": "dev",
@@ -217,9 +220,14 @@
         {
           "status": "real-testing",
           "time": "2026-12-05T09:29:49Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T09:45:13Z"
         }
       ],
-      "review": "APPROVED\n- PackageGuess.PortWithoutDashIsTheFindPackageNameAndItsTarget\n- PackageGuess.DashesOfThePortBecomeUnderscores\n- PackageGuess.EveryDashOfThePortBecomesAnUnderscore\n- PackageGuess.EmptyPortGivesEmptyFields\n- LinkPackageFill.TypedPortFillsTheGuessedNameAndTarget\n- LinkPackageFill.MorePortTypedReplacesTheFieldsTheUserDidNotEdit\n- LinkPackageFill.TargetEditedByTheUserIsNoLongerFilled\n- LinkPackageFill.FindPackageNameEditedByTheUserIsNoLongerFilled\n- LinkPackageFill.FieldClearedByTheUserStaysEmpty\n- LinkPackageFill.ErasedPortEmptiesTheFieldsTheUserDidNotEdit\n- LinkPackageComplete.ThreeFilledFieldsAreComplete\n- LinkPackageComplete.EmptyPortIsNotComplete\n- LinkPackageComplete.EmptyFindPackageNameIsNotComplete\n- LinkPackageComplete.EmptyImportedTargetIsNotComplete\n- LinkPackageComplete.BlankFieldIsNotComplete\n- LinkPackageComplete.NoFieldIsNotComplete"
+      "review": "APPROVED\n- PackageGuess.PortWithoutDashIsTheFindPackageNameAndItsTarget\n- PackageGuess.DashesOfThePortBecomeUnderscores\n- PackageGuess.EveryDashOfThePortBecomesAnUnderscore\n- PackageGuess.EmptyPortGivesEmptyFields\n- LinkPackageFill.TypedPortFillsTheGuessedNameAndTarget\n- LinkPackageFill.MorePortTypedReplacesTheFieldsTheUserDidNotEdit\n- LinkPackageFill.TargetEditedByTheUserIsNoLongerFilled\n- LinkPackageFill.FindPackageNameEditedByTheUserIsNoLongerFilled\n- LinkPackageFill.FieldClearedByTheUserStaysEmpty\n- LinkPackageFill.ErasedPortEmptiesTheFieldsTheUserDidNotEdit\n- LinkPackageComplete.ThreeFilledFieldsAreComplete\n- LinkPackageComplete.EmptyPortIsNotComplete\n- LinkPackageComplete.EmptyFindPackageNameIsNotComplete\n- LinkPackageComplete.EmptyImportedTargetIsNotComplete\n- LinkPackageComplete.BlankFieldIsNotComplete\n- LinkPackageComplete.NoFieldIsNotComplete",
+      "real_testing": "PASSED\n- B15: guess_package from a small program -> fmt gives fmt / fmt::fmt, nlohmann-json gives nlohmann_json / nlohmann_json::nlohmann_json, empty gives empty, a-b-c gives a_b_c / a_b_c::a_b_c.\n- B22: LinkPackageDialog offscreen with QTest::keyClicks -> typing fmt filled fmt and fmt::fmt; a user-edited target is left alone by further port typing; a field emptied by the user stays empty; OK disabled whenever a field is empty or blank, enabled when all three are filled. Screenshots show a clean form with three labels, placeholder, OK greyed next to Cancel. No crash, no sanitizer report.\n- A1: typed nlohmann-json -> nlohmann_json and nlohmann_json::nlohmann_json, OK enabled (04_nlohmann.png); edited target then typed -extra -> target kept, find_package name nlohmann_json_extra (06_port_more.png); emptied port -> OK disabled (11_port_empty.png).\nEvidence: specs/edit-targets/real-testing/T9/"
     },
     {
       "id": "T10",

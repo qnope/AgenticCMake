@@ -15,6 +15,7 @@ enum class Visibility;
 enum class CallLock;
 struct DeclaringCall;
 struct SettingValue;
+struct PackageGuess;
 struct TargetSettings;
 struct DetailsNode;
 class TargetDetailsModel;

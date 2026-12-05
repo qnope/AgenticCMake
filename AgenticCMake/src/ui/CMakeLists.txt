@@ -4,6 +4,7 @@
 qt_wrap_ui(agentic_cmake_ui_headers
     cmake_file_view.ui
     dependency_graph_panel.ui
+    link_package_dialog.ui
     main_window.ui
     open_project_dialog.ui
     open_read_only_dialog.ui
