@@ -7,12 +7,13 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <variant>
 #include <vector>
 
 #include <QModelIndex>
 
 #include "model/fwd_decls.h"
-#include "model/project_edits.h"
+#include "model/pending_project.h"
 #include "model/target_settings.h"
 #include "model/tree_model.h"
 
@@ -47,11 +48,11 @@ struct DetailsNode : NodeBase<DetailsNode> {
 // computed them), their non-empty categories, and the values with the columns Value and
 // Visibility. An external target, or a name that is no target, gives no row.
 // Qt::UserRole of a link row to a project target (or to an alias of one) is this target's name.
-// Built on a project, it is read-only. Built on an edit session, it shows the pending project: the
-// Value and Visibility cells of an unlocked declared value are editable (unless set read-only),
-// and setData() pushes the edit on the command stack of the session; a locked value gives the
-// reason of its lock as tooltip, and a value the pending edits changed is bold (Qt::FontRole holds
-// true; the model has no Qt Gui).
+// Built on a project, it is read-only. Built on a pending project, it shows it: the Value and
+// Visibility cells of an unlocked declared value are editable (unless set read-only), and setData()
+// changes no row: it gives the edit and its text to the edit function, and the model shows the next
+// pending project it is given, in place. A locked value gives the reason of its lock as tooltip, and
+// a value the pending edits changed is bold (Qt::FontRole holds true; the model has no Qt Gui).
 class TargetDetailsModel : public TreeModel<DetailsNode> {
 public:
     static constexpr int ValueColumn = 0;
@@ -62,12 +63,17 @@ public:
 
     // Alias name to the name of the aliased target.
     using Aliases = std::map<std::string, std::string, std::less<>>;
+    // Asks for the edit named `text` (translated) of a declared value; false when it is refused.
+    using EditFunction = std::function<bool(const std::string& text, const ValueEdit& edit)>;
 
     TargetDetailsModel(const Project& project, std::string_view target_name, const Aliases& aliases = {},
                        QObject* parent = nullptr);
-    // The session must outlive the model; the model follows each change of its pending project.
-    TargetDetailsModel(EditSession& session, std::string_view target_name, QObject* parent = nullptr);
+    // `loaded` is the project before the pending edits, whose values are not bold.
+    TargetDetailsModel(const PendingProject& pending, const Project& loaded, std::string_view target_name,
+                       EditFunction edit, QObject* parent = nullptr);
 
+    // Updates the rows to the new pending project in place: the rows that stay keep their indexes.
+    void set_pending(const PendingProject& pending, const Project& loaded);
     void set_read_only(bool read_only);
 
     QModelIndex index(int row, int column, const QModelIndex& parent = {}) const override;
@@ -78,21 +84,14 @@ public:
     bool setData(const QModelIndex& index, const QVariant& value, int role = Qt::EditRole) override;
 
 private:
-    // An edit of the value at an index of a category of a target.
-    using ValueEdit =
-        std::function<EditResult(const PendingProject&, std::string_view, SettingCategory, std::size_t)>;
-
     bool is_editable(const QModelIndex& index) const;
-    // Pushes the edit named `text` of the declared value of `row`; false when it is refused.
-    bool push_edit(const char* text, const DetailsNode& row, const ValueEdit& edit);
-    // Updates the rows to the pending project of the session in place (see merge_rows).
-    void refresh();
+    // Gives the edit named `text` of the declared value of `row` to the edit function.
+    bool forward_edit(const char* text, const DetailsNode& row, std::variant<std::string, Visibility> change);
 
-    EditSession* session_ = nullptr;
+    EditFunction edit_;
     std::string target_name_;
+    bool interface_library_ = false;
     bool read_only_ = false;
-    // Lets the listener of the session know whether the model still lives.
-    std::shared_ptr<TargetDetailsModel*> alive_;
 };
 
 }  // namespace agentic_cmake::model

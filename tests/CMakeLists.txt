@@ -20,6 +20,7 @@ endfunction()
 # under 1 ms; the ones that cannot are labelled "slow" in the folder's CMakeLists.txt.
 add_subdirectory(cmake)
 add_subdirectory(model)
+add_subdirectory(tool)
 add_subdirectory(loader)
 add_subdirectory(settings)
 add_subdirectory(vcpkg)

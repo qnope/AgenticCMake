@@ -4,7 +4,7 @@
 
 #include <QCoreApplication>
 
-#include "model/command_stack.h"
+#include "tool/command_stack.h"
 
 namespace agentic_cmake::gui {
 
@@ -20,7 +20,7 @@ QString action_text(const char* action, const char* named_action, const std::str
 
 }  // namespace
 
-EditActions edit_actions(const model::CommandStack& stack, bool read_only) {
+EditActions edit_actions(const tool::CommandStack& stack, bool read_only) {
     return {.undo_text = action_text(QT_TRANSLATE_NOOP("MainWindow", "&Undo"),
                                      QT_TRANSLATE_NOOP("MainWindow", "&Undo %1"), stack.undo_text()),
             .redo_text = action_text(QT_TRANSLATE_NOOP("MainWindow", "&Redo"),

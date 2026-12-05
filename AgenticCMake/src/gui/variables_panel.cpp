@@ -19,7 +19,7 @@ int name_column_width(ColumnWidths widths) {
     return std::max(std::min(widths.contents, available), MinimalNameWidth);
 }
 
-bool buttons_enabled(const model::VariablesModel& model) { return model.has_changes(); }
+bool buttons_enabled(const model::VariablesModel& model) { return model.has_pending(); }
 
 bool buttons_visible(const model::VariablesModel& model) { return !model.is_read_only(); }
 
@@ -41,13 +41,22 @@ VariablesPanel::VariablesPanel(QWidget* parent) : QWidget(parent) {
 
 void VariablesPanel::show_entries(std::vector<cmake::CacheEntry> entries) {
     model_.set_entries(std::move(entries));
-    update_buttons();  // the model forgets its changes only after its reset
+    update_buttons();  // the model forgets its pending values only after its reset
     fit_name_column();
 }
 
-void VariablesPanel::on_configure(ConfigureCallback callback) { configure_ = std::move(callback); }
+void VariablesPanel::show_pending(const std::vector<cmake::CacheEntry>& pending) {
+    model_.set_pending(pending);
+    update_buttons();  // also when the filter hides every row
+}
 
-void VariablesPanel::set_command_stack(model::CommandStack& stack) { model_.set_command_stack(stack); }
+void VariablesPanel::on_edit(model::VariablesModel::EditFunction callback) {
+    model_.set_edit_function(std::move(callback));
+}
+
+void VariablesPanel::on_configure(Callback callback) { configure_ = std::move(callback); }
+
+void VariablesPanel::on_cancel(Callback callback) { cancel_ = std::move(callback); }
 
 void VariablesPanel::set_read_only(bool read_only) {
     model_.set_read_only(read_only);
@@ -84,12 +93,13 @@ void VariablesPanel::fit_name_column() const {
 void VariablesPanel::connect_buttons() {
     connect(&model_, &QAbstractItemModel::dataChanged, this, [this] { update_buttons(); });
     connect(ui_.cancel, &QPushButton::clicked, this, [this] {
-        model_.cancel();
-        update_buttons();  // also when the filter hides every row
+        if (cancel_) {
+            cancel_();
+        }
     });
     connect(ui_.configure, &QPushButton::clicked, this, [this] {
         if (configure_) {
-            model_.configure([this](const std::vector<cmake::CacheEntry>& changes) { configure_(changes); });
+            configure_();
         }
     });
 }

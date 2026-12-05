@@ -11,7 +11,7 @@
 
 #include "gui/fwd_decls.h"
 #include "model/fwd_decls.h"
-#include "model/project_edits.h"
+#include "tool/project_edits.h"
 
 namespace agentic_cmake::gui {
 
@@ -75,7 +75,7 @@ struct EditControls {
 
 // No control without a session or in read-only mode. Apply and Cancel need pending edits; the other controls a
 // project target, the name and type a target whose name and type are editable, Remove a removable selection.
-EditControls edit_controls(const model::EditSession* session, std::string_view target, bool read_only,
+EditControls edit_controls(const tool::EditSession* session, std::string_view target, bool read_only,
                            bool removable_selection);
 
 }  // namespace agentic_cmake::gui

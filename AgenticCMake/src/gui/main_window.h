@@ -18,13 +18,14 @@
 #include "cmake/cmake_cache.h"
 #include "gui/fwd_decls.h"
 #include "gui/palette.h"
+#include "gui/read_only_open.h"
 #include "loader/file_fetcher.h"
 #include "loader/presets_loader.h"
 #include "loader/project_source.h"
-#include "gui/read_only_open.h"
-#include "model/new_project.h"
 #include "model/project.h"
-#include "model/project_editing.h"
+#include "tool/new_project.h"
+#include "tool/project_editing.h"
+#include "tool/variable_editing.h"
 #include "ui_main_window.h"
 
 class QAction;
@@ -34,10 +35,10 @@ namespace agentic_cmake::gui {
 QString window_title(const std::filesystem::path& source);
 
 // The title of the box that says why a project could not be opened or configured again.
-QString load_error_title(model::LoadKind kind);
+QString load_error_title(tool::LoadKind kind);
 
 // The text of that box: what could not be done with the project in `source`, then the error of cmake.
-QString load_error_text(const std::filesystem::path& source, model::LoadKind kind, const std::string& error);
+QString load_error_text(const std::filesystem::path& source, tool::LoadKind kind, const std::string& error);
 
 // An entry of the View > Theme menu.
 struct ThemeEntry {
@@ -73,7 +74,7 @@ struct LoadRequest {
     loader::FileReader presets_reader;
     std::filesystem::path location;
     QString message;
-    model::LoadKind kind = model::LoadKind::Open;
+    tool::LoadKind kind = tool::LoadKind::Open;
     std::optional<std::string> preset = std::nullopt;
 };
 
@@ -109,7 +110,7 @@ using NewProjectWriter =
 // so the loader configures `<parent>/<name>/build`; when writing fails, nothing is to be opened and the error is given.
 std::expected<ProjectFolders, std::string> create_new_project(std::string_view name,
                                                               const std::filesystem::path& parent,
-                                                              const NewProjectWriter& write = model::write_new_project);
+                                                              const NewProjectWriter& write = tool::write_new_project);
 
 QString new_project_error_text(const std::filesystem::path& folder, const std::string& error);
 
@@ -162,12 +163,14 @@ private:
     void connect_editing();
     void update_edit_actions();
     // Starts or refreshes the edit session of the project just loaded, and shows it.
-    void show_loaded(model::LoadKind kind, const std::filesystem::path& tree_folder);
+    void show_loaded(tool::LoadKind kind, const std::filesystem::path& tree_folder);
     // Shows the pending project, or the loaded one without session, in the tree and the graph.
     void show_pending();
+    // Shows the cache entries just loaded, with the values still pending; an opened project has none.
+    void show_variables(tool::LoadKind kind, const std::vector<cmake::CacheEntry>& entries);
     void apply();
     void tree_action(TreeAction action, const std::string& value);
-    std::expected<void, std::string> ask_new_target(model::EditSession& session, const std::string& directory);
+    std::expected<void, std::string> ask_new_target(tool::EditSession& session, const std::string& directory);
     void ask_project();
     void ask_new_project();
     void ask_read_only_project();
@@ -178,7 +181,7 @@ private:
     void reconfigure_with_preset(const std::string& preset);
     void set_loading(bool loading);
     void finish_loading(const LoadRequest& request, const LoadResult& result, loader::LoadedPresets presets);
-    void show_error(const std::filesystem::path& source, model::LoadKind kind, const std::string& error);
+    void show_error(const std::filesystem::path& source, tool::LoadKind kind, const std::string& error);
     // Opens a box with the message, closed and deleted by its OK button.
     void show_message(QMessageBox::Icon icon, const QString& title, const QString& text);
     void show_missing_files(const std::vector<loader::MissingFile>& missing_files);
@@ -203,7 +206,11 @@ private:
     // The folder the tree names its root row after.
     std::filesystem::path tree_folder_;
     bool read_only_ = false;
-    model::ProjectEditing editing_;
+    tool::ProjectEditing editing_;
+    // After the stack, whose variable commands refer to it.
+    tool::VariableEditing variables_{editing_.stack(), [this](const std::vector<cmake::CacheEntry>& changes) {
+                                         reconfigure(changes);
+                                     }};
     // After the stack, whose preset commands it creates.
     std::unique_ptr<PresetsController> presets_;
     std::jthread worker_;

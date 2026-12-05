@@ -4,6 +4,7 @@
 
 #include "gui/fwd_decls.h"
 #include "model/fwd_decls.h"
+#include "tool/fwd_decls.h"
 
 namespace agentic_cmake::gui {
 
@@ -17,6 +18,6 @@ struct EditActions {
 
 // Undo and Redo name the next command to undo or redo, and are enabled only when there is one and the project is
 // not read-only.
-EditActions edit_actions(const model::CommandStack& stack, bool read_only);
+EditActions edit_actions(const tool::CommandStack& stack, bool read_only);
 
 }  // namespace agentic_cmake::gui

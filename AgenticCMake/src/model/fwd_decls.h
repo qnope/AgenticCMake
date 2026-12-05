@@ -1,6 +1,8 @@
 #pragma once
 
 #include <cstddef>
+#include <expected>
+#include <string>
 
 // The types of model/ and the Qt classes it uses, declared without their definitions.
 class QModelIndex;
@@ -16,7 +18,6 @@ enum class CallLock;
 struct DeclaringCall;
 struct SettingValue;
 struct PackageGuess;
-struct NewProjectFile;
 struct TargetSettings;
 struct DetailsNode;
 class TargetDetailsModel;
@@ -28,19 +29,15 @@ struct NodePlacement;
 struct ProjectNode;
 class ProjectTreeModel;
 class VariablesModel;
-class Command;
-class CommandStack;
-class EditSession;
-class ProjectEditing;
-enum class LoadKind;
-class EditCommand;
-class ApplyCommand;
+enum class SettingCategory;
+struct LinkedPackage;
+struct PendingProject;
+struct ValueEdit;
+// The new pending project, or the error message of a refused edit.
+using EditResult = std::expected<PendingProject, std::string>;
 struct PresetEntry;
 struct PresetNode;
 class PresetsListModel;
-struct PresetsStorage;
-class PresetEditor;
-class PresetCommand;
 enum class DetailEditor;
 struct PresetDetailsNode;
 class PresetDetailsModel;

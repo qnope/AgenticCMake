@@ -6,8 +6,10 @@
 #include <QItemSelectionModel>
 
 #include "gui/project_tree_panel.h"
+#include "model/pending_project.h"
 #include "model/target_details_model.h"
-#include "model/target_structure_edits.h"
+#include "tool/project_edits.h"
+#include "tool/target_structure_edits.h"
 
 namespace agentic_cmake::gui {
 
@@ -35,7 +37,7 @@ void TargetSelectionLink::set_project(model::Project project) {
 
 // The listeners of a previous session do nothing once the link shows another one. A destroyed session is left
 // while it still lives: the link never keeps it.
-void TargetSelectionLink::set_session(model::EditSession& session) {
+void TargetSelectionLink::set_session(tool::EditSession& session) {
     set_project({});
     session_ = &session;
     const auto showing = [alive = std::weak_ptr{alive_}, shown = &session] {
@@ -70,7 +72,7 @@ TargetDetailsModel* TargetSelectionLink::details() const { return details_.get()
 
 std::optional<model::Target> TargetSelectionLink::target() const { return project().find_target(target_name_); }
 
-const model::EditSession* TargetSelectionLink::session() const { return session_; }
+const tool::EditSession* TargetSelectionLink::session() const { return session_; }
 
 EditControls TargetSelectionLink::controls(bool removable_selection) const {
     return edit_controls(session_, target_name_, read_only_, removable_selection);
@@ -91,7 +93,7 @@ void TargetSelectionLink::activate(const QModelIndex& details_index) {
 
 TargetSelectionLink::EditDone TargetSelectionLink::rename(const std::string& name) {
     auto done = push(QT_TRANSLATE_NOOP("TargetSelectionLink", "Rename target"), [&](const PendingProject& pending) {
-        return model::rename_target(pending, target_name_, name);
+        return tool::rename_target(pending, target_name_, name);
     });
     if (done) {
         show_target(name);
@@ -101,13 +103,13 @@ TargetSelectionLink::EditDone TargetSelectionLink::rename(const std::string& nam
 
 TargetSelectionLink::EditDone TargetSelectionLink::change_type(model::TargetType type) {
     return push(QT_TRANSLATE_NOOP("TargetSelectionLink", "Change target type"),
-                [&](const PendingProject& pending) { return model::change_type(pending, target_name_, type); });
+                [&](const PendingProject& pending) { return tool::change_type(pending, target_name_, type); });
 }
 
 std::expected<QModelIndex, std::string> TargetSelectionLink::add_empty_value(model::SettingCategory category) {
     const auto visibility = new_value_visibility();
     auto done = push(QT_TRANSLATE_NOOP("TargetSelectionLink", "Add value"), [&](const PendingProject& pending) {
-        return model::add_value(pending, target_name_, category, {}, visibility);
+        return tool::add_value(pending, target_name_, category, {}, visibility);
     });
     if (!done) {
         return std::unexpected{std::move(done.error())};
@@ -120,19 +122,19 @@ std::expected<QModelIndex, std::string> TargetSelectionLink::add_empty_value(mod
 TargetSelectionLink::EditDone TargetSelectionLink::add_link(const std::string& name) {
     const auto visibility = new_value_visibility();
     return push(QT_TRANSLATE_NOOP("TargetSelectionLink", "Add link"), [&](const PendingProject& pending) {
-        return model::add_value(pending, target_name_, model::SettingCategory::Links, name, visibility);
+        return tool::add_value(pending, target_name_, model::SettingCategory::Links, name, visibility);
     });
 }
 
 TargetSelectionLink::EditDone TargetSelectionLink::add_source(const std::string& path) {
     return push(QT_TRANSLATE_NOOP("TargetSelectionLink", "Add source"),
-                [&](const PendingProject& pending) { return model::add_source(pending, target_name_, path); });
+                [&](const PendingProject& pending) { return tool::add_source(pending, target_name_, path); });
 }
 
 TargetSelectionLink::EditDone TargetSelectionLink::link_package(const model::LinkedPackage& package) {
     const auto visibility = new_value_visibility();
     return push(QT_TRANSLATE_NOOP("TargetSelectionLink", "Link package"), [&](const PendingProject& pending) {
-        return model::link_package(pending, target_name_, package, visibility);
+        return tool::link_package(pending, target_name_, package, visibility);
     });
 }
 
@@ -173,7 +175,10 @@ void TargetSelectionLink::show_target(std::string_view name) {
     target_name_ = found ? found->name : std::string{};
     header_ = found ? std::optional{target_header(*found)} : std::nullopt;
     if (found && session_ != nullptr) {
-        details_ = std::make_unique<TargetDetailsModel>(*session_, found->name);
+        details_ = std::make_unique<TargetDetailsModel>(session_->pending(), session_->loaded(), found->name,
+                                                        [this](const std::string& text, const model::ValueEdit& edit) {
+                                                            return push_value_edit(text, edit);
+                                                        });
         details_->set_read_only(read_only_);
     } else if (found) {
         details_ = std::make_unique<TargetDetailsModel>(project_, found->name, project_.aliases());
@@ -183,12 +188,15 @@ void TargetSelectionLink::show_target(std::string_view name) {
     }
 }
 
-// The details follow the pending project by themselves; a target that is gone shows no target.
+// The details show the new pending project in place; a target that is gone shows no target.
 void TargetSelectionLink::pending_changed() {
     const auto found = project().find_target(target_name_);
     if (!found) {
         show_target({});
         return;
+    }
+    if (details_) {
+        details_->set_pending(session_->pending(), session_->loaded());
     }
     header_ = target_header(*found);
     if (changed_) {
@@ -196,7 +204,14 @@ void TargetSelectionLink::pending_changed() {
     }
 }
 
-TargetSelectionLink::EditDone TargetSelectionLink::push(const char* text, const model::EditSession::Edit& edit) {
+bool TargetSelectionLink::push_value_edit(const std::string& text, const model::ValueEdit& edit) {
+    return session_ != nullptr && !read_only_ &&
+           session_
+               ->push_edit(text, [&](const PendingProject& pending) { return tool::apply_value_edit(pending, edit); })
+               .has_value();
+}
+
+TargetSelectionLink::EditDone TargetSelectionLink::push(const char* text, const tool::EditSession::Edit& edit) {
     if (session_ == nullptr || read_only_ || target_name_.empty()) {
         return std::unexpected{
             QCoreApplication::translate("TargetSelectionLink", "This target cannot be edited").toStdString()};

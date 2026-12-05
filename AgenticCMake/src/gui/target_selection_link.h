@@ -16,10 +16,10 @@
 #include "gui/fwd_decls.h"
 #include "gui/target_edit_controls.h"
 #include "gui/target_header.h"
-#include "model/edit_commands.h"
 #include "model/fwd_decls.h"
+#include "model/pending_project.h"
 #include "model/project.h"
-#include "model/project_edits.h"
+#include "tool/edit_commands.h"
 
 namespace agentic_cmake::gui {
 
@@ -42,7 +42,7 @@ public:
     // The project whose targets are shown, read-only; nothing is selected any more.
     void set_project(model::Project project);
     // The session whose pending project is shown, which outlives the link; nothing is selected any more.
-    void set_session(model::EditSession& session);
+    void set_session(tool::EditSession& session);
     // Read-only: neither the details nor the panel can edit.
     void set_read_only(bool read_only);
 
@@ -53,7 +53,7 @@ public:
     // The current target, as the shown project has it.
     [[nodiscard]] std::optional<model::Target> target() const;
     // The session; null when the project is read-only.
-    [[nodiscard]] const model::EditSession* session() const;
+    [[nodiscard]] const tool::EditSession* session() const;
     [[nodiscard]] EditControls controls(bool removable_selection) const;
 
     // The user activated this row of the details: a link to a project target makes it the current index.
@@ -80,12 +80,14 @@ private:
     void show_node(const QModelIndex& current);
     void show_target(std::string_view name);
     void pending_changed();
-    EditDone push(const char* text, const model::EditSession::Edit& edit);
+    EditDone push(const char* text, const tool::EditSession::Edit& edit);
+    // Pushes an edit of a cell of the details on the session; false when it is refused.
+    bool push_value_edit(const std::string& text, const model::ValueEdit& edit);
 
     QPointer<QItemSelectionModel> selection_;
     Changed changed_;
     model::Project project_;
-    model::EditSession* session_ = nullptr;
+    tool::EditSession* session_ = nullptr;
     bool read_only_ = false;
     std::string target_name_;
     std::optional<TargetHeader> header_;

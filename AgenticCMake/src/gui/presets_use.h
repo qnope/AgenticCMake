@@ -17,8 +17,8 @@
 #include "loader/presets_loader.h"
 #include "loader/project_loader.h"
 #include "loader/project_source.h"
-#include "model/project_editing.h"
 #include "presets/preset_run_command.h"
+#include "tool/project_editing.h"
 
 namespace agentic_cmake::gui {
 
@@ -59,7 +59,7 @@ PresetsState after_command(PresetsState state);
 // A load of the project ended: how it was loaded, the configure preset it used (none for File > Open or
 // "Configure"), whether it succeeded, and what was loaded.
 struct ProjectLoad {
-    model::LoadKind kind = model::LoadKind::Open;
+    tool::LoadKind kind = tool::LoadKind::Open;
     std::optional<std::string> preset{};
     bool succeeded = false;
     std::filesystem::path source{};

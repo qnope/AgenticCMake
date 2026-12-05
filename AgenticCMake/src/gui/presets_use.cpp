@@ -40,7 +40,7 @@ PresetsState after_load(PresetsState state, const ProjectLoad& load) {
     state.cmake_command = load.cmake_command;
     if (load.preset) {
         state.active = *load.preset;
-    } else if (load.kind == model::LoadKind::Open) {
+    } else if (load.kind == tool::LoadKind::Open) {
         state.active.clear();
     }
     return state;

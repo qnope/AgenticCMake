@@ -1,4 +1,5 @@
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <QModelIndex>
@@ -63,12 +64,17 @@ bool is_bold(const VariablesModel& model, int row, int column) {
     return model.data(model.index(row, column), Qt::FontRole).toBool();
 }
 
-std::vector<std::string> change_names(const VariablesModel& model) {
-    std::vector<std::string> names;
-    for (const auto& change : model.changes()) {
-        names.push_back(change.name);
-    }
-    return names;
+using Edits = std::vector<std::pair<std::string, std::string>>;
+
+// Records the edits that a model forwards to its callback.
+Edits& record_edits(VariablesModel& model, Edits& edits) {
+    model.set_edit_function(
+        [&edits](const std::string& name, const std::string& value) { edits.emplace_back(name, value); });
+    return edits;
+}
+
+CacheEntry pending(std::string name, std::string value) {
+    return CacheEntry{.name = std::move(name), .value = std::move(value)};
 }
 
 }  // namespace
@@ -130,30 +136,51 @@ TEST(VariablesModel, BoolCheckStateFollowsCMakeTruth) {
     }
 }
 
-TEST(VariablesModel, CheckingABoolWritesOnAndOff) {
+TEST(VariablesModel, CheckingABoolForwardsOnAndOffAndChangesNoRow) {
     VariablesModel model{editable_entries()};
+    Edits edits;
+    record_edits(model, edits);
     EXPECT_TRUE(set_check(model, BoolRow, Qt::Checked));
+    EXPECT_EQ(edits, (Edits{{"ENABLE_TESTS", "ON"}}));
+    EXPECT_EQ(cell(model, BoolRow, ValueColumn), "OFF");
+    model.set_pending({pending("ENABLE_TESTS", "ON")});
     EXPECT_EQ(cell(model, BoolRow, ValueColumn), "ON");
     EXPECT_EQ(check_state(model, BoolRow), Qt::Checked);
     EXPECT_TRUE(set_check(model, BoolRow, Qt::Unchecked));
-    EXPECT_EQ(cell(model, BoolRow, ValueColumn), "OFF");
-    EXPECT_EQ(check_state(model, BoolRow), Qt::Unchecked);
+    EXPECT_EQ(edits, (Edits{{"ENABLE_TESTS", "ON"}, {"ENABLE_TESTS", "OFF"}}));
+    EXPECT_EQ(check_state(model, BoolRow), Qt::Checked);
 }
 
-TEST(VariablesModel, TextValueIsEditableAndSetDataChangesIt) {
+TEST(VariablesModel, TextValueIsEditableAndSetDataForwardsIt) {
     VariablesModel model{editable_entries()};
+    Edits edits;
+    record_edits(model, edits);
     const auto flags = model.flags(value_cell(model, PathRow));
     EXPECT_TRUE(flags.testFlag(Qt::ItemIsEditable));
     EXPECT_FALSE(flags.testFlag(Qt::ItemIsUserCheckable));
     EXPECT_EQ(cell(model, PathRow, ValueColumn, Qt::EditRole), "/out");
     EXPECT_FALSE(model.data(value_cell(model, PathRow), Qt::CheckStateRole).isValid());
     EXPECT_TRUE(set_text(model, PathRow, "/new out"));
+    EXPECT_EQ(edits, (Edits{{"OUTPUT_DIR", "/new out"}}));
+    EXPECT_EQ(cell(model, PathRow, ValueColumn), "/out");
+    model.set_pending({pending("OUTPUT_DIR", "/new out")});
     EXPECT_EQ(cell(model, PathRow, ValueColumn), "/new out");
     EXPECT_EQ(cell(model, PathRow, ValueColumn, Qt::EditRole), "/new out");
 }
 
+TEST(VariablesModel, SettingTheShownValueForwardsNothing) {
+    VariablesModel model{editable_entries()};
+    Edits edits;
+    record_edits(model, edits);
+    EXPECT_TRUE(set_text(model, PathRow, "/out"));
+    EXPECT_TRUE(set_check(model, BoolRow, Qt::Unchecked));
+    EXPECT_TRUE(edits.empty());
+}
+
 TEST(VariablesModel, NameTypeAndInternalEntriesAreNotEditable) {
     VariablesModel model{editable_entries()};
+    Edits edits;
+    record_edits(model, edits);
     constexpr auto Editing = Qt::ItemIsEditable | Qt::ItemIsUserCheckable;
     for (int row = 0; row < model.rowCount(); ++row) {
         for (const int column : {NameColumn, TypeColumn}) {
@@ -165,72 +192,53 @@ TEST(VariablesModel, NameTypeAndInternalEntriesAreNotEditable) {
     EXPECT_FALSE(set_text(model, CommandRow, "/other/cmake"));
     EXPECT_FALSE(set_text(model, BoolRow, "ON"));
     EXPECT_FALSE(set_check(model, PathRow, Qt::Checked));
-    EXPECT_EQ(cell(model, CommandRow, ValueColumn), "/usr/bin/cmake");
-    EXPECT_EQ(cell(model, BoolRow, ValueColumn), "OFF");
-    EXPECT_EQ(cell(model, PathRow, ValueColumn), "/out");
-    EXPECT_FALSE(model.has_changes());
+    EXPECT_TRUE(edits.empty());
+    EXPECT_FALSE(model.has_pending());
 }
 
-TEST(VariablesModel, ChangedRowIsBoldAndListedInCacheOrder) {
+TEST(VariablesModel, PendingRowIsBoldAndShowsItsPendingValue) {
     VariablesModel model{editable_entries()};
-    EXPECT_FALSE(model.has_changes());
+    EXPECT_FALSE(model.has_pending());
     EXPECT_FALSE(is_bold(model, PathRow, ValueColumn));
-    set_text(model, PathRow, "/new");
-    set_check(model, BoolRow, Qt::Checked);
+    model.set_pending({pending("ENABLE_TESTS", "ON"), pending("OUTPUT_DIR", "/new")});
     for (const int column : {NameColumn, ValueColumn, TypeColumn}) {
         EXPECT_TRUE(is_bold(model, PathRow, column));
         EXPECT_TRUE(is_bold(model, BoolRow, column));
         EXPECT_FALSE(is_bold(model, BuildTypeRow, column));
     }
-    EXPECT_TRUE(model.has_changes());
-    const auto changes = model.changes();
-    ASSERT_EQ(changes.size(), 2u);
-    EXPECT_EQ(changes[0].name, "ENABLE_TESTS");
-    EXPECT_EQ(changes[0].type, "BOOL");
-    EXPECT_EQ(changes[0].value, "ON");
-    EXPECT_EQ(changes[1].name, "OUTPUT_DIR");
-    EXPECT_EQ(changes[1].type, "PATH");
-    EXPECT_EQ(changes[1].value, "/new");
+    EXPECT_TRUE(model.has_pending());
+    EXPECT_EQ(cell(model, PathRow, ValueColumn), "/new");
+    EXPECT_EQ(cell(model, BoolRow, ValueColumn), "ON");
+    EXPECT_EQ(cell(model, PathRow, TypeColumn), "PATH");
 }
 
-TEST(VariablesModel, SettingBackTheOriginalValueRemovesTheChange) {
+TEST(VariablesModel, ARowGivenAsPendingIsBoldEvenWithItsLoadedValue) {
     VariablesModel model{editable_entries()};
-    set_text(model, PathRow, "/new");
-    set_check(model, BoolRow, Qt::Checked);
-    set_text(model, PathRow, "/out");
-    EXPECT_FALSE(is_bold(model, PathRow, ValueColumn));
-    EXPECT_EQ(change_names(model), std::vector<std::string>{"ENABLE_TESTS"});
-    set_check(model, BoolRow, Qt::Unchecked);
-    EXPECT_FALSE(is_bold(model, BoolRow, ValueColumn));
-    EXPECT_FALSE(model.has_changes());
-    EXPECT_TRUE(model.changes().empty());
+    model.set_pending({pending("OUTPUT_DIR", "/out")});
+    EXPECT_TRUE(is_bold(model, PathRow, ValueColumn));
 }
 
-TEST(VariablesModel, DiscardChangesRestoresTheValues) {
+TEST(VariablesModel, NoPendingValueShowsTheLoadedValuesAgain) {
     VariablesModel model{editable_entries()};
-    set_text(model, PathRow, "/new");
-    set_text(model, BuildTypeRow, "Release");
-    set_check(model, BoolRow, Qt::Checked);
-    model.discard_changes();
+    model.set_pending({pending("OUTPUT_DIR", "/new"), pending("CMAKE_BUILD_TYPE", "Release"),
+                       pending("ENABLE_TESTS", "ON")});
+    model.set_pending({});
     EXPECT_EQ(cell(model, PathRow, ValueColumn), "/out");
     EXPECT_EQ(cell(model, BuildTypeRow, ValueColumn), "Debug");
     EXPECT_EQ(cell(model, BoolRow, ValueColumn), "OFF");
     EXPECT_FALSE(is_bold(model, PathRow, ValueColumn));
-    EXPECT_FALSE(model.has_changes());
-    EXPECT_TRUE(model.changes().empty());
+    EXPECT_FALSE(model.has_pending());
 }
 
-TEST(VariablesModel, NewEntriesHaveNoPendingChange) {
+TEST(VariablesModel, NewEntriesHaveNoPendingValue) {
     VariablesModel model{editable_entries()};
-    set_text(model, PathRow, "/new");
+    model.set_pending({pending("OUTPUT_DIR", "/new")});
     auto entries = editable_entries();
-    entries[PathRow].value = "/new";
+    entries[PathRow].value = "/loaded";
     model.set_entries(std::move(entries));
-    EXPECT_EQ(cell(model, PathRow, ValueColumn), "/new");
+    EXPECT_EQ(cell(model, PathRow, ValueColumn), "/loaded");
     EXPECT_FALSE(is_bold(model, PathRow, ValueColumn));
-    EXPECT_FALSE(model.has_changes());
-    set_text(model, PathRow, "/out");
-    EXPECT_EQ(change_names(model), std::vector<std::string>{"OUTPUT_DIR"});
+    EXPECT_FALSE(model.has_pending());
 }
 
 TEST(VariablesModel, ChoicesRoleGivesTheStrings) {
@@ -241,16 +249,21 @@ TEST(VariablesModel, ChoicesRoleGivesTheStrings) {
     EXPECT_TRUE(model.data(value_cell(model, PathRow), VariablesModel::ChoicesRole).toStringList().isEmpty());
 }
 
-TEST(VariablesModel, ChangesKeepWorkingWithAFilter) {
+TEST(VariablesModel, EditsAndPendingValuesKeepWorkingWithAFilter) {
     VariablesModel model{editable_entries()};
+    Edits edits;
+    record_edits(model, edits);
     model.set_name_filter("output");
     ASSERT_EQ(model.rowCount(), 1);
     EXPECT_TRUE(set_text(model, 0, "/filtered"));
+    EXPECT_EQ(edits, (Edits{{"OUTPUT_DIR", "/filtered"}}));
+    model.set_pending({pending("OUTPUT_DIR", "/filtered"), pending("CMAKE_BUILD_TYPE", "Release")});
     EXPECT_TRUE(is_bold(model, 0, ValueColumn));
+    EXPECT_EQ(cell(model, 0, ValueColumn), "/filtered");
     model.set_name_filter("");
     EXPECT_EQ(cell(model, PathRow, ValueColumn), "/filtered");
-    EXPECT_EQ(cell(model, BuildTypeRow, ValueColumn), "Debug");
-    EXPECT_EQ(change_names(model), std::vector<std::string>{"OUTPUT_DIR"});
+    EXPECT_EQ(cell(model, BuildTypeRow, ValueColumn), "Release");
+    EXPECT_TRUE(is_bold(model, BuildTypeRow, ValueColumn));
 }
 
 TEST(VariablesModel, ReadOnlyCellsAreNeitherCheckableNorEditable) {
@@ -266,20 +279,21 @@ TEST(VariablesModel, ReadOnlyCellsAreNeitherCheckableNorEditable) {
     EXPECT_TRUE(model.flags(value_cell(model, BoolRow)).testFlag(Qt::ItemIsEnabled));
 }
 
-TEST(VariablesModel, ReadOnlyRefusesSetDataAndKeepsNoChange) {
+TEST(VariablesModel, ReadOnlyRefusesSetDataAndForwardsNothing) {
     VariablesModel model{editable_entries()};
+    Edits edits;
+    record_edits(model, edits);
     model.set_read_only(true);
     EXPECT_FALSE(set_check(model, BoolRow, Qt::Checked));
     EXPECT_FALSE(set_text(model, PathRow, "/new"));
     EXPECT_FALSE(set_text(model, BuildTypeRow, "Release"));
-    EXPECT_EQ(cell(model, BoolRow, ValueColumn), "OFF");
-    EXPECT_EQ(cell(model, PathRow, ValueColumn), "/out");
-    EXPECT_EQ(cell(model, BuildTypeRow, ValueColumn), "Debug");
-    EXPECT_FALSE(model.has_changes());
+    EXPECT_TRUE(edits.empty());
 }
 
 TEST(VariablesModel, SetBackToEditableCellsBehaveAsBefore) {
     VariablesModel model{editable_entries()};
+    Edits edits;
+    record_edits(model, edits);
     model.set_read_only(true);
     model.set_read_only(false);
     EXPECT_FALSE(model.is_read_only());
@@ -287,5 +301,5 @@ TEST(VariablesModel, SetBackToEditableCellsBehaveAsBefore) {
     EXPECT_TRUE(model.flags(value_cell(model, PathRow)).testFlag(Qt::ItemIsEditable));
     EXPECT_TRUE(set_check(model, BoolRow, Qt::Checked));
     EXPECT_TRUE(set_text(model, PathRow, "/new"));
-    EXPECT_EQ(change_names(model), (std::vector<std::string>{"ENABLE_TESTS", "OUTPUT_DIR"}));
+    EXPECT_EQ(edits, (Edits{{"ENABLE_TESTS", "ON"}, {"OUTPUT_DIR", "/new"}}));
 }

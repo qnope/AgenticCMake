@@ -12,7 +12,7 @@
 #include "gui/presets_use.h"
 #include "loader/presets_loader.h"
 #include "model/fwd_decls.h"
-#include "model/preset_commands.h"
+#include "tool/preset_commands.h"
 
 namespace agentic_cmake::gui {
 
@@ -31,7 +31,7 @@ public:
     };
 
     PresetsController(PresetsPanel& panel, PresetDetailsPanel& details, OutputPanel& output,
-                      model::CommandStack& stack, Hooks hooks);
+                      tool::CommandStack& stack, Hooks hooks);
 
     // A load of the project ended; `presets` are those read with it, used only when it succeeded.
     void loaded(const ProjectLoad& load, loader::LoadedPresets presets);
@@ -48,17 +48,17 @@ private:
     // Reads the presets of the project from its source folder again, after an edit.
     void reload_presets();
     void show_presets();
-    void report(const model::PresetEditor::Result& result);
+    void report(const tool::PresetEditor::Result& result);
 
     PresetsPanel& panel_;
     PresetDetailsPanel& details_;
     OutputPanel& output_;
-    model::CommandStack& stack_;
+    tool::CommandStack& stack_;
     Hooks hooks_;
     PresetsState state_;
     loader::LoadedPresets presets_;
     // The editor of the CMakePresets.json of a normal project; none in read-only mode.
-    std::unique_ptr<model::PresetEditor> editor_;
+    std::unique_ptr<tool::PresetEditor> editor_;
     PresetCommandRunner runner_;
 };
 

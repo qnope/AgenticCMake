@@ -8,9 +8,9 @@
 #include <QCoreApplication>
 #include <QModelIndex>
 
-#include "model/edit_commands.h"
 #include "model/project.h"
 #include "model/target_details_model.h"
+#include "tool/edit_commands.h"
 
 namespace agentic_cmake::gui {
 
@@ -115,13 +115,13 @@ model::EditResult remove_values(const model::PendingProject& pending, std::strin
     model::EditResult result = pending;
     for (const auto& value : values) {
         result = result.and_then([&](const model::PendingProject& edited) {
-            return model::remove_value(edited, target, value.category, value.index);
+            return tool::remove_value(edited, target, value.category, value.index);
         });
     }
     return result;
 }
 
-EditControls edit_controls(const model::EditSession* session, std::string_view target, bool read_only,
+EditControls edit_controls(const tool::EditSession* session, std::string_view target, bool read_only,
                            bool removable_selection) {
     if (session == nullptr || read_only) {
         return {};

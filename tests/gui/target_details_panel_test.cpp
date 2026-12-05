@@ -10,11 +10,11 @@
 #include "gui/target_details_panel.h"
 #include "gui/target_edit_controls.h"
 #include "gui/target_header.h"
-#include "model/command_stack.h"
-#include "model/edit_commands.h"
 #include "model/project.h"
 #include "model/project_tree_model.h"
 #include "model/target_details_model.h"
+#include "tool/command_stack.h"
+#include "tool/edit_commands.h"
 
 using namespace agentic_cmake;
 using model::Directory;
@@ -163,8 +163,8 @@ protected:
         });
     }
 
-    model::CommandStack stack_;
-    model::EditSession session_{stack_, editable_pending()};
+    tool::CommandStack stack_;
+    tool::EditSession session_{stack_, editable_pending()};
 };
 
 }  // namespace
@@ -241,8 +241,8 @@ TEST_F(EditableTargetLinkTest, AddingALinkAndCancellingGivesTheLoadedValuesBack)
 
 // Opening another project destroys the session the link shows: the link leaves it, and shows no target.
 TEST_F(TargetSelectionLinkTest, DestroyedSessionShowsNoTarget) {
-    model::CommandStack stack;
-    auto session = std::make_unique<model::EditSession>(stack, editable_pending());
+    tool::CommandStack stack;
+    auto session = std::make_unique<tool::EditSession>(stack, editable_pending());
     link_.set_session(*session);
     select(gui::target_index(icons_, "app"));
     ASSERT_TRUE(link_.header().has_value());

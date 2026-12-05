@@ -7,11 +7,12 @@
 #include <QModelIndexList>
 
 #include "gui/target_edit_controls.h"
-#include "model/command_stack.h"
-#include "model/edit_commands.h"
+#include "model/pending_project.h"
 #include "model/project.h"
-#include "model/project_edits.h"
 #include "model/target_details_model.h"
+#include "tool/command_stack.h"
+#include "tool/edit_commands.h"
+#include "tool/project_edits.h"
 
 using namespace agentic_cmake;
 using gui::LinkKind;
@@ -79,9 +80,10 @@ protected:
             .siblingAtColumn(column);
     }
 
-    model::CommandStack stack_;
-    model::EditSession session_{stack_, sample_pending()};
-    TargetDetailsModel details_{session_, "app"};
+    tool::CommandStack stack_;
+    tool::EditSession session_{stack_, sample_pending()};
+    TargetDetailsModel details_{session_.pending(), session_.loaded(), "app",
+                                [](const std::string&, const model::ValueEdit&) { return true; }};
 };
 
 }  // namespace
@@ -156,7 +158,7 @@ TEST_F(EditControlsTest, ApplyAndCancelAreEnabledOnlyWhileEditsArePending) {
     EXPECT_FALSE(gui::edit_controls(&session_, "app", false, false).cancel);
 
     ASSERT_TRUE(session_.push_edit("Add", [](const PendingProject& pending) {
-        return model::add_value(pending, "app", SettingCategory::CompileOptions, "-g", Visibility::Private);
+        return tool::add_value(pending, "app", SettingCategory::CompileOptions, "-g", Visibility::Private);
     }));
 
     EXPECT_TRUE(gui::edit_controls(&session_, "app", false, false).apply);
@@ -186,7 +188,7 @@ TEST_F(EditControlsTest, RemoveIsEnabledOnlyWithRemovableValuesSelected) {
 
 TEST_F(EditControlsTest, ReadOnlyOrNoSessionDisablesEveryControl) {
     ASSERT_TRUE(session_.push_edit("Add", [](const PendingProject& pending) {
-        return model::add_value(pending, "app", SettingCategory::CompileOptions, "-g", Visibility::Private);
+        return tool::add_value(pending, "app", SettingCategory::CompileOptions, "-g", Visibility::Private);
     }));
     const gui::EditControls none{};
 
@@ -196,7 +198,7 @@ TEST_F(EditControlsTest, ReadOnlyOrNoSessionDisablesEveryControl) {
 
 TEST_F(EditControlsTest, ExternalTargetOnlyKeepsApplyAndCancel) {
     ASSERT_TRUE(session_.push_edit("Add", [](const PendingProject& pending) {
-        return model::add_value(pending, "app", SettingCategory::CompileOptions, "-g", Visibility::Private);
+        return tool::add_value(pending, "app", SettingCategory::CompileOptions, "-g", Visibility::Private);
     }));
     const gui::EditControls project_wide{.apply = true, .cancel = true};
 

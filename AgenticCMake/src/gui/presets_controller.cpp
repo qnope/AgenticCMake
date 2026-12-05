@@ -18,7 +18,7 @@ QString controller_tr(const char* text) { return QCoreApplication::translate("Pr
 }  // namespace
 
 PresetsController::PresetsController(PresetsPanel& panel, PresetDetailsPanel& details, OutputPanel& output,
-                                     model::CommandStack& stack, Hooks hooks)
+                                     tool::CommandStack& stack, Hooks hooks)
     : panel_{panel},
       details_{details},
       output_{output},
@@ -37,8 +37,8 @@ void PresetsController::loaded(const ProjectLoad& load, loader::LoadedPresets pr
     presets_ = std::move(presets);
     editor_.reset();
     if (!state_.read_only) {
-        editor_ = std::make_unique<model::PresetEditor>(
-            stack_, model::disk_presets_storage(state_.source / loader::PresetsFileName),
+        editor_ = std::make_unique<tool::PresetEditor>(
+            stack_, tool::disk_presets_storage(state_.source / loader::PresetsFileName),
             [this] { reload_presets(); },
             [this](const std::string& error) {
                 hooks_.show_error(controller_tr("Cannot edit the presets"), QString::fromStdString(error));
@@ -118,7 +118,7 @@ void PresetsController::reload_presets() {
 
 void PresetsController::show_presets() { panel_.show_presets(presets_, state_.active); }
 
-void PresetsController::report(const model::PresetEditor::Result& result) {
+void PresetsController::report(const tool::PresetEditor::Result& result) {
     if (!result) {
         hooks_.show_error(controller_tr("Cannot edit the presets"), QString::fromStdString(result.error()));
     }

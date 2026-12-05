@@ -11,11 +11,11 @@
 #include "cmake/cmake_cache.h"
 #include "loader/project_source.h"
 #include "loader/remote_url.h"
-#include "model/command.h"
-#include "model/command_stack.h"
 #include "model/project.h"
 #include "model/project_tree_model.h"
 #include "settings/theme_setting.h"
+#include "tool/command.h"
+#include "tool/command_stack.h"
 
 #include "gui/edit_actions.h"
 #include "gui/main_window.h"
@@ -60,14 +60,14 @@ TEST(MainWindowTest, TitleNamesTheSourceFolder) {
 
 TEST(MainWindowTest, LoadErrorTextHasTheCMakeError) {
     const auto text =
-        gui::load_error_text("/dev/MyEngine", model::LoadKind::Open, "CMake Error at CMakeLists.txt:2: broken");
+        gui::load_error_text("/dev/MyEngine", tool::LoadKind::Open, "CMake Error at CMakeLists.txt:2: broken");
     EXPECT_TRUE(text.contains("CMake Error at CMakeLists.txt:2: broken"));
     EXPECT_TRUE(text.contains("/dev/MyEngine"));
     EXPECT_TRUE(text.startsWith("Cannot open the project in /dev/MyEngine"));
 }
 
 TEST(MainWindowTest, ReconfigureErrorTextSaysTheProjectCouldNotBeReconfigured) {
-    const auto text = gui::load_error_text("/dev/MyEngine", model::LoadKind::Reconfigure,
+    const auto text = gui::load_error_text("/dev/MyEngine", tool::LoadKind::Reconfigure,
                                            "CMake Error: No such preset in /dev/MyEngine: \"dev\"");
     EXPECT_TRUE(text.startsWith("Cannot reconfigure the project in /dev/MyEngine"));
     EXPECT_FALSE(text.contains("Cannot open"));
@@ -75,8 +75,8 @@ TEST(MainWindowTest, ReconfigureErrorTextSaysTheProjectCouldNotBeReconfigured) {
 }
 
 TEST(MainWindowTest, LoadErrorTitleSaysWhetherTheProjectWasOpenedOrReconfigured) {
-    EXPECT_EQ(gui::load_error_title(model::LoadKind::Open), QString("Cannot open project"));
-    EXPECT_EQ(gui::load_error_title(model::LoadKind::Reconfigure), QString("Cannot reconfigure the project"));
+    EXPECT_EQ(gui::load_error_title(tool::LoadKind::Open), QString("Cannot open project"));
+    EXPECT_EQ(gui::load_error_title(tool::LoadKind::Reconfigure), QString("Cannot reconfigure the project"));
 }
 
 TEST(MainWindowTest, SelectingADirectoryShowsItsCMakeListsFromTheTop) {
@@ -282,7 +282,7 @@ TEST(ReadOnlyOpen, DirectoryShowsTheTextRead) {
 namespace {
 
 // A command that does nothing, named `text`.
-class NamedCommand : public model::Command {
+class NamedCommand : public tool::Command {
 public:
     explicit NamedCommand(std::string text) : text_(std::move(text)) {}
     void redo() override {}
@@ -296,7 +296,7 @@ private:
 }  // namespace
 
 TEST(EditMenu, NothingToUndoOrRedoDisablesBoth) {
-    const model::CommandStack stack;
+    const tool::CommandStack stack;
     const auto actions = gui::edit_actions(stack, false);
     EXPECT_FALSE(actions.undo_enabled);
     EXPECT_FALSE(actions.redo_enabled);
@@ -305,7 +305,7 @@ TEST(EditMenu, NothingToUndoOrRedoDisablesBoth) {
 }
 
 TEST(EditMenu, UndoNamesTheLastDoneCommand) {
-    model::CommandStack stack;
+    tool::CommandStack stack;
     stack.push(std::make_unique<NamedCommand>("New target"));
     const auto actions = gui::edit_actions(stack, false);
     EXPECT_TRUE(actions.undo_enabled);
@@ -314,7 +314,7 @@ TEST(EditMenu, UndoNamesTheLastDoneCommand) {
 }
 
 TEST(EditMenu, RedoNamesTheLastUndoneCommand) {
-    model::CommandStack stack;
+    tool::CommandStack stack;
     stack.push(std::make_unique<NamedCommand>("New target"));
     stack.push(std::make_unique<NamedCommand>("Delete target"));
     stack.undo();
@@ -325,7 +325,7 @@ TEST(EditMenu, RedoNamesTheLastUndoneCommand) {
 }
 
 TEST(EditMenu, ReadOnlyDisablesUndoAndRedo) {
-    model::CommandStack stack;
+    tool::CommandStack stack;
     stack.push(std::make_unique<NamedCommand>("New target"));
     stack.push(std::make_unique<NamedCommand>("Delete target"));
     stack.undo();

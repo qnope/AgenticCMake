@@ -1,7 +1,12 @@
+#include <string>
+
 #include <gtest/gtest.h>
 
 #include "gui/variables_panel.h"
 #include "model/variables_model.h"
+#include "tool/command.h"  // the CommandStack of the test destroys its commands
+#include "tool/command_stack.h"
+#include "tool/variable_editing.h"
 
 using agentic_cmake::gui::buttons_enabled;
 using agentic_cmake::gui::buttons_visible;
@@ -22,13 +27,12 @@ TEST(VariablesPanel, NameNeverGoesBelowItsMinimalWidth) {
     EXPECT_EQ(name_column_width({.contents = 800, .viewport = 100, .type = 80}), MinimalNameWidth);
 }
 
-TEST(VariablesPanel, ButtonsAreEnabledOnlyWithPendingChanges) {
+TEST(VariablesPanel, ButtonsAreEnabledOnlyWithPendingValues) {
     VariablesModel model({{.name = "NAME", .type = "STRING", .value = "a"}});
-    const auto value = model.index(0, VariablesModel::ValueColumn);
     EXPECT_FALSE(buttons_enabled(model));
-    model.setData(value, QString("b"));
+    model.set_pending({{.name = "NAME", .value = "b"}});
     EXPECT_TRUE(buttons_enabled(model));
-    model.discard_changes();
+    model.set_pending({});
     EXPECT_FALSE(buttons_enabled(model));
 }
 
@@ -42,12 +46,21 @@ TEST(VariablesPanel, ButtonsAreHiddenWhileTheModelIsReadOnly) {
     EXPECT_TRUE(buttons_visible(model));
 }
 
-// Headless: the panel is not created; its "Cancel" button calls cancel() of the model.
+// Headless: the panel is not created; the main window wires its model and its "Cancel" button to a
+// VariableEditing, as here.
 TEST(VariablesPanel, ButtonsAreDisabledOnceCancelUndidTheEdits) {
     VariablesModel model({{.name = "NAME", .type = "STRING", .value = "a"}});
+    agentic_cmake::tool::CommandStack stack;
+    agentic_cmake::tool::VariableEditing editing{stack, [](const auto&) {}};
+    editing.set_entries({{.name = "NAME", .type = "STRING", .value = "a"}});
+    editing.add_listener([&] { model.set_pending(editing.changes()); });
+    model.set_edit_function([&](const std::string& name, const std::string& value) {
+        ASSERT_TRUE(editing.set_variable(name, value).has_value());
+    });
     const auto value = model.index(0, VariablesModel::ValueColumn);
     model.setData(value, QString("b"));
     model.setData(value, QString("c"));
-    model.cancel();
+    EXPECT_TRUE(buttons_enabled(model));
+    editing.cancel();
     EXPECT_FALSE(buttons_enabled(model));
 }

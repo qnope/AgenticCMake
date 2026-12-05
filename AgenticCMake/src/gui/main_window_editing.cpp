@@ -14,8 +14,8 @@
 #include "gui/project_tree_panel.h"
 #include "gui/target_details_panel.h"
 #include "gui/variables_panel.h"
-#include "model/apply_command.h"
-#include "model/target_structure_edits.h"
+#include "tool/apply_command.h"
+#include "tool/target_structure_edits.h"
 
 namespace agentic_cmake::gui {
 
@@ -57,7 +57,11 @@ void MainWindow::connect_editing() {
     editing_.stack().add_listener([this] { update_edit_actions(); });
     connect(ui_.action_undo, &QAction::triggered, this, [this] { editing_.stack().undo(); });
     connect(ui_.action_redo, &QAction::triggered, this, [this] { editing_.stack().redo(); });
-    variables_panel_->set_command_stack(editing_.stack());
+    variables_panel_->on_edit(
+        [this](const std::string& name, const std::string& value) { (void)variables_.set_variable(name, value); });
+    variables_panel_->on_configure([this] { variables_.configure_variables(); });
+    variables_panel_->on_cancel([this] { variables_.cancel(); });
+    variables_.add_listener([this] { variables_panel_->show_pending(variables_.changes()); });
     target_panel_->on_apply([this] { apply(); });
     tree_panel_->on_action([this](TreeAction action, const std::string& value) { tree_action(action, value); });
     update_edit_actions();
@@ -72,7 +76,7 @@ void MainWindow::update_edit_actions() {
 }
 
 // The Target panel leaves the previous project before the tree shows the new one: nothing is selected in it.
-void MainWindow::show_loaded(model::LoadKind kind, const std::filesystem::path& tree_folder) {
+void MainWindow::show_loaded(tool::LoadKind kind, const std::filesystem::path& tree_folder) {
     tree_folder_ = tree_folder;
     const bool started = editing_.loaded(kind, project_, source_, read_only_);
     tree_panel_->set_read_only(read_only_);
@@ -96,6 +100,15 @@ void MainWindow::show_pending() {
     graph_panel_->show_project(project, changed);
 }
 
+void MainWindow::show_variables(tool::LoadKind kind, const std::vector<cmake::CacheEntry>& entries) {
+    if (kind == tool::LoadKind::Open) {
+        variables_.discard_variables();
+    }
+    variables_panel_->show_entries(entries);
+    variables_.set_entries(entries);
+    variables_panel_->set_read_only(read_only_);
+}
+
 // The reconfigure runs in the background like "Configure"; its errors are shown when it ends.
 void MainWindow::apply() {
     auto* session = editing_.session();
@@ -109,7 +122,7 @@ void MainWindow::apply() {
         reconfigure({});
         return {};
     };
-    if (auto applied = model::apply_edits(*session, reconfigure_in_background, report); !applied) {
+    if (auto applied = tool::apply_edits(*session, reconfigure_in_background, report); !applied) {
         report(applied.error());
     }
 }
@@ -123,7 +136,7 @@ void MainWindow::tree_action(TreeAction action, const std::string& value) {
                           ? ask_new_target(*session, value)
                           : session->push_edit(editing_tr("Delete target").toStdString(),
                                                [&](const model::PendingProject& pending) {
-                                                   return model::delete_target(pending, value);
+                                                   return tool::delete_target(pending, value);
                                                });
     if (!done) {
         show_message(QMessageBox::Critical, editing_tr("Cannot edit the project"),
@@ -131,7 +144,7 @@ void MainWindow::tree_action(TreeAction action, const std::string& value) {
     }
 }
 
-std::expected<void, std::string> MainWindow::ask_new_target(model::EditSession& session,
+std::expected<void, std::string> MainWindow::ask_new_target(tool::EditSession& session,
                                                             const std::string& directory) {
     const auto index = model::directory_index(session.pending().project, directory);
     if (!index) {
@@ -143,7 +156,7 @@ std::expected<void, std::string> MainWindow::ask_new_target(model::EditSession& 
     }
     const auto request = dialog.request();
     return session.push_edit(editing_tr("New target").toStdString(), [&](const model::PendingProject& pending) {
-        return model::create_target(pending, request);
+        return tool::create_target(pending, request);
     });
 }
 
