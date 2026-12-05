@@ -3,6 +3,7 @@
 # target, which gui/ links: the public headers of gui/ include them.
 qt_wrap_ui(agentic_cmake_ui_headers
     cmake_file_view.ui
+    condition_dialog.ui
     dependency_graph_panel.ui
     link_package_dialog.ui
     main_window.ui

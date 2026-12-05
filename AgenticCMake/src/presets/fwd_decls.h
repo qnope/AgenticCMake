@@ -8,7 +8,9 @@ namespace agentic_cmake::presets {
 using Json = nlohmann::ordered_json;
 
 enum class PresetKind;
+enum class ConditionType;
 struct Preset;
 struct PresetsFile;
+struct ConditionForm;
 
 } // namespace agentic_cmake::presets

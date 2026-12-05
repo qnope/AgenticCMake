@@ -6,6 +6,8 @@ add_library(agentic_cmake_presets STATIC)
 add_library(AgenticCMake::presets ALIAS agentic_cmake_presets)
 target_sources(agentic_cmake_presets PRIVATE
     fwd_decls.h
+    preset_condition.cpp
+    preset_condition.h
     presets_file.cpp
     presets_file.h)
 target_link_libraries(agentic_cmake_presets

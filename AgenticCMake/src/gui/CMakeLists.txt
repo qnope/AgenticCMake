@@ -10,6 +10,8 @@ target_sources(agentic_cmake_gui PRIVATE
     cmake_file_view.h
     cmake_highlighter.cpp
     cmake_highlighter.h
+    condition_dialog.cpp
+    condition_dialog.h
     dependency_graph_panel.cpp
     dependency_graph_panel.h
     dependency_graph_scene.cpp
@@ -55,6 +57,7 @@ target_sources(agentic_cmake_gui PRIVATE
     variables_panel.cpp
     variables_panel.h)
 target_include_directories(agentic_cmake_gui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
+target_link_libraries(agentic_cmake_gui PUBLIC AgenticCMake::presets)
 target_link_libraries(agentic_cmake_gui
     PUBLIC AgenticCMake::loader AgenticCMake::settings AgenticCMake::ui AgenticCMake::pch_widgets Qt6::Widgets)
 agentic_cmake_apply_options(agentic_cmake_gui)

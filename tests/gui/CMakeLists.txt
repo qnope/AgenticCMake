@@ -5,6 +5,7 @@ target_sources(agentic_cmake_gui_tests PRIVATE
     choice_list_test.cpp
     cmake_file_view_test.cpp
     cmake_highlighter_test.cpp
+    condition_dialog_test.cpp
     dependency_graph_panel_test.cpp
     dependency_graph_scene_test.cpp
     link_package_dialog_test.cpp

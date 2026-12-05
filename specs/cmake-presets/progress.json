@@ -40,9 +40,29 @@
       "depends_on": [
         "T1"
       ],
-      "status": "new",
+      "status": "done",
       "rejections": 0,
-      "note": ""
+      "note": "",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-05T16:28:44Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T17:11:09Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T17:13:37Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T17:18:05Z"
+        }
+      ],
+      "review": "APPROVED (reviewer: every test of the task file present and checking the behaviors; full workflow passes)",
+      "real_testing": "PASSED: real tester used the code on real files and real cmake (see specs/cmake-presets/real-testing/T2/ in its worktree); every behavior and A1 checked, no sanitizer report."
     },
     {
       "id": "T3",
@@ -51,9 +71,25 @@
       "depends_on": [
         "T1"
       ],
-      "status": "new",
+      "status": "real-testing",
       "rejections": 0,
-      "note": ""
+      "note": "",
+      "worktree": ".worktrees/cmake-presets/T3",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-05T16:28:46Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T17:11:09Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T17:13:37Z"
+        }
+      ],
+      "review": "APPROVED (reviewer: every test of the task file present and checking the behaviors; full workflow passes)"
     },
     {
       "id": "T4",
@@ -62,9 +98,25 @@
       "depends_on": [
         "T1"
       ],
-      "status": "new",
+      "status": "real-testing",
       "rejections": 0,
-      "note": ""
+      "note": "",
+      "worktree": ".worktrees/cmake-presets/T4",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-05T16:28:47Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T17:11:10Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T17:13:37Z"
+        }
+      ],
+      "review": "APPROVED (reviewer: every test of the task file present and checking the behaviors; full workflow passes)"
     },
     {
       "id": "T5",
@@ -73,9 +125,25 @@
       "depends_on": [
         "T1"
       ],
-      "status": "new",
+      "status": "real-testing",
       "rejections": 0,
-      "note": ""
+      "note": "",
+      "worktree": ".worktrees/cmake-presets/T5",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-05T16:28:49Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T17:11:10Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T17:13:37Z"
+        }
+      ],
+      "review": "APPROVED (reviewer: every test of the task file present and checking the behaviors; full workflow passes)"
     },
     {
       "id": "T6",
@@ -84,9 +152,25 @@
       "depends_on": [
         "T1"
       ],
-      "status": "new",
+      "status": "real-testing",
       "rejections": 0,
-      "note": ""
+      "note": "",
+      "worktree": ".worktrees/cmake-presets/T6",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-05T16:28:50Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T17:11:10Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T17:13:37Z"
+        }
+      ],
+      "review": "APPROVED (reviewer: every test of the task file present and checking the behaviors; full workflow passes)"
     },
     {
       "id": "T7",
@@ -95,9 +179,25 @@
       "depends_on": [
         "T1"
       ],
-      "status": "new",
+      "status": "real-testing",
       "rejections": 0,
-      "note": ""
+      "note": "",
+      "worktree": ".worktrees/cmake-presets/T7",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-05T16:28:52Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T17:11:10Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T17:13:37Z"
+        }
+      ],
+      "review": "APPROVED (reviewer: every test of the task file present and checking the behaviors; full workflow passes)"
     },
     {
       "id": "T8",
@@ -106,9 +206,25 @@
       "depends_on": [
         "T1"
       ],
-      "status": "new",
+      "status": "real-testing",
       "rejections": 0,
-      "note": ""
+      "note": "",
+      "worktree": ".worktrees/cmake-presets/T8",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-05T16:28:53Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T17:11:10Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T17:13:37Z"
+        }
+      ],
+      "review": "APPROVED (reviewer: every test of the task file present and checking the behaviors; full workflow passes)"
     },
     {
       "id": "T9",
