@@ -10,6 +10,7 @@ target_sources(agentic_cmake_model_tests PRIVATE
     project_tree_model_test.cpp
     table_model_test.cpp
     target_details_model_test.cpp
+    target_structure_edits_test.cpp
     tree_model_test.cpp
     variable_commands_test.cpp
     variables_model_test.cpp)
@@ -18,7 +19,8 @@ agentic_cmake_apply_options(agentic_cmake_model_tests)
 target_precompile_headers(agentic_cmake_model_tests REUSE_FROM agentic_cmake_pch_core)
 # Each test runs in under 1 ms, except these, labelled "slow":
 # - ProjectEditsDisk.*: writes a source file on disk to check whether an added source exists.
-set(agentic_cmake_slow_model_tests "ProjectEditsDisk.*")
+# - TargetStructureEditsDisk.*: creates a directory on disk to check whether a new subdirectory exists.
+set(agentic_cmake_slow_model_tests "ProjectEditsDisk.*:TargetStructureEditsDisk.*")
 gtest_discover_tests(agentic_cmake_model_tests TEST_FILTER "-${agentic_cmake_slow_model_tests}")
 gtest_discover_tests(agentic_cmake_model_tests TEST_FILTER "${agentic_cmake_slow_model_tests}"
     PROPERTIES LABELS slow TIMEOUT 60)

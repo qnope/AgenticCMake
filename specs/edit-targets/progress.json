@@ -252,9 +252,41 @@
       "depends_on": [
         "T7"
       ],
-      "status": "new",
-      "rejections": 0,
-      "note": ""
+      "status": "done",
+      "rejections": 1,
+      "note": "FAILED\n- other: rename_target(p, \"core\", \"\"), create_target with name \"\", and create_target with subdirectory \"\", \"a/b\", \"a\\b\" on a project read with read_project_statically -> each refusal returns the right message, but also prints a Qt warning on stderr, e.g. QString::arg: Argument missing: \"The name of a target cannot be empty\", \"\". Cause: refused() in AgenticCMake/src/model/target_structure_edits.cpp always calls .arg(argument), even on messages without %1 -> a refused edit must give only its error message, with no warning (the program would abort with QT_FATAL_WARNINGS).\n- A1, B11, B12, B13 pass apart from that remark (rename, retype to INTERFACE, create in new subdirectory then delete, refusals of invalid/used names, locked links, non-editable targets).\nEvidence: specs/edit-targets/real-testing/T8/",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-05T10:10:14Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T10:21:09Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T10:25:56Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-05T10:30:06Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T10:33:11Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T10:37:52Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T10:41:15Z"
+        }
+      ],
+      "review": "APPROVED\n- TargetStructureEdits.RenamingUpdatesTheTargetItsDirectoryAndTheUnlockedLinks\n- TargetStructureEdits.ANameWithEveryAllowedCharacterIsAccepted\n- TargetStructureEdits.RenamingIsRefusedForAnEmptyOrInvalidName\n- TargetStructureEdits.RenamingIsRefusedForANameInUse\n- TargetStructureEdits.RenamingIsRefusedWhenTheNameIsNotEditable\n- TargetStructureEdits.RenamingIsRefusedWhenALockedLinkNamesTheTarget\n- TargetStructureEdits.ChangingToAnInterfaceLibraryMakesPublicValuesInterfaceAndRemovesPrivateOnes\n- TargetStructureEdits.ChangingToAnotherTypeKeepsTheValues\n- TargetStructureEdits.ChangingToAnInterfaceLibraryIsRefusedWhenAChangedValueIsLocked\n- TargetStructureEdits.ChangingTheTypeIsRefusedWhenItIsNotEditable\n- TargetStructureEdits.ChangingFromAnInterfaceLibraryKeepsTheValuesInterface\n- TargetStructureEdits.CreatingInADirectoryAddsATargetWithNoValue\n- TargetStructureEdits.CreatingInANewSubdirectoryAddsADirectoryToTheProject\n- TargetStructureEdits.ANewSubdirectoryOfTheTopLevelDirectoryHasNoDotInItsPath\n- TargetStructureEdits.CreatingIsRefusedForANameRefusedByRenaming\n- TargetStructureEdits.CreatingIsRefusedForAnEmptySubdirectoryOrOneWithASlash\n- TargetStructureEdits.CreatingIsRefusedForASubdirectoryAlreadyInTheProject\n- TargetStructureEditsDisk.CreatingIsRefusedForASubdirectoryThatExistsOnDisk\n- TargetStructureEdits.DeletingRemovesTheTargetAndItsUnlockedLinks\n- TargetStructureEdits.DeletingIsRefusedWhenTheTargetIsNotEditable\n- TargetStructureEdits.DeletingIsRefusedWhenALockedLinkNamesTheTarget\n- TargetStructureEdits.AcceptanceRenameRetypeCreateAndDelete",
+      "real_testing": "PASSED\n- other (earlier remark): rebuilt (622/622), reran the earlier program triggering every refusal -> no Qt warning; messages have their argument filled in.\n- B11: core renamed engine -> accepted, stays in directory core, app and app2 link and depend on engine; '', 'my core', 'co/re', 'c\u00f6re', 'util', dyn (not editable), util (locked link) refused with clear messages; 'A_z.0+-' accepted.\n- B12: engine to INTERFACE -> PUBLIC values become INTERFACE, PRIVATE removed; util refused (locked ${UTIL_FLAG}); dyn refused; core to SHARED only changes type; iface to STATIC keeps INTERFACE value.\n- B13: newlib created in core; x in new subdirectory core/x adds directory core/x, no declared value; name checks refused; subdirectory '', 'a/b', 'a\\b', existing on disk refused; delete core removes it and its links; util and dyn delete refused; original project unchanged.\n- A1: rename, INTERFACE, create tool in new subdirectory tools, delete -> each accepted, after delete targets equal to before the create.\nEvidence: specs/edit-targets/real-testing/T8/"
     },
     {
       "id": "T9",
@@ -385,9 +417,37 @@
         "T3",
         "T6"
       ],
-      "status": "new",
-      "rejections": 0,
-      "note": ""
+      "status": "real-testing",
+      "rejections": 1,
+      "note": "FAILED\n- B27 / A1: File > New project (Ctrl+N) in the real app offscreen, name My_App, empty parent folder, OK -> the five files are written, then the error box \"Cannot open project\": \"Cannot open the project in /tmp/t16_parent_valid2/My_App: The folder /tmp/t16_parent_valid2/My_App/build has no CMakeCache.txt\"; the window stays empty. Cause: create_new_project passes the build folder <parent>/<name>/build explicitly, but it does not exist yet; the loader's plan_configure runs check_build_folder/read_cmake_cache on it and refuses it instead of configuring a new build folder -> the new project must open like File > Open, with source <parent>/<name> and build folder <parent>/<name>/build configured, then shown. Add a test that a freshly written project (no build folder yet) opens.\n- other: each time the dialog opens with an empty name, the console prints QString::arg: Argument missing: \"The project name is empty.\", \"\". refused() in AgenticCMake/src/model/new_project.cpp calls .arg() on messages without %1 -> no Qt warning.\n- B25, B26, write failure and Browse match the spec; the generated project configures and builds with cmake 4.5.1.\nEvidence: specs/edit-targets/real-testing/T16/",
+      "worktree": ".worktrees/edit-targets/T16",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-05T10:10:15Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T10:21:09Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T10:25:56Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-05T10:30:06Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T10:33:11Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T10:37:52Z"
+        }
+      ],
+      "review": "APPROVED\n- NewProject.HasTheFiveFiles\n- NewProject.TopLevelCMakeListsDeclaresTheProjectAndItsSrcFolder\n- NewProject.SrcCMakeListsDefinesTheExecutableWithItsSourceAndCxx26\n- NewProject.MainReturnsZero\n- NewProject.VcpkgManifestNameIsLowerCaseWithDashes\n- NewProject.PresetsHaveTheDefaultPresetBuildingInBuildWithVcpkg\n- NewProject.EmptyNameIsRefused\n- NewProject.NameWithACharacterOutsideTheAllowedOnesIsRefused\n- NewProject.RefusingPrintsNoQtWarning\n- NewProjectDisk.CheckingAndWritingPrintNoQtWarning\n- NewProjectDisk.MissingParentIsRefused\n- NewProjectDisk.NewFolderWithEveryAllowedCharacterIsAccepted\n- NewProjectDisk.ExistingEmptyFolderIsAccepted\n- NewProjectDisk.ExistingNonEmptyFolderIsRefused\n- NewProjectDisk.ExistingFileWithTheNameIsRefused\n- NewProjectDisk.WritingCreatesTheFilesInTheProjectFolder\n- NewProjectDisk.ParentThatIsAFileGivesTheError\n- NewProjectDisk.FileThatCannotBeWrittenGivesTheErrorNamingIt\n- NewProjectDialog.EmptyNameDisablesOkWithAMessage\n- NewProjectDialog.NameWithASpaceDisablesOkWithAMessage\n- NewProjectDialogDisk.ValidNameInAnExistingFolderEnablesOkWithoutMessage\n- NewProjectDialogDisk.MissingParentDisablesOkWithAMessage\n- NewProjectDialogDisk.EmptyParentDisablesOk\n- NewProjectDialogDisk.ExistingNonEmptyFolderDisablesOkWithAMessage\n- NewProjectOpening.WrittenProjectIsOpenedFromItsFolderWithTheBuildFolderInside\n- NewProjectOpening.WriteFailureOpensNothingAndGivesTheError\n- NewProjectOpening.ErrorTextNamesTheFolderAndTheError\n- NewProjectOpeningDisk.WrittenProjectIsConfiguredIntoTheBuildFolderInsideIt"
     },
     {
       "id": "T17",
@@ -416,6 +476,16 @@
       "task": "T6",
       "time": "2026-12-05T09:32:03Z",
       "comment": "FAILED\n- other: add_port / remove_port (CLI manifest_tool against libagentic_cmake_vcpkg.a) on a broken vcpkg.json ({\"name\": \"x\", \"dependencies\": [) and on a top-level array ([]) -> the program aborts (exit 134): terminate called after throwing nlohmann parse_error (and type_error.305 for []). The exception comes from the private nlohmann dependency, and vcpkg_manifest.h says nothing about it -> a malformed vcpkg.json must not crash the app: the functions must report the error through their return type (e.g. std::expected with a message naming the problem), never leak a nlohmann exception; add a test for invalid JSON and for a non-object root.\nB9 and A1 otherwise behave as the spec says (order kept, dedup, object entries, missing dependencies created, 2-space output, byte-identical round trip on this repo's vcpkg.json).\nEvidence: specs/edit-targets/real-testing/T6/"
+    },
+    {
+      "task": "T8",
+      "time": "2026-12-05T10:30:06Z",
+      "comment": "FAILED\n- other: rename_target(p, \"core\", \"\"), create_target with name \"\", and create_target with subdirectory \"\", \"a/b\", \"a\\b\" on a project read with read_project_statically -> each refusal returns the right message, but also prints a Qt warning on stderr, e.g. QString::arg: Argument missing: \"The name of a target cannot be empty\", \"\". Cause: refused() in AgenticCMake/src/model/target_structure_edits.cpp always calls .arg(argument), even on messages without %1 -> a refused edit must give only its error message, with no warning (the program would abort with QT_FATAL_WARNINGS).\n- A1, B11, B12, B13 pass apart from that remark (rename, retype to INTERFACE, create in new subdirectory then delete, refusals of invalid/used names, locked links, non-editable targets).\nEvidence: specs/edit-targets/real-testing/T8/"
+    },
+    {
+      "task": "T16",
+      "time": "2026-12-05T10:30:06Z",
+      "comment": "FAILED\n- B27 / A1: File > New project (Ctrl+N) in the real app offscreen, name My_App, empty parent folder, OK -> the five files are written, then the error box \"Cannot open project\": \"Cannot open the project in /tmp/t16_parent_valid2/My_App: The folder /tmp/t16_parent_valid2/My_App/build has no CMakeCache.txt\"; the window stays empty. Cause: create_new_project passes the build folder <parent>/<name>/build explicitly, but it does not exist yet; the loader's plan_configure runs check_build_folder/read_cmake_cache on it and refuses it instead of configuring a new build folder -> the new project must open like File > Open, with source <parent>/<name> and build folder <parent>/<name>/build configured, then shown. Add a test that a freshly written project (no build folder yet) opens.\n- other: each time the dialog opens with an empty name, the console prints QString::arg: Argument missing: \"The project name is empty.\", \"\". refused() in AgenticCMake/src/model/new_project.cpp calls .arg() on messages without %1 -> no Qt warning.\n- B25, B26, write failure and Browse match the spec; the generated project configures and builds with cmake 4.5.1.\nEvidence: specs/edit-targets/real-testing/T16/"
     }
   ]
 }

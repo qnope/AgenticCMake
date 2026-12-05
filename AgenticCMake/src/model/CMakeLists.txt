@@ -22,6 +22,8 @@ target_sources(agentic_cmake_model PRIVATE
     target_details_model.cpp
     target_details_model.h
     target_settings.h
+    target_structure_edits.cpp
+    target_structure_edits.h
     tree_model.h
     tree_node.h
     variable_commands.cpp
