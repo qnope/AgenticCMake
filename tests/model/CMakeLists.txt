@@ -6,6 +6,7 @@ target_sources(agentic_cmake_model_tests PRIVATE
     project_test.cpp
     project_tree_model_test.cpp
     table_model_test.cpp
+    target_details_model_test.cpp
     tree_model_test.cpp
     variables_model_test.cpp)
 target_link_libraries(agentic_cmake_model_tests PRIVATE AgenticCMake::model GTest::gtest)

@@ -1,0 +1,6 @@
+keyword on dark highlight 1.33
+keyword on hc highlight 1.43
+keyword on dark bg 1.84
+keyword on hc bg 2.8
+variable on dark highlight 1.59
+keyword on light highlight 6.52

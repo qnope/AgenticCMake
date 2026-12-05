@@ -1,12 +1,15 @@
 #pragma once
 
 #include <cstddef>
+#include <functional>
+#include <map>
 #include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
 
 #include "model/fwd_decls.h"
+#include "model/target_settings.h"
 
 namespace agentic_cmake::model {
 
@@ -44,21 +47,30 @@ struct Target {
     bool external = false;
     // True for a target defined under a condition that cannot be decided without running cmake.
     bool conditional = false;
+    // The settings written in the CMakeLists.txt, read by the static reader.
+    TargetSettings declared{};
+    // The settings computed by cmake (File API); none when cmake did not run.
+    std::optional<TargetSettings> effective{};
 };
 
 class Project {
 public:
+    // Alias name (`demo::core`) to the name of the aliased target.
+    using Aliases = std::map<std::string, std::string, std::less<>>;
+
     Project() = default;
-    Project(std::vector<Directory> directories, std::vector<Target> targets);
+    Project(std::vector<Directory> directories, std::vector<Target> targets, Aliases aliases = {});
 
     [[nodiscard]] const std::vector<Directory>& directories() const { return directories_; }
     [[nodiscard]] const std::vector<Target>& targets() const { return targets_; }
+    [[nodiscard]] const Aliases& aliases() const { return aliases_; }
 
     [[nodiscard]] std::optional<Target> find_target(std::string_view name) const;
 
 private:
     std::vector<Directory> directories_;
     std::vector<Target> targets_;
+    Aliases aliases_;
 };
 
 }  // namespace agentic_cmake::model

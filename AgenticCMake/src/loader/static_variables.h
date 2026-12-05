@@ -5,6 +5,7 @@
 #include <optional>
 #include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "cmake/command_parser.h"
@@ -12,6 +13,10 @@
 #include "cmake/variable_expansion.h"
 
 namespace agentic_cmake::loader {
+
+// The value that the static reader gives CMAKE_SOURCE_DIR: it knows no real folder, only paths relative
+// to the root, so a path made from it is no real path.
+inline constexpr std::string_view SourceRootPlaceholder = "/static-reader-source";
 
 // Where the static reader is: the variables in scope, the names among them that hold a normal (not
 // cache) value, the names known undefined because `unset(NAME CACHE)` removed their only value, the
@@ -75,5 +80,10 @@ bool is_unknown(const std::string& name, const Scope& scope, const cmake::Variab
 // The arguments `arguments` expanded in `scope`, as `cmake::expand_arguments`, with their unknowns.
 Values expand_values(const std::vector<cmake::Argument>& arguments, const Scope& scope,
                      const cmake::VariableNames& set_names);
+
+// The arguments `arguments` expanded in `scope` as `expand_values` does, each as written when it is
+// unknown or when it takes a value from the source folder placeholder (SourceRootPlaceholder).
+std::vector<std::string> expand_as_written(std::span<const cmake::Argument> arguments, const Scope& scope,
+                                           const cmake::VariableNames& set_names);
 
 }  // namespace agentic_cmake::loader

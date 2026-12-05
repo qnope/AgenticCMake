@@ -1,0 +1,1083 @@
+mode=normal read_only=0 build=/tmp/realtest-T4/repo/build/test
+aliases (9):
+  AgenticCMake::cmake -> agentic_cmake_cmake
+  AgenticCMake::gui -> agentic_cmake_gui
+  AgenticCMake::loader -> agentic_cmake_loader
+  AgenticCMake::model -> agentic_cmake_model
+  AgenticCMake::options -> agentic_cmake_options
+  AgenticCMake::pch_core -> agentic_cmake_pch_core
+  AgenticCMake::pch_widgets -> agentic_cmake_pch_widgets
+  AgenticCMake::settings -> agentic_cmake_settings
+  AgenticCMake::ui -> agentic_cmake_ui
+target AgenticCMake (AgenticCMake/src/app/CMakeLists.txt:2)
+    declared:
+      links:
+        [PRIVATE] AgenticCMake::gui
+      sources:
+        [PRIVATE] main.cpp
+    effective:
+      links:
+        [-] agentic_cmake_gui
+        [-] agentic_cmake_options
+        [-] @cmake_cxx_std
+      compile_features:
+        [-] CXX 26
+      compile_definitions:
+        [-] QT_CORE_LIB
+        [-] QT_GUI_LIB
+        [-] QT_WIDGETS_LIB
+      include_directories:
+        [-] /tmp/realtest-T4/repo/AgenticCMake/src/gui/..
+        [-] /tmp/realtest-T4/repo/AgenticCMake/src/loader/..
+        [-] /tmp/realtest-T4/repo/AgenticCMake/src/cmake/..
+        [-] /tmp/realtest-T4/repo/AgenticCMake/src/model/..
+        [-] /tmp/realtest-T4/repo/AgenticCMake/src/settings/..
+        [-] /tmp/realtest-T4/repo/build/test/AgenticCMake/src/ui
+        [-] /tmp/realtest-T4/repo/AgenticCMake/src/pch/..
+        [-] /tmp/realtest-T4/repo/build/test/AgenticCMake/src/app/AgenticCMake_autogen/include
+        [-] /usr/include/x86_64-linux-gnu/qt6/QtCore
+        [-] /usr/include/x86_64-linux-gnu/qt6
+        [-] /usr/lib/x86_64-linux-gnu/qt6/mkspecs/linux-g++
+        [-] /usr/include/x86_64-linux-gnu/qt6/QtWidgets
+        [-] /usr/include/x86_64-linux-gnu/qt6/QtGui
+      compile_options:
+        [-] -g -std=gnu++26
+        [-] -fPIC
+        [-] -std=c++26
+        [-] -Wall
+        [-] -Wextra
+        [-] -Wpedantic
+        [-] -Werror
+        [-] -fsanitize=address,undefined
+        [-] -fno-omit-frame-pointer
+        [-] -fno-sanitize-recover=undefined
+        [-] -Winvalid-pch -include /tmp/realtest-T4/repo/build/test/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_widgets.dir/cmake_pch.hxx
+      sources:
+        [-] build/test/AgenticCMake/src/app/AgenticCMake_autogen/mocs_compilation.cpp
+        [-] AgenticCMake/src/app/main.cpp
+        [-] build/test/AgenticCMake/src/app/AgenticCMake_autogen/timestamp
+        [-] build/test/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_widgets.dir/cmake_pch.hxx
+        [-] build/test/AgenticCMake/src/app/AgenticCMake_autogen/timestamp.rule
+target AgenticCMake_autogen (AgenticCMake/src/app/CMakeLists.txt:0)
+    declared: (empty)
+    effective:
+      sources:
+        [-] build/test/AgenticCMake/src/app/CMakeFiles/AgenticCMake_autogen
+        [-] build/test/AgenticCMake/src/app/CMakeFiles/AgenticCMake_autogen.rule
+        [-] build/test/AgenticCMake/src/app/AgenticCMake_autogen/timestamp.rule
+target AgenticCMake_autogen_timestamp_deps (AgenticCMake/src/app/CMakeLists.txt:0)
+    declared: (empty)
+    effective:
+target agentic_cmake_cmake (AgenticCMake/src/cmake/CMakeLists.txt:2)
+    declared:
+      links:
+        [PUBLIC] Qt6::Core
+        [PUBLIC] AgenticCMake::pch_core
+      include_directories:
+        [PUBLIC] ${CMAKE_CURRENT_SOURCE_DIR}/..
+      sources:
+        [PRIVATE] build_folder.cpp
+        [PRIVATE] build_folder.h
+        [PRIVATE] call_extent.cpp
+        [PRIVATE] call_extent.h
+        [PRIVATE] command_parser.cpp
+        [PRIVATE] command_parser.h
+        [PRIVATE] condition.cpp
+        [PRIVATE] condition.h
+        [PRIVATE] cmake_cache.cpp
+        [PRIVATE] cmake_cache.h
+        [PRIVATE] configure_command.cpp
+        [PRIVATE] configure_command.h
+        [PRIVATE] configure_runner.cpp
+        [PRIVATE] configure_runner.h
+        [PRIVATE] configure_runner_windows.cpp
+        [PRIVATE] configure_runner_windows.h
+        [PRIVATE] file_api_query.cpp
+        [PRIVATE] file_api_query.h
+        [PRIVATE] fwd_decls.h
+        [PRIVATE] variable_expansion.cpp
+        [PRIVATE] variable_expansion.h
+    effective:
+      links:
+        [-] Qt6::Core
+        [-] agentic_cmake_pch_core
+        [-] agentic_cmake_options
+        [-] @cmake_cxx_std
+      compile_features:
+        [-] CXX 26
+      compile_definitions:
+        [-] QT_CORE_LIB
+      include_directories:
+        [-] /tmp/realtest-T4/repo/AgenticCMake/src/cmake/..
+        [-] /tmp/realtest-T4/repo/build/test/AgenticCMake/src/cmake/agentic_cmake_cmake_autogen/include
+        [-] /usr/include/x86_64-linux-gnu/qt6/QtCore
+        [-] /usr/include/x86_64-linux-gnu/qt6
+        [-] /usr/lib/x86_64-linux-gnu/qt6/mkspecs/linux-g++
+      compile_options:
+        [-] -g -std=gnu++26
+        [-] -fPIC
+        [-] -std=c++26
+        [-] -Wall
+        [-] -Wextra
+        [-] -Wpedantic
+        [-] -Werror
+        [-] -fsanitize=address,undefined
+        [-] -fno-omit-frame-pointer
+        [-] -fno-sanitize-recover=undefined
+        [-] -Winvalid-pch -include /tmp/realtest-T4/repo/build/test/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_core.dir/cmake_pch.hxx
+      sources:
+        [-] AgenticCMake/src/cmake/build_folder.cpp
+        [-] AgenticCMake/src/cmake/build_folder.h
+        [-] AgenticCMake/src/cmake/call_extent.cpp
+        [-] AgenticCMake/src/cmake/call_extent.h
+        [-] AgenticCMake/src/cmake/command_parser.cpp
+        [-] AgenticCMake/src/cmake/command_parser.h
+        [-] AgenticCMake/src/cmake/condition.cpp
+        [-] AgenticCMake/src/cmake/condition.h
+        [-] AgenticCMake/src/cmake/cmake_cache.cpp
+        [-] AgenticCMake/src/cmake/cmake_cache.h
+        [-] AgenticCMake/src/cmake/configure_command.cpp
+        [-] AgenticCMake/src/cmake/configure_command.h
+        [-] AgenticCMake/src/cmake/configure_runner.cpp
+        [-] AgenticCMake/src/cmake/configure_runner.h
+        [-] AgenticCMake/src/cmake/configure_runner_windows.cpp
+        [-] AgenticCMake/src/cmake/configure_runner_windows.h
+        [-] AgenticCMake/src/cmake/file_api_query.cpp
+        [-] AgenticCMake/src/cmake/file_api_query.h
+        [-] AgenticCMake/src/cmake/fwd_decls.h
+        [-] AgenticCMake/src/cmake/variable_expansion.cpp
+        [-] AgenticCMake/src/cmake/variable_expansion.h
+        [-] build/test/AgenticCMake/src/cmake/agentic_cmake_cmake_autogen/timestamp
+        [-] build/test/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_core.dir/cmake_pch.hxx
+        [-] build/test/AgenticCMake/src/cmake/agentic_cmake_cmake_autogen/timestamp.rule
+target agentic_cmake_cmake_autogen (AgenticCMake/src/cmake/CMakeLists.txt:0)
+    declared: (empty)
+    effective:
+      sources:
+        [-] build/test/AgenticCMake/src/cmake/CMakeFiles/agentic_cmake_cmake_autogen
+        [-] build/test/AgenticCMake/src/cmake/CMakeFiles/agentic_cmake_cmake_autogen.rule
+        [-] build/test/AgenticCMake/src/cmake/agentic_cmake_cmake_autogen/timestamp.rule
+target agentic_cmake_cmake_autogen_timestamp_deps (AgenticCMake/src/cmake/CMakeLists.txt:0)
+    declared: (empty)
+    effective:
+target agentic_cmake_cmake_tests (tests/cmake/CMakeLists.txt:3)
+    declared:
+      links:
+        [PRIVATE] AgenticCMake::cmake
+        [PRIVATE] nlohmann_json::nlohmann_json
+        [PRIVATE] GTest::gtest
+      sources:
+        [PRIVATE] main.cpp
+        [PRIVATE] build_folder_test.cpp
+        [PRIVATE] call_extent_test.cpp
+        [PRIVATE] command_parser_test.cpp
+        [PRIVATE] condition_test.cpp
+        [PRIVATE] cmake_cache_test.cpp
+        [PRIVATE] configure_command_test.cpp
+        [PRIVATE] configure_runner_test.cpp
+        [PRIVATE] file_api_query_test.cpp
+        [PRIVATE] variable_expansion_test.cpp
+    effective:
+      links:
+        [-] agentic_cmake_cmake
+        [-] nlohmann_json::nlohmann_json
+        [-] GTest::gtest
+        [-] agentic_cmake_options
+        [-] @cmake_cxx_std
+      compile_features:
+        [-] CXX 26
+      compile_definitions:
+        [-] QT_CORE_LIB
+      include_directories:
+        [-] /tmp/realtest-T4/repo/AgenticCMake/src/cmake/..
+        [-] /tmp/realtest-T4/repo/build/test/tests/cmake/agentic_cmake_cmake_tests_autogen/include
+        [-] /usr/include/x86_64-linux-gnu/qt6/QtCore
+        [-] /usr/include/x86_64-linux-gnu/qt6
+        [-] /usr/lib/x86_64-linux-gnu/qt6/mkspecs/linux-g++
+      compile_options:
+        [-] -g -std=gnu++26
+        [-] -fPIC
+        [-] -DGTEST_HAS_PTHREAD=1
+        [-] -std=c++26
+        [-] -Wall
+        [-] -Wextra
+        [-] -Wpedantic
+        [-] -Werror
+        [-] -fsanitize=address,undefined
+        [-] -fno-omit-frame-pointer
+        [-] -fno-sanitize-recover=undefined
+        [-] -Winvalid-pch -include /tmp/realtest-T4/repo/build/test/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_core.dir/cmake_pch.hxx
+      sources:
+        [-] build/test/tests/cmake/agentic_cmake_cmake_tests_autogen/mocs_compilation.cpp
+        [-] tests/cmake/main.cpp
+        [-] tests/cmake/build_folder_test.cpp
+        [-] tests/cmake/call_extent_test.cpp
+        [-] tests/cmake/command_parser_test.cpp
+        [-] tests/cmake/condition_test.cpp
+        [-] tests/cmake/cmake_cache_test.cpp
+        [-] tests/cmake/configure_command_test.cpp
+        [-] tests/cmake/configure_runner_test.cpp
+        [-] tests/cmake/file_api_query_test.cpp
+        [-] tests/cmake/variable_expansion_test.cpp
+        [-] build/test/tests/cmake/agentic_cmake_cmake_tests_autogen/timestamp
+        [-] build/test/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_core.dir/cmake_pch.hxx
+        [-] build/test/tests/cmake/agentic_cmake_cmake_tests_autogen/timestamp.rule
+target agentic_cmake_cmake_tests_autogen (tests/cmake/CMakeLists.txt:0)
+    declared: (empty)
+    effective:
+      sources:
+        [-] build/test/tests/cmake/CMakeFiles/agentic_cmake_cmake_tests_autogen
+        [-] build/test/tests/cmake/CMakeFiles/agentic_cmake_cmake_tests_autogen.rule
+        [-] build/test/tests/cmake/agentic_cmake_cmake_tests_autogen/timestamp.rule
+target agentic_cmake_cmake_tests_autogen_timestamp_deps (tests/cmake/CMakeLists.txt:0)
+    declared: (empty)
+    effective:
+target agentic_cmake_gui (AgenticCMake/src/gui/CMakeLists.txt:2)
+    declared:
+      links:
+        [PUBLIC] AgenticCMake::loader
+        [PUBLIC] AgenticCMake::settings
+        [PUBLIC] AgenticCMake::ui
+        [PUBLIC] AgenticCMake::pch_widgets
+        [PUBLIC] Qt6::Widgets
+      include_directories:
+        [PUBLIC] ${CMAKE_CURRENT_SOURCE_DIR}/..
+      sources:
+        [PRIVATE] build_folder_filter.cpp
+        [PRIVATE] build_folder_filter.h
+        [PRIVATE] choice_list.cpp
+        [PRIVATE] choice_list.h
+        [PRIVATE] cmake_file_view.cpp
+        [PRIVATE] cmake_file_view.h
+        [PRIVATE] cmake_highlighter.cpp
+        [PRIVATE] cmake_highlighter.h
+        [PRIVATE] dependency_graph_panel.cpp
+        [PRIVATE] dependency_graph_panel.h
+        [PRIVATE] dependency_graph_scene.cpp
+        [PRIVATE] dependency_graph_scene.h
+        [PRIVATE] fwd_decls.h
+        [PRIVATE] graph_view.cpp
+        [PRIVATE] graph_view.h
+        [PRIVATE] main_window.cpp
+        [PRIVATE] main_window.h
+        [PRIVATE] open_project_dialog.cpp
+        [PRIVATE] open_project_dialog.h
+        [PRIVATE] open_read_only_dialog.cpp
+        [PRIVATE] open_read_only_dialog.h
+        [PRIVATE] palette.cpp
+        [PRIVATE] palette.h
+        [PRIVATE] project_tree_panel.cpp
+        [PRIVATE] project_tree_panel.h
+        [PRIVATE] read_only_open.cpp
+        [PRIVATE] read_only_open.h
+        [PRIVATE] theme.cpp
+        [PRIVATE] theme.h
+        [PRIVATE] variable_delegate.cpp
+        [PRIVATE] variable_delegate.h
+        [PRIVATE] variables_panel.cpp
+        [PRIVATE] variables_panel.h
+    effective:
+      links:
+        [-] agentic_cmake_loader
+        [-] agentic_cmake_settings
+        [-] agentic_cmake_ui
+        [-] agentic_cmake_pch_widgets
+        [-] Qt6::Widgets
+        [-] agentic_cmake_options
+        [-] @cmake_cxx_std
+      compile_features:
+        [-] CXX 26
+      compile_definitions:
+        [-] QT_CORE_LIB
+        [-] QT_GUI_LIB
+        [-] QT_WIDGETS_LIB
+      include_directories:
+        [-] /tmp/realtest-T4/repo/AgenticCMake/src/gui/..
+        [-] /tmp/realtest-T4/repo/AgenticCMake/src/loader/..
+        [-] /tmp/realtest-T4/repo/AgenticCMake/src/cmake/..
+        [-] /tmp/realtest-T4/repo/AgenticCMake/src/model/..
+        [-] /tmp/realtest-T4/repo/AgenticCMake/src/settings/..
+        [-] /tmp/realtest-T4/repo/build/test/AgenticCMake/src/ui
+        [-] /tmp/realtest-T4/repo/AgenticCMake/src/pch/..
+        [-] /usr/include/x86_64-linux-gnu/qt6/QtCore
+        [-] /usr/include/x86_64-linux-gnu/qt6
+        [-] /usr/lib/x86_64-linux-gnu/qt6/mkspecs/linux-g++
+        [-] /usr/include/x86_64-linux-gnu/qt6/QtWidgets
+        [-] /usr/include/x86_64-linux-gnu/qt6/QtGui
+      compile_options:
+        [-] -g -std=gnu++26
+        [-] -fPIC
+        [-] -std=c++26
+        [-] -Wall
+        [-] -Wextra
+        [-] -Wpedantic
+        [-] -Werror
+        [-] -fsanitize=address,undefined
+        [-] -fno-omit-frame-pointer
+        [-] -fno-sanitize-recover=undefined
+        [-] -Winvalid-pch -include /tmp/realtest-T4/repo/build/test/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_widgets.dir/cmake_pch.hxx
+      sources:
+        [-] AgenticCMake/src/gui/build_folder_filter.cpp
+        [-] AgenticCMake/src/gui/build_folder_filter.h
+        [-] AgenticCMake/src/gui/choice_list.cpp
+        [-] AgenticCMake/src/gui/choice_list.h
+        [-] AgenticCMake/src/gui/cmake_file_view.cpp
+        [-] AgenticCMake/src/gui/cmake_file_view.h
+        [-] AgenticCMake/src/gui/cmake_highlighter.cpp
+        [-] AgenticCMake/src/gui/cmake_highlighter.h
+        [-] AgenticCMake/src/gui/dependency_graph_panel.cpp
+        [-] AgenticCMake/src/gui/dependency_graph_panel.h
+        [-] AgenticCMake/src/gui/dependency_graph_scene.cpp
+        [-] AgenticCMake/src/gui/dependency_graph_scene.h
+        [-] AgenticCMake/src/gui/fwd_decls.h
+        [-] AgenticCMake/src/gui/graph_view.cpp
+        [-] AgenticCMake/src/gui/graph_view.h
+        [-] AgenticCMake/src/gui/main_window.cpp
+        [-] AgenticCMake/src/gui/main_window.h
+        [-] AgenticCMake/src/gui/open_project_dialog.cpp
+        [-] AgenticCMake/src/gui/open_project_dialog.h
+        [-] AgenticCMake/src/gui/open_read_only_dialog.cpp
+        [-] AgenticCMake/src/gui/open_read_only_dialog.h
+        [-] AgenticCMake/src/gui/palette.cpp
+        [-] AgenticCMake/src/gui/palette.h
+        [-] AgenticCMake/src/gui/project_tree_panel.cpp
+        [-] AgenticCMake/src/gui/project_tree_panel.h
+        [-] AgenticCMake/src/gui/read_only_open.cpp
+        [-] AgenticCMake/src/gui/read_only_open.h
+        [-] AgenticCMake/src/gui/theme.cpp
+        [-] AgenticCMake/src/gui/theme.h
+        [-] AgenticCMake/src/gui/variable_delegate.cpp
+        [-] AgenticCMake/src/gui/variable_delegate.h
+        [-] AgenticCMake/src/gui/variables_panel.cpp
+        [-] AgenticCMake/src/gui/variables_panel.h
+        [-] build/test/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_widgets.dir/cmake_pch.hxx
+target agentic_cmake_gui_tests (tests/gui/CMakeLists.txt:1)
+    declared:
+      links:
+        [PRIVATE] AgenticCMake::gui
+        [PRIVATE] GTest::gtest
+      sources:
+        [PRIVATE] main.cpp
+        [PRIVATE] build_folder_filter_test.cpp
+        [PRIVATE] choice_list_test.cpp
+        [PRIVATE] cmake_file_view_test.cpp
+        [PRIVATE] cmake_highlighter_test.cpp
+        [PRIVATE] dependency_graph_panel_test.cpp
+        [PRIVATE] dependency_graph_scene_test.cpp
+        [PRIVATE] main_window_test.cpp
+        [PRIVATE] open_project_dialog_test.cpp
+        [PRIVATE] open_read_only_dialog_test.cpp
+        [PRIVATE] palette_test.cpp
+        [PRIVATE] project_tree_panel_test.cpp
+        [PRIVATE] theme_test.cpp
+        [PRIVATE] variable_delegate_test.cpp
+        [PRIVATE] variables_panel_test.cpp
+    effective:
+      links:
+        [-] agentic_cmake_gui
+        [-] GTest::gtest
+        [-] agentic_cmake_options
+        [-] @cmake_cxx_std
+      compile_features:
+        [-] CXX 26
+      compile_definitions:
+        [-] QT_CORE_LIB
+        [-] QT_GUI_LIB
+        [-] QT_WIDGETS_LIB
+      include_directories:
+        [-] /tmp/realtest-T4/repo/AgenticCMake/src/gui/..
+        [-] /tmp/realtest-T4/repo/AgenticCMake/src/loader/..
+        [-] /tmp/realtest-T4/repo/AgenticCMake/src/cmake/..
+        [-] /tmp/realtest-T4/repo/AgenticCMake/src/model/..
+        [-] /tmp/realtest-T4/repo/AgenticCMake/src/settings/..
+        [-] /tmp/realtest-T4/repo/build/test/AgenticCMake/src/ui
+        [-] /tmp/realtest-T4/repo/AgenticCMake/src/pch/..
+        [-] /tmp/realtest-T4/repo/build/test/tests/gui/agentic_cmake_gui_tests_autogen/include
+        [-] /usr/include/x86_64-linux-gnu/qt6/QtCore
+        [-] /usr/include/x86_64-linux-gnu/qt6
+        [-] /usr/lib/x86_64-linux-gnu/qt6/mkspecs/linux-g++
+        [-] /usr/include/x86_64-linux-gnu/qt6/QtWidgets
+        [-] /usr/include/x86_64-linux-gnu/qt6/QtGui
+      compile_options:
+        [-] -g -std=gnu++26
+        [-] -fPIC
+        [-] -DGTEST_HAS_PTHREAD=1
+        [-] -std=c++26
+        [-] -Wall
+        [-] -Wextra
+        [-] -Wpedantic
+        [-] -Werror
+        [-] -fsanitize=address,undefined
+        [-] -fno-omit-frame-pointer
+        [-] -fno-sanitize-recover=undefined
+        [-] -Winvalid-pch -include /tmp/realtest-T4/repo/build/test/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_widgets.dir/cmake_pch.hxx
+      sources:
+        [-] build/test/tests/gui/agentic_cmake_gui_tests_autogen/mocs_compilation.cpp
+        [-] tests/gui/main.cpp
+        [-] tests/gui/build_folder_filter_test.cpp
+        [-] tests/gui/choice_list_test.cpp
+        [-] tests/gui/cmake_file_view_test.cpp
+        [-] tests/gui/cmake_highlighter_test.cpp
+        [-] tests/gui/dependency_graph_panel_test.cpp
+        [-] tests/gui/dependency_graph_scene_test.cpp
+        [-] tests/gui/main_window_test.cpp
+        [-] tests/gui/open_project_dialog_test.cpp
+        [-] tests/gui/open_read_only_dialog_test.cpp
+        [-] tests/gui/palette_test.cpp
+        [-] tests/gui/project_tree_panel_test.cpp
+        [-] tests/gui/theme_test.cpp
+        [-] tests/gui/variable_delegate_test.cpp
+        [-] tests/gui/variables_panel_test.cpp
+        [-] build/test/tests/gui/agentic_cmake_gui_tests_autogen/timestamp
+        [-] build/test/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_widgets.dir/cmake_pch.hxx
+        [-] build/test/tests/gui/agentic_cmake_gui_tests_autogen/timestamp.rule
+target agentic_cmake_gui_tests_autogen (tests/gui/CMakeLists.txt:0)
+    declared: (empty)
+    effective:
+      sources:
+        [-] build/test/tests/gui/CMakeFiles/agentic_cmake_gui_tests_autogen
+        [-] build/test/tests/gui/CMakeFiles/agentic_cmake_gui_tests_autogen.rule
+        [-] build/test/tests/gui/agentic_cmake_gui_tests_autogen/timestamp.rule
+target agentic_cmake_gui_tests_autogen_timestamp_deps (tests/gui/CMakeLists.txt:0)
+    declared: (empty)
+    effective:
+target agentic_cmake_loader (AgenticCMake/src/loader/CMakeLists.txt:3)
+    declared:
+      links:
+        [PUBLIC] AgenticCMake::cmake
+        [PUBLIC] AgenticCMake::model
+        [PUBLIC] AgenticCMake::pch_core
+        [PRIVATE] Qt6::Network
+        [PRIVATE] nlohmann_json::nlohmann_json
+      include_directories:
+        [PUBLIC] ${CMAKE_CURRENT_SOURCE_DIR}/..
+      sources:
+        [PRIVATE] cmake_project_source.cpp
+        [PRIVATE] cmake_project_source.h
+        [PRIVATE] declared_settings.cpp
+        [PRIVATE] declared_settings.h
+        [PRIVATE] external_dependencies.cpp
+        [PRIVATE] external_dependencies.h
+        [PRIVATE] file_api_reply.cpp
+        [PRIVATE] file_api_reply.h
+        [PRIVATE] file_api_settings.cpp
+        [PRIVATE] file_api_settings.h
+        [PRIVATE] file_fetcher.cpp
+        [PRIVATE] file_fetcher.h
+        [PRIVATE] fwd_decls.h
+        [PRIVATE] project_loader.cpp
+        [PRIVATE] project_loader.h
+        [PRIVATE] project_source.h
+        [PRIVATE] remote_url.cpp
+        [PRIVATE] remote_url.h
+        [PRIVATE] static_commands.cpp
+        [PRIVATE] static_commands.h
+        [PRIVATE] static_reader.cpp
+        [PRIVATE] static_reader.h
+        [PRIVATE] static_scopes.cpp
+        [PRIVATE] static_scopes.h
+        [PRIVATE] static_target_settings.cpp
+        [PRIVATE] static_target_settings.h
+        [PRIVATE] static_targets.cpp
+        [PRIVATE] static_targets.h
+        [PRIVATE] static_variables.cpp
+        [PRIVATE] static_variables.h
+    effective:
+      links:
+        [-] agentic_cmake_cmake
+        [-] agentic_cmake_model
+        [-] agentic_cmake_pch_core
+        [-] Qt6::Network
+        [-] nlohmann_json::nlohmann_json
+        [-] agentic_cmake_options
+        [-] @cmake_cxx_std
+      compile_features:
+        [-] CXX 26
+      compile_definitions:
+        [-] QT_CORE_LIB
+        [-] QT_NETWORK_LIB
+      include_directories:
+        [-] /tmp/realtest-T4/repo/AgenticCMake/src/loader/..
+        [-] /tmp/realtest-T4/repo/AgenticCMake/src/cmake/..
+        [-] /tmp/realtest-T4/repo/AgenticCMake/src/model/..
+        [-] /tmp/realtest-T4/repo/build/test/AgenticCMake/src/loader/agentic_cmake_loader_autogen/include
+        [-] /usr/include/x86_64-linux-gnu/qt6/QtCore
+        [-] /usr/include/x86_64-linux-gnu/qt6
+        [-] /usr/lib/x86_64-linux-gnu/qt6/mkspecs/linux-g++
+        [-] /usr/include/x86_64-linux-gnu/qt6/QtNetwork
+      compile_options:
+        [-] -g -std=gnu++26
+        [-] -fPIC
+        [-] -std=c++26
+        [-] -Wall
+        [-] -Wextra
+        [-] -Wpedantic
+        [-] -Werror
+        [-] -fsanitize=address,undefined
+        [-] -fno-omit-frame-pointer
+        [-] -fno-sanitize-recover=undefined
+        [-] -Winvalid-pch -include /tmp/realtest-T4/repo/build/test/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_core.dir/cmake_pch.hxx
+      sources:
+        [-] AgenticCMake/src/loader/cmake_project_source.cpp
+        [-] AgenticCMake/src/loader/cmake_project_source.h
+        [-] AgenticCMake/src/loader/declared_settings.cpp
+        [-] AgenticCMake/src/loader/declared_settings.h
+        [-] AgenticCMake/src/loader/external_dependencies.cpp
+        [-] AgenticCMake/src/loader/external_dependencies.h
+        [-] AgenticCMake/src/loader/file_api_reply.cpp
+        [-] AgenticCMake/src/loader/file_api_reply.h
+        [-] AgenticCMake/src/loader/file_api_settings.cpp
+        [-] AgenticCMake/src/loader/file_api_settings.h
+        [-] AgenticCMake/src/loader/file_fetcher.cpp
+        [-] AgenticCMake/src/loader/file_fetcher.h
+        [-] AgenticCMake/src/loader/fwd_decls.h
+        [-] AgenticCMake/src/loader/project_loader.cpp
+        [-] AgenticCMake/src/loader/project_loader.h
+        [-] AgenticCMake/src/loader/project_source.h
+        [-] AgenticCMake/src/loader/remote_url.cpp
+        [-] AgenticCMake/src/loader/remote_url.h
+        [-] AgenticCMake/src/loader/static_commands.cpp
+        [-] AgenticCMake/src/loader/static_commands.h
+        [-] AgenticCMake/src/loader/static_reader.cpp
+        [-] AgenticCMake/src/loader/static_reader.h
+        [-] AgenticCMake/src/loader/static_scopes.cpp
+        [-] AgenticCMake/src/loader/static_scopes.h
+        [-] AgenticCMake/src/loader/static_target_settings.cpp
+        [-] AgenticCMake/src/loader/static_target_settings.h
+        [-] AgenticCMake/src/loader/static_targets.cpp
+        [-] AgenticCMake/src/loader/static_targets.h
+        [-] AgenticCMake/src/loader/static_variables.cpp
+        [-] AgenticCMake/src/loader/static_variables.h
+        [-] build/test/AgenticCMake/src/loader/agentic_cmake_loader_autogen/timestamp
+        [-] build/test/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_core.dir/cmake_pch.hxx
+        [-] build/test/AgenticCMake/src/loader/agentic_cmake_loader_autogen/timestamp.rule
+target agentic_cmake_loader_autogen (AgenticCMake/src/loader/CMakeLists.txt:0)
+    declared: (empty)
+    effective:
+      sources:
+        [-] build/test/AgenticCMake/src/loader/CMakeFiles/agentic_cmake_loader_autogen
+        [-] build/test/AgenticCMake/src/loader/CMakeFiles/agentic_cmake_loader_autogen.rule
+        [-] build/test/AgenticCMake/src/loader/agentic_cmake_loader_autogen/timestamp.rule
+target agentic_cmake_loader_autogen_timestamp_deps (AgenticCMake/src/loader/CMakeLists.txt:0)
+    declared: (empty)
+    effective:
+target agentic_cmake_loader_tests (tests/loader/CMakeLists.txt:4)
+    declared:
+      links:
+        [PRIVATE] AgenticCMake::loader
+        [PRIVATE] Qt6::Network
+        [PRIVATE] nlohmann_json::nlohmann_json
+        [PRIVATE] GTest::gtest
+      compile_definitions:
+        [PRIVATE] AGENTIC_CMAKE_TESTS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/.."
+      sources:
+        [PRIVATE] main.cpp
+        [PRIVATE] cmake_project_source_test.cpp
+        [PRIVATE] declared_settings_test.cpp
+        [PRIVATE] external_dependencies_test.cpp
+        [PRIVATE] file_api_reply_test.cpp
+        [PRIVATE] file_api_settings_test.cpp
+        [PRIVATE] file_fetcher_test.cpp
+        [PRIVATE] project_loader_test.cpp
+        [PRIVATE] remote_url_test.cpp
+        [PRIVATE] static_commands_test.cpp
+        [PRIVATE] static_reader_scope_test.cpp
+        [PRIVATE] static_reader_test.cpp
+        [PRIVATE] static_reader_unknown_test.cpp
+        [PRIVATE] static_target_settings_test.cpp
+        [PRIVATE] static_reader_test_helpers.h
+    effective:
+      links:
+        [-] agentic_cmake_loader
+        [-] Qt6::Network
+        [-] nlohmann_json::nlohmann_json
+        [-] GTest::gtest
+        [-] agentic_cmake_options
+        [-] @cmake_cxx_std
+      compile_features:
+        [-] CXX 26
+      compile_definitions:
+        [-] AGENTIC_CMAKE_TESTS_DIR="/tmp/realtest-T4/repo/tests/loader/.."
+        [-] QT_CORE_LIB
+        [-] QT_NETWORK_LIB
+      include_directories:
+        [-] /tmp/realtest-T4/repo/AgenticCMake/src/loader/..
+        [-] /tmp/realtest-T4/repo/AgenticCMake/src/cmake/..
+        [-] /tmp/realtest-T4/repo/AgenticCMake/src/model/..
+        [-] /tmp/realtest-T4/repo/build/test/tests/loader/agentic_cmake_loader_tests_autogen/include
+        [-] /usr/include/x86_64-linux-gnu/qt6/QtCore
+        [-] /usr/include/x86_64-linux-gnu/qt6
+        [-] /usr/lib/x86_64-linux-gnu/qt6/mkspecs/linux-g++
+        [-] /usr/include/x86_64-linux-gnu/qt6/QtNetwork
+      compile_options:
+        [-] -g -std=gnu++26
+        [-] -fPIC
+        [-] -DGTEST_HAS_PTHREAD=1
+        [-] -std=c++26
+        [-] -Wall
+        [-] -Wextra
+        [-] -Wpedantic
+        [-] -Werror
+        [-] -fsanitize=address,undefined
+        [-] -fno-omit-frame-pointer
+        [-] -fno-sanitize-recover=undefined
+        [-] -Winvalid-pch -include /tmp/realtest-T4/repo/build/test/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_core.dir/cmake_pch.hxx
+      sources:
+        [-] build/test/tests/loader/agentic_cmake_loader_tests_autogen/mocs_compilation.cpp
+        [-] tests/loader/main.cpp
+        [-] tests/loader/cmake_project_source_test.cpp
+        [-] tests/loader/declared_settings_test.cpp
+        [-] tests/loader/external_dependencies_test.cpp
+        [-] tests/loader/file_api_reply_test.cpp
+        [-] tests/loader/file_api_settings_test.cpp
+        [-] tests/loader/file_fetcher_test.cpp
+        [-] tests/loader/project_loader_test.cpp
+        [-] tests/loader/remote_url_test.cpp
+        [-] tests/loader/static_commands_test.cpp
+        [-] tests/loader/static_reader_scope_test.cpp
+        [-] tests/loader/static_reader_test.cpp
+        [-] tests/loader/static_reader_unknown_test.cpp
+        [-] tests/loader/static_target_settings_test.cpp
+        [-] tests/loader/static_reader_test_helpers.h
+        [-] build/test/tests/loader/agentic_cmake_loader_tests_autogen/timestamp
+        [-] build/test/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_core.dir/cmake_pch.hxx
+        [-] build/test/tests/loader/agentic_cmake_loader_tests_autogen/timestamp.rule
+target agentic_cmake_loader_tests_autogen (tests/loader/CMakeLists.txt:0)
+    declared: (empty)
+    effective:
+      sources:
+        [-] build/test/tests/loader/CMakeFiles/agentic_cmake_loader_tests_autogen
+        [-] build/test/tests/loader/CMakeFiles/agentic_cmake_loader_tests_autogen.rule
+        [-] build/test/tests/loader/agentic_cmake_loader_tests_autogen/timestamp.rule
+target agentic_cmake_loader_tests_autogen_timestamp_deps (tests/loader/CMakeLists.txt:0)
+    declared: (empty)
+    effective:
+target agentic_cmake_model (AgenticCMake/src/model/CMakeLists.txt:2)
+    declared:
+      links:
+        [PUBLIC] Qt6::Core
+        [PUBLIC] AgenticCMake::cmake
+        [PUBLIC] AgenticCMake::pch_core
+      include_directories:
+        [PUBLIC] ${CMAKE_CURRENT_SOURCE_DIR}/..
+      sources:
+        [PRIVATE] external_filter.cpp
+        [PRIVATE] external_filter.h
+        [PRIVATE] fwd_decls.h
+        [PRIVATE] graph_layout.cpp
+        [PRIVATE] graph_layout.h
+        [PRIVATE] project.cpp
+        [PRIVATE] project.h
+        [PRIVATE] project_tree_model.cpp
+        [PRIVATE] project_tree_model.h
+        [PRIVATE] table_model.h
+        [PRIVATE] target_details_model.cpp
+        [PRIVATE] target_details_model.h
+        [PRIVATE] target_settings.h
+        [PRIVATE] tree_model.h
+        [PRIVATE] tree_node.h
+        [PRIVATE] variables_model.cpp
+        [PRIVATE] variables_model.h
+    effective:
+      links:
+        [-] Qt6::Core
+        [-] agentic_cmake_cmake
+        [-] agentic_cmake_pch_core
+        [-] agentic_cmake_options
+        [-] @cmake_cxx_std
+      compile_features:
+        [-] CXX 26
+      compile_definitions:
+        [-] QT_CORE_LIB
+      include_directories:
+        [-] /tmp/realtest-T4/repo/AgenticCMake/src/model/..
+        [-] /tmp/realtest-T4/repo/AgenticCMake/src/cmake/..
+        [-] /tmp/realtest-T4/repo/build/test/AgenticCMake/src/model/agentic_cmake_model_autogen/include
+        [-] /usr/include/x86_64-linux-gnu/qt6/QtCore
+        [-] /usr/include/x86_64-linux-gnu/qt6
+        [-] /usr/lib/x86_64-linux-gnu/qt6/mkspecs/linux-g++
+      compile_options:
+        [-] -g -std=gnu++26
+        [-] -fPIC
+        [-] -std=c++26
+        [-] -Wall
+        [-] -Wextra
+        [-] -Wpedantic
+        [-] -Werror
+        [-] -fsanitize=address,undefined
+        [-] -fno-omit-frame-pointer
+        [-] -fno-sanitize-recover=undefined
+        [-] -Winvalid-pch -include /tmp/realtest-T4/repo/build/test/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_core.dir/cmake_pch.hxx
+      sources:
+        [-] AgenticCMake/src/model/external_filter.cpp
+        [-] AgenticCMake/src/model/external_filter.h
+        [-] AgenticCMake/src/model/fwd_decls.h
+        [-] AgenticCMake/src/model/graph_layout.cpp
+        [-] AgenticCMake/src/model/graph_layout.h
+        [-] AgenticCMake/src/model/project.cpp
+        [-] AgenticCMake/src/model/project.h
+        [-] AgenticCMake/src/model/project_tree_model.cpp
+        [-] AgenticCMake/src/model/project_tree_model.h
+        [-] AgenticCMake/src/model/table_model.h
+        [-] AgenticCMake/src/model/target_details_model.cpp
+        [-] AgenticCMake/src/model/target_details_model.h
+        [-] AgenticCMake/src/model/target_settings.h
+        [-] AgenticCMake/src/model/tree_model.h
+        [-] AgenticCMake/src/model/tree_node.h
+        [-] AgenticCMake/src/model/variables_model.cpp
+        [-] AgenticCMake/src/model/variables_model.h
+        [-] build/test/AgenticCMake/src/model/agentic_cmake_model_autogen/timestamp
+        [-] build/test/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_core.dir/cmake_pch.hxx
+        [-] build/test/AgenticCMake/src/model/agentic_cmake_model_autogen/timestamp.rule
+target agentic_cmake_model_autogen (AgenticCMake/src/model/CMakeLists.txt:0)
+    declared: (empty)
+    effective:
+      sources:
+        [-] build/test/AgenticCMake/src/model/CMakeFiles/agentic_cmake_model_autogen
+        [-] build/test/AgenticCMake/src/model/CMakeFiles/agentic_cmake_model_autogen.rule
+        [-] build/test/AgenticCMake/src/model/agentic_cmake_model_autogen/timestamp.rule
+target agentic_cmake_model_autogen_timestamp_deps (AgenticCMake/src/model/CMakeLists.txt:0)
+    declared: (empty)
+    effective:
+target agentic_cmake_model_tests (tests/model/CMakeLists.txt:1)
+    declared:
+      links:
+        [PRIVATE] AgenticCMake::model
+        [PRIVATE] GTest::gtest
+      sources:
+        [PRIVATE] main.cpp
+        [PRIVATE] external_filter_test.cpp
+        [PRIVATE] graph_layout_test.cpp
+        [PRIVATE] project_test.cpp
+        [PRIVATE] project_tree_model_test.cpp
+        [PRIVATE] table_model_test.cpp
+        [PRIVATE] target_details_model_test.cpp
+        [PRIVATE] tree_model_test.cpp
+        [PRIVATE] variables_model_test.cpp
+    effective:
+      links:
+        [-] agentic_cmake_model
+        [-] GTest::gtest
+        [-] agentic_cmake_options
+        [-] @cmake_cxx_std
+      compile_features:
+        [-] CXX 26
+      compile_definitions:
+        [-] QT_CORE_LIB
+      include_directories:
+        [-] /tmp/realtest-T4/repo/AgenticCMake/src/model/..
+        [-] /tmp/realtest-T4/repo/AgenticCMake/src/cmake/..
+        [-] /tmp/realtest-T4/repo/build/test/tests/model/agentic_cmake_model_tests_autogen/include
+        [-] /usr/include/x86_64-linux-gnu/qt6/QtCore
+        [-] /usr/include/x86_64-linux-gnu/qt6
+        [-] /usr/lib/x86_64-linux-gnu/qt6/mkspecs/linux-g++
+      compile_options:
+        [-] -g -std=gnu++26
+        [-] -fPIC
+        [-] -DGTEST_HAS_PTHREAD=1
+        [-] -std=c++26
+        [-] -Wall
+        [-] -Wextra
+        [-] -Wpedantic
+        [-] -Werror
+        [-] -fsanitize=address,undefined
+        [-] -fno-omit-frame-pointer
+        [-] -fno-sanitize-recover=undefined
+        [-] -Winvalid-pch -include /tmp/realtest-T4/repo/build/test/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_core.dir/cmake_pch.hxx
+      sources:
+        [-] build/test/tests/model/agentic_cmake_model_tests_autogen/mocs_compilation.cpp
+        [-] tests/model/main.cpp
+        [-] tests/model/external_filter_test.cpp
+        [-] tests/model/graph_layout_test.cpp
+        [-] tests/model/project_test.cpp
+        [-] tests/model/project_tree_model_test.cpp
+        [-] tests/model/table_model_test.cpp
+        [-] tests/model/target_details_model_test.cpp
+        [-] tests/model/tree_model_test.cpp
+        [-] tests/model/variables_model_test.cpp
+        [-] build/test/tests/model/agentic_cmake_model_tests_autogen/timestamp
+        [-] build/test/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_core.dir/cmake_pch.hxx
+        [-] build/test/tests/model/agentic_cmake_model_tests_autogen/timestamp.rule
+target agentic_cmake_model_tests_autogen (tests/model/CMakeLists.txt:0)
+    declared: (empty)
+    effective:
+      sources:
+        [-] build/test/tests/model/CMakeFiles/agentic_cmake_model_tests_autogen
+        [-] build/test/tests/model/CMakeFiles/agentic_cmake_model_tests_autogen.rule
+        [-] build/test/tests/model/agentic_cmake_model_tests_autogen/timestamp.rule
+target agentic_cmake_model_tests_autogen_timestamp_deps (tests/model/CMakeLists.txt:0)
+    declared: (empty)
+    effective:
+target agentic_cmake_pch_core (AgenticCMake/src/pch/CMakeLists.txt:3)
+    declared:
+      links:
+        [PUBLIC] Qt6::Core
+      sources:
+        [PRIVATE] core_pch.cpp
+    effective:
+      links:
+        [-] Qt6::Core
+        [-] agentic_cmake_options
+        [-] @cmake_cxx_std
+      compile_features:
+        [-] CXX 26
+      compile_definitions:
+        [-] QT_CORE_LIB
+      include_directories:
+        [-] /tmp/realtest-T4/repo/build/test/AgenticCMake/src/pch/agentic_cmake_pch_core_autogen/include
+        [-] /usr/include/x86_64-linux-gnu/qt6/QtCore
+        [-] /usr/include/x86_64-linux-gnu/qt6
+        [-] /usr/lib/x86_64-linux-gnu/qt6/mkspecs/linux-g++
+      compile_options:
+        [-] -g -std=gnu++26
+        [-] -fPIC
+        [-] -std=c++26
+        [-] -Wall
+        [-] -Wextra
+        [-] -Wpedantic
+        [-] -Werror
+        [-] -fsanitize=address,undefined
+        [-] -fno-omit-frame-pointer
+        [-] -fno-sanitize-recover=undefined
+        [-] -Winvalid-pch -x c++-header -include /tmp/realtest-T4/repo/build/test/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_core.dir/cmake_pch.hxx
+        [-] -Winvalid-pch -include /tmp/realtest-T4/repo/build/test/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_core.dir/cmake_pch.hxx
+      sources:
+        [-] build/test/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_core.dir/cmake_pch.hxx.cxx
+        [-] AgenticCMake/src/pch/core_pch.cpp
+        [-] build/test/AgenticCMake/src/pch/agentic_cmake_pch_core_autogen/timestamp
+        [-] build/test/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_core.dir/cmake_pch.hxx
+        [-] build/test/AgenticCMake/src/pch/agentic_cmake_pch_core_autogen/timestamp.rule
+target agentic_cmake_pch_core_autogen (AgenticCMake/src/pch/CMakeLists.txt:0)
+    declared: (empty)
+    effective:
+      sources:
+        [-] build/test/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_core_autogen
+        [-] build/test/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_core_autogen.rule
+        [-] build/test/AgenticCMake/src/pch/agentic_cmake_pch_core_autogen/timestamp.rule
+target agentic_cmake_pch_core_autogen_timestamp_deps (AgenticCMake/src/pch/CMakeLists.txt:0)
+    declared: (empty)
+    effective:
+target agentic_cmake_pch_widgets (AgenticCMake/src/pch/CMakeLists.txt:13)
+    declared:
+      links:
+        [PUBLIC] Qt6::Widgets
+      include_directories:
+        [PUBLIC] ${CMAKE_CURRENT_SOURCE_DIR}/..
+      sources:
+        [PRIVATE] widgets_pch.cpp
+    effective:
+      links:
+        [-] Qt6::Widgets
+        [-] agentic_cmake_options
+        [-] @cmake_cxx_std
+      compile_features:
+        [-] CXX 26
+      compile_definitions:
+        [-] QT_CORE_LIB
+        [-] QT_GUI_LIB
+        [-] QT_WIDGETS_LIB
+      include_directories:
+        [-] /tmp/realtest-T4/repo/AgenticCMake/src/pch/..
+        [-] /tmp/realtest-T4/repo/build/test/AgenticCMake/src/pch/agentic_cmake_pch_widgets_autogen/include
+        [-] /usr/include/x86_64-linux-gnu/qt6/QtWidgets
+        [-] /usr/include/x86_64-linux-gnu/qt6
+        [-] /usr/include/x86_64-linux-gnu/qt6/QtCore
+        [-] /usr/lib/x86_64-linux-gnu/qt6/mkspecs/linux-g++
+        [-] /usr/include/x86_64-linux-gnu/qt6/QtGui
+      compile_options:
+        [-] -g -std=gnu++26
+        [-] -fPIC
+        [-] -std=c++26
+        [-] -Wall
+        [-] -Wextra
+        [-] -Wpedantic
+        [-] -Werror
+        [-] -fsanitize=address,undefined
+        [-] -fno-omit-frame-pointer
+        [-] -fno-sanitize-recover=undefined
+        [-] -Winvalid-pch -x c++-header -include /tmp/realtest-T4/repo/build/test/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_widgets.dir/cmake_pch.hxx
+        [-] -Winvalid-pch -include /tmp/realtest-T4/repo/build/test/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_widgets.dir/cmake_pch.hxx
+      sources:
+        [-] build/test/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_widgets.dir/cmake_pch.hxx.cxx
+        [-] AgenticCMake/src/pch/widgets_pch.cpp
+        [-] build/test/AgenticCMake/src/pch/agentic_cmake_pch_widgets_autogen/timestamp
+        [-] build/test/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_widgets.dir/cmake_pch.hxx
+        [-] build/test/AgenticCMake/src/pch/agentic_cmake_pch_widgets_autogen/timestamp.rule
+target agentic_cmake_pch_widgets_autogen (AgenticCMake/src/pch/CMakeLists.txt:0)
+    declared: (empty)
+    effective:
+      sources:
+        [-] build/test/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_widgets_autogen
+        [-] build/test/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_widgets_autogen.rule
+        [-] build/test/AgenticCMake/src/pch/agentic_cmake_pch_widgets_autogen/timestamp.rule
+target agentic_cmake_pch_widgets_autogen_timestamp_deps (AgenticCMake/src/pch/CMakeLists.txt:0)
+    declared: (empty)
+    effective:
+target agentic_cmake_settings (AgenticCMake/src/settings/CMakeLists.txt:2)
+    declared:
+      links:
+        [PUBLIC] Qt6::Core
+        [PUBLIC] AgenticCMake::pch_core
+      include_directories:
+        [PUBLIC] ${CMAKE_CURRENT_SOURCE_DIR}/..
+      sources:
+        [PRIVATE] fwd_decls.h
+        [PRIVATE] theme_setting.cpp
+        [PRIVATE] theme_setting.h
+    effective:
+      links:
+        [-] Qt6::Core
+        [-] agentic_cmake_pch_core
+        [-] agentic_cmake_options
+        [-] @cmake_cxx_std
+      compile_features:
+        [-] CXX 26
+      compile_definitions:
+        [-] QT_CORE_LIB
+      include_directories:
+        [-] /tmp/realtest-T4/repo/AgenticCMake/src/settings/..
+        [-] /tmp/realtest-T4/repo/build/test/AgenticCMake/src/settings/agentic_cmake_settings_autogen/include
+        [-] /usr/include/x86_64-linux-gnu/qt6/QtCore
+        [-] /usr/include/x86_64-linux-gnu/qt6
+        [-] /usr/lib/x86_64-linux-gnu/qt6/mkspecs/linux-g++
+      compile_options:
+        [-] -g -std=gnu++26
+        [-] -fPIC
+        [-] -std=c++26
+        [-] -Wall
+        [-] -Wextra
+        [-] -Wpedantic
+        [-] -Werror
+        [-] -fsanitize=address,undefined
+        [-] -fno-omit-frame-pointer
+        [-] -fno-sanitize-recover=undefined
+        [-] -Winvalid-pch -include /tmp/realtest-T4/repo/build/test/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_core.dir/cmake_pch.hxx
+      sources:
+        [-] AgenticCMake/src/settings/fwd_decls.h
+        [-] AgenticCMake/src/settings/theme_setting.cpp
+        [-] AgenticCMake/src/settings/theme_setting.h
+        [-] build/test/AgenticCMake/src/settings/agentic_cmake_settings_autogen/timestamp
+        [-] build/test/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_core.dir/cmake_pch.hxx
+        [-] build/test/AgenticCMake/src/settings/agentic_cmake_settings_autogen/timestamp.rule
+target agentic_cmake_settings_autogen (AgenticCMake/src/settings/CMakeLists.txt:0)
+    declared: (empty)
+    effective:
+      sources:
+        [-] build/test/AgenticCMake/src/settings/CMakeFiles/agentic_cmake_settings_autogen
+        [-] build/test/AgenticCMake/src/settings/CMakeFiles/agentic_cmake_settings_autogen.rule
+        [-] build/test/AgenticCMake/src/settings/agentic_cmake_settings_autogen/timestamp.rule
+target agentic_cmake_settings_autogen_timestamp_deps (AgenticCMake/src/settings/CMakeLists.txt:0)
+    declared: (empty)
+    effective:
+target agentic_cmake_settings_tests (tests/settings/CMakeLists.txt:1)
+    declared:
+      links:
+        [PRIVATE] AgenticCMake::settings
+        [PRIVATE] GTest::gtest
+      sources:
+        [PRIVATE] main.cpp
+        [PRIVATE] theme_setting_test.cpp
+    effective:
+      links:
+        [-] agentic_cmake_settings
+        [-] GTest::gtest
+        [-] agentic_cmake_options
+        [-] @cmake_cxx_std
+      compile_features:
+        [-] CXX 26
+      compile_definitions:
+        [-] QT_CORE_LIB
+      include_directories:
+        [-] /tmp/realtest-T4/repo/AgenticCMake/src/settings/..
+        [-] /tmp/realtest-T4/repo/build/test/tests/settings/agentic_cmake_settings_tests_autogen/include
+        [-] /usr/include/x86_64-linux-gnu/qt6/QtCore
+        [-] /usr/include/x86_64-linux-gnu/qt6
+        [-] /usr/lib/x86_64-linux-gnu/qt6/mkspecs/linux-g++
+      compile_options:
+        [-] -g -std=gnu++26
+        [-] -fPIC
+        [-] -DGTEST_HAS_PTHREAD=1
+        [-] -std=c++26
+        [-] -Wall
+        [-] -Wextra
+        [-] -Wpedantic
+        [-] -Werror
+        [-] -fsanitize=address,undefined
+        [-] -fno-omit-frame-pointer
+        [-] -fno-sanitize-recover=undefined
+        [-] -Winvalid-pch -include /tmp/realtest-T4/repo/build/test/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_core.dir/cmake_pch.hxx
+      sources:
+        [-] build/test/tests/settings/agentic_cmake_settings_tests_autogen/mocs_compilation.cpp
+        [-] tests/settings/main.cpp
+        [-] tests/settings/theme_setting_test.cpp
+        [-] build/test/tests/settings/agentic_cmake_settings_tests_autogen/timestamp
+        [-] build/test/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_core.dir/cmake_pch.hxx
+        [-] build/test/tests/settings/agentic_cmake_settings_tests_autogen/timestamp.rule
+target agentic_cmake_settings_tests_autogen (tests/settings/CMakeLists.txt:0)
+    declared: (empty)
+    effective:
+      sources:
+        [-] build/test/tests/settings/CMakeFiles/agentic_cmake_settings_tests_autogen
+        [-] build/test/tests/settings/CMakeFiles/agentic_cmake_settings_tests_autogen.rule
+        [-] build/test/tests/settings/agentic_cmake_settings_tests_autogen/timestamp.rule
+target agentic_cmake_settings_tests_autogen_timestamp_deps (tests/settings/CMakeLists.txt:0)
+    declared: (empty)
+    effective:
+target agentic_cmake_ui (AgenticCMake/src/ui/CMakeLists.txt:12)
+    declared:
+      include_directories:
+        [INTERFACE] ${CMAKE_CURRENT_BINARY_DIR}
+      sources:
+        [PRIVATE] ${agentic_cmake_ui_headers}
+    effective:
+      sources:
+        [-] build/test/AgenticCMake/src/ui/ui_cmake_file_view.h
+        [-] build/test/AgenticCMake/src/ui/ui_dependency_graph_panel.h
+        [-] build/test/AgenticCMake/src/ui/ui_main_window.h
+        [-] build/test/AgenticCMake/src/ui/ui_open_project_dialog.h
+        [-] build/test/AgenticCMake/src/ui/ui_open_read_only_dialog.h
+        [-] build/test/AgenticCMake/src/ui/ui_project_tree_panel.h
+        [-] build/test/AgenticCMake/src/ui/ui_variables_panel.h
+        [-] AgenticCMake/src/ui/cmake_file_view.ui
+        [-] AgenticCMake/src/ui/dependency_graph_panel.ui
+        [-] AgenticCMake/src/ui/main_window.ui
+        [-] AgenticCMake/src/ui/open_project_dialog.ui
+        [-] AgenticCMake/src/ui/open_read_only_dialog.ui
+        [-] AgenticCMake/src/ui/project_tree_panel.ui
+        [-] AgenticCMake/src/ui/variables_panel.ui
+target @cmake_cxx_std (AgenticCMake/src/pch/CMakeLists.txt:0) external
+    declared: (empty)
+    effective:
+target GTest::gtest (tests/CMakeLists.txt:1) external
+    declared: (empty)
+    effective:
+target Qt6::Core (CMakeLists.txt:3) external
+    declared: (empty)
+    effective:
+target Qt6::Network (AgenticCMake/src/CMakeLists.txt:2) external
+    declared: (empty)
+    effective:
+target Qt6::Network (tests/loader/CMakeLists.txt:2) external
+    declared: (empty)
+    effective:
+target Qt6::Widgets (CMakeLists.txt:3) external
+    declared: (empty)
+    effective:
+target agentic_cmake_options (AgenticCMake/config/CMakeLists.txt:4)
+    declared:
+      compile_features:
+        [INTERFACE] cxx_std_26
+      compile_options:
+        [INTERFACE] $<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-std=c++26>
+        [INTERFACE] $<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-Wall;-Wextra;-Wpedantic;-Werror>
+        [INTERFACE] $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX;/external:anglebrackets;/external:W0>
+    effective:
+target nlohmann_json::nlohmann_json (tests/loader/CMakeLists.txt:1) external
+    declared: (empty)
+    effective:
+target nlohmann_json::nlohmann_json (AgenticCMake/src/loader/CMakeLists.txt:2) external
+    declared: (empty)
+    effective:
+target nlohmann_json::nlohmann_json (tests/cmake/CMakeLists.txt:1) external
+    declared: (empty)
+    effective:

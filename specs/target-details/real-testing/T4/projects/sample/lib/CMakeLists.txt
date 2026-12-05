@@ -1,0 +1,5 @@
+add_library(core STATIC core.cpp)
+add_library(sample::core ALIAS core)
+target_include_directories(core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_compile_definitions(core PRIVATE CORE_IMPL INTERFACE CORE_USER)
+target_link_libraries(core LINK_PRIVATE m)

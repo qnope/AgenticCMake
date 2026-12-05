@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.20)
+project(a1 CXX)
+add_library(core STATIC core.cpp)
+add_executable(app main.cpp)
+target_link_libraries(app PUBLIC core PRIVATE m)
+target_compile_features(app PUBLIC cxx_std_26)

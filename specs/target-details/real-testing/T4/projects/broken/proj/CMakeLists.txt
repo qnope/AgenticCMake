@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.20)
+project(Broken LANGUAGES CXX)
+add_subdirectory(../shared shared_build)
+include(${CMAKE_CURRENT_LIST_DIR}/../shared/helpers.cmake)
+add_executable(main_app main.cpp)
+target_link_libraries(main_app PRIVATE shared_lib)
+target_compile_definitions(main_app PRIVATE MAIN_DEF)

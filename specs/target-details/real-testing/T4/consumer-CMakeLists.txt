@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 4.5)
+project(Consumer LANGUAGES CXX)
+add_subdirectory(/home/claude/AgenticCMake/AgenticCMake agentic)
+add_executable(t4_user main.cpp)
+target_link_libraries(t4_user PRIVATE AgenticCMake::loader)
+target_compile_features(t4_user PRIVATE cxx_std_26)

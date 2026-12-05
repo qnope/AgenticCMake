@@ -40,6 +40,14 @@ struct Palette {
     Color border;
     Color accent;
     Color selection;
+    // The background of the lines a view points at, behind text of the color `text`.
+    Color line_highlight;
+    // The colors of CMake command names, ${...} references, quoted strings and comments, readable
+    // on `base` and on `line_highlight`.
+    Color syntax_command;
+    Color syntax_variable;
+    Color syntax_string;
+    Color syntax_comment;
     Color executable;
     Color static_library;
     Color shared_library;

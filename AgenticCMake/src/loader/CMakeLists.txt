@@ -5,10 +5,14 @@ add_library(AgenticCMake::loader ALIAS agentic_cmake_loader)
 target_sources(agentic_cmake_loader PRIVATE
     cmake_project_source.cpp
     cmake_project_source.h
+    declared_settings.cpp
+    declared_settings.h
     external_dependencies.cpp
     external_dependencies.h
     file_api_reply.cpp
     file_api_reply.h
+    file_api_settings.cpp
+    file_api_settings.h
     file_fetcher.cpp
     file_fetcher.h
     fwd_decls.h
@@ -23,6 +27,8 @@ target_sources(agentic_cmake_loader PRIVATE
     static_reader.h
     static_scopes.cpp
     static_scopes.h
+    static_target_settings.cpp
+    static_target_settings.h
     static_targets.cpp
     static_targets.h
     static_variables.cpp

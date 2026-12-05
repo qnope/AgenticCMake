@@ -1,0 +1,10 @@
+mode=readonly read_only=1 build=(none)
+aliases (0):
+target tool (CMakeLists.txt:4) conditional
+    declared:
+      compile_definitions:
+        [PRIVATE] MSVC_BRANCH
+        [PRIVATE] GNU_BRANCH
+      sources:
+        [PRIVATE] msvc.cpp
+    effective: NONE

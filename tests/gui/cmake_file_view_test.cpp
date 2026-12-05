@@ -1,6 +1,9 @@
+#include <cstdint>
+
 #include <gtest/gtest.h>
 
 #include "gui/cmake_file_view.h"
+#include "gui/palette.h"
 
 using namespace agentic_cmake::gui;
 
@@ -38,15 +41,34 @@ TEST(CMakeFileView, GutterDigitsGrowWithLineCount) {
     EXPECT_EQ(line_number_digits(1000), 4);
 }
 
-TEST(CMakeFileView, HighlightColorDiffersFromLightBase) {
-    const QColor base{Qt::white};
-    EXPECT_GE(color_distance(line_highlight_color(base), base), 60);
-    EXPECT_GE(color_distance(line_highlight_color(QColor{230, 235, 250}), QColor{230, 235, 250}), 60);
+TEST(CMakeFileView, HighlightColorDiffersFromTheBaseOfEachPalette) {
+    for (const auto& palette : built_in_palettes()) {
+        const QColor base{palette.base.red, palette.base.green, palette.base.blue};
+        EXPECT_GE(color_distance(line_highlight_color(palette), base), 60) << palette.id;
+    }
 }
 
-TEST(CMakeFileView, HighlightColorDiffersFromDarkBase) {
-    const QColor base{30, 30, 30};
-    EXPECT_GE(color_distance(line_highlight_color(base), base), 60);
+TEST(CMakeFileView, TextStaysReadableOnTheHighlightOfEachPalette) {
+    for (const auto& palette : built_in_palettes()) {
+        const auto highlight = line_highlight_color(palette);
+        const Color color{.red = static_cast<std::uint8_t>(highlight.red()),
+                          .green = static_cast<std::uint8_t>(highlight.green()),
+                          .blue = static_cast<std::uint8_t>(highlight.blue())};
+        EXPECT_GE(contrast_ratio(color, palette.text), 4.5) << palette.id;
+    }
+}
+
+TEST(CMakeFileView, LineNumbersAreReadableOnTheGutterOfEachPalette) {
+    for (const auto& palette : built_in_palettes()) {
+        EXPECT_GE(contrast_ratio(line_number_color(palette), gutter_color(palette)), 4.5) << palette.id;
+    }
+}
+
+TEST(CMakeFileView, GutterTakesItsColorsFromThePalette) {
+    const auto dark = palette_by_id("dark");
+    const auto light = palette_by_id("light");
+    EXPECT_NE(line_number_color(dark), line_number_color(light));
+    EXPECT_NE(gutter_color(dark), gutter_color(light));
 }
 
 TEST(CMakeFileView, TextGivesTheSameFileTextAsAFileWithThisText) {

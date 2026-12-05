@@ -92,8 +92,16 @@ TEST(Theme, StylesheetDrawsDockTitleButtonsWithThePaletteColors) {
         const QString title = rule_of(sheet, "QDockWidget::title");
         EXPECT_TRUE(has_property(title, "background", palette.window));
         EXPECT_TRUE(has_property(title, "color", palette.text));
+    }
+}
+
+TEST(Theme, DockTitleButtonsShowTheirIconOnTheTitleColor) {
+    for (const auto& palette : built_in_palettes()) {
+        const QString sheet = to_stylesheet(palette);
         const QString buttons = rule_of(sheet, "QDockWidget::close-button, QDockWidget::float-button");
-        EXPECT_TRUE(has_property(buttons, "background", palette.muted));
-        EXPECT_TRUE(buttons.contains(hex_name(palette.border)));
+        EXPECT_TRUE(buttons.contains("background: transparent")) << palette.id;
+        EXPECT_FALSE(buttons.contains(hex_name(palette.muted))) << palette.id;
+        const QString hover = rule_of(sheet, "QDockWidget::close-button:hover, QDockWidget::float-button:hover");
+        EXPECT_TRUE(hover.contains(hex_name(palette.accent))) << palette.id;
     }
 }

@@ -158,10 +158,53 @@ private:
         return value;
     }
 
+    // The length of the make variable `$(NAME)` at `ahead`, or 0 when there is none.
+    std::size_t make_variable_length(std::size_t ahead) const {
+        if (peek(ahead) != '$' || peek(ahead + 1) != '(') {
+            return 0;
+        }
+        std::size_t length = 2;
+        while (is_identifier_char(peek(ahead + length))) {
+            ++length;
+        }
+        return peek(ahead + length) == ')' ? length + 1 : 0;
+    }
+
+    // The length of the quoted part `"..."` of an unquoted argument at the current position, as
+    // in `-Da="b c"`, or 0 when it is a quoted argument of its own (it holds a line end, a `(`,
+    // a `)` or a `#`, or is not closed). CMake keeps such a part, quotes included, in the
+    // unquoted argument.
+    std::size_t quoted_part_length() const {
+        std::size_t length = 1;
+        while (peek(length) != '"') {
+            const char c = peek(length);
+            if (c == '\\' && peek(length + 1) != '\n' && peek(length + 1) != '\0') {
+                length += 2;
+            } else if (const auto make_variable = make_variable_length(length)) {
+                length += make_variable;
+            } else if (c == '\0' || c == '\n' || c == '\r' || c == '(' || c == ')' || c == '#') {
+                return 0;
+            } else {
+                ++length;
+            }
+        }
+        return length + 1;
+    }
+
     std::string unquoted() {
         auto value = std::string{};
-        while (!at_end() && !ends_unquoted(peek())) {
-            if (peek() == '\\') {
+        std::size_t quoted_part_end = 0;  // where the quoted part being read ends
+        while (!at_end()) {
+            if (pos_ >= quoted_part_end && peek() == '"') {
+                const auto length = quoted_part_length();
+                if (length == 0) {
+                    break;
+                }
+                quoted_part_end = pos_ + length;
+                value += advance();
+            } else if (pos_ >= quoted_part_end && ends_unquoted(peek())) {
+                break;
+            } else if (peek() == '\\') {
                 append_escape(value);
             } else {
                 value += advance();

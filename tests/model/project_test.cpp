@@ -108,3 +108,61 @@ TEST(ProjectModel, TargetBuiltAsConditionalIsConditional) {
     EXPECT_TRUE(project.targets().at(0).conditional);
     EXPECT_FALSE(project.targets().at(1).conditional);
 }
+
+TEST(ProjectModel, DefaultTargetHasEmptyDeclaredAndNoEffectiveSettings) {
+    const Target target{};
+
+    EXPECT_EQ(target.declared, TargetSettings{});
+    EXPECT_FALSE(target.effective.has_value());
+}
+
+TEST(ProjectModel, TargetSettingsAreReturnedAsGiven) {
+    const TargetSettings declared{
+        .links = {{.value = "core", .visibility = Visibility::Public}, {.value = "m"}},
+        .compile_features = {{.value = "cxx_std_26", .visibility = Visibility::Public}},
+        .compile_definitions = {{.value = "A=1", .visibility = Visibility::Private},
+                                {.value = "B", .visibility = Visibility::Private}},
+        .include_directories = {{.value = "inc", .visibility = Visibility::Interface}},
+        .compile_options = {{.value = "-Wall", .visibility = Visibility::Private}},
+        .sources = {{.value = "main.cpp", .visibility = Visibility::Private}},
+    };
+    const TargetSettings effective{
+        .links = {{.value = "core"}},
+        .compile_features = {{.value = "CXX 26"}},
+        .compile_definitions = {{.value = "A=1"}, {.value = "B"}},
+        .include_directories = {{.value = "/src/inc"}},
+        .compile_options = {{.value = "-Wall"}, {.value = "-g"}},
+        .sources = {{.value = "main.cpp"}},
+    };
+    const Project project{{Directory{.source_path = "."}},
+                          {Target{.name = "app", .declared = declared, .effective = effective}, Target{.name = "core"}}};
+
+    const auto app = project.find_target("app");
+    ASSERT_TRUE(app.has_value());
+    EXPECT_EQ(app->declared, declared);
+    EXPECT_EQ(app->effective, std::optional<TargetSettings>{effective});
+    EXPECT_EQ(app->declared.links.at(0).value, "core");
+    EXPECT_EQ(app->declared.links.at(0).visibility, Visibility::Public);
+    EXPECT_EQ(app->declared.links.at(1).visibility, Visibility::None);
+    EXPECT_EQ(app->declared.include_directories.at(0).visibility, Visibility::Interface);
+    EXPECT_EQ(app->effective->compile_options.at(1).value, "-g");
+    EXPECT_EQ(project.targets().at(0).declared, declared);
+    EXPECT_EQ(project.targets().at(0).effective, std::optional<TargetSettings>{effective});
+    EXPECT_EQ(project.targets().at(1).declared, TargetSettings{});
+    EXPECT_FALSE(project.targets().at(1).effective.has_value());
+}
+
+TEST(ProjectModel, ProjectBuiltWithoutAliasesHasNone) {
+    const auto project = make_project();
+
+    EXPECT_TRUE(project.aliases().empty());
+}
+
+TEST(ProjectModel, AliasesAreReturnedAsGiven) {
+    const Project::Aliases aliases{{"demo::core", "core"}, {"demo::app", "app"}};
+    const Project project{make_project().directories(), make_project().targets(), aliases};
+
+    EXPECT_EQ(project.aliases(), aliases);
+    EXPECT_EQ(project.aliases().at("demo::core"), "core");
+    EXPECT_EQ(project.targets().size(), 2U);
+}

@@ -1,0 +1,128 @@
+#include "loader/static_target_settings.h"
+
+#include <algorithm>
+#include <array>
+#include <cstddef>
+#include <map>
+#include <ranges>
+#include <string>
+#include <vector>
+
+namespace agentic_cmake::loader {
+namespace {
+
+using model::SettingValue;
+using model::TargetSettings;
+using model::Visibility;
+using Category = std::vector<SettingValue> TargetSettings::*;
+
+const std::map<std::string_view, Category, std::less<>> Categories{
+    {"target_link_libraries", &TargetSettings::links},
+    {"target_compile_features", &TargetSettings::compile_features},
+    {"target_compile_definitions", &TargetSettings::compile_definitions},
+    {"target_include_directories", &TargetSettings::include_directories},
+    {"target_compile_options", &TargetSettings::compile_options},
+    {"target_sources", &TargetSettings::sources},
+};
+
+const std::map<std::string_view, Visibility, std::less<>> VisibilityKeywords{
+    {"PUBLIC", Visibility::Public},
+    {"PRIVATE", Visibility::Private},
+    {"INTERFACE", Visibility::Interface},
+    {"LINK_PUBLIC", Visibility::Public},
+    {"LINK_PRIVATE", Visibility::Private},
+    {"LINK_INTERFACE_LIBRARIES", Visibility::Interface},
+};
+
+constexpr std::array<std::string_view, 6> SkippedKeywords{"SYSTEM", "BEFORE", "AFTER",
+                                                          "debug",  "optimized", "general"};
+
+// The keywords of a FILE_SET of target_sources; only the values after FILES are sources.
+constexpr std::array<std::string_view, 4> FileSetKeywords{"FILE_SET", "TYPE", "BASE_DIRS", "FILES"};
+
+// The number of generator expressions that `item` opens (`$<`) less those it closes (`>`), from `depth`.
+int generator_depth(std::string_view item, int depth) {
+    for (std::size_t index = 0; index < item.size(); ++index) {
+        if (item.substr(index).starts_with("$<")) {
+            ++depth;
+            ++index;
+        } else if (item[index] == '>' && depth > 0) {
+            --depth;
+        }
+    }
+    return depth;
+}
+
+// The values of a call as CMake stores them: an unquoted generator expression that holds spaces or a list
+// comes as several arguments, which form one value again, joined with `;`.
+std::vector<std::string> whole_values(std::span<const std::string> values) {
+    std::vector<std::string> result;
+    auto depth = 0;
+    for (const auto& value : values) {
+        if (depth > 0) {
+            result.back() += ';' + value;
+        } else {
+            result.push_back(value);
+        }
+        depth = generator_depth(value, depth);
+    }
+    return result;
+}
+
+// The values of a call with the visibility of the keyword before each, the values of a FILE_SET that
+// do not follow FILES left out.
+std::vector<SettingValue> visible_values(std::span<const std::string> values) {
+    std::vector<SettingValue> result;
+    auto visibility = Visibility::None;
+    auto in_files = true;  // false from FILE_SET, TYPE or BASE_DIRS up to FILES
+    for (const auto& value : whole_values(values)) {
+        if (const auto keyword = VisibilityKeywords.find(value); keyword != VisibilityKeywords.end()) {
+            visibility = keyword->second;
+            in_files = true;
+        } else if (std::ranges::contains(FileSetKeywords, value)) {
+            in_files = value == "FILES";
+        } else if (in_files && !std::ranges::contains(SkippedKeywords, value)) {
+            result.push_back({.value = value, .visibility = visibility});
+        }
+    }
+    return result;
+}
+
+}  // namespace
+
+bool is_settings_command(std::string_view command) {
+    return Categories.contains(command);
+}
+
+TargetSettings call_settings(std::string_view command, std::span<const std::string> values) {
+    TargetSettings settings;
+    if (const auto category = Categories.find(command); category != Categories.end()) {
+        settings.*(category->second) = visible_values(values);
+    }
+    return settings;
+}
+
+TargetSettings add_settings(bool is_library, std::span<const std::string> values) {
+    static constexpr std::array<std::string_view, 3> ExecutableKeywords{"WIN32", "MACOSX_BUNDLE",
+                                                                        "EXCLUDE_FROM_ALL"};
+    static constexpr std::array<std::string_view, 8> LibraryKeywords{
+        "STATIC", "SHARED", "MODULE", "OBJECT", "INTERFACE", "UNKNOWN", "EXCLUDE_FROM_ALL", "GLOBAL"};
+    TargetSettings settings;
+    for (const auto& value : whole_values(values)) {
+        const auto keyword = is_library ? std::ranges::contains(LibraryKeywords, value)
+                                        : std::ranges::contains(ExecutableKeywords, value);
+        if (!keyword) {
+            settings.sources.push_back({.value = value, .visibility = Visibility::Private});
+        }
+    }
+    return settings;
+}
+
+void append_settings(TargetSettings& settings, const TargetSettings& added) {
+    for (const auto category : Categories | std::views::values) {
+        const auto& values = added.*category;
+        (settings.*category).insert((settings.*category).end(), values.begin(), values.end());
+    }
+}
+
+}  // namespace agentic_cmake::loader

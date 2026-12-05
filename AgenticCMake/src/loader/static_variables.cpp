@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <iterator>
 #include <string_view>
 #include <utility>
 
@@ -149,6 +150,21 @@ Values expand_values(const std::vector<cmake::Argument>& arguments, const Scope&
         }
     }
     return values;
+}
+
+std::vector<std::string> expand_as_written(std::span<const cmake::Argument> arguments, const Scope& scope,
+                                           const cmake::VariableNames& set_names) {
+    std::vector<std::string> items;
+    for (const auto& argument : arguments) {
+        auto expanded = expand_values({argument}, scope, set_names).items;
+        if (std::ranges::any_of(expanded, [](const auto& item) { return item.contains(SourceRootPlaceholder); })) {
+            items.push_back(argument.value);
+        } else {
+            items.insert(items.end(), std::make_move_iterator(expanded.begin()),
+                         std::make_move_iterator(expanded.end()));
+        }
+    }
+    return items;
 }
 
 }  // namespace agentic_cmake::loader

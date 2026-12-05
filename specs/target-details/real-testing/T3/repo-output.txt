@@ -1,0 +1,923 @@
+target AgenticCMake
+    links (3)
+      [agentic_cmake_gui]
+      [agentic_cmake_options]
+      [@cmake_cxx_std]
+    compile_features (1)
+      [CXX 26]
+    compile_definitions (3)
+      [QT_CORE_LIB]
+      [QT_GUI_LIB]
+      [QT_WIDGETS_LIB]
+    include_directories (13)
+      [/home/claude/AgenticCMake/.worktrees/target-details/T3/AgenticCMake/src/gui/..]
+      [/home/claude/AgenticCMake/.worktrees/target-details/T3/AgenticCMake/src/loader/..]
+      [/home/claude/AgenticCMake/.worktrees/target-details/T3/AgenticCMake/src/cmake/..]
+      [/home/claude/AgenticCMake/.worktrees/target-details/T3/AgenticCMake/src/model/..]
+      [/home/claude/AgenticCMake/.worktrees/target-details/T3/AgenticCMake/src/settings/..]
+      [/tmp/realtest-T3/build/AgenticCMake/src/ui]
+      [/home/claude/AgenticCMake/.worktrees/target-details/T3/AgenticCMake/src/pch/..]
+      [/tmp/realtest-T3/build/AgenticCMake/src/app/AgenticCMake_autogen/include]
+      [/usr/include/x86_64-linux-gnu/qt6/QtCore]
+      [/usr/include/x86_64-linux-gnu/qt6]
+      [/usr/lib/x86_64-linux-gnu/qt6/mkspecs/linux-g++]
+      [/usr/include/x86_64-linux-gnu/qt6/QtWidgets]
+      [/usr/include/x86_64-linux-gnu/qt6/QtGui]
+    compile_options (11)
+      [-g -std=gnu++26]
+      [-fPIC]
+      [-std=c++26]
+      [-Wall]
+      [-Wextra]
+      [-Wpedantic]
+      [-Werror]
+      [-fsanitize=address,undefined]
+      [-fno-omit-frame-pointer]
+      [-fno-sanitize-recover=undefined]
+      [-Winvalid-pch -include /tmp/realtest-T3/build/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_widgets.dir/cmake_pch.hxx]
+    sources (5)
+      [/tmp/realtest-T3/build/AgenticCMake/src/app/AgenticCMake_autogen/mocs_compilation.cpp]
+      [AgenticCMake/src/app/main.cpp]
+      [/tmp/realtest-T3/build/AgenticCMake/src/app/AgenticCMake_autogen/timestamp]
+      [/tmp/realtest-T3/build/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_widgets.dir/cmake_pch.hxx]
+      [/tmp/realtest-T3/build/AgenticCMake/src/app/AgenticCMake_autogen/timestamp.rule]
+target AgenticCMake_autogen
+    links (0)
+    compile_features (0)
+    compile_definitions (0)
+    include_directories (0)
+    compile_options (0)
+    sources (3)
+      [/tmp/realtest-T3/build/AgenticCMake/src/app/CMakeFiles/AgenticCMake_autogen]
+      [/tmp/realtest-T3/build/AgenticCMake/src/app/CMakeFiles/AgenticCMake_autogen.rule]
+      [/tmp/realtest-T3/build/AgenticCMake/src/app/AgenticCMake_autogen/timestamp.rule]
+target AgenticCMake_autogen_timestamp_deps
+    links (0)
+    compile_features (0)
+    compile_definitions (0)
+    include_directories (0)
+    compile_options (0)
+    sources (0)
+target agentic_cmake_cmake
+    links (4)
+      [Qt6::Core]
+      [agentic_cmake_pch_core]
+      [agentic_cmake_options]
+      [@cmake_cxx_std]
+    compile_features (1)
+      [CXX 26]
+    compile_definitions (1)
+      [QT_CORE_LIB]
+    include_directories (5)
+      [/home/claude/AgenticCMake/.worktrees/target-details/T3/AgenticCMake/src/cmake/..]
+      [/tmp/realtest-T3/build/AgenticCMake/src/cmake/agentic_cmake_cmake_autogen/include]
+      [/usr/include/x86_64-linux-gnu/qt6/QtCore]
+      [/usr/include/x86_64-linux-gnu/qt6]
+      [/usr/lib/x86_64-linux-gnu/qt6/mkspecs/linux-g++]
+    compile_options (11)
+      [-g -std=gnu++26]
+      [-fPIC]
+      [-std=c++26]
+      [-Wall]
+      [-Wextra]
+      [-Wpedantic]
+      [-Werror]
+      [-fsanitize=address,undefined]
+      [-fno-omit-frame-pointer]
+      [-fno-sanitize-recover=undefined]
+      [-Winvalid-pch -include /tmp/realtest-T3/build/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_core.dir/cmake_pch.hxx]
+    sources (24)
+      [AgenticCMake/src/cmake/build_folder.cpp]
+      [AgenticCMake/src/cmake/build_folder.h]
+      [AgenticCMake/src/cmake/call_extent.cpp]
+      [AgenticCMake/src/cmake/call_extent.h]
+      [AgenticCMake/src/cmake/command_parser.cpp]
+      [AgenticCMake/src/cmake/command_parser.h]
+      [AgenticCMake/src/cmake/condition.cpp]
+      [AgenticCMake/src/cmake/condition.h]
+      [AgenticCMake/src/cmake/cmake_cache.cpp]
+      [AgenticCMake/src/cmake/cmake_cache.h]
+      [AgenticCMake/src/cmake/configure_command.cpp]
+      [AgenticCMake/src/cmake/configure_command.h]
+      [AgenticCMake/src/cmake/configure_runner.cpp]
+      [AgenticCMake/src/cmake/configure_runner.h]
+      [AgenticCMake/src/cmake/configure_runner_windows.cpp]
+      [AgenticCMake/src/cmake/configure_runner_windows.h]
+      [AgenticCMake/src/cmake/file_api_query.cpp]
+      [AgenticCMake/src/cmake/file_api_query.h]
+      [AgenticCMake/src/cmake/fwd_decls.h]
+      [AgenticCMake/src/cmake/variable_expansion.cpp]
+      [AgenticCMake/src/cmake/variable_expansion.h]
+      [/tmp/realtest-T3/build/AgenticCMake/src/cmake/agentic_cmake_cmake_autogen/timestamp]
+      [/tmp/realtest-T3/build/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_core.dir/cmake_pch.hxx]
+      [/tmp/realtest-T3/build/AgenticCMake/src/cmake/agentic_cmake_cmake_autogen/timestamp.rule]
+target agentic_cmake_cmake_autogen
+    links (0)
+    compile_features (0)
+    compile_definitions (0)
+    include_directories (0)
+    compile_options (0)
+    sources (3)
+      [/tmp/realtest-T3/build/AgenticCMake/src/cmake/CMakeFiles/agentic_cmake_cmake_autogen]
+      [/tmp/realtest-T3/build/AgenticCMake/src/cmake/CMakeFiles/agentic_cmake_cmake_autogen.rule]
+      [/tmp/realtest-T3/build/AgenticCMake/src/cmake/agentic_cmake_cmake_autogen/timestamp.rule]
+target agentic_cmake_cmake_autogen_timestamp_deps
+    links (0)
+    compile_features (0)
+    compile_definitions (0)
+    include_directories (0)
+    compile_options (0)
+    sources (0)
+target agentic_cmake_cmake_tests
+    links (5)
+      [agentic_cmake_cmake]
+      [nlohmann_json::nlohmann_json]
+      [GTest::gtest]
+      [agentic_cmake_options]
+      [@cmake_cxx_std]
+    compile_features (1)
+      [CXX 26]
+    compile_definitions (1)
+      [QT_CORE_LIB]
+    include_directories (5)
+      [/home/claude/AgenticCMake/.worktrees/target-details/T3/AgenticCMake/src/cmake/..]
+      [/tmp/realtest-T3/build/tests/cmake/agentic_cmake_cmake_tests_autogen/include]
+      [/usr/include/x86_64-linux-gnu/qt6/QtCore]
+      [/usr/include/x86_64-linux-gnu/qt6]
+      [/usr/lib/x86_64-linux-gnu/qt6/mkspecs/linux-g++]
+    compile_options (12)
+      [-g -std=gnu++26]
+      [-fPIC]
+      [-DGTEST_HAS_PTHREAD=1]
+      [-std=c++26]
+      [-Wall]
+      [-Wextra]
+      [-Wpedantic]
+      [-Werror]
+      [-fsanitize=address,undefined]
+      [-fno-omit-frame-pointer]
+      [-fno-sanitize-recover=undefined]
+      [-Winvalid-pch -include /tmp/realtest-T3/build/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_core.dir/cmake_pch.hxx]
+    sources (14)
+      [/tmp/realtest-T3/build/tests/cmake/agentic_cmake_cmake_tests_autogen/mocs_compilation.cpp]
+      [tests/cmake/main.cpp]
+      [tests/cmake/build_folder_test.cpp]
+      [tests/cmake/call_extent_test.cpp]
+      [tests/cmake/command_parser_test.cpp]
+      [tests/cmake/condition_test.cpp]
+      [tests/cmake/cmake_cache_test.cpp]
+      [tests/cmake/configure_command_test.cpp]
+      [tests/cmake/configure_runner_test.cpp]
+      [tests/cmake/file_api_query_test.cpp]
+      [tests/cmake/variable_expansion_test.cpp]
+      [/tmp/realtest-T3/build/tests/cmake/agentic_cmake_cmake_tests_autogen/timestamp]
+      [/tmp/realtest-T3/build/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_core.dir/cmake_pch.hxx]
+      [/tmp/realtest-T3/build/tests/cmake/agentic_cmake_cmake_tests_autogen/timestamp.rule]
+target agentic_cmake_cmake_tests_autogen
+    links (0)
+    compile_features (0)
+    compile_definitions (0)
+    include_directories (0)
+    compile_options (0)
+    sources (3)
+      [/tmp/realtest-T3/build/tests/cmake/CMakeFiles/agentic_cmake_cmake_tests_autogen]
+      [/tmp/realtest-T3/build/tests/cmake/CMakeFiles/agentic_cmake_cmake_tests_autogen.rule]
+      [/tmp/realtest-T3/build/tests/cmake/agentic_cmake_cmake_tests_autogen/timestamp.rule]
+target agentic_cmake_cmake_tests_autogen_timestamp_deps
+    links (0)
+    compile_features (0)
+    compile_definitions (0)
+    include_directories (0)
+    compile_options (0)
+    sources (0)
+target agentic_cmake_gui
+    links (7)
+      [agentic_cmake_loader]
+      [agentic_cmake_settings]
+      [agentic_cmake_ui]
+      [agentic_cmake_pch_widgets]
+      [Qt6::Widgets]
+      [agentic_cmake_options]
+      [@cmake_cxx_std]
+    compile_features (1)
+      [CXX 26]
+    compile_definitions (3)
+      [QT_CORE_LIB]
+      [QT_GUI_LIB]
+      [QT_WIDGETS_LIB]
+    include_directories (12)
+      [/home/claude/AgenticCMake/.worktrees/target-details/T3/AgenticCMake/src/gui/..]
+      [/home/claude/AgenticCMake/.worktrees/target-details/T3/AgenticCMake/src/loader/..]
+      [/home/claude/AgenticCMake/.worktrees/target-details/T3/AgenticCMake/src/cmake/..]
+      [/home/claude/AgenticCMake/.worktrees/target-details/T3/AgenticCMake/src/model/..]
+      [/home/claude/AgenticCMake/.worktrees/target-details/T3/AgenticCMake/src/settings/..]
+      [/tmp/realtest-T3/build/AgenticCMake/src/ui]
+      [/home/claude/AgenticCMake/.worktrees/target-details/T3/AgenticCMake/src/pch/..]
+      [/usr/include/x86_64-linux-gnu/qt6/QtCore]
+      [/usr/include/x86_64-linux-gnu/qt6]
+      [/usr/lib/x86_64-linux-gnu/qt6/mkspecs/linux-g++]
+      [/usr/include/x86_64-linux-gnu/qt6/QtWidgets]
+      [/usr/include/x86_64-linux-gnu/qt6/QtGui]
+    compile_options (11)
+      [-g -std=gnu++26]
+      [-fPIC]
+      [-std=c++26]
+      [-Wall]
+      [-Wextra]
+      [-Wpedantic]
+      [-Werror]
+      [-fsanitize=address,undefined]
+      [-fno-omit-frame-pointer]
+      [-fno-sanitize-recover=undefined]
+      [-Winvalid-pch -include /tmp/realtest-T3/build/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_widgets.dir/cmake_pch.hxx]
+    sources (34)
+      [AgenticCMake/src/gui/build_folder_filter.cpp]
+      [AgenticCMake/src/gui/build_folder_filter.h]
+      [AgenticCMake/src/gui/choice_list.cpp]
+      [AgenticCMake/src/gui/choice_list.h]
+      [AgenticCMake/src/gui/cmake_file_view.cpp]
+      [AgenticCMake/src/gui/cmake_file_view.h]
+      [AgenticCMake/src/gui/cmake_highlighter.cpp]
+      [AgenticCMake/src/gui/cmake_highlighter.h]
+      [AgenticCMake/src/gui/dependency_graph_panel.cpp]
+      [AgenticCMake/src/gui/dependency_graph_panel.h]
+      [AgenticCMake/src/gui/dependency_graph_scene.cpp]
+      [AgenticCMake/src/gui/dependency_graph_scene.h]
+      [AgenticCMake/src/gui/fwd_decls.h]
+      [AgenticCMake/src/gui/graph_view.cpp]
+      [AgenticCMake/src/gui/graph_view.h]
+      [AgenticCMake/src/gui/main_window.cpp]
+      [AgenticCMake/src/gui/main_window.h]
+      [AgenticCMake/src/gui/open_project_dialog.cpp]
+      [AgenticCMake/src/gui/open_project_dialog.h]
+      [AgenticCMake/src/gui/open_read_only_dialog.cpp]
+      [AgenticCMake/src/gui/open_read_only_dialog.h]
+      [AgenticCMake/src/gui/palette.cpp]
+      [AgenticCMake/src/gui/palette.h]
+      [AgenticCMake/src/gui/project_tree_panel.cpp]
+      [AgenticCMake/src/gui/project_tree_panel.h]
+      [AgenticCMake/src/gui/read_only_open.cpp]
+      [AgenticCMake/src/gui/read_only_open.h]
+      [AgenticCMake/src/gui/theme.cpp]
+      [AgenticCMake/src/gui/theme.h]
+      [AgenticCMake/src/gui/variable_delegate.cpp]
+      [AgenticCMake/src/gui/variable_delegate.h]
+      [AgenticCMake/src/gui/variables_panel.cpp]
+      [AgenticCMake/src/gui/variables_panel.h]
+      [/tmp/realtest-T3/build/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_widgets.dir/cmake_pch.hxx]
+target agentic_cmake_gui_tests
+    links (4)
+      [agentic_cmake_gui]
+      [GTest::gtest]
+      [agentic_cmake_options]
+      [@cmake_cxx_std]
+    compile_features (1)
+      [CXX 26]
+    compile_definitions (3)
+      [QT_CORE_LIB]
+      [QT_GUI_LIB]
+      [QT_WIDGETS_LIB]
+    include_directories (13)
+      [/home/claude/AgenticCMake/.worktrees/target-details/T3/AgenticCMake/src/gui/..]
+      [/home/claude/AgenticCMake/.worktrees/target-details/T3/AgenticCMake/src/loader/..]
+      [/home/claude/AgenticCMake/.worktrees/target-details/T3/AgenticCMake/src/cmake/..]
+      [/home/claude/AgenticCMake/.worktrees/target-details/T3/AgenticCMake/src/model/..]
+      [/home/claude/AgenticCMake/.worktrees/target-details/T3/AgenticCMake/src/settings/..]
+      [/tmp/realtest-T3/build/AgenticCMake/src/ui]
+      [/home/claude/AgenticCMake/.worktrees/target-details/T3/AgenticCMake/src/pch/..]
+      [/tmp/realtest-T3/build/tests/gui/agentic_cmake_gui_tests_autogen/include]
+      [/usr/include/x86_64-linux-gnu/qt6/QtCore]
+      [/usr/include/x86_64-linux-gnu/qt6]
+      [/usr/lib/x86_64-linux-gnu/qt6/mkspecs/linux-g++]
+      [/usr/include/x86_64-linux-gnu/qt6/QtWidgets]
+      [/usr/include/x86_64-linux-gnu/qt6/QtGui]
+    compile_options (12)
+      [-g -std=gnu++26]
+      [-fPIC]
+      [-DGTEST_HAS_PTHREAD=1]
+      [-std=c++26]
+      [-Wall]
+      [-Wextra]
+      [-Wpedantic]
+      [-Werror]
+      [-fsanitize=address,undefined]
+      [-fno-omit-frame-pointer]
+      [-fno-sanitize-recover=undefined]
+      [-Winvalid-pch -include /tmp/realtest-T3/build/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_widgets.dir/cmake_pch.hxx]
+    sources (19)
+      [/tmp/realtest-T3/build/tests/gui/agentic_cmake_gui_tests_autogen/mocs_compilation.cpp]
+      [tests/gui/main.cpp]
+      [tests/gui/build_folder_filter_test.cpp]
+      [tests/gui/choice_list_test.cpp]
+      [tests/gui/cmake_file_view_test.cpp]
+      [tests/gui/cmake_highlighter_test.cpp]
+      [tests/gui/dependency_graph_panel_test.cpp]
+      [tests/gui/dependency_graph_scene_test.cpp]
+      [tests/gui/main_window_test.cpp]
+      [tests/gui/open_project_dialog_test.cpp]
+      [tests/gui/open_read_only_dialog_test.cpp]
+      [tests/gui/palette_test.cpp]
+      [tests/gui/project_tree_panel_test.cpp]
+      [tests/gui/theme_test.cpp]
+      [tests/gui/variable_delegate_test.cpp]
+      [tests/gui/variables_panel_test.cpp]
+      [/tmp/realtest-T3/build/tests/gui/agentic_cmake_gui_tests_autogen/timestamp]
+      [/tmp/realtest-T3/build/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_widgets.dir/cmake_pch.hxx]
+      [/tmp/realtest-T3/build/tests/gui/agentic_cmake_gui_tests_autogen/timestamp.rule]
+target agentic_cmake_gui_tests_autogen
+    links (0)
+    compile_features (0)
+    compile_definitions (0)
+    include_directories (0)
+    compile_options (0)
+    sources (3)
+      [/tmp/realtest-T3/build/tests/gui/CMakeFiles/agentic_cmake_gui_tests_autogen]
+      [/tmp/realtest-T3/build/tests/gui/CMakeFiles/agentic_cmake_gui_tests_autogen.rule]
+      [/tmp/realtest-T3/build/tests/gui/agentic_cmake_gui_tests_autogen/timestamp.rule]
+target agentic_cmake_gui_tests_autogen_timestamp_deps
+    links (0)
+    compile_features (0)
+    compile_definitions (0)
+    include_directories (0)
+    compile_options (0)
+    sources (0)
+target agentic_cmake_loader
+    links (7)
+      [agentic_cmake_cmake]
+      [agentic_cmake_model]
+      [agentic_cmake_pch_core]
+      [Qt6::Network]
+      [nlohmann_json::nlohmann_json]
+      [agentic_cmake_options]
+      [@cmake_cxx_std]
+    compile_features (1)
+      [CXX 26]
+    compile_definitions (2)
+      [QT_CORE_LIB]
+      [QT_NETWORK_LIB]
+    include_directories (8)
+      [/home/claude/AgenticCMake/.worktrees/target-details/T3/AgenticCMake/src/loader/..]
+      [/home/claude/AgenticCMake/.worktrees/target-details/T3/AgenticCMake/src/cmake/..]
+      [/home/claude/AgenticCMake/.worktrees/target-details/T3/AgenticCMake/src/model/..]
+      [/tmp/realtest-T3/build/AgenticCMake/src/loader/agentic_cmake_loader_autogen/include]
+      [/usr/include/x86_64-linux-gnu/qt6/QtCore]
+      [/usr/include/x86_64-linux-gnu/qt6]
+      [/usr/lib/x86_64-linux-gnu/qt6/mkspecs/linux-g++]
+      [/usr/include/x86_64-linux-gnu/qt6/QtNetwork]
+    compile_options (11)
+      [-g -std=gnu++26]
+      [-fPIC]
+      [-std=c++26]
+      [-Wall]
+      [-Wextra]
+      [-Wpedantic]
+      [-Werror]
+      [-fsanitize=address,undefined]
+      [-fno-omit-frame-pointer]
+      [-fno-sanitize-recover=undefined]
+      [-Winvalid-pch -include /tmp/realtest-T3/build/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_core.dir/cmake_pch.hxx]
+    sources (29)
+      [AgenticCMake/src/loader/cmake_project_source.cpp]
+      [AgenticCMake/src/loader/cmake_project_source.h]
+      [AgenticCMake/src/loader/external_dependencies.cpp]
+      [AgenticCMake/src/loader/external_dependencies.h]
+      [AgenticCMake/src/loader/file_api_reply.cpp]
+      [AgenticCMake/src/loader/file_api_reply.h]
+      [AgenticCMake/src/loader/file_api_settings.cpp]
+      [AgenticCMake/src/loader/file_api_settings.h]
+      [AgenticCMake/src/loader/file_fetcher.cpp]
+      [AgenticCMake/src/loader/file_fetcher.h]
+      [AgenticCMake/src/loader/fwd_decls.h]
+      [AgenticCMake/src/loader/project_loader.cpp]
+      [AgenticCMake/src/loader/project_loader.h]
+      [AgenticCMake/src/loader/project_source.h]
+      [AgenticCMake/src/loader/remote_url.cpp]
+      [AgenticCMake/src/loader/remote_url.h]
+      [AgenticCMake/src/loader/static_commands.cpp]
+      [AgenticCMake/src/loader/static_commands.h]
+      [AgenticCMake/src/loader/static_reader.cpp]
+      [AgenticCMake/src/loader/static_reader.h]
+      [AgenticCMake/src/loader/static_scopes.cpp]
+      [AgenticCMake/src/loader/static_scopes.h]
+      [AgenticCMake/src/loader/static_targets.cpp]
+      [AgenticCMake/src/loader/static_targets.h]
+      [AgenticCMake/src/loader/static_variables.cpp]
+      [AgenticCMake/src/loader/static_variables.h]
+      [/tmp/realtest-T3/build/AgenticCMake/src/loader/agentic_cmake_loader_autogen/timestamp]
+      [/tmp/realtest-T3/build/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_core.dir/cmake_pch.hxx]
+      [/tmp/realtest-T3/build/AgenticCMake/src/loader/agentic_cmake_loader_autogen/timestamp.rule]
+target agentic_cmake_loader_autogen
+    links (0)
+    compile_features (0)
+    compile_definitions (0)
+    include_directories (0)
+    compile_options (0)
+    sources (3)
+      [/tmp/realtest-T3/build/AgenticCMake/src/loader/CMakeFiles/agentic_cmake_loader_autogen]
+      [/tmp/realtest-T3/build/AgenticCMake/src/loader/CMakeFiles/agentic_cmake_loader_autogen.rule]
+      [/tmp/realtest-T3/build/AgenticCMake/src/loader/agentic_cmake_loader_autogen/timestamp.rule]
+target agentic_cmake_loader_autogen_timestamp_deps
+    links (0)
+    compile_features (0)
+    compile_definitions (0)
+    include_directories (0)
+    compile_options (0)
+    sources (0)
+target agentic_cmake_loader_tests
+    links (6)
+      [agentic_cmake_loader]
+      [Qt6::Network]
+      [nlohmann_json::nlohmann_json]
+      [GTest::gtest]
+      [agentic_cmake_options]
+      [@cmake_cxx_std]
+    compile_features (1)
+      [CXX 26]
+    compile_definitions (3)
+      [AGENTIC_CMAKE_TESTS_DIR="/home/claude/AgenticCMake/.worktrees/target-details/T3/tests/loader/.."]
+      [QT_CORE_LIB]
+      [QT_NETWORK_LIB]
+    include_directories (8)
+      [/home/claude/AgenticCMake/.worktrees/target-details/T3/AgenticCMake/src/loader/..]
+      [/home/claude/AgenticCMake/.worktrees/target-details/T3/AgenticCMake/src/cmake/..]
+      [/home/claude/AgenticCMake/.worktrees/target-details/T3/AgenticCMake/src/model/..]
+      [/tmp/realtest-T3/build/tests/loader/agentic_cmake_loader_tests_autogen/include]
+      [/usr/include/x86_64-linux-gnu/qt6/QtCore]
+      [/usr/include/x86_64-linux-gnu/qt6]
+      [/usr/lib/x86_64-linux-gnu/qt6/mkspecs/linux-g++]
+      [/usr/include/x86_64-linux-gnu/qt6/QtNetwork]
+    compile_options (12)
+      [-g -std=gnu++26]
+      [-fPIC]
+      [-DGTEST_HAS_PTHREAD=1]
+      [-std=c++26]
+      [-Wall]
+      [-Wextra]
+      [-Wpedantic]
+      [-Werror]
+      [-fsanitize=address,undefined]
+      [-fno-omit-frame-pointer]
+      [-fno-sanitize-recover=undefined]
+      [-Winvalid-pch -include /tmp/realtest-T3/build/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_core.dir/cmake_pch.hxx]
+    sources (17)
+      [/tmp/realtest-T3/build/tests/loader/agentic_cmake_loader_tests_autogen/mocs_compilation.cpp]
+      [tests/loader/main.cpp]
+      [tests/loader/cmake_project_source_test.cpp]
+      [tests/loader/external_dependencies_test.cpp]
+      [tests/loader/file_api_reply_test.cpp]
+      [tests/loader/file_api_settings_test.cpp]
+      [tests/loader/file_fetcher_test.cpp]
+      [tests/loader/project_loader_test.cpp]
+      [tests/loader/remote_url_test.cpp]
+      [tests/loader/static_commands_test.cpp]
+      [tests/loader/static_reader_scope_test.cpp]
+      [tests/loader/static_reader_test.cpp]
+      [tests/loader/static_reader_unknown_test.cpp]
+      [tests/loader/static_reader_test_helpers.h]
+      [/tmp/realtest-T3/build/tests/loader/agentic_cmake_loader_tests_autogen/timestamp]
+      [/tmp/realtest-T3/build/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_core.dir/cmake_pch.hxx]
+      [/tmp/realtest-T3/build/tests/loader/agentic_cmake_loader_tests_autogen/timestamp.rule]
+target agentic_cmake_loader_tests_autogen
+    links (0)
+    compile_features (0)
+    compile_definitions (0)
+    include_directories (0)
+    compile_options (0)
+    sources (3)
+      [/tmp/realtest-T3/build/tests/loader/CMakeFiles/agentic_cmake_loader_tests_autogen]
+      [/tmp/realtest-T3/build/tests/loader/CMakeFiles/agentic_cmake_loader_tests_autogen.rule]
+      [/tmp/realtest-T3/build/tests/loader/agentic_cmake_loader_tests_autogen/timestamp.rule]
+target agentic_cmake_loader_tests_autogen_timestamp_deps
+    links (0)
+    compile_features (0)
+    compile_definitions (0)
+    include_directories (0)
+    compile_options (0)
+    sources (0)
+target agentic_cmake_model
+    links (5)
+      [Qt6::Core]
+      [agentic_cmake_cmake]
+      [agentic_cmake_pch_core]
+      [agentic_cmake_options]
+      [@cmake_cxx_std]
+    compile_features (1)
+      [CXX 26]
+    compile_definitions (1)
+      [QT_CORE_LIB]
+    include_directories (6)
+      [/home/claude/AgenticCMake/.worktrees/target-details/T3/AgenticCMake/src/model/..]
+      [/home/claude/AgenticCMake/.worktrees/target-details/T3/AgenticCMake/src/cmake/..]
+      [/tmp/realtest-T3/build/AgenticCMake/src/model/agentic_cmake_model_autogen/include]
+      [/usr/include/x86_64-linux-gnu/qt6/QtCore]
+      [/usr/include/x86_64-linux-gnu/qt6]
+      [/usr/lib/x86_64-linux-gnu/qt6/mkspecs/linux-g++]
+    compile_options (11)
+      [-g -std=gnu++26]
+      [-fPIC]
+      [-std=c++26]
+      [-Wall]
+      [-Wextra]
+      [-Wpedantic]
+      [-Werror]
+      [-fsanitize=address,undefined]
+      [-fno-omit-frame-pointer]
+      [-fno-sanitize-recover=undefined]
+      [-Winvalid-pch -include /tmp/realtest-T3/build/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_core.dir/cmake_pch.hxx]
+    sources (18)
+      [AgenticCMake/src/model/external_filter.cpp]
+      [AgenticCMake/src/model/external_filter.h]
+      [AgenticCMake/src/model/fwd_decls.h]
+      [AgenticCMake/src/model/graph_layout.cpp]
+      [AgenticCMake/src/model/graph_layout.h]
+      [AgenticCMake/src/model/project.cpp]
+      [AgenticCMake/src/model/project.h]
+      [AgenticCMake/src/model/project_tree_model.cpp]
+      [AgenticCMake/src/model/project_tree_model.h]
+      [AgenticCMake/src/model/table_model.h]
+      [AgenticCMake/src/model/target_settings.h]
+      [AgenticCMake/src/model/tree_model.h]
+      [AgenticCMake/src/model/tree_node.h]
+      [AgenticCMake/src/model/variables_model.cpp]
+      [AgenticCMake/src/model/variables_model.h]
+      [/tmp/realtest-T3/build/AgenticCMake/src/model/agentic_cmake_model_autogen/timestamp]
+      [/tmp/realtest-T3/build/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_core.dir/cmake_pch.hxx]
+      [/tmp/realtest-T3/build/AgenticCMake/src/model/agentic_cmake_model_autogen/timestamp.rule]
+target agentic_cmake_model_autogen
+    links (0)
+    compile_features (0)
+    compile_definitions (0)
+    include_directories (0)
+    compile_options (0)
+    sources (3)
+      [/tmp/realtest-T3/build/AgenticCMake/src/model/CMakeFiles/agentic_cmake_model_autogen]
+      [/tmp/realtest-T3/build/AgenticCMake/src/model/CMakeFiles/agentic_cmake_model_autogen.rule]
+      [/tmp/realtest-T3/build/AgenticCMake/src/model/agentic_cmake_model_autogen/timestamp.rule]
+target agentic_cmake_model_autogen_timestamp_deps
+    links (0)
+    compile_features (0)
+    compile_definitions (0)
+    include_directories (0)
+    compile_options (0)
+    sources (0)
+target agentic_cmake_model_tests
+    links (4)
+      [agentic_cmake_model]
+      [GTest::gtest]
+      [agentic_cmake_options]
+      [@cmake_cxx_std]
+    compile_features (1)
+      [CXX 26]
+    compile_definitions (1)
+      [QT_CORE_LIB]
+    include_directories (6)
+      [/home/claude/AgenticCMake/.worktrees/target-details/T3/AgenticCMake/src/model/..]
+      [/home/claude/AgenticCMake/.worktrees/target-details/T3/AgenticCMake/src/cmake/..]
+      [/tmp/realtest-T3/build/tests/model/agentic_cmake_model_tests_autogen/include]
+      [/usr/include/x86_64-linux-gnu/qt6/QtCore]
+      [/usr/include/x86_64-linux-gnu/qt6]
+      [/usr/lib/x86_64-linux-gnu/qt6/mkspecs/linux-g++]
+    compile_options (12)
+      [-g -std=gnu++26]
+      [-fPIC]
+      [-DGTEST_HAS_PTHREAD=1]
+      [-std=c++26]
+      [-Wall]
+      [-Wextra]
+      [-Wpedantic]
+      [-Werror]
+      [-fsanitize=address,undefined]
+      [-fno-omit-frame-pointer]
+      [-fno-sanitize-recover=undefined]
+      [-Winvalid-pch -include /tmp/realtest-T3/build/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_core.dir/cmake_pch.hxx]
+    sources (12)
+      [/tmp/realtest-T3/build/tests/model/agentic_cmake_model_tests_autogen/mocs_compilation.cpp]
+      [tests/model/main.cpp]
+      [tests/model/external_filter_test.cpp]
+      [tests/model/graph_layout_test.cpp]
+      [tests/model/project_test.cpp]
+      [tests/model/project_tree_model_test.cpp]
+      [tests/model/table_model_test.cpp]
+      [tests/model/tree_model_test.cpp]
+      [tests/model/variables_model_test.cpp]
+      [/tmp/realtest-T3/build/tests/model/agentic_cmake_model_tests_autogen/timestamp]
+      [/tmp/realtest-T3/build/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_core.dir/cmake_pch.hxx]
+      [/tmp/realtest-T3/build/tests/model/agentic_cmake_model_tests_autogen/timestamp.rule]
+target agentic_cmake_model_tests_autogen
+    links (0)
+    compile_features (0)
+    compile_definitions (0)
+    include_directories (0)
+    compile_options (0)
+    sources (3)
+      [/tmp/realtest-T3/build/tests/model/CMakeFiles/agentic_cmake_model_tests_autogen]
+      [/tmp/realtest-T3/build/tests/model/CMakeFiles/agentic_cmake_model_tests_autogen.rule]
+      [/tmp/realtest-T3/build/tests/model/agentic_cmake_model_tests_autogen/timestamp.rule]
+target agentic_cmake_model_tests_autogen_timestamp_deps
+    links (0)
+    compile_features (0)
+    compile_definitions (0)
+    include_directories (0)
+    compile_options (0)
+    sources (0)
+target agentic_cmake_pch_core
+    links (3)
+      [Qt6::Core]
+      [agentic_cmake_options]
+      [@cmake_cxx_std]
+    compile_features (1)
+      [CXX 26]
+    compile_definitions (1)
+      [QT_CORE_LIB]
+    include_directories (4)
+      [/tmp/realtest-T3/build/AgenticCMake/src/pch/agentic_cmake_pch_core_autogen/include]
+      [/usr/include/x86_64-linux-gnu/qt6/QtCore]
+      [/usr/include/x86_64-linux-gnu/qt6]
+      [/usr/lib/x86_64-linux-gnu/qt6/mkspecs/linux-g++]
+    compile_options (12)
+      [-g -std=gnu++26]
+      [-fPIC]
+      [-std=c++26]
+      [-Wall]
+      [-Wextra]
+      [-Wpedantic]
+      [-Werror]
+      [-fsanitize=address,undefined]
+      [-fno-omit-frame-pointer]
+      [-fno-sanitize-recover=undefined]
+      [-Winvalid-pch -x c++-header -include /tmp/realtest-T3/build/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_core.dir/cmake_pch.hxx]
+      [-Winvalid-pch -include /tmp/realtest-T3/build/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_core.dir/cmake_pch.hxx]
+    sources (5)
+      [/tmp/realtest-T3/build/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_core.dir/cmake_pch.hxx.cxx]
+      [AgenticCMake/src/pch/core_pch.cpp]
+      [/tmp/realtest-T3/build/AgenticCMake/src/pch/agentic_cmake_pch_core_autogen/timestamp]
+      [/tmp/realtest-T3/build/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_core.dir/cmake_pch.hxx]
+      [/tmp/realtest-T3/build/AgenticCMake/src/pch/agentic_cmake_pch_core_autogen/timestamp.rule]
+target agentic_cmake_pch_core_autogen
+    links (0)
+    compile_features (0)
+    compile_definitions (0)
+    include_directories (0)
+    compile_options (0)
+    sources (3)
+      [/tmp/realtest-T3/build/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_core_autogen]
+      [/tmp/realtest-T3/build/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_core_autogen.rule]
+      [/tmp/realtest-T3/build/AgenticCMake/src/pch/agentic_cmake_pch_core_autogen/timestamp.rule]
+target agentic_cmake_pch_core_autogen_timestamp_deps
+    links (0)
+    compile_features (0)
+    compile_definitions (0)
+    include_directories (0)
+    compile_options (0)
+    sources (0)
+target agentic_cmake_pch_widgets
+    links (3)
+      [Qt6::Widgets]
+      [agentic_cmake_options]
+      [@cmake_cxx_std]
+    compile_features (1)
+      [CXX 26]
+    compile_definitions (3)
+      [QT_CORE_LIB]
+      [QT_GUI_LIB]
+      [QT_WIDGETS_LIB]
+    include_directories (7)
+      [/home/claude/AgenticCMake/.worktrees/target-details/T3/AgenticCMake/src/pch/..]
+      [/tmp/realtest-T3/build/AgenticCMake/src/pch/agentic_cmake_pch_widgets_autogen/include]
+      [/usr/include/x86_64-linux-gnu/qt6/QtWidgets]
+      [/usr/include/x86_64-linux-gnu/qt6]
+      [/usr/include/x86_64-linux-gnu/qt6/QtCore]
+      [/usr/lib/x86_64-linux-gnu/qt6/mkspecs/linux-g++]
+      [/usr/include/x86_64-linux-gnu/qt6/QtGui]
+    compile_options (12)
+      [-g -std=gnu++26]
+      [-fPIC]
+      [-std=c++26]
+      [-Wall]
+      [-Wextra]
+      [-Wpedantic]
+      [-Werror]
+      [-fsanitize=address,undefined]
+      [-fno-omit-frame-pointer]
+      [-fno-sanitize-recover=undefined]
+      [-Winvalid-pch -x c++-header -include /tmp/realtest-T3/build/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_widgets.dir/cmake_pch.hxx]
+      [-Winvalid-pch -include /tmp/realtest-T3/build/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_widgets.dir/cmake_pch.hxx]
+    sources (5)
+      [/tmp/realtest-T3/build/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_widgets.dir/cmake_pch.hxx.cxx]
+      [AgenticCMake/src/pch/widgets_pch.cpp]
+      [/tmp/realtest-T3/build/AgenticCMake/src/pch/agentic_cmake_pch_widgets_autogen/timestamp]
+      [/tmp/realtest-T3/build/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_widgets.dir/cmake_pch.hxx]
+      [/tmp/realtest-T3/build/AgenticCMake/src/pch/agentic_cmake_pch_widgets_autogen/timestamp.rule]
+target agentic_cmake_pch_widgets_autogen
+    links (0)
+    compile_features (0)
+    compile_definitions (0)
+    include_directories (0)
+    compile_options (0)
+    sources (3)
+      [/tmp/realtest-T3/build/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_widgets_autogen]
+      [/tmp/realtest-T3/build/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_widgets_autogen.rule]
+      [/tmp/realtest-T3/build/AgenticCMake/src/pch/agentic_cmake_pch_widgets_autogen/timestamp.rule]
+target agentic_cmake_pch_widgets_autogen_timestamp_deps
+    links (0)
+    compile_features (0)
+    compile_definitions (0)
+    include_directories (0)
+    compile_options (0)
+    sources (0)
+target agentic_cmake_settings
+    links (4)
+      [Qt6::Core]
+      [agentic_cmake_pch_core]
+      [agentic_cmake_options]
+      [@cmake_cxx_std]
+    compile_features (1)
+      [CXX 26]
+    compile_definitions (1)
+      [QT_CORE_LIB]
+    include_directories (5)
+      [/home/claude/AgenticCMake/.worktrees/target-details/T3/AgenticCMake/src/settings/..]
+      [/tmp/realtest-T3/build/AgenticCMake/src/settings/agentic_cmake_settings_autogen/include]
+      [/usr/include/x86_64-linux-gnu/qt6/QtCore]
+      [/usr/include/x86_64-linux-gnu/qt6]
+      [/usr/lib/x86_64-linux-gnu/qt6/mkspecs/linux-g++]
+    compile_options (11)
+      [-g -std=gnu++26]
+      [-fPIC]
+      [-std=c++26]
+      [-Wall]
+      [-Wextra]
+      [-Wpedantic]
+      [-Werror]
+      [-fsanitize=address,undefined]
+      [-fno-omit-frame-pointer]
+      [-fno-sanitize-recover=undefined]
+      [-Winvalid-pch -include /tmp/realtest-T3/build/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_core.dir/cmake_pch.hxx]
+    sources (6)
+      [AgenticCMake/src/settings/fwd_decls.h]
+      [AgenticCMake/src/settings/theme_setting.cpp]
+      [AgenticCMake/src/settings/theme_setting.h]
+      [/tmp/realtest-T3/build/AgenticCMake/src/settings/agentic_cmake_settings_autogen/timestamp]
+      [/tmp/realtest-T3/build/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_core.dir/cmake_pch.hxx]
+      [/tmp/realtest-T3/build/AgenticCMake/src/settings/agentic_cmake_settings_autogen/timestamp.rule]
+target agentic_cmake_settings_autogen
+    links (0)
+    compile_features (0)
+    compile_definitions (0)
+    include_directories (0)
+    compile_options (0)
+    sources (3)
+      [/tmp/realtest-T3/build/AgenticCMake/src/settings/CMakeFiles/agentic_cmake_settings_autogen]
+      [/tmp/realtest-T3/build/AgenticCMake/src/settings/CMakeFiles/agentic_cmake_settings_autogen.rule]
+      [/tmp/realtest-T3/build/AgenticCMake/src/settings/agentic_cmake_settings_autogen/timestamp.rule]
+target agentic_cmake_settings_autogen_timestamp_deps
+    links (0)
+    compile_features (0)
+    compile_definitions (0)
+    include_directories (0)
+    compile_options (0)
+    sources (0)
+target agentic_cmake_settings_tests
+    links (4)
+      [agentic_cmake_settings]
+      [GTest::gtest]
+      [agentic_cmake_options]
+      [@cmake_cxx_std]
+    compile_features (1)
+      [CXX 26]
+    compile_definitions (1)
+      [QT_CORE_LIB]
+    include_directories (5)
+      [/home/claude/AgenticCMake/.worktrees/target-details/T3/AgenticCMake/src/settings/..]
+      [/tmp/realtest-T3/build/tests/settings/agentic_cmake_settings_tests_autogen/include]
+      [/usr/include/x86_64-linux-gnu/qt6/QtCore]
+      [/usr/include/x86_64-linux-gnu/qt6]
+      [/usr/lib/x86_64-linux-gnu/qt6/mkspecs/linux-g++]
+    compile_options (12)
+      [-g -std=gnu++26]
+      [-fPIC]
+      [-DGTEST_HAS_PTHREAD=1]
+      [-std=c++26]
+      [-Wall]
+      [-Wextra]
+      [-Wpedantic]
+      [-Werror]
+      [-fsanitize=address,undefined]
+      [-fno-omit-frame-pointer]
+      [-fno-sanitize-recover=undefined]
+      [-Winvalid-pch -include /tmp/realtest-T3/build/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_core.dir/cmake_pch.hxx]
+    sources (6)
+      [/tmp/realtest-T3/build/tests/settings/agentic_cmake_settings_tests_autogen/mocs_compilation.cpp]
+      [tests/settings/main.cpp]
+      [tests/settings/theme_setting_test.cpp]
+      [/tmp/realtest-T3/build/tests/settings/agentic_cmake_settings_tests_autogen/timestamp]
+      [/tmp/realtest-T3/build/AgenticCMake/src/pch/CMakeFiles/agentic_cmake_pch_core.dir/cmake_pch.hxx]
+      [/tmp/realtest-T3/build/tests/settings/agentic_cmake_settings_tests_autogen/timestamp.rule]
+target agentic_cmake_settings_tests_autogen
+    links (0)
+    compile_features (0)
+    compile_definitions (0)
+    include_directories (0)
+    compile_options (0)
+    sources (3)
+      [/tmp/realtest-T3/build/tests/settings/CMakeFiles/agentic_cmake_settings_tests_autogen]
+      [/tmp/realtest-T3/build/tests/settings/CMakeFiles/agentic_cmake_settings_tests_autogen.rule]
+      [/tmp/realtest-T3/build/tests/settings/agentic_cmake_settings_tests_autogen/timestamp.rule]
+target agentic_cmake_settings_tests_autogen_timestamp_deps
+    links (0)
+    compile_features (0)
+    compile_definitions (0)
+    include_directories (0)
+    compile_options (0)
+    sources (0)
+target agentic_cmake_ui
+    links (0)
+    compile_features (0)
+    compile_definitions (0)
+    include_directories (0)
+    compile_options (0)
+    sources (14)
+      [/tmp/realtest-T3/build/AgenticCMake/src/ui/ui_cmake_file_view.h]
+      [/tmp/realtest-T3/build/AgenticCMake/src/ui/ui_dependency_graph_panel.h]
+      [/tmp/realtest-T3/build/AgenticCMake/src/ui/ui_main_window.h]
+      [/tmp/realtest-T3/build/AgenticCMake/src/ui/ui_open_project_dialog.h]
+      [/tmp/realtest-T3/build/AgenticCMake/src/ui/ui_open_read_only_dialog.h]
+      [/tmp/realtest-T3/build/AgenticCMake/src/ui/ui_project_tree_panel.h]
+      [/tmp/realtest-T3/build/AgenticCMake/src/ui/ui_variables_panel.h]
+      [AgenticCMake/src/ui/cmake_file_view.ui]
+      [AgenticCMake/src/ui/dependency_graph_panel.ui]
+      [AgenticCMake/src/ui/main_window.ui]
+      [AgenticCMake/src/ui/open_project_dialog.ui]
+      [AgenticCMake/src/ui/open_read_only_dialog.ui]
+      [AgenticCMake/src/ui/project_tree_panel.ui]
+      [AgenticCMake/src/ui/variables_panel.ui]
+target @cmake_cxx_std (external)
+    links (0)
+    compile_features (0)
+    compile_definitions (0)
+    include_directories (0)
+    compile_options (0)
+    sources (0)
+target GTest::gtest (external)
+    links (0)
+    compile_features (0)
+    compile_definitions (0)
+    include_directories (0)
+    compile_options (0)
+    sources (0)
+target Qt6::Core (external)
+    links (0)
+    compile_features (0)
+    compile_definitions (0)
+    include_directories (0)
+    compile_options (0)
+    sources (0)
+target Qt6::Network (external)
+    links (0)
+    compile_features (0)
+    compile_definitions (0)
+    include_directories (0)
+    compile_options (0)
+    sources (0)
+target Qt6::Network (external)
+    links (0)
+    compile_features (0)
+    compile_definitions (0)
+    include_directories (0)
+    compile_options (0)
+    sources (0)
+target Qt6::Widgets (external)
+    links (0)
+    compile_features (0)
+    compile_definitions (0)
+    include_directories (0)
+    compile_options (0)
+    sources (0)
+target agentic_cmake_options
+    links (0)
+    compile_features (0)
+    compile_definitions (0)
+    include_directories (0)
+    compile_options (0)
+    sources (0)
+target nlohmann_json::nlohmann_json (external)
+    links (0)
+    compile_features (0)
+    compile_definitions (0)
+    include_directories (0)
+    compile_options (0)
+    sources (0)
+target nlohmann_json::nlohmann_json (external)
+    links (0)
+    compile_features (0)
+    compile_definitions (0)
+    include_directories (0)
+    compile_options (0)
+    sources (0)
+target nlohmann_json::nlohmann_json (external)
+    links (0)
+    compile_features (0)
+    compile_definitions (0)
+    include_directories (0)
+    compile_options (0)
+    sources (0)

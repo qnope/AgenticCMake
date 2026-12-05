@@ -1,0 +1,86 @@
+mode=normal read_only=0 build=sample/build
+aliases (1):
+  sample::core -> core
+target app (CMakeLists.txt:9)
+    declared:
+      links:
+        [PUBLIC] sample::core
+        [PRIVATE] hdr
+      compile_features:
+        [PUBLIC] cxx_std_20
+      compile_definitions:
+        [PRIVATE] A=1
+        [PRIVATE] B
+        [PRIVATE] FOO=1
+        [PUBLIC] PUB_DEF
+      include_directories:
+        [PRIVATE] inc
+      compile_options:
+        [PRIVATE] -Wall
+        [PRIVATE] $<$<CONFIG:Debug>:-g>
+      sources:
+        [PRIVATE] main.cpp
+        [PRIVATE] extra.cpp
+    effective:
+      links:
+        [-] core
+        [-] hdr
+      compile_features:
+        [-] CXX 20
+      compile_definitions:
+        [-] A=1
+        [-] B
+        [-] CORE_USER
+        [-] FOO=1
+        [-] HDR_ONLY
+        [-] PUB_DEF
+      include_directories:
+        [-] /tmp/realtest-T4/sample/lib
+        [-] /tmp/realtest-T4/sample/inc
+      compile_options:
+        [-] -std=gnu++20
+        [-] -Wall
+      sources:
+        [-] main.cpp
+        [-] extra.cpp
+target core (lib/CMakeLists.txt:1)
+    declared:
+      links:
+        [PRIVATE] m
+      compile_definitions:
+        [PRIVATE] CORE_IMPL
+        [INTERFACE] CORE_USER
+      include_directories:
+        [PUBLIC] ${CMAKE_CURRENT_SOURCE_DIR}
+      sources:
+        [PRIVATE] core.cpp
+    effective:
+      links:
+        [-] m
+      compile_definitions:
+        [-] CORE_IMPL
+      include_directories:
+        [-] /tmp/realtest-T4/sample/lib
+      sources:
+        [-] lib/core.cpp
+target extra_tool (CMakeLists.txt:17)
+    declared:
+      compile_definitions:
+        [PRIVATE] EXTRA
+      sources:
+        [PRIVATE] main.cpp
+    effective:
+      compile_definitions:
+        [-] EXTRA
+      sources:
+        [-] main.cpp
+target hdr (CMakeLists.txt:6)
+    declared:
+      compile_definitions:
+        [INTERFACE] HDR_ONLY
+      include_directories:
+        [INTERFACE] inc
+    effective:
+target m (:0) external
+    declared: (empty)
+    effective: NONE

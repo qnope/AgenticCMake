@@ -1,0 +1,18 @@
+mode=readonly read_only=1 build=(none)
+aliases (0):
+target shared_lib (../shared/CMakeLists.txt:1)
+    declared:
+      compile_definitions:
+        [PUBLIC] SHARED_DEF
+      sources:
+        [PRIVATE] s.cpp
+    effective: NONE
+target main_app (CMakeLists.txt:5)
+    declared:
+      links:
+        [PRIVATE] shared_lib
+      compile_definitions:
+        [PRIVATE] MAIN_DEF
+      sources:
+        [PRIVATE] main.cpp
+    effective: NONE

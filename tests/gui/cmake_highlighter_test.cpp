@@ -1,10 +1,14 @@
 #include <gtest/gtest.h>
 
 #include "gui/cmake_highlighter.h"
+#include "gui/palette.h"
 
 using namespace agentic_cmake::gui;
 
 namespace {
+
+constexpr CMakeToken AllTokens[] = {CMakeToken::Command, CMakeToken::Variable, CMakeToken::String,
+                                    CMakeToken::Comment};
 
 // The token of the character at `position`; a later span overrides an earlier one, as the highlighter applies them.
 std::optional<CMakeToken> token_at(const std::vector<TokenSpan>& spans, qsizetype position) {
@@ -55,14 +59,42 @@ TEST(CMakeHighlighter, HashInsideStringIsNotComment) {
     EXPECT_FALSE(has_token(line, 11, 1, CMakeToken::Comment));
 }
 
-TEST(CMakeHighlighter, TheFourFormatsAreDifferent) {
-    const CMakeToken tokens[] = {CMakeToken::Command, CMakeToken::Variable, CMakeToken::String,
-                                 CMakeToken::Comment};
-    for (auto a : tokens) {
-        for (auto b : tokens) {
-            if (a != b) {
-                EXPECT_NE(format_of(a), format_of(b));
+TEST(CMakeHighlighter, TheFourFormatsAreDifferentInEachPalette) {
+    for (const auto& palette : built_in_palettes()) {
+        for (auto a : AllTokens) {
+            for (auto b : AllTokens) {
+                if (a != b) {
+                    EXPECT_NE(format_of(a, palette), format_of(b, palette)) << palette.id;
+                }
             }
         }
+    }
+}
+
+TEST(CMakeHighlighter, EveryTokenIsReadableOnTheBaseAndTheLineHighlightOfEachPalette) {
+    for (const auto& palette : built_in_palettes()) {
+        for (auto token : AllTokens) {
+            const Color color = syntax_color(palette, token);
+            EXPECT_GE(contrast_ratio(color, palette.base), 4.5) << palette.id << " token " << int(token);
+            EXPECT_GE(contrast_ratio(color, palette.line_highlight), 4.5) << palette.id << " token " << int(token);
+        }
+    }
+}
+
+TEST(CMakeHighlighter, FormatHasTheSyntaxColorOfThePalette) {
+    for (const auto& palette : built_in_palettes()) {
+        for (auto token : AllTokens) {
+            const Color color = syntax_color(palette, token);
+            EXPECT_EQ(format_of(token, palette).foreground().color(), QColor(color.red, color.green, color.blue))
+                << palette.id << " token " << int(token);
+        }
+    }
+}
+
+TEST(CMakeHighlighter, EachPaletteHasItsOwnSyntaxColors) {
+    const auto palettes = built_in_palettes();
+    for (auto token : AllTokens) {
+        EXPECT_NE(syntax_color(palettes[0], token), syntax_color(palettes[1], token)) << int(token);
+        EXPECT_NE(syntax_color(palettes[1], token), syntax_color(palettes[2], token)) << int(token);
     }
 }

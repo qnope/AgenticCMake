@@ -1,0 +1,15 @@
+mode=normal read_only=0 build=twobranch/build
+aliases (0):
+target tool (CMakeLists.txt:7)
+    declared:
+      compile_definitions:
+        [PRIVATE] MSVC_BRANCH
+        [PRIVATE] GNU_BRANCH
+      sources:
+        [PRIVATE] msvc.cpp
+        [PRIVATE] main.cpp
+    effective:
+      compile_definitions:
+        [-] GNU_BRANCH
+      sources:
+        [-] main.cpp

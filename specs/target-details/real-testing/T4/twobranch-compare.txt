@@ -1,0 +1,2 @@
+OK  tool: declared lines=5 eff=present cond_ro=True ext_ro=False
+bad = 0

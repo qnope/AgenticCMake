@@ -1,0 +1,4 @@
+OPTS=$<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Werror>;-O2;$<$<CONFIG:Debug>:-g;-O0>
+DEFS=$<$<BOOL:1>:X=1;Y=2>;Z
+INCS=/tmp/realtest-T2/cmp/inc;/tmp/realtest-T2/cmp/inc2;/tmp/realtest-T2/cmp/p;/tmp/realtest-T2/cmp/include;$<BUILD_INTERFACE:/tmp/realtest-T2/cmp/include>;$<INSTALL_INTERFACE:include>
+DEFS=DIR="/tmp/realtest-T2/edge3/..";K="vv/x";P="plain";Q=1

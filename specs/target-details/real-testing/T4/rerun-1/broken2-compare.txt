@@ -1,0 +1,4 @@
+OK  gen_lib: declared lines=0 eff=present cond_ro=False ext_ro=True
+OK  hidden_lib: declared lines=0 eff=present cond_ro=False ext_ro=True
+OK  top: declared lines=7 eff=present cond_ro=False ext_ro=False
+bad = 0

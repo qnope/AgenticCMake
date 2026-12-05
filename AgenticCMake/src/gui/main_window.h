@@ -93,6 +93,7 @@ public:
     [[nodiscard]] DependencyGraphPanel& graph_panel() const;
     [[nodiscard]] VariablesPanel& variables_panel() const;
     [[nodiscard]] CMakeFileView& file_view() const;
+    [[nodiscard]] TargetDetailsPanel& target_panel() const;
 
 private:
     static constexpr int TreeDockWidth = 260;
@@ -127,6 +128,7 @@ private:
     ProjectTreePanel* tree_panel_;
     DependencyGraphPanel* graph_panel_;
     VariablesPanel* variables_panel_;
+    TargetDetailsPanel* target_panel_;
     std::filesystem::path source_;
     std::filesystem::path build_folder_;
     model::Project project_;

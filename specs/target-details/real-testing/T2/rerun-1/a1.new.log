@@ -1,0 +1,12 @@
+target core  (CMakeLists.txt:3) deps:
+    sources:
+      [PRIVATE] core.cpp
+target app  (CMakeLists.txt:4) deps: core m
+    links:
+      [PUBLIC] core
+      [PRIVATE] m
+    compile_features:
+      [PUBLIC] cxx_std_26
+    sources:
+      [PRIVATE] main.cpp
+target m  (:0) external deps:
