@@ -1,7 +1,9 @@
 add_executable(agentic_cmake_model_tests)
 target_sources(agentic_cmake_model_tests PRIVATE
     main.cpp
+    apply_command_test.cpp
     command_stack_test.cpp
+    edit_commands_test.cpp
     external_filter_test.cpp
     graph_layout_test.cpp
     new_project_test.cpp
@@ -23,7 +25,8 @@ target_precompile_headers(agentic_cmake_model_tests REUSE_FROM agentic_cmake_pch
 # - ProjectEditsDisk.*: writes a source file on disk to check whether an added source exists.
 # - NewProjectDisk.*: checks and writes the folders and files of a new project on disk.
 # - TargetStructureEditsDisk.*: creates a directory on disk to check whether a new subdirectory exists.
-set(agentic_cmake_slow_model_tests "ProjectEditsDisk.*:NewProjectDisk.*:TargetStructureEditsDisk.*")
+# - ApplyCommandDisk.*: writes, restores and deletes the files of a project on disk.
+set(agentic_cmake_slow_model_tests "ProjectEditsDisk.*:NewProjectDisk.*:TargetStructureEditsDisk.*:ApplyCommandDisk.*")
 gtest_discover_tests(agentic_cmake_model_tests TEST_FILTER "-${agentic_cmake_slow_model_tests}")
 gtest_discover_tests(agentic_cmake_model_tests TEST_FILTER "${agentic_cmake_slow_model_tests}"
     PROPERTIES LABELS slow TIMEOUT 60)

@@ -372,9 +372,29 @@
         "T1",
         "T10"
       ],
-      "status": "new",
+      "status": "done",
       "rejections": 0,
-      "note": ""
+      "note": "",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-05T11:24:36Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T11:30:34Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T11:31:16Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T11:34:12Z"
+        }
+      ],
+      "review": "APPROVED\n- EditCommandsTest.PushingAnEditAppliesItToThePendingProjectAndMarksTheTargetChanged\n- EditCommandsTest.UndoGivesBackThePendingProjectExactlyAsBeforeTheEdit\n- EditCommandsTest.RedoAppliesTheEditAgain\n- ApplyCommandDisk.ApplyWritesTheNewTextsAndReconfiguresOnce\n- EditCommandsTest.ARefusedEditPushesNothingAndGivesItsMessage\n- EditCommandsTest.TheEditOfALockedValueIsRefused\n- EditCommandsTest.CancelUndoesThePendingEditsWhichStayOnTheRedoSide\n- ApplyCommandDisk.CancelUndoesOnlyTheEditsSinceTheLastApply\n- ApplyCommandDisk.UndoOfApplyWritesBackTheOldTextsDeletesTheCreatedFilesAndReconfigures\n- ApplyCommandDisk.UndoOfApplyKeepsACreatedDirectoryThatIsNotEmpty\n- ApplyCommandDisk.RedoOfApplyWritesTheNewTextsAgain\n- ApplyCommandDisk.AFileThatCannotBeWrittenPushesNothingAndChangesNoFile\n- ApplyCommandDisk.AFailingReconfigureKeepsTheFilesWrittenAndTheCommand",
+      "real_testing": "PASSED\n- B17 (push, undo, redo, bold): EditSession on a copy of a real project; \"add CORE_FAST=1 PUBLIC to core\" marks core changed; undo gives back a pending project identical (full dump); redo applies again.\n- B17 (more edits): visibility change, rename old -> legacy, link fmt, missing source, new target in new subdirectory, missing source -> all accepted, changed targets {app, core, legacy, tool}.\n- B17 (refused edit): invalid rename and removal of a locked value give their messages, nothing pushed, pending project unchanged.\n- B17 (Cancel): back to the initial pending project exactly; the edits stay redoable; Cancel right after Apply does nothing.\n- B18 (Apply): real cmake reconfigure ran once; files written (find_package(fmt), add_subdirectory(tools), rewritten targets, vcpkg.json fmt, new tools/CMakeLists.txt and empty sources); no target bold after Apply.\n- B18 (undo of Apply): reconfigure ran again; diff against the original empty; created directories deleted; the 7 edits pending again.\n- B18 (redo of Apply): files identical to the first Apply.\n- B18 (file that cannot be written): \"Cannot write app/gen/x.cpp\", nothing pushed, cmake not run, files written before restored, created directory removed.\n- B18 (failing configure): find_package error returned, files and Apply command stay; undo restores; redo error goes to on_error.\n- A1: counter 2 after undo, files back, created files deleted, edits pending again; redo writes again.\nEvidence: specs/edit-targets/real-testing/T11/"
     },
     {
       "id": "T12",

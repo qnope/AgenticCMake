@@ -30,6 +30,9 @@ class ProjectTreeModel;
 class VariablesModel;
 class Command;
 class CommandStack;
+class EditSession;
+class EditCommand;
+class ApplyCommand;
 
 template <class Node>
 class NodeBase;
