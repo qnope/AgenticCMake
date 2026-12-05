@@ -5,8 +5,10 @@
 #include <QCheckBox>
 #include <QGraphicsRectItem>
 #include <QGraphicsView>
+#include <QItemSelectionModel>
 
 #include "gui/graph_view.h"
+#include "gui/project_tree_panel.h"
 #include "model/external_filter.h"
 #include "model/project.h"
 
@@ -14,6 +16,25 @@ namespace agentic_cmake::gui {
 
 model::Project graph_project(const model::Project& project, bool show_external) {
     return show_external ? project : model::without_external_targets(project);
+}
+
+GraphSelectionLink::GraphSelectionLink(QItemSelectionModel& selection, Selector select_node)
+    : selection_(&selection), select_node_(std::move(select_node)) {
+    connect(&selection, &QItemSelectionModel::currentChanged, this, [this](const QModelIndex& current) {
+        if (const auto name = target_name(current); !clicking_ && !name.empty()) {
+            select_node_(name);
+        }
+    });
+}
+
+void GraphSelectionLink::node_clicked(const std::string& name) {
+    const auto index = selection_ ? target_index(*selection_->model(), name) : QModelIndex{};
+    if (clicking_ || !index.isValid()) {
+        return;
+    }
+    clicking_ = true;
+    selection_->setCurrentIndex(index, QItemSelectionModel::ClearAndSelect);
+    clicking_ = false;
 }
 
 DependencyGraphPanel::DependencyGraphPanel(QWidget* parent) : QWidget(parent) {
@@ -49,7 +70,9 @@ void DependencyGraphPanel::fit_graph() {
     }
 }
 
-void DependencyGraphPanel::on_target_clicked(Listener listener) { listener_ = std::move(listener); }
+void DependencyGraphPanel::set_selection_model(QItemSelectionModel& selection) {
+    link_ = std::make_unique<GraphSelectionLink>(selection, [this](const std::string& name) { select_target(name); });
+}
 
 void DependencyGraphPanel::select_target(const std::string& name) {
     auto* node = scene_.node(name);
@@ -68,13 +91,13 @@ DependencyGraphScene& DependencyGraphPanel::scene() { return scene_; }
 QGraphicsView* DependencyGraphPanel::view() const { return ui_.view; }
 
 void DependencyGraphPanel::notify() const {
-    if (silent_ || !listener_) {
+    if (silent_ || !link_) {
         return;
     }
     const auto selected = scene_.selectedItems();
     if (selected.size() == 1) {
         if (const auto name = scene_.name_of(selected.front()); !name.empty()) {
-            listener_(name);
+            link_->node_clicked(name);
         }
     }
 }

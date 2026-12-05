@@ -6,6 +6,7 @@ class QComboBox;
 class QGraphicsItem;
 class QGraphicsRectItem;
 class QGraphicsView;
+class QItemSelectionModel;
 class QModelIndex;
 class QPlainTextEdit;
 class QSettings;

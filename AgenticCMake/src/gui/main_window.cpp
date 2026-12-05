@@ -8,6 +8,7 @@
 #include <QActionGroup>
 #include <QApplication>
 #include <QCoreApplication>
+#include <QItemSelectionModel>
 #include <QMessageBox>
 #include <QMetaObject>
 #include <QSettings>
@@ -154,14 +155,17 @@ void MainWindow::connect_theme_menu() {
 }
 
 void MainWindow::connect_panels() {
-    tree_panel_->on_directory_selected([this](const std::string& path) { show_directory(path); });
-    tree_panel_->on_target_selected([this](const std::string& name) {
-        graph_panel_->select_target(name);
-        show_definition(name);
-    });
-    graph_panel_->on_target_clicked([this](const std::string& name) {
-        tree_panel_->select_target(name);
-        show_definition(name);
+    auto& selection = tree_panel_->selection_model();
+    graph_panel_->set_selection_model(selection);
+    connect(&selection, &QItemSelectionModel::currentChanged, this, [this](const QModelIndex& current) {
+        if (!current.isValid()) {
+            return;
+        }
+        if (const auto name = target_name(current); !name.empty()) {
+            show_definition(name);
+        } else {
+            show_directory(current.data(model::ProjectTreeModel::ValueRole).toString().toStdString());
+        }
     });
     variables_panel_->on_configure([this](std::vector<cmake::CacheEntry> changes) { reconfigure(std::move(changes)); });
 }

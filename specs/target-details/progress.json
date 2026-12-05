@@ -83,10 +83,9 @@
       "title": "Shared selection model",
       "file": "tasks/T6.md",
       "depends_on": [],
-      "status": "real-testing",
+      "status": "done",
       "rejections": 0,
       "note": "",
-      "worktree": ".worktrees/target-details/T6",
       "history": [
         {
           "status": "dev",
@@ -99,9 +98,14 @@
         {
           "status": "real-testing",
           "time": "2026-12-05T00:13:05Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T00:26:08Z"
         }
       ],
-      "review": "APPROVED\n- GraphSelectionLinkTest.SettingTheCurrentIndexToATargetSelectsItsNodeInTheGraph\n- GraphSelectionLinkTest.ClickingANodeMakesItsTargetTheCurrentIndex\n- GraphSelectionLinkTest.OneChangeOfTheCurrentIndexNotifiesItsObserversOnce"
+      "review": "APPROVED\n- GraphSelectionLinkTest.SettingTheCurrentIndexToATargetSelectsItsNodeInTheGraph\n- GraphSelectionLinkTest.ClickingANodeMakesItsTargetTheCurrentIndex\n- GraphSelectionLinkTest.OneChangeOfTheCurrentIndexNotifiesItsObserversOnce",
+      "real_testing": "PASSED: real MainWindow under xvfb with QTest clicks: tree->graph selects and centers node, graph->tree sets current index and CMakeLists view, one currentChanged per action, directories show their file, read-only mode same, reload clears selection. Evidence: specs/target-details/real-testing/T6/"
     },
     {
       "id": "T7",

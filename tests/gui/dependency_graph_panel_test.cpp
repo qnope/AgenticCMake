@@ -4,8 +4,12 @@
 
 #include <gtest/gtest.h>
 
+#include <QItemSelectionModel>
+
 #include "gui/dependency_graph_panel.h"
+#include "gui/project_tree_panel.h"
 #include "model/project.h"
+#include "model/project_tree_model.h"
 
 using namespace agentic_cmake;
 using model::Directory;
@@ -55,4 +59,65 @@ TEST(DependencyGraphPanel, GraphProjectRemovesTheExternalTargetsWhenTheyAreHidde
 
     EXPECT_EQ(target_names(result), (std::vector<std::string>{"app", "lib"}));
     EXPECT_EQ(result.find_target("app")->dependencies, std::vector<std::string>{"lib"});
+}
+
+namespace {
+
+// The shared selection model of a project tree.
+class GraphSelectionLinkTest : public testing::Test {
+protected:
+    GraphSelectionLinkTest() { icons_.setSourceModel(&tree_); }
+
+    // A graph that records the names of the nodes it selects.
+    gui::GraphSelectionLink::Selector recorder() {
+        return [this](const std::string& name) { selected_nodes_.push_back(name); };
+    }
+
+    void select(const std::string& name) {
+        selection_.setCurrentIndex(gui::target_index(icons_, name), QItemSelectionModel::ClearAndSelect);
+    }
+
+    model::ProjectTreeModel tree_{make_project_with_external(), "root"};
+    gui::ProjectTreeIcons icons_;
+    QItemSelectionModel selection_{&icons_};
+    std::vector<std::string> selected_nodes_;
+};
+
+}  // namespace
+
+TEST_F(GraphSelectionLinkTest, SettingTheCurrentIndexToATargetSelectsItsNodeInTheGraph) {
+    const gui::GraphSelectionLink graph{selection_, recorder()};
+
+    select("lib");
+    selection_.setCurrentIndex(icons_.index(0, 0), QItemSelectionModel::ClearAndSelect);
+
+    EXPECT_EQ(selected_nodes_, std::vector<std::string>{"lib"});
+}
+
+TEST_F(GraphSelectionLinkTest, ClickingANodeMakesItsTargetTheCurrentIndex) {
+    gui::GraphSelectionLink graph{selection_, recorder()};
+
+    graph.node_clicked("lib");
+
+    EXPECT_EQ(selection_.currentIndex(), gui::target_index(icons_, "lib"));
+    EXPECT_TRUE(selection_.isSelected(gui::target_index(icons_, "lib")));
+    EXPECT_TRUE(selected_nodes_.empty());
+}
+
+TEST_F(GraphSelectionLinkTest, OneChangeOfTheCurrentIndexNotifiesItsObserversOnce) {
+    // Like the scene, the graph reports the node it selects as if the user had clicked it.
+    gui::GraphSelectionLink* graph = nullptr;
+    gui::GraphSelectionLink linked{selection_, [&](const std::string& name) {
+                                       selected_nodes_.push_back(name);
+                                       graph->node_clicked(name);
+                                   }};
+    graph = &linked;
+    int changes = 0;
+    QObject::connect(&selection_, &QItemSelectionModel::currentChanged, [&changes] { ++changes; });
+
+    select("lib");
+    linked.node_clicked("app");
+
+    EXPECT_EQ(changes, 2);
+    EXPECT_EQ(selected_nodes_, std::vector<std::string>{"lib"});
 }

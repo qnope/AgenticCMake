@@ -1,8 +1,11 @@
 #pragma once
 
 #include <functional>
+#include <memory>
 #include <string>
 
+#include <QObject>
+#include <QPointer>
 #include <QWidget>
 
 #include "gui/dependency_graph_scene.h"
@@ -16,11 +19,27 @@ namespace agentic_cmake::gui {
 // The project the graph draws: the project itself, or without its external targets when they are hidden.
 model::Project graph_project(const model::Project& project, bool show_external);
 
-// The panel of the dependency graph; it reports the target the user clicks.
+// Keeps the graph and the shared selection model of the project tree on the same target: the current target
+// node is selected in the graph, and a node the user clicks in the graph becomes the current index.
+class GraphSelectionLink : public QObject {
+public:
+    // Selects and centers the node of a target in the graph.
+    using Selector = std::function<void(const std::string&)>;
+
+    GraphSelectionLink(QItemSelectionModel& selection, Selector select_node);
+
+    // The user selected the node of this target in the graph.
+    void node_clicked(const std::string& name);
+
+private:
+    QPointer<QItemSelectionModel> selection_;
+    Selector select_node_;
+    bool clicking_ = false;
+};
+
+// The panel of the dependency graph; it follows and sets the current index of the shared selection model.
 class DependencyGraphPanel : public QWidget {
 public:
-    using Listener = std::function<void(const std::string&)>;
-
     explicit DependencyGraphPanel(QWidget* parent = nullptr);
     ~DependencyGraphPanel() override;
 
@@ -33,22 +52,22 @@ public:
     // Shows the whole graph in the view, keeping its aspect ratio and never enlarging it.
     void fit_graph();
 
-    void on_target_clicked(Listener listener);
-
-    // Selects and centers the target's node without notifying the listener.
-    void select_target(const std::string& name);
+    // Links the graph to the shared selection model of the project tree, which outlives the panel.
+    void set_selection_model(QItemSelectionModel& selection);
 
     [[nodiscard]] DependencyGraphScene& scene();
     [[nodiscard]] QGraphicsView* view() const;
 
 private:
     void draw_project();
+    // Selects and centers the target's node without reporting it as a click.
+    void select_target(const std::string& name);
     void notify() const;
 
     Ui::DependencyGraphPanel ui_;
     DependencyGraphScene scene_;
     model::Project project_;
-    Listener listener_;
+    std::unique_ptr<GraphSelectionLink> link_;
     bool silent_ = false;
 };
 
