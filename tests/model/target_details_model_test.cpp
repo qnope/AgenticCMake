@@ -210,3 +210,11 @@ TEST(TargetDetailsModel, OtherRowsGiveAnEmptyTargetName) {
     EXPECT_FALSE(model.data(model.index(0, 0, declared), Qt::UserRole).isValid());
     EXPECT_FALSE(model.data(model.index(0, 0, model.index(4, 0, declared)), Qt::UserRole).isValid());
 }
+
+TEST(TargetDetailsModel, AModelWithoutEditSessionHasNoEditableCell) {
+    TargetDetailsModel model{project_with(app_target(std::nullopt)), "app"};
+    const auto core = declared_link(model, "core");
+    EXPECT_FALSE(model.flags(core).testFlag(Qt::ItemIsEditable));
+    EXPECT_FALSE(model.setData(core, "base"));
+    EXPECT_EQ(cell(model, 0, ValueColumn, core.parent()), "core");
+}

@@ -2,14 +2,18 @@
 
 #include <algorithm>
 #include <array>
+#include <cstddef>
 #include <optional>
 #include <utility>
 
 #include <QCoreApplication>
 #include <QString>
+#include <QStringList>
 #include <QVariant>
 
+#include "model/edit_commands.h"
 #include "model/project.h"
+#include "model/target_details_merge.h"
 
 namespace agentic_cmake::model {
 
@@ -27,15 +31,46 @@ QVariant optional_text(const std::string& text) {
     return text.empty() ? QVariant{} : QVariant{QString::fromStdString(text)};
 }
 
+// The keywords of the visibilities, in the order a Visibility cell offers them; shown translated,
+// edited as is.
+constexpr std::array<std::pair<const char*, Visibility>, 3> VisibilityKeywords{{
+    {QT_TRANSLATE_NOOP("TargetDetailsModel", "PUBLIC"), Visibility::Public},
+    {QT_TRANSLATE_NOOP("TargetDetailsModel", "PRIVATE"), Visibility::Private},
+    {QT_TRANSLATE_NOOP("TargetDetailsModel", "INTERFACE"), Visibility::Interface},
+}};
+
 QVariant visibility_text(Visibility visibility) {
-    switch (visibility) {
-    case Visibility::Public:
-        return translated(QT_TRANSLATE_NOOP("TargetDetailsModel", "PUBLIC"));
-    case Visibility::Private:
-        return translated(QT_TRANSLATE_NOOP("TargetDetailsModel", "PRIVATE"));
-    case Visibility::Interface:
-        return translated(QT_TRANSLATE_NOOP("TargetDetailsModel", "INTERFACE"));
-    case Visibility::None:
+    const auto found =
+        std::ranges::find(VisibilityKeywords, visibility, [](const auto& entry) { return entry.second; });
+    return found == VisibilityKeywords.end() ? QVariant{} : QVariant{translated(found->first)};
+}
+
+std::optional<Visibility> visibility_of(const QString& keyword) {
+    const auto found = std::ranges::find(VisibilityKeywords, keyword, [](const auto& entry) { return entry.first; });
+    return found == VisibilityKeywords.end() ? std::nullopt : std::optional{found->second};
+}
+
+// An interface library accepts only INTERFACE.
+QStringList visibility_choices(bool interface_library) {
+    QStringList keywords;
+    for (const auto& [keyword, visibility] : VisibilityKeywords) {
+        if (!interface_library || visibility == Visibility::Interface) {
+            keywords.append(keyword);
+        }
+    }
+    return keywords;
+}
+
+QVariant lock_reason(const DetailsNode& node) {
+    switch (node.lock) {
+    case CallLock::Written:
+        return translated(
+            QT_TRANSLATE_NOOP("TargetDetailsModel", "Written with a variable, a generator expression or a file set"));
+    case CallLock::Block:
+        return translated(QT_TRANSLATE_NOOP("TargetDetailsModel", "Written under a condition or in a function"));
+    case CallLock::OtherFile:
+        return translated(QT_TRANSLATE_NOOP("TargetDetailsModel", "Written in another file"));
+    case CallLock::None:
         break;
     }
     return {};
@@ -43,23 +78,39 @@ QVariant visibility_text(Visibility visibility) {
 
 TargetDetailsModel::Roles roles() {
     return {{Qt::DisplayRole, [](const DetailsNode& node) { return QVariant{QString::fromStdString(node.text)}; }},
-            {TargetDetailsModel::TargetRole, [](const DetailsNode& node) { return optional_text(node.target); }}};
+            {TargetDetailsModel::TargetRole, [](const DetailsNode& node) { return optional_text(node.target); }},
+            {Qt::ToolTipRole, lock_reason},
+            {Qt::FontRole, [](const DetailsNode& node) { return node.changed ? QVariant{true} : QVariant{}; }}};
 }
 
 struct Category {
     const char* title;
     std::vector<SettingValue> TargetSettings::* values;
+    SettingCategory id;
     bool links = false;
 };
 
 constexpr std::array<Category, 6> Categories{{
-    {QT_TRANSLATE_NOOP("TargetDetailsModel", "Links"), &TargetSettings::links, true},
-    {QT_TRANSLATE_NOOP("TargetDetailsModel", "Compile features"), &TargetSettings::compile_features},
-    {QT_TRANSLATE_NOOP("TargetDetailsModel", "Compile definitions"), &TargetSettings::compile_definitions},
-    {QT_TRANSLATE_NOOP("TargetDetailsModel", "Include directories"), &TargetSettings::include_directories},
-    {QT_TRANSLATE_NOOP("TargetDetailsModel", "Compile options"), &TargetSettings::compile_options},
-    {QT_TRANSLATE_NOOP("TargetDetailsModel", "Sources"), &TargetSettings::sources},
+    {QT_TRANSLATE_NOOP("TargetDetailsModel", "Links"), &TargetSettings::links, SettingCategory::Links, true},
+    {QT_TRANSLATE_NOOP("TargetDetailsModel", "Compile features"), &TargetSettings::compile_features,
+     SettingCategory::CompileFeatures},
+    {QT_TRANSLATE_NOOP("TargetDetailsModel", "Compile definitions"), &TargetSettings::compile_definitions,
+     SettingCategory::CompileDefinitions},
+    {QT_TRANSLATE_NOOP("TargetDetailsModel", "Include directories"), &TargetSettings::include_directories,
+     SettingCategory::IncludeDirectories},
+    {QT_TRANSLATE_NOOP("TargetDetailsModel", "Compile options"), &TargetSettings::compile_options,
+     SettingCategory::CompileOptions},
+    {QT_TRANSLATE_NOOP("TargetDetailsModel", "Sources"), &TargetSettings::sources, SettingCategory::Sources},
 }};
+
+// What the rows are built from.
+struct RowSource {
+    const Project& project;
+    const TargetDetailsModel::Aliases& aliases;
+    // The declared values before the pending edits of a target they changed; none when no value is
+    // changed.
+    std::optional<TargetSettings> original{};
+};
 
 // The name of the project target that a link names, directly or through an alias; empty when none.
 std::string linked_target(const Project& project, const TargetDetailsModel::Aliases& aliases,
@@ -75,8 +126,8 @@ bool has_values(const TargetSettings& settings) {
 }
 
 // A section with no value gives no row.
-void add_section(DetailsNode& root, const char* title, const TargetSettings& settings, const Project& project,
-                 const TargetDetailsModel::Aliases& aliases) {
+void add_section(DetailsNode& root, const char* title, const TargetSettings& settings, const RowSource& source,
+                 bool declared) {
     if (!has_values(settings)) {
         return;
     }
@@ -87,25 +138,43 @@ void add_section(DetailsNode& root, const char* title, const TargetSettings& set
             continue;
         }
         auto& category_node = section.add(translated_string(category.title));
-        for (const auto& [value, visibility, call] : values) {
-            category_node.add(value, visibility, category.links ? linked_target(project, aliases, value) : "");
+        for (std::size_t index = 0; index < values.size(); ++index) {
+            const auto& value = values[index];
+            auto& node = category_node.add(value.value, value.visibility,
+                                           category.links ? linked_target(source.project, source.aliases, value.value)
+                                                          : "");
+            if (declared) {
+                node.category = category.id;
+                node.index = index;
+                node.lock = value.call.lock;
+                node.changed = source.original && !std::ranges::contains((*source.original).*category.values, value);
+            }
         }
     }
 }
 
-std::unique_ptr<DetailsNode> root_of(const Project& project, std::string_view target_name,
-                                     const TargetDetailsModel::Aliases& aliases) {
+std::unique_ptr<DetailsNode> root_of(const RowSource& source, std::string_view target_name) {
     auto root = std::make_unique<DetailsNode>(std::string{}, Visibility::None, std::string{}, nullptr);
-    const auto target = project.find_target(target_name);
+    const auto target = source.project.find_target(target_name);
     if (!target || target->external) {
         return root;
     }
-    add_section(*root, QT_TRANSLATE_NOOP("TargetDetailsModel", "Declared"), target->declared, project, aliases);
+    add_section(*root, QT_TRANSLATE_NOOP("TargetDetailsModel", "Declared"), target->declared, source, true);
     if (target->effective) {
-        add_section(*root, QT_TRANSLATE_NOOP("TargetDetailsModel", "Effective"), *target->effective, project,
-                    aliases);
+        add_section(*root, QT_TRANSLATE_NOOP("TargetDetailsModel", "Effective"), *target->effective, source, false);
     }
     return root;
+}
+
+// The rows of the target in the pending project of the session, its changed values marked.
+std::unique_ptr<DetailsNode> root_of(const EditSession& session, std::string_view target_name) {
+    const auto& pending = session.pending().project;
+    RowSource source{.project = pending, .aliases = pending.aliases()};
+    if (session.pending().changed_targets.contains(target_name)) {
+        const auto loaded = session.loaded().find_target(target_name);
+        source.original = loaded ? loaded->declared : TargetSettings{};
+    }
+    return root_of(source, target_name);
 }
 
 }  // namespace
@@ -121,7 +190,21 @@ DetailsNode& DetailsNode::add(std::string node_text, Visibility node_visibility,
 
 TargetDetailsModel::TargetDetailsModel(const Project& project, std::string_view target_name, const Aliases& aliases,
                                        QObject* parent)
-    : TreeModel(root_of(project, target_name, aliases), roles(), parent) {}
+    : TreeModel(root_of(RowSource{.project = project, .aliases = aliases}, target_name), roles(), parent) {}
+
+TargetDetailsModel::TargetDetailsModel(EditSession& session, std::string_view target_name, QObject* parent)
+    : TreeModel(root_of(session, target_name), roles(), parent),
+      session_(&session),
+      target_name_(target_name),
+      alive_(std::make_shared<TargetDetailsModel*>(this)) {
+    session.add_listener([alive = std::weak_ptr{alive_}] {
+        if (const auto model = alive.lock()) {
+            (*model)->refresh();
+        }
+    });
+}
+
+void TargetDetailsModel::set_read_only(bool read_only) { read_only_ = read_only; }
 
 QModelIndex TargetDetailsModel::index(int row, int column, const QModelIndex& parent) const {
     if (column < 0 || column >= columnCount(parent)) {
@@ -137,7 +220,68 @@ QVariant TargetDetailsModel::data(const QModelIndex& index, int role) const {
     if (index.isValid() && index.column() == VisibilityColumn && role == Qt::DisplayRole) {
         return visibility_text(node(index).visibility);
     }
+    if (role == ChoicesRole) {
+        if (!is_editable(index) || index.column() != VisibilityColumn) {
+            return {};
+        }
+        // A row is shown, so the target exists.
+        return visibility_choices(session_->pending().project.find_target(target_name_)->type ==
+                                  TargetType::InterfaceLibrary);
+    }
     return TreeModel::data(index, role);
+}
+
+Qt::ItemFlags TargetDetailsModel::flags(const QModelIndex& index) const {
+    const auto flags = TreeModel::flags(index);
+    return is_editable(index) ? flags | Qt::ItemIsEditable : flags;
+}
+
+bool TargetDetailsModel::setData(const QModelIndex& index, const QVariant& value, int role) {
+    if (role != Qt::EditRole || !is_editable(index)) {
+        return false;
+    }
+    const auto& row = node(index);
+    if (index.column() == ValueColumn) {
+        const auto text = value.toString().toStdString();
+        return text == row.text ||
+               push_edit(QT_TRANSLATE_NOOP("TargetDetailsModel", "Change value"), row,
+                         [&](const PendingProject& pending, std::string_view target, SettingCategory category,
+                             std::size_t at) { return change_value(pending, target, category, at, text); });
+    }
+    const auto visibility = visibility_of(value.toString());
+    if (!visibility) {
+        return false;
+    }
+    return *visibility == row.visibility ||
+           push_edit(QT_TRANSLATE_NOOP("TargetDetailsModel", "Change visibility"), row,
+                     [&](const PendingProject& pending, std::string_view target, SettingCategory category,
+                         std::size_t at) { return change_visibility(pending, target, category, at, *visibility); });
+}
+
+// The edit runs before the rows are rebuilt, so `row` is still valid when it reads it.
+bool TargetDetailsModel::push_edit(const char* text, const DetailsNode& row, const ValueEdit& edit) {
+    return session_
+        ->push_edit(translated_string(text),
+                    [&](const PendingProject& pending) {
+                        return edit(pending, target_name_, *row.category, row.index);
+                    })
+        .has_value();
+}
+
+bool TargetDetailsModel::is_editable(const QModelIndex& index) const {
+    if (!index.isValid() || session_ == nullptr || read_only_) {
+        return false;
+    }
+    const auto& row = node(index);
+    return row.category.has_value() && row.lock == CallLock::None;
+}
+
+void TargetDetailsModel::refresh() {
+    const auto fresh = root_of(*session_, target_name_);
+    merge_rows(root(), *fresh, [this](const DetailsNode& row) {
+        const auto first = row.model_index();
+        emit dataChanged(first, first.siblingAtColumn(VisibilityColumn));
+    });
 }
 
 QVariant TargetDetailsModel::headerData(int section, Qt::Orientation orientation, int role) const {

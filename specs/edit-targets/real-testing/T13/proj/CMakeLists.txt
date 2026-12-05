@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 4.5)
+project(demo LANGUAGES CXX)
+option(APP_FAST "Fast mode" ON)
+set(DEFS APP_MODE=1)
+add_subdirectory(core)
+add_subdirectory(app)
+target_compile_options(app PRIVATE -Wextra)

@@ -1,0 +1,8 @@
+add_executable(app main.cpp)
+target_link_libraries(app PRIVATE core headers m)
+target_compile_definitions(app PRIVATE ${DEFS})
+if(APP_FAST)
+    target_compile_definitions(app PRIVATE FAST=1)
+endif()
+target_include_directories(app PUBLIC include)
+target_compile_features(app PRIVATE cxx_std_20)

@@ -13,7 +13,10 @@ target_sources(agentic_cmake_model_tests PRIVATE
     project_test.cpp
     project_tree_model_test.cpp
     table_model_test.cpp
+    target_details_edit_test.cpp
     target_details_model_test.cpp
+    target_details_refresh_test.cpp
+    target_details_test_helpers.h
     target_structure_edits_test.cpp
     tree_model_test.cpp
     variable_commands_test.cpp
