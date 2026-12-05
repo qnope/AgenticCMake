@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.25)
+project(demo LANGUAGES CXX VERSION 1.0)
+add_library(core STATIC core.cpp)
+add_executable(app main.cpp)
+target_link_libraries(app PRIVATE core)

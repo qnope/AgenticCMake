@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.25)
+project(stream NONE)
+enable_testing()
+add_test(NAME first COMMAND ${CMAKE_COMMAND} -E sleep 1.5)
+add_test(NAME second COMMAND ${CMAKE_COMMAND} -E sleep 1.5)
+add_test(NAME third COMMAND ${CMAKE_COMMAND} -E sleep 1.5)

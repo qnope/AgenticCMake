@@ -1,0 +1,388 @@
+Detected locale "C" with character encoding "ANSI_X3.4-1968", which is not UTF-8.
+Qt depends on a UTF-8 locale, and has switched to "C.UTF-8" instead.
+If this causes problems, reconfigure your locale. See the locale(1) manual
+for more information.
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+[shot] 00-empty-window.png  title="Agentic CMake"
+[dock empty] tree_dock title="Project" area=1 visible=1 shown(not behind tab)=1 geom=0,19 338x202
+[dock empty] graph_dock title="Dependency graph" area=2 visible=1 shown(not behind tab)=1 geom=820,19 460x351
+[dock empty] variables_dock title="Variables" area=2 visible=1 shown(not behind tab)=0 geom=-666,-642 166x142
+[dock empty] presets_dock title="Presets" area=1 visible=1 shown(not behind tab)=1 geom=0,227 338x229
+[dock empty] preset_details_dock title="Preset details" area=1 visible=1 shown(not behind tab)=1 geom=0,462 338x202
+[dock empty] output_dock title="Output" area=8 visible=1 shown(not behind tab)=1 geom=0,670 1280x108
+[dock empty] target_dock title="Target" area=2 visible=1 shown(not behind tab)=1 geom=820,376 460x262
+[open "/tmp/t14-real/work/proj"] loading=1
+[message box 01-open] none
+[after open] build/CMakeCache.txt=1 build/dev/CMakeCache.txt=0
+[presets list after open, no preset]
+  Configure
+    base [grey]
+    Development
+    rel
+    broken
+  Build
+    dev-build
+    dev-slow
+    dev-fail
+  Test
+    dev-test
+  Package
+    dev-pkg
+  Workflow
+    dev-flow
+[buttons nothing selected] use=0 new=1 rename=0 delete=0 create_visible=0
+[dock opened] tree_dock title="Project" area=1 visible=1 shown(not behind tab)=1 geom=0,19 338x202
+[dock opened] graph_dock title="Dependency graph" area=2 visible=1 shown(not behind tab)=1 geom=820,19 460x351
+[dock opened] variables_dock title="Variables" area=2 visible=1 shown(not behind tab)=0 geom=-666,-642 166x142
+[dock opened] presets_dock title="Presets" area=1 visible=1 shown(not behind tab)=1 geom=0,227 338x229
+[dock opened] preset_details_dock title="Preset details" area=1 visible=1 shown(not behind tab)=1 geom=0,462 338x202
+[dock opened] output_dock title="Output" area=8 visible=1 shown(not behind tab)=1 geom=0,670 1280x108
+[dock opened] target_dock title="Target" area=2 visible=1 shown(not behind tab)=1 geom=820,376 460x262
+[shot] 01-opened-no-preset.png  title="proj - Agentic CMake"
+[buttons configure dev] use=1 new=1 rename=1 delete=1 create_visible=0
+[dock dev selected] tree_dock title="Project" area=1 visible=1 shown(not behind tab)=1 geom=0,19 338x202
+[dock dev selected] graph_dock title="Dependency graph" area=2 visible=1 shown(not behind tab)=1 geom=820,19 460x351
+[dock dev selected] variables_dock title="Variables" area=2 visible=1 shown(not behind tab)=0 geom=-666,-642 166x142
+[dock dev selected] presets_dock title="Presets" area=1 visible=1 shown(not behind tab)=1 geom=0,227 338x229
+[dock dev selected] output_dock title="Output" area=8 visible=1 shown(not behind tab)=1 geom=0,670 1280x108
+[dock dev selected] target_dock title="Target" area=2 visible=1 shown(not behind tab)=1 geom=820,376 460x262
+[dock dev selected] preset_details_dock title="Preset details" area=1 visible=1 shown(not behind tab)=1 geom=0,462 338x202
+[details dock visible after select] 1 presets dock visible=1 use button visible=1
+[shot] 02a-dev-selected-as-is.png  title="proj - Agentic CMake"
+[details configure dev]
+  name [editable=0 checkable=0] | dev [editable=0 checkable=0] | 
+  displayName [editable=0 checkable=0] | Development [editable=1 checkable=0] | 
+  hidden [editable=0 checkable=0] |  [editable=0 checkable=1] | 
+  inherits [editable=0 checkable=0] | base [editable=1 checkable=0] | 
+  environment [editable=0 checkable=0] |  [editable=0 checkable=0] | 
+    DEMO_ENV (grey, tip=Inherited from base) [editable=0 checkable=0] | from-base (grey, tip=Inherited from base) [editable=1 checkable=0] | 
+  condition [editable=0 checkable=0] |  [editable=0 checkable=0] | 
+  generator (grey, tip=Inherited from base) [editable=0 checkable=0] | Ninja (grey, tip=Inherited from base) [editable=1 checkable=0] | 
+  binaryDir (grey, tip=Inherited from base) [editable=0 checkable=0] | ${sourceDir}/build/${presetName} (grey, tip=Inherited from base) [editable=1 checkable=0] | 
+  toolchainFile [editable=0 checkable=0] |  [editable=1 checkable=0] | 
+  architecture [editable=0 checkable=0] |  [editable=1 checkable=0] | 
+  toolset [editable=0 checkable=0] |  [editThis plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+able=1 checkable=0] | 
+  cacheVariables [editable=0 checkable=0] |  [editable=0 checkable=0] | 
+    CMAKE_BUILD_TYPE (grey, tip=Inherited from base) [editable=0 checkable=0] | Debug (grey, tip=Inherited from base) [editable=1 checkable=0] | 
+    DEMO_FLAG:BOOL (grey, tip=Inherited from base) [editable=0 checkable=0] | ON (grey, tip=Inherited from base) [editable=1 checkable=0] | 
+[shot] 02b-dev-details-raised.png  title="proj - Agentic CMake"
+[buttons hidden base] use=0 new=1 rename=1 delete=1 create_visible=0
+[shot] 02c-base-hidden-details.png  title="proj - Agentic CMake"
+[shot] 02d-base-hidden-selected.png  title="proj - Agentic CMake"
+[details workflow dev-flow]
+  name [editable=0 checkable=0] | dev-flow [editable=0 checkable=0] | 
+  displayName [editable=0 checkable=0] |  [editable=1 checkable=0] | 
+  configure: dev [editable=0 checkable=0] |  [editable=0 checkable=0] | 
+  build: dev-build [editable=0 checkable=0] |  [editable=0 checkable=0] | 
+  test: dev-test [editable=0 checkable=0] |  [editable=0 checkable=0] | 
+[shot] 02e-workflow-details.png  title="proj - Agentic CMake"
+[edit menu before edits] undo="&Undo" enabled=0 redo="&Redo" enabled=0
+[file 03a-field-edit] saved
+[edit menu after field edit] undo="&Undo Change displayName of dev" enabled=1 redo="&Redo" enabled=0
+[generator before override] Ninja grey=1
+[shot] 03b-after-field-edit.png  title="proj - Agentic CMake"
+[presets list after field edit]
+  Configure
+    base [grey]
+    Development (edited)
+    rel
+    broken
+  Build
+    dev-build
+    dev-slow
+    dev-fail
+  Test
+    dev-test
+  Package
+    dev-pkg
+  Workflow
+    dev-flow
+[shot] 04a-new-dialog.png  title="proj - Agentic CMake"
+[file 04-new-build-fast] saved
+[edit menu after new] undo="&Undo Add preset fast" enabled=1 redo="&Redo" enabled=0
+[shot] 04b-after-new.png  title="proj - Agentic CMake"
+[shot] 05a-rename-dialog.png  title="proj - Agentic CMake"
+[file 05-rename-rel-release] saved
+[edit menu after rename] undo="&Undo Rename preset rel to release" enabled=1 redo="&Redo" enabled=0
+[shot] 05b-after-rename.png  title="proj - Agentic CMake"
+[delete question] Delete the Build preset "fast"?
+[shot] 06a-delete-question.png  title="proj - Agentic CMake"
+[file 06-delete-fast] saved
+[edit menu after delete] undo="&Undo Delete preset fast" enabled=1 redo="&Redo" enabled=0
+[shot] 06b-after-delete.png  title="proj - Agentic CMake"
+[undo 1] &Undo Delete preset fast
+[file 07-undo-1] saved
+[undo 2] &Undo Rename preset rel to release
+[file 07-undo-2] saved
+[undo 3] &Undo Add preset fast
+[file 07-undo-3] saved
+[undo 4] &Undo Change displayName of dev
+[file 07-undo-4] saved
+[edit menu after 4 undos] undo="&Undo" enabled=0 redo="&Redo Change displayName of dev" enabled=1
+[undo all restores original] 1
+[presets list after 4 undos]
+  Configure
+    base [grey]
+    Development
+    rel
+    broken
+  Build
+    dev-build
+    dev-slow
+    dev-fail
+  Test
+    dev-test
+  Package
+    dev-pkg
+  Workflow
+    dev-flow
+[shot] 07-after-undos.png  title="proj - Agentic CMake"
+[redo 1] &Redo Change displayName of dev
+[file 08-redo-1] saved
+[redo 2] &Redo Add preset fast
+[file 08-redo-2] saved
+[redo 3] &Redo Rename preset rel to release
+[file 08-redo-3] saved
+[redo 4] &Redo Delete preset fast
+[file 08-redo-4] saved
+[edit menu after 4 redos] undo="&Undo Delete preset fast" enabled=1 redo="&Redo" enabled=0
+[presets list after 4 redos]
+  Configure
+    base [grey]
+    Development (edited)
+    release
+    broken
+  Build
+    dev-build
+    dev-slow
+    dev-fail
+  Test
+    dev-test
+  Package
+    dev-pkg
+  Workflow
+    dev-flow
+[shot] 08-after-redos.png  title="proj - Agentic CMake"
+[use dev] loading right after click=1 status="Configuring…"
+[shot] 09a-use-dev-configuring.png  title="proj - Agentic CMake"
+[message box 09-use-dev] none
+[after use dev] build/dev/CMakeCache.txt=1 build/dev/build.ninja=1 title="proj [dev] - Agentic CMake"
+[presets list after use dev]
+  Configure
+    base [grey]
+    Development [BOLD]
+    rel
+    broken
+  Build
+    dev-build
+    dev-slow
+    dev-fail
+  Test
+    dev-test
+  Package
+    dev-pkg
+  Workflow
+    dev-floThis plugin does not support propagateSizeHints()
+w
+[edit menu after use dev] undo="&Undo" enabled=0 redo="&Redo Change displayName of dev" enabled=1
+[shot] 09b-after-use-dev.png  title="proj [dev] - Agentic CMake"
+[shot] 10a-use-broken-error.png  title="proj [dev] - Agentic CMake"
+[message box 10-use-broken] title="Cannot reconfigure the project" text="Cannot reconfigure the project in /tmp/t14-real/work/proj:
+
+CMake Error at /usr/local/lib/python3.13/dist-packages/cmake/data/share/cmake-4.5/Modules/CMakeDetermineSystem.cmake:167 (message):
+  Could not find toolchain file:
+
+   "/nonexistent/toolchain.cmake"
+Call Stack (most recent call first):
+  CMakeLists.txt:2 (project)
+
+
+CMake Error: CMake was unable to find a build program corresponding to "Ninja".  CMAKE_MAKE_PROGRAM is not set.  You probably need to select a different build tool.
+CMake Error: CMAKE_CXX_COMPILER not set, after EnableLanguage
+-- Configuring incomplete, errors occurred!
+"
+[shot] 10-use-broken-box.png  title="proj [dev] - Agentic CMake"
+[presets list after use broken]
+  Configure
+    base [grey]
+    Development [BOLD]
+    rel
+    broken
+  Build
+    dev-build
+    dev-slow
+    dev-fail
+  Test
+    dev-test
+  Package
+    dev-pkg
+  Workflow
+    dev-flow
+[shot] 10b-after-broken-closed.png  title="proj [dev] - Agentic CMake"
+[run dev-slow] use enabled before=1
+[run dev-slow] use enabled right after click=0
+[shot] 11-build-slow-running.png (use enabled=0)
+[output while running dev-slow]
+/usr/local/lib/python3.13/dist-packages/cmake/data/bin/cmake --build --preset dev-slow
+
+[/output]
+[run dev-slow] finished=1 in 3035 ms, use disabled while running=1, project reload seen=0, title="proj [dev] - Agentic CMake"
+[output dev-slow]
+/usr/local/lib/python3.13/dist-packages/cmake/data/bin/cmake --build --preset dev-slow
+[1/1] cd /tmp/t14-real/work/proj/build/dev && /usr/local/lib/python3.13/dist-packages/cmake/data/bin/cmake -E echo slow\ step\ starting && /usr/local/lib/python3.13/dist-packages/cmake/data/bin/cmake -E sleep 3 && /usr/local/lib/python3.13/dist-packages/cmake/data/bin/cmake -E echo slow\ step\ done
+slow step starting
+slow step done
+Exit code: 0
+
+[/output]
+[shot] 11-build-slow.png  title="proj [dev] - Agentic CMake"
+[run dev-build] use enabled before=1
+[run dev-build] use enabled right after click=0
+[run dev-build] finished=1 in 103 ms, use disabled while running=1, project reload seen=0, title="proj [dev] - Agentic CMake"
+[output dev-build]
+/usr/local/lib/python3.13/dist-packages/cmake/data/bin/cmake --build --preset dev-build
+[1/4] Building CXX object CMakeFiles/core.dir/core.cpp.o
+[2/4] Building CXX object CMakeFiles/app.dir/main.cpp.o
+[3/4] Linking CXX static library libcore.a
+[4/4] Linking CXX executable app
+Exit code: 0
+
+[/output]
+[shot] 12-build.png  title="proj [dev] - Agentic CMake"
+[run dev-fail] use enabled before=1
+[run dev-fail] use enabled right after click=0
+[run dev-fail] finished=1 in 10 ms, use disabled while running=1, project reload seen=0, title="proj [dev] - Agentic CMake"
+[output dev-fail]
+/usr/local/lib/python3.13/dist-packages/cmake/data/bin/cmake --build --preset dev-fail
+ninja: error: unknown target 'does_not_exist'
+Exit code: 1
+
+[/output]
+[shot] 13-build-fail.png  title="proj [dev] - Agentic CMake"
+[run dev-test] use enabled before=1
+[run dev-test] use enabled right after click=0
+[run dev-test] finished=1 in 11 ms, use disabled while running=1, project reload seen=0, title="proj [dev] - Agentic CMake"
+[output dev-test]
+/usr/local/lib/python3.13/dist-packages/cmake/data/bin/ctest --preset dev-test
+Test project /tmp/t14-real/work/proj/build/dev
+    Start 1: app_runs
+1/1 Test #1: app_runs .........................   Passed    0.00 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.00 sec
+Exit code: 0
+
+[/output]
+[shot] 14-test.png  title="proj [dev] - Agentic CMake"
+[run dev-pkg] use enabled before=1
+[run dev-pkg] use enabled right after click=0
+[run dev-pkg] finished=1 in 12 ms, use disabled while running=1, project reload seen=0, title="proj [dev] - Agentic CMake"
+[output dev-pkg]
+/usr/local/lib/python3.13/dist-packages/cmake/data/bin/cpack --preset dev-pkg
+CPack: CreThis plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ate package using TGZ
+CPack: Install projects
+CPack: - Install project: demo []
+CPack: Create package
+CPack: - package: /tmp/t14-real/work/proj/build/dev/demo-1.0-Linux.tar.gz generated.
+Exit code: 0
+
+[/output]
+[shot] 15-package.png  title="proj [dev] - Agentic CMake"
+[run dev-flow] use enabled before=1
+[run dev-flow] use enabled right after click=0
+[run dev-flow] finished=1 in 45 ms, use disabled while running=1, project reload seen=0, title="proj [dev] - Agentic CMake"
+[output dev-flow]
+/usr/local/lib/python3.13/dist-packages/cmake/data/bin/cmake --workflow --preset dev-flow
+Executing workflow step 1 of 3: configure preset "dev"
+
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /tmp/t14-real/work/proj/build/dev
+
+Executing workflow step 2 of 3: build preset "dev-build"
+
+ninja: no work to do.
+
+Executing workflow step 3 of 3: test preset "dev-test"
+
+Test project /tmp/t14-real/work/proj/build/dev
+    Start 1: app_runs
+1/1 Test #1: app_runs .........................   Passed    0.00 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.00 sec
+Exit code: 0
+
+[/output]
+[shot] 16-workflow.png  title="proj [dev] - Agentic CMake"
+[presets list after runs]
+  Configure
+    base [grey]
+    Development [BOLD]
+    rel
+    broken
+  Build
+    dev-build
+    dev-slow
+    dev-fail
+  Test
+    dev-test
+  Package
+    dev-pkg
+  Workflow
+    dev-flow
+[package file] 1
+[open "/tmp/t14-real/work/nopresets"] loading=1
+[message box 17-nopresets] none
+[buttons no presets] use=0 new=1 rename=0 delete=0 create_visible=1
+[presets list no presets]
+[shot] 17-no-presets.png  title="nopresets - Agentic CMake"
+[message box 18-read-only] none
+[presets list read-only]
+  Configure
+    base [grey]
+    Development
+    rel
+    broken
+  Build
+    dev-build
+    dev-slow
+    dev-fail
+  Test
+    dev-test
+  Package
+    dev-pkg
+  Workflow
+    dev-flow
+[buttons read-only nothing selected] use=0 new=0 rename=0 delete=0 create_visible=0
+[buttons read-only dev selected] use=0 new=0 rename=0 delete=0 create_visible=0
+[details read-only dev]
+  name [editable=0 checkable=0] | dev [editable=0 checkable=0] | 
+  displayName [editable=0 checkable=0] | Development [editable=0 checkable=0] | 
+  hidden [editable=0 checkable=0] |  [editable=0 checkable=0] | 
+  inherits [editable=0 checkable=0] | base [editable=0 checkable=0] | 
+  environment [editable=0 checkable=0] |  [editable=0 checkable=0] | 
+    DEMO_ENV (grey, tip=Inherited from base) [editable=0 checkable=0] | from-base (grey, tip=Inherited from base) [editable=0 checkable=0] | 
+  condition [editable=0 checkable=0] |  [editable=0 checkable=0] | 
+  generator (grey, tip=Inherited from base) [editable=0 checkable=0] | Ninja (grey, tip=Inherited from base) [editable=0 checkable=0] | 
+  binaryDir (grey, tip=Inherited from base) [editable=0 checkable=0] | ${sourceDir}/build/${presetName} (grey, tip=Inherited from base) [editable=0 checkable=0] | 
+  toolchainFile [editable=0 checkable=0] |  [editable=0 checkable=0] | 
+  architecture [editable=0 checkable=0] |  [editable=0 checkable=0] | 
+  toolset [editable=0 checkable=0] |  [editable=0 checkable=0] | 
+  cacheVariables [editable=0 checkable=0] |  [editable=0 checkable=0] | 
+    CMAKE_BUILD_TYPE (grey, tip=Inherited from base) [editable=0 checkable=0] | Debug (grey, tip=Inherited from base) [editable=0 checkable=0] | 
+    DEMO_FLAG:BOOL (grey, tip=Inherited from base) [editable=0 checkable=0] | ON (grey, tip=Inherited from base) [editable=0 checkable=0] | 
+[edit menu read-only] undo="&Undo" enabled=0 redo="&Redo" enabled=0
+[shot] 18a-read-only-dev-selected.png  title="http://127.0.0.1:8765/ (read-only)"
+[read-only use click] loading=0 output unchanged? 
+[shot] 18b-read-only-details.png  title="http://127.0.0.1:8765/ (read-only)"
+[buttons read-only build selected] use=0 new=0 rename=0 delete=0 create_visible=0

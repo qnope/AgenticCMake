@@ -28,6 +28,7 @@ target_sources(agentic_cmake_gui PRIVATE
     main_window.cpp
     main_window.h
     main_window_editing.cpp
+    main_window_theme.cpp
     new_preset_dialog.cpp
     new_preset_dialog.h
     new_project_dialog.cpp
@@ -42,8 +43,14 @@ target_sources(agentic_cmake_gui PRIVATE
     palette.h
     preset_details_panel.cpp
     preset_details_panel.h
+    preset_command_runner.cpp
+    preset_command_runner.h
+    presets_controller.cpp
+    presets_controller.h
     presets_panel.cpp
     presets_panel.h
+    presets_use.cpp
+    presets_use.h
     project_tree_panel.cpp
     project_tree_panel.h
     read_only_open.cpp

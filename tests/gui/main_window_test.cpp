@@ -59,9 +59,19 @@ TEST(MainWindowTest, TitleNamesTheSourceFolder) {
 }
 
 TEST(MainWindowTest, LoadErrorTextHasTheCMakeError) {
-    const auto text = gui::load_error_text("/dev/MyEngine", "CMake Error at CMakeLists.txt:2: broken");
+    const auto text =
+        gui::load_error_text("/dev/MyEngine", model::LoadKind::Open, "CMake Error at CMakeLists.txt:2: broken");
     EXPECT_TRUE(text.contains("CMake Error at CMakeLists.txt:2: broken"));
     EXPECT_TRUE(text.contains("/dev/MyEngine"));
+    EXPECT_TRUE(text.startsWith("Cannot open the project in /dev/MyEngine"));
+}
+
+TEST(MainWindowTest, ReconfigureErrorTextSaysTheProjectCouldNotBeReconfigured) {
+    const auto text = gui::load_error_text("/dev/MyEngine", model::LoadKind::Reconfigure,
+                                           "CMake Error: No such preset in /dev/MyEngine: \"dev\"");
+    EXPECT_TRUE(text.startsWith("Cannot reconfigure the project in /dev/MyEngine"));
+    EXPECT_FALSE(text.contains("Cannot open"));
+    EXPECT_TRUE(text.contains("No such preset in /dev/MyEngine: \"dev\""));
 }
 
 TEST(MainWindowTest, LoadErrorTitleSaysWhetherTheProjectWasOpenedOrReconfigured) {
