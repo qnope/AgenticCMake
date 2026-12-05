@@ -319,10 +319,9 @@
       "depends_on": [
         "T1"
       ],
-      "status": "real-testing",
+      "status": "done",
       "rejections": 0,
       "note": "",
-      "worktree": ".worktrees/edit-targets/T12",
       "history": [
         {
           "status": "dev",
@@ -335,9 +334,14 @@
         {
           "status": "real-testing",
           "time": "2026-12-05T09:58:44Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T10:10:01Z"
         }
       ],
-      "review": "APPROVED\n- VariableCommandsTest.SetDataPushesACommandThatUndoesAndRedoesTheValueAndItsBoldState\n- VariableCommandsTest.UndoOfTheSecondEditKeepsTheFirstPending\n- VariableCommandsTest.CancelUndoesThePendingEditsWhichStayRedoable\n- VariableCommandsTest.CancelUndoesEveryEditEvenWhenTheValueIsBackToTheOriginal\n- VariablesPanel.ButtonsAreDisabledOnceCancelUndidTheEdits\n- VariableCommandsTest.UndoOfConfigureReconfiguresWithTheOldValuesAndMakesTheChangesPendingAgain\n- VariableCommandsTest.ChangesStayPendingAfterTheReloadOfTheUndoneConfigure\n- VariableCommandsTest.ReadOnlyModelPushesNothing"
+      "review": "APPROVED\n- VariableCommandsTest.SetDataPushesACommandThatUndoesAndRedoesTheValueAndItsBoldState\n- VariableCommandsTest.UndoOfTheSecondEditKeepsTheFirstPending\n- VariableCommandsTest.CancelUndoesThePendingEditsWhichStayRedoable\n- VariableCommandsTest.CancelUndoesEveryEditEvenWhenTheValueIsBackToTheOriginal\n- VariablesPanel.ButtonsAreDisabledOnceCancelUndidTheEdits\n- VariableCommandsTest.UndoOfConfigureReconfiguresWithTheOldValuesAndMakesTheChangesPendingAgain\n- VariableCommandsTest.ChangesStayPendingAfterTheReloadOfTheUndoneConfigure\n- VariableCommandsTest.ReadOnlyModelPushesNothing",
+      "real_testing": "PASSED\n- B19 (setData pushes a command): real configure of a tiny project in a VariablesPanel on a shared CommandStack; set A then B; undo -> B OFF not bold, A ON bold (4_undo_B.png); redo -> B ON bold.\n- B19 (Cancel): three edits then Cancel -> all values back, no bold row, buttons greyed (7_cancel.png); redo still available.\n- B19 (Configure, then undo): Configure with A=ON -> runner got -DA:BOOL=ON, nothing pending (9_configured.png); undo -> runner got -DA:BOOL=OFF, real cache back to OFF, A shown ON and bold again, buttons enabled (10_undo_configure.png); redo reconfigured.\n- B19 (read-only): setData returns false, nothing pushed, buttons hidden (12_read_only.png).\n- A1: A OFF->ON, then B, undo -> B back and not bold, A bold; Configure then undo -> runner got -DA:BOOL=OFF and A pending again.\nEvidence: specs/edit-targets/real-testing/T12/"
     },
     {
       "id": "T13",

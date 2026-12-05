@@ -24,6 +24,8 @@ target_sources(agentic_cmake_model PRIVATE
     target_settings.h
     tree_model.h
     tree_node.h
+    variable_commands.cpp
+    variable_commands.h
     variables_model.cpp
     variables_model.h)
 target_link_libraries(agentic_cmake_model PUBLIC Qt6::Core AgenticCMake::cmake AgenticCMake::pch_core)

@@ -47,6 +47,8 @@ void VariablesPanel::show_entries(std::vector<cmake::CacheEntry> entries) {
 
 void VariablesPanel::on_configure(ConfigureCallback callback) { configure_ = std::move(callback); }
 
+void VariablesPanel::set_command_stack(model::CommandStack& stack) { model_.set_command_stack(stack); }
+
 void VariablesPanel::set_read_only(bool read_only) {
     model_.set_read_only(read_only);
     const bool visible = buttons_visible(model_);
@@ -82,12 +84,12 @@ void VariablesPanel::fit_name_column() const {
 void VariablesPanel::connect_buttons() {
     connect(&model_, &QAbstractItemModel::dataChanged, this, [this] { update_buttons(); });
     connect(ui_.cancel, &QPushButton::clicked, this, [this] {
-        model_.discard_changes();
+        model_.cancel();
         update_buttons();  // also when the filter hides every row
     });
     connect(ui_.configure, &QPushButton::clicked, this, [this] {
         if (configure_) {
-            configure_(model_.changes());
+            model_.configure([this](const std::vector<cmake::CacheEntry>& changes) { configure_(changes); });
         }
     });
 }
