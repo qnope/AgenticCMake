@@ -1,0 +1,10 @@
+directories:
+  [.] targets: app docs foo_autogen
+  [lib] targets: core
+targets (5):
+  core STATIC_LIBRARY def=lib/CMakeLists.txt:1 deps: Qt6::Core
+  app EXECUTABLE def=CMakeLists.txt:6 deps: core
+  docs UTILITY def=CMakeLists.txt:10 deps:
+  foo_autogen UTILITY def=CMakeLists.txt:11 deps:
+  Qt6::Core UTILITY external def=:0 deps:
+missing files: 0

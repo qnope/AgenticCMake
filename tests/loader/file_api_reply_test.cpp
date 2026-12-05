@@ -247,6 +247,24 @@ TEST(FileApiReply, GeneratorUtilityTargetsAreLeftOut) {
     EXPECT_EQ(project->directories()[0].targets, std::vector<std::string>{});
 }
 
+// AUTOMOC / AUTOUIC / AUTORCC add <target>_autogen and <target>_autogen_timestamp_deps; CMake marks them
+// isGeneratorProvided, and the targets of the project depend on them.
+TEST(FileApiReply, QtAutogenTargetsAreLeftOut) {
+    const auto build = fixture_with_codemodel_edit("autogen_targets", R"("name" : "docs")", R"("name" : "app_autogen")");
+    edit_file(build / ReplyDir / DocsTargetFile, "\"name\" : \"docs\",",
+              "\"isGeneratorProvided\" : true,\n\t\"name\" : \"app_autogen\",");
+    edit_file(build / ReplyDir / AppTargetFile, "\"dependencies\" : \n\t[",
+              "\"dependencies\" : \n\t[\n\t\t{\n\t\t\t\"id\" : \"docs::@6890427a1f51a3e7e1df\"\n\t\t},");
+
+    const auto project = loader::read_file_api_reply(build);
+
+    ASSERT_TRUE(project.has_value()) << project.error();
+    EXPECT_FALSE(project->find_target("app_autogen").has_value());
+    EXPECT_EQ(project->targets().size(), 3U);
+    EXPECT_EQ(target(*project, "app").dependencies, std::vector<std::string>{"core"});
+    EXPECT_EQ(project->directories()[0].targets, std::vector<std::string>{});
+}
+
 TEST(FileApiReply, DefinitionFollowsTheBacktraceToTheDirectoryCMakeLists) {
     const auto build = fixture_with_target("definition_through_helper", AppTargetFile, R"({
         "name": "app", "id": "app::@5f5a17c01335469806cb", "type": "EXECUTABLE", "backtrace": 2,
