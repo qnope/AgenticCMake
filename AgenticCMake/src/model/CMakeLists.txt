@@ -46,6 +46,8 @@ target_sources(agentic_cmake_model PRIVATE
     target_settings.h
     target_structure_edits.cpp
     target_structure_edits.h
+    transitive_reduction.cpp
+    transitive_reduction.h
     tree_model.h
     tree_node.h
     variable_commands.cpp
