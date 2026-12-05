@@ -83,6 +83,15 @@ TEST(TransitiveReduction, KeepsADependencyOnANameThatIsNotATarget) {
     EXPECT_EQ(dependencies_of(result, "app"), (std::vector<std::string>{"m", "lib_b"}));
 }
 
+TEST(TransitiveReduction, NeverDropsADependencyOnANameThatIsNotATarget) {
+    const auto project = make_project({{"app", {"lib_b", "m"}}, {"lib_b", {"m"}}});
+
+    const auto result = without_transitive_dependencies(project);
+
+    EXPECT_EQ(dependencies_of(result, "app"), (std::vector<std::string>{"lib_b", "m"}));
+    EXPECT_EQ(dependencies_of(result, "lib_b"), std::vector<std::string>{"m"});
+}
+
 TEST(TransitiveReduction, ANameThatIsNotATargetLinksNothing) {
     const auto project = make_project({{"app", {"lib_b", "lib_c"}}, {"lib_b", {"m"}}, {"lib_c", {}}});
     // m is not a target, so it links nothing: lib_b does not reach lib_c through m.

@@ -30,8 +30,12 @@ std::set<std::string> reached_from(const Project& project, const std::string& st
     return reached;
 }
 
-// True when a direct dependency of target other than dependency reaches it without reaching target back.
+// True when dependency is a target of the project that another direct dependency of target reaches
+// without reaching target back. A dependency on a name that is not a target is never transitive.
 bool is_transitive(const Project& project, const Target& target, const std::string& dependency) {
+    if (!project.find_target(dependency)) {
+        return false;
+    }
     for (const auto& other : target.dependencies) {
         if (other == dependency || !project.find_target(other)) {
             continue;
