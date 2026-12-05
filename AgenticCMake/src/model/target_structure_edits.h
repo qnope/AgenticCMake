@@ -29,7 +29,9 @@ EditResult rename_target(const PendingProject& pending, std::string_view target,
 // its PRIVATE values are removed; refused when one of these values is locked, or when the type is not editable.
 EditResult change_type(const PendingProject& pending, std::string_view target, TargetType type);
 
-// Creates a target with no declared value in a directory of the project, or in a new subdirectory of it.
+// Creates a target in a directory of the project, or in a new subdirectory of it. An interface library has no
+// declared value; any other target has the PRIVATE source `<name>.cpp`, added as by add_source (to create when it
+// is not on disk), since cmake refuses a target with no source.
 // The name is refused as by rename_target; the subdirectory when it is empty, has `/` or `\`, or exists on disk
 // or in the project.
 EditResult create_target(const PendingProject& pending, const NewTarget& request);

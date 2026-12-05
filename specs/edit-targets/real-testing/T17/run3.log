@@ -1,0 +1,452 @@
+Detected locale "C" with character encoding "ANSI_X3.4-1968", which is not UTF-8.
+Qt depends on a UTF-8 locale, and has switched to "C.UTF-8" instead.
+If this causes problems, reconfigure your locale. See the locale(1) manual
+for more information.
+This plugin does not support propagateSizeHints()
+[T17] start: Undo='&Undo' enabled=0 [Ctrl+Z] | Redo='&Redo' enabled=0 [Ctrl+Shift+Z]
+[T17] screenshot 01_start.png (title: Agentic CMake)
+This plugin does not support raise()
+This plugin does not support grabbing the keyboard
+[T17] menu 00_file_menu.png: &New project… [Ctrl+N] | &Open… [Ctrl+O] | Open &read-only / remote… [] | --- | &Quit [Ctrl+Q]
+This plugin does not support propagateSizeHints()
+[T17] new project dialog OK enabled=1
+[T17] after new project: Undo='&Undo' enabled=0 [Ctrl+Z] | Redo='&Redo' enabled=0 [Ctrl+Shift+Z]
+[T17] tree after new project:
+[T17]   My_App
+[T17]     src
+[T17]       My_App
+[T17] graph after new project: My_App
+[T17] screenshot 03_new_project_loaded.png (title: My_App - Agentic CMake)
+[T17] ---- disk after new project
+[T17] disk CMakeLists.txt:
+cmake_minimum_required(VERSION 4.5)
+project(My_App LANGUAGES CXX)
+
+add_subdirectory(src)
+<EOF>
+[T17] disk src/CMakeLists.txt:
+add_executable(My_App)
+target_sources(My_App PRIVATE main.cpp)
+target_compile_features(My_App PRIVATE cxx_std_26)
+<EOF>
+[T17] disk vcpkg.json:
+{
+  "name": "my-app",
+  "version-string": "0.1.0",
+  "dependencies": []
+}
+<EOF>
+This plugin does not support raise()
+This plugin does not support grabbing the keyboard
+[T17] context menu 04_context_menu_src.png: New target…
+This plugin does not support propagateSizeHints()
+[T17] new target dialog: type='Static library' selected_directory checked=1 error=''
+[T17] after new target lib: Undo='&Undo New target' enabled=1 [Ctrl+Z] | Redo='&Redo' enabled=0 [Ctrl+Shift+Z]
+[T17] tree after new target lib:
+[T17]   My_App
+[T17]     src
+[T17]       My_App
+[T17]       lib  [BOLD]
+[T17] graph after new target lib: My_App, lib[BOLD]
+[T17] screenshot 06_lib_added.png (title: My_App - Agentic CMake)
+[T17] ---- disk after new target (must be unchanged)
+[T17] disk CMakeLists.txt:
+cmake_minimum_required(VERSION 4.5)
+project(My_App LANGUAGES CXX)
+
+add_subdirectory(src)
+<EOF>
+[T17] disk src/CMakeLists.txt:
+add_executable(My_App)
+target_sources(My_App PRIVATE main.cpp)
+target_compile_features(My_App PRIVATE cxx_std_26)
+<EOF>
+[T17] disk vcpkg.json:
+{
+  "name": "my-app",
+  "version-string": "0.1.0",
+  "dependencies": []
+}
+<EOF>
+This plugin does not support raise()
+This plugin does not support grabbing the keyboard
+[T17] menu 07_edit_menu_before_undo.png: &Undo New target [Ctrl+Z] | &Redo [Ctrl+Shift+Z] (disabled)
+[T17] after Edit > Undo: Undo='&Undo' enabled=0 [Ctrl+Z] | Redo='&Redo New target' enabled=1 [Ctrl+Shift+Z]
+[T17] tree after Edit > Undo:
+[T17]   My_App
+[T17]     src
+[T17]       My_App
+[T17] graph after Edit > Undo: My_App
+[T17] screenshot 08_after_undo.png (title: My_App - Agentic CMake)
+This plugin does not support raise()
+This plugin does not support grabbing the keyboard
+[T17] menu 09_edit_menu_before_redo.png: &Undo [Ctrl+Z] (disabled) | &Redo New target [Ctrl+Shift+Z]
+[T17] after Edit > Redo: Undo='&Undo New target' enabled=1 [Ctrl+Z] | Redo='&Redo' enabled=0 [Ctrl+Shift+Z]
+[T17] tree after Edit > Redo:
+[T17]   My_App
+[T17]     src
+[T17]       My_App
+[T17]       lib  [BOLD]
+[T17] graph after Edit > Redo: My_App, lib[BOLD]
+[T17] screenshot 10_after_redo.png (title: My_App - Agentic CMake)
+This plugin does not support propagateSizeHints()
+[T17] target panel lib selected (pending): name_edit visible=1 enabled=1; type_edit visible=1 enabled=1; add visible=1 enabled=1; remove visible=1 enabled=0; apply visible=1 enabled=1; cancel visible=1 enabled=1 | name label='lib' error=''
+[T17] screenshot 11_lib_selected.png (title: My_App - Agentic CMake)
+[T17] status right after Apply: 'Configuring…'
+[T17] screenshot 12_applying.png (title: My_App - Agentic CMake)
+This plugin does not support propagateSizeHints()
+[T17] message box: 'Cannot open project' 'Cannot open the project in /tmp/t17_work/My_App:
+
+-- Configuring done (0.0s)
+CMake Error at src/CMakeLists.txt:5 (add_library):
+  No SOURCES given to target: lib
+
+
+CMake Generate step failed.  Build files cannot be regenerated correctly.
+'
+[T17] ---- disk after Apply
+[T17] disk CMakeLists.txt:
+cmake_minimum_required(VERSION 4.5)
+project(My_App LANGUAGES CXX)
+
+add_subdirectory(src)
+<EOF>
+[T17] disk src/CMakeLists.txt:
+add_executable(My_App)
+target_sources(My_App PRIVATE main.cpp)
+target_compile_features(My_App PRIVATE cxx_std_26)
+
+add_library(lib STATIC)
+<EOF>
+[T17] disk vcpkg.json:
+{
+  "name": "my-app",
+  "version-string": "0.1.0",
+  "dependencies": []
+}
+<EOF>
+[T17] after Apply + reload: Undo='&Undo Apply' enabled=1 [Ctrl+Z] | Redo='&Redo' enabled=0 [Ctrl+Shift+Z]
+[T17] tree after Apply + reload:
+[T17]   My_App
+[T17]     src
+[T17]       My_App
+[T17]       lib
+[T17] graph after Apply + reload: My_App, lib
+[T17] screenshot 13_after_apply.png (title: My_App - Agentic CMake)
+[T17] target panel after Apply: name_edit visible=1 enabled=1; type_edit visible=1 enabled=1; add visible=1 enabled=1; remove visible=1 enabled=0; apply visible=1 enabled=0; cancel visible=1 enabled=0 | name label='lib' error=''
+This plugin does not support raise()
+This plugin does not support grabbing the keyboard
+[T17] menu 14_edit_menu_undo_apply.png: &Undo Apply [Ctrl+Z] | &Redo [Ctrl+Shift+Z] (disabled)
+[T17] ---- disk after Undo Apply
+[T17] disk CMakeLists.txt:
+cmake_minimum_required(VERSION 4.5)
+project(My_App LANGUAGES CXX)
+
+add_subdirectory(src)
+<EOF>
+[T17] disk src/CMakeLists.txt:
+add_executable(My_App)
+target_sources(My_App PRIVATE main.cpp)
+target_compile_features(My_App PRIVATE cxx_std_26)
+<EOF>
+[T17] disk vcpkg.json:
+{
+  "name": "my-app",
+  "version-string": "0.1.0",
+  "dependencies": []
+}
+<EOF>
+[T17] after Undo of Apply: Undo='&Undo New target' enabled=1 [Ctrl+Z] | Redo='&Redo Apply' enabled=1 [Ctrl+Shift+Z]
+[T17] tree after Undo of Apply:
+[T17]   My_App
+[T17]     src
+[T17]       My_App
+[T17]       lib  [BOLD]
+[T17] graph after Undo of Apply: My_App, lib[BOLD]
+[T17] screenshot 15_after_undo_apply.png (title: My_App - Agentic CMake)
+This plugin does not support raise()
+This plugin does not support grabbing the keyboard
+[T17] menu 16_edit_menu_redo_apply.png: &Undo New target [Ctrl+Z] | &Redo Apply [Ctrl+Shift+Z]
+This plugin does not support propagateSizeHints()
+[T17] message box: 'Cannot open project' 'Cannot open the project in /tmp/t17_work/My_App:
+
+-- Configuring done (0.0s)
+CMake Error at src/CMakeLists.txt:5 (add_library):
+  No SOURCES given to target: lib
+
+
+CMake Generate step failed.  Build files cannot be regenerated correctly.
+'
+[T17] ---- disk after Redo Apply
+[T17] disk CMakeLists.txt:
+cmake_minimum_required(VERSION 4.5)
+project(My_App LANGUAGES CXX)
+
+add_subdirectory(src)
+<EOF>
+[T17] disk src/CMakeLists.txt:
+add_executable(My_App)
+target_sources(My_App PRIVATE main.cpp)
+target_compile_features(My_App PRIVATE cxx_std_26)
+
+add_library(lib STATIC)
+<EOF>
+[T17] disk vcpkg.json:
+{
+  "name": "my-app",
+  "version-string": "0.1.0",
+  "dependencies": []
+}
+<EOF>
+[T17] after Redo of Apply: Undo='&Undo Apply' enabled=1 [Ctrl+Z] | Redo='&Redo' enabled=0 [Ctrl+Shift+Z]
+[T17] tree after Redo of Apply:
+[T17]   My_App
+[T17]     src
+[T17]       My_App
+[T17]       lib
+[T17] graph after Redo of Apply: My_App, lib
+[T17] screenshot 17_after_redo_apply.png (title: My_App - Agentic CMake)
+This plugin does not support raise()
+This plugin does not support grabbing the keyboard
+[T17] context menu 18_context_menu_lib.png: Delete target
+[T17] after Delete target: Undo='&Undo Delete target' enabled=1 [Ctrl+Z] | Redo='&Redo' enabled=0 [Ctrl+Shift+Z]
+[T17] tree after Delete target:
+[T17]   My_App
+[T17]     src
+[T17]       My_App
+[T17] graph after Delete target: My_App
+[T17] screenshot 19_after_delete.png (title: My_App - Agentic CMake)
+[T17] ---- disk after Delete target (must be unchanged)
+[T17] disk CMakeLists.txt:
+cmake_minimum_required(VERSION 4.5)
+project(My_App LANGUAGES CXX)
+
+add_subdirectory(src)
+<EOF>
+[T17] disk src/CMakeLists.txt:
+add_executable(My_App)
+target_sources(My_App PRIVATE main.cpp)
+target_compile_features(My_App PRIVATE cxx_std_26)
+
+add_library(lib STATIC)
+<EOF>
+[T17] disk vcpkg.json:
+{
+  "name": "my-app",
+  "version-string": "0.1.0",
+  "dependencies": []
+}
+<EOF>
+[T17] active window is main window: 1
+[T17] key Ctrl+Z sent to QTreeView tree
+[T17] after Ctrl+Z of delete: Undo='&Undo Apply' enabled=1 [Ctrl+Z] | Redo='&Redo Delete target' enabled=1 [Ctrl+Shift+Z]
+[T17] tree after Ctrl+Z of delete:
+[T17]   My_App
+[T17]     src
+[T17]       My_App
+[T17]       lib
+[T17] graph after Ctrl+Z of delete: My_App, lib
+[T17] screenshot 20_after_ctrl_z_delete.png (title: My_App - Agentic CMake)
+[T17] target panel lib selected (applied): name_edit visible=1 enabled=1; type_edit visible=1 enabled=1; add visible=1 enabled=1; remove visible=1 enabled=0; apply visible=1 enabled=0; cancel visible=1 enabled=0 | name label='lib' error=''
+[T17] type_edit current='Static library'
+[T17] type_edit after Down='Shared library'
+[T17] target panel after retype: name_edit visible=1 enabled=1; type_edit visible=1 enabled=1; add visible=1 enabled=1; remove visible=1 enabled=0; apply visible=1 enabled=1; cancel visible=1 enabled=1 | name label='lib' error=''
+[T17] after retype in Target panel: Undo='&Undo Change target type' enabled=1 [Ctrl+Z] | Redo='&Redo' enabled=0 [Ctrl+Shift+Z]
+[T17] tree after retype in Target panel:
+[T17]   My_App
+[T17]     src
+[T17]       My_App
+[T17]       lib  [BOLD]
+[T17] graph after retype in Target panel: My_App, lib[BOLD]
+[T17] screenshot 21_after_retype.png (title: My_App - Agentic CMake)
+[T17] rename skipped (T17_RENAME=0)
+[T17] after rename to core: Undo='&Undo Change target type' enabled=1 [Ctrl+Z] | Redo='&Redo' enabled=0 [Ctrl+Shift+Z]
+[T17] tree after rename to core:
+[T17]   My_App
+[T17]     src
+[T17]       My_App
+[T17]       lib  [BOLD]
+[T17] graph after rename to core: My_App, lib[BOLD]
+[T17] screenshot 22_after_rename.png (title: My_App - Agentic CMake)
+[T17] target panel after rename: name_edit visible=1 enabled=1; type_edit visible=1 enabled=1; add visible=1 enabled=1; remove visible=1 enabled=0; apply visible=1 enabled=1; cancel visible=1 enabled=1 | name label='lib' error=''
+[T17] active window is main window: 1
+[T17] key Ctrl+Z sent to QTreeView tree
+[T17] after Ctrl+Z (rename undone): Undo='&Undo Apply' enabled=1 [Ctrl+Z] | Redo='&Redo Change target type' enabled=1 [Ctrl+Shift+Z]
+[T17] tree after Ctrl+Z (rename undone):
+[T17]   My_App
+[T17]     src
+[T17]       My_App
+[T17]       lib
+[T17] graph after Ctrl+Z (rename undone): My_App, lib
+[T17] screenshot 23_after_ctrl_z.png (title: My_App - Agentic CMake)
+[T17] target panel after Ctrl+Z: name_edit visible=1 enabled=1; type_edit visible=1 enabled=1; add visible=1 enabled=1; remove visible=1 enabled=0; apply visible=1 enabled=0; cancel visible=1 enabled=0 | name label='lib' error=''
+[T17] active window is main window: 1
+[T17] key Ctrl+Shift+Z sent to QTreeView tree
+[T17] after Ctrl+Shift+Z (rename redone): Undo='&Undo Change target type' enabled=1 [Ctrl+Z] | Redo='&Redo' enabled=0 [Ctrl+Shift+Z]
+[T17] tree after Ctrl+Shift+Z (rename redone):
+[T17]   My_App
+[T17]     src
+[T17]       My_App
+[T17]       lib  [BOLD]
+[T17] graph after Ctrl+Shift+Z (rename redone): My_App, lib[BOLD]
+[T17] screenshot 24_after_ctrl_shift_z.png (title: My_App - Agentic CMake)
+[T17] target panel after Ctrl+Shift+Z: name_edit visible=1 enabled=1; type_edit visible=1 enabled=1; add visible=1 enabled=1; remove visible=1 enabled=0; apply visible=1 enabled=1; cancel visible=1 enabled=1 | name label='lib' error=''
+[T17] variable CMAKE_BUILD_TYPE before=''
+[T17] variable editor: QExpandingLineEdit
+[T17] variable after edit='MinSizeRel' bold=0
+[T17] after variable edit: Undo='&Undo Change CMAKE_BUILD_TYPE' enabled=1 [Ctrl+Z] | Redo='&Redo' enabled=0 [Ctrl+Shift+Z]
+[T17] tree after variable edit:
+[T17]   My_App
+[T17]     src
+[T17]       My_App
+[T17]       lib  [BOLD]
+[T17] graph after variable edit: My_App, lib[BOLD]
+[T17] screenshot 25_after_variable_edit.png (title: My_App - Agentic CMake)
+[T17] active window is main window: 1
+[T17] key Ctrl+Z sent to QTableView table
+[T17] variable after Ctrl+Z='' bold=0
+[T17] after Ctrl+Z of variable: Undo='&Undo Change target type' enabled=1 [Ctrl+Z] | Redo='&Redo Change CMAKE_BUILD_TYPE' enabled=1 [Ctrl+Shift+Z]
+[T17] tree after Ctrl+Z of variable:
+[T17]   My_App
+[T17]     src
+[T17]       My_App
+[T17]       lib  [BOLD]
+[T17] graph after Ctrl+Z of variable: My_App, lib[BOLD]
+[T17] screenshot 26_after_variable_undo.png (title: My_App - Agentic CMake)
+[T17] active window is main window: 1
+[T17] key Ctrl+Z (second, the rename) sent to QTableView table
+[T17] after second Ctrl+Z: Undo='&Undo Apply' enabled=1 [Ctrl+Z] | Redo='&Redo Change target type' enabled=1 [Ctrl+Shift+Z]
+[T17] tree after second Ctrl+Z:
+[T17]   My_App
+[T17]     src
+[T17]       My_App
+[T17]       lib
+[T17] graph after second Ctrl+Z: My_App, lib
+[T17] screenshot 27_after_second_undo.png (title: My_App - Agentic CMake)
+[T17] active window is main window: 1
+[T17] key Ctrl+Shift+Z sent to QTableView table
+[T17] active window is main window: 1
+[T17] key Ctrl+Shift+Z sent to QTableView table
+[T17] variable after 2x Ctrl+Shift+Z='MinSizeRel'
+[T17] after 2x Ctrl+Shift+Z: Undo='&Undo Change CMAKE_BUILD_TYPE' enabled=1 [Ctrl+Z] | Redo='&Redo' enabled=0 [Ctrl+Shift+Z]
+[T17] tree after 2x Ctrl+Shift+Z:
+[T17]   My_App
+[T17]     src
+[T17]       My_App
+[T17]       lib  [BOLD]
+[T17] graph after 2x Ctrl+Shift+Z: My_App, lib[BOLD]
+[T17] screenshot 28_after_redo_twice.png (title: My_App - Agentic CMake)
+This plugin does not support raise()
+This plugin does not support grabbing the keyboard
+[T17] menu 29_file_menu_read_only.png: &New project… [Ctrl+N] | &Open… [Ctrl+O] | Open &read-only / remote… [] | --- | &Quit [Ctrl+Q]
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+=================================================================
+==10611==ERROR: AddressSanitizer: heap-use-after-free on address 0x7d27f4c037f0 at pc 0x56166000537f bp 0x7fff5ec89050 sp 0x7fff5ec89048
+READ of size 8 at 0x7d27f4c037f0 thread T0
+    #0 0x56166000537e in __gnu_cxx::__normal_iterator<agentic_cmake::model::Target const*, std::vector<agentic_cmake::model::Target, std::allocator<agentic_cmake::model::Target> > >::__normal_iterator(agentic_cmake::model::Target const* const&) /opt/conda-env/lib/gcc/x86_64-conda-linux-gnu/15.3.0/include/c++/bits/stl_iterator.h:1059
+    #1 0x56166000537e in std::vector<agentic_cmake::model::Target, std::allocator<agentic_cmake::model::Target> >::end() const /opt/conda-env/lib/gcc/x86_64-conda-linux-gnu/15.3.0/include/c++/bits/stl_vector.h:1029
+    #2 0x5616602ba9e9 in auto std::ranges::__access::_End::operator()<std::vector<agentic_cmake::model::Target, std::allocator<agentic_cmake::model::Target> > const&>(std::vector<agentic_cmake::model::Target, std::allocator<agentic_cmake::model::Target> > const&) const /opt/conda-env/lib/gcc/x86_64-conda-linux-gnu/15.3.0/include/c++/bits/ranges_base.h:190
+    #3 0x56166046164b in std::__conditional<borrowed_range<std::vector<agentic_cmake::model::Target, std::allocator<agentic_cmake::model::Target> > const&> >::type<decltype (__begin((declval<std::vector<agentic_cmake::model::Target, std::allocator<agentic_cmake::model::Target> > const&>)())), std::ranges::dangling> std::ranges::__find_fn::operator()<std::vector<agentic_cmake::model::Target, std::allocator<agentic_cmake::model::Target> > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > agentic_cmake::model::Target::*, std::basic_string_view<char, std::char_traits<char> > >(std::vector<agentic_cmake::model::Target, std::allocator<agentic_cmake::model::Target> > const&, std::basic_string_view<char, std::char_traits<char> > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > agentic_cmake::model::Target::*) const /opt/conda-env/lib/gcc/x86_64-conda-linux-gnu/15.3.0/include/c++/bits/ranges_util.h:543
+    #4 0x5616604610b2 in agentic_cmake::model::Project::find_target(std::basic_string_view<char, std::char_traits<char> >) const /home/user/AgenticCMake/AgenticCMake/src/model/project.cpp:12
+    #5 0x56166011ac31 in agentic_cmake::gui::TargetSelectionLink::target() const /home/user/AgenticCMake/AgenticCMake/src/gui/target_selection_link.cpp:61
+    #6 0x5616600bd787 in agentic_cmake::gui::TargetDetailsPanel::show_header(agentic_cmake::gui::TargetHeader const&, agentic_cmake::gui::EditControls const&) /home/user/AgenticCMake/AgenticCMake/src/gui/target_details_panel.cpp:122
+    #7 0x5616600ba058 in agentic_cmake::gui::TargetDetailsPanel::show_current() /home/user/AgenticCMake/AgenticCMake/src/gui/target_details_panel.cpp:91
+    #8 0x5616600b82b1 in operator() /home/user/AgenticCMake/AgenticCMake/src/gui/target_details_panel.cpp:59
+    #9 0x5616600d1af9 in __invoke_impl<void, agentic_cmake::gui::TargetDetailsPanel::set_selection_model(QItemSelectionModel&)::<lambda()>&> /opt/conda-env/lib/gcc/x86_64-conda-linux-gnu/15.3.0/include/c++/bits/invoke.h:63
+    #10 0x5616600d080b in __invoke_r<void, agentic_cmake::gui::TargetDetailsPanel::set_selection_model(QItemSelectionModel&)::<lambda()>&> /opt/conda-env/lib/gcc/x86_64-conda-linux-gnu/15.3.0/include/c++/bits/invoke.h:113
+    #11 0x5616600cf2bb in _M_invoke /opt/conda-env/lib/gcc/x86_64-conda-linux-gnu/15.3.0/include/c++/bits/std_function.h:292
+    #12 0x5616600e68b5 in std::function<void ()>::operator()() const /opt/conda-env/lib/gcc/x86_64-conda-linux-gnu/15.3.0/include/c++/bits/std_function.h:593
+    #13 0x56166011a816 in agentic_cmake::gui::TargetSelectionLink::set_read_only(bool) /home/user/AgenticCMake/AgenticCMake/src/gui/target_selection_link.cpp:53
+    #14 0x5616600b9622 in agentic_cmake::gui::TargetDetailsPanel::set_read_only(bool) /home/user/AgenticCMake/AgenticCMake/src/gui/target_details_panel.cpp:80
+    #15 0x5616600430b6 in agentic_cmake::gui::MainWindow::show_loaded(agentic_cmake::model::LoadKind, std::filesystem::__cxx11::path const&) /home/user/AgenticCMake/AgenticCMake/src/gui/main_window_editing.cpp:79
+    #16 0x56165ffbd3d7 in agentic_cmake::gui::MainWindow::finish_loading(std::filesystem::__cxx11::path const&, agentic_cmake::model::LoadKind, std::expected<agentic_cmake::loader::SourcedProject, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > const&) /home/user/AgenticCMake/AgenticCMake/src/gui/main_window.cpp:226
+    #17 0x56165ffb4919 in operator() /home/user/AgenticCMake/AgenticCMake/src/gui/main_window.cpp:123
+    #18 0x56165ffc8b52 in operator() /opt/conda-env/include/qt6/QtCore/qobjectdefs_impl.h:116
+    #19 0x56165ffc8f71 in call_internal<void, QtPrivate::FunctorCall<std::integer_sequence<long unsigned int>, QtPrivate::List<>, void, agentic_cmake::gui::MainWindow::load(std::shared_ptr<const agentic_cmake::loader::ProjectSource>, const std::filesystem::__cxx11::path&, const QString&, agentic_cmake::model::LoadKind)::<lambda()>::<lambda()> >::call(agentic_cmake::gui::MainWindow::load(std::shared_ptr<const agentic_cmake::loader::ProjectSource>, const std::filesystem::__cxx11::path&, const QString&, agentic_cmake::model::LoadKind)::<lambda()>::<lambda()>&, void**)::<lambda()> > /opt/conda-env/include/qt6/QtCore/qobjectdefs_impl.h:65
+    #20 0x56165ffc8c7d in call /opt/conda-env/include/qt6/QtCore/qobjectdefs_impl.h:115
+    #21 0x56165ffc82b7 in call<QtPrivate::List<>, void> /opt/conda-env/include/qt6/QtCore/qobjectdefs_impl.h:337
+    #22 0x56165ffc76f4 in impl /opt/conda-env/include/qt6/QtCore/qobjectdefs_impl.h:547
+    #23 0x7ff7fa000a6e in QObject::event(QEvent*) (/opt/conda-env/lib/libQt6Core.so.6+0x200a6e)
+    #24 0x7ff7fb187fcb in QApplicationPrivate::notify_helper(QObject*, QEvent*) (/opt/conda-env/lib/libQt6Widgets.so.6+0x187fcb)
+    #25 0x7ff7f9fa5509 in QCoreApplication::notifyInternal2(QObject*, QEvent*) (/opt/conda-env/lib/libQt6Core.so.6+0x1a5509)
+    #26 0x7ff7f9fa971c in QCoreApplicationPrivate::sendPostedEvents(QObject*, int, QThreadData*) (/opt/conda-env/lib/libQt6Core.so.6+0x1a971c)
+    #27 0x7ff7fa2bcbb7 in postEventSourceDispatch(_GSource*, int (*)(void*), void*) (/opt/conda-env/lib/libQt6Core.so.6+0x4bcbb7)
+    #28 0x7ff7f9102395 in g_main_dispatch (/opt/conda-env/lib/libglib-2.0.so.0+0x5e395)
+    #29 0x7ff7f9105dce in g_main_context_iterate_unlocked.isra.0 (/opt/conda-env/lib/libglib-2.0.so.0+0x61dce)
+    #30 0x7ff7f910664d in g_main_context_iteration (/opt/conda-env/lib/libglib-2.0.so.0+0x6264d)
+    #31 0x7ff7fa2bc314 in QEventDispatcherGlib::processEvents(QFlags<QEventLoop::ProcessEventsFlag>) (/opt/conda-env/lib/libQt6Core.so.6+0x4bc314)
+    #32 0x7ff7f9fb2b8b in QEventLoop::exec(QFlags<QEventLoop::ProcessEventsFlag>) (/opt/conda-env/lib/libQt6Core.so.6+0x1b2b8b)
+    #33 0x7ff7f9fafd91 in QCoreApplication::exec() (/opt/conda-env/lib/libQt6Core.so.6+0x1afd91)
+    #34 0x56165ffa0c45 in main /home/user/AgenticCMake/AgenticCMake/src/app/main.cpp:13
+    #35 0x7ff7f8e2a1c9 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:58
+    #36 0x7ff7f8e2a28a in __libc_start_main_impl ../csu/libc-start.c:360
+    #37 0x56165ffa0514 in _start (/home/user/AgenticCMake/build/test/AgenticCMake/src/app/AgenticCMake+0x16f7514)
+
+0x7d27f4c037f0 is located 176 bytes inside of 368-byte region [0x7d27f4c03740,0x7d27f4c038b0)
+freed by thread T0 here:
+    #0 0x7ff7fbd1d13b in operator delete(void*, unsigned long) ../../../../libsanitizer/asan/asan_new_delete.cpp:155
+    #1 0x56165ffa91cf in std::default_delete<agentic_cmake::model::EditSession>::operator()(agentic_cmake::model::EditSession*) const /opt/conda-env/lib/gcc/x86_64-conda-linux-gnu/15.3.0/include/c++/bits/unique_ptr.h:92
+    #2 0x561660463315 in std::__uniq_ptr_impl<agentic_cmake::model::EditSession, std::default_delete<agentic_cmake::model::EditSession> >::reset(agentic_cmake::model::EditSession*) /opt/conda-env/lib/gcc/x86_64-conda-linux-gnu/15.3.0/include/c++/bits/unique_ptr.h:204
+    #3 0x561660462c9a in std::unique_ptr<agentic_cmake::model::EditSession, std::default_delete<agentic_cmake::model::EditSession> >::reset(agentic_cmake::model::EditSession*) /opt/conda-env/lib/gcc/x86_64-conda-linux-gnu/15.3.0/include/c++/bits/unique_ptr.h:530
+    #4 0x5616604625d2 in agentic_cmake::model::ProjectEditing::loaded(agentic_cmake::model::LoadKind, agentic_cmake::model::Project const&, std::filesystem::__cxx11::path const&, bool) /home/user/AgenticCMake/AgenticCMake/src/model/project_editing.cpp:19
+    #5 0x561660042924 in agentic_cmake::gui::MainWindow::show_loaded(agentic_cmake::model::LoadKind, std::filesystem::__cxx11::path const&) /home/user/AgenticCMake/AgenticCMake/src/gui/main_window_editing.cpp:77
+    #6 0x56165ffbd3d7 in agentic_cmake::gui::MainWindow::finish_loading(std::filesystem::__cxx11::path const&, agentic_cmake::model::LoadKind, std::expected<agentic_cmake::loader::SourcedProject, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > const&) /home/user/AgenticCMake/AgenticCMake/src/gui/main_window.cpp:226
+    #7 0x56165ffb4919 in operator() /home/user/AgenticCMake/AgenticCMake/src/gui/main_window.cpp:123
+    #8 0x56165ffc8b52 in operator() /opt/conda-env/include/qt6/QtCore/qobjectdefs_impl.h:116
+    #9 0x56165ffc8f71 in call_internal<void, QtPrivate::FunctorCall<std::integer_sequence<long unsigned int>, QtPrivate::List<>, void, agentic_cmake::gui::MainWindow::load(std::shared_ptr<const agentic_cmake::loader::ProjectSource>, const std::filesystem::__cxx11::path&, const QString&, agentic_cmake::model::LoadKind)::<lambda()>::<lambda()> >::call(agentic_cmake::gui::MainWindow::load(std::shared_ptr<const agentic_cmake::loader::ProjectSource>, const std::filesystem::__cxx11::path&, const QString&, agentic_cmake::model::LoadKind)::<lambda()>::<lambda()>&, void**)::<lambda()> > /opt/conda-env/include/qt6/QtCore/qobjectdefs_impl.h:65
+    #10 0x56165ffc8c7d in call /opt/conda-env/include/qt6/QtCore/qobjectdefs_impl.h:115
+    #11 0x56165ffc82b7 in call<QtPrivate::List<>, void> /opt/conda-env/include/qt6/QtCore/qobjectdefs_impl.h:337
+    #12 0x56165ffc76f4 in impl /opt/conda-env/include/qt6/QtCore/qobjectdefs_impl.h:547
+    #13 0x7ff7fa000a6e in QObject::event(QEvent*) (/opt/conda-env/lib/libQt6Core.so.6+0x200a6e)
+    #14 0x7ff7fb187fcb in QApplicationPrivate::notify_helper(QObject*, QEvent*) (/opt/conda-env/lib/libQt6Widgets.so.6+0x187fcb)
+
+previously allocated by thread T0 here:
+    #0 0x7ff7fbd1c1db in operator new(unsigned long) ../../../../libsanitizer/asan/asan_new_delete.cpp:86
+    #1 0x561660462d9c in std::__detail::_MakeUniq<agentic_cmake::model::EditSession>::__single_object std::make_unique<agentic_cmake::model::EditSession, agentic_cmake::model::CommandStack&, agentic_cmake::model::PendingProject const&>(agentic_cmake::model::CommandStack&, agentic_cmake::model::PendingProject const&) /opt/conda-env/lib/gcc/x86_64-conda-linux-gnu/15.3.0/include/c++/bits/unique_ptr.h:1103
+    #2 0x561660462659 in agentic_cmake::model::ProjectEditing::loaded(agentic_cmake::model::LoadKind, agentic_cmake::model::Project const&, std::filesystem::__cxx11::path const&, bool) /home/user/AgenticCMake/AgenticCMake/src/model/project_editing.cpp:23
+    #3 0x561660042924 in agentic_cmake::gui::MainWindow::show_loaded(agentic_cmake::model::LoadKind, std::filesystem::__cxx11::path const&) /home/user/AgenticCMake/AgenticCMake/src/gui/main_window_editing.cpp:77
+    #4 0x56165ffbd3d7 in agentic_cmake::gui::MainWindow::finish_loading(std::filesystem::__cxx11::path const&, agentic_cmake::model::LoadKind, std::expected<agentic_cmake::loader::SourcedProject, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > const&) /home/user/AgenticCMake/AgenticCMake/src/gui/main_window.cpp:226
+    #5 0x56165ffb4919 in operator() /home/user/AgenticCMake/AgenticCMake/src/gui/main_window.cpp:123
+    #6 0x56165ffc8b52 in operator() /opt/conda-env/include/qt6/QtCore/qobjectdefs_impl.h:116
+    #7 0x56165ffc8f71 in call_internal<void, QtPrivate::FunctorCall<std::integer_sequence<long unsigned int>, QtPrivate::List<>, void, agentic_cmake::gui::MainWindow::load(std::shared_ptr<const agentic_cmake::loader::ProjectSource>, const std::filesystem::__cxx11::path&, const QString&, agentic_cmake::model::LoadKind)::<lambda()>::<lambda()> >::call(agentic_cmake::gui::MainWindow::load(std::shared_ptr<const agentic_cmake::loader::ProjectSource>, const std::filesystem::__cxx11::path&, const QString&, agentic_cmake::model::LoadKind)::<lambda()>::<lambda()>&, void**)::<lambda()> > /opt/conda-env/include/qt6/QtCore/qobjectdefs_impl.h:65
+    #8 0x56165ffc8c7d in call /opt/conda-env/include/qt6/QtCore/qobjectdefs_impl.h:115
+    #9 0x56165ffc82b7 in call<QtPrivate::List<>, void> /opt/conda-env/include/qt6/QtCore/qobjectdefs_impl.h:337
+    #10 0x56165ffc76f4 in impl /opt/conda-env/include/qt6/QtCore/qobjectdefs_impl.h:547
+    #11 0x7ff7fa000a6e in QObject::event(QEvent*) (/opt/conda-env/lib/libQt6Core.so.6+0x200a6e)
+    #12 0x7ff7fb187fcb in QApplicationPrivate::notify_helper(QObject*, QEvent*) (/opt/conda-env/lib/libQt6Widgets.so.6+0x187fcb)
+
+SUMMARY: AddressSanitizer: heap-use-after-free /home/user/AgenticCMake/AgenticCMake/src/model/project.cpp:12 in agentic_cmake::model::Project::find_target(std::basic_string_view<char, std::char_traits<char> >) const
+Shadow bytes around the buggy address:
+  0x7d27f4c03500: fd fd fd fd fd fa fa fa fa fa fa fa fa fa fa fa
+  0x7d27f4c03580: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7d27f4c03600: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7d27f4c03680: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7d27f4c03700: fa fa fa fa fa fa fa fa fd fd fd fd fd fd fd fd
+=>0x7d27f4c03780: fd fd fd fd fd fd fd fd fd fd fd fd fd fd[fd]fd
+  0x7d27f4c03800: fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd
+  0x7d27f4c03880: fd fd fd fd fd fd fa fa fa fa fa fa fa fa fa fa
+  0x7d27f4c03900: fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd
+  0x7d27f4c03980: fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd
+  0x7d27f4c03a00: fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==10611==ABORTING
+exit=1

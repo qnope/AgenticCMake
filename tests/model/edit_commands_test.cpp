@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
@@ -154,4 +155,42 @@ TEST_F(EditCommandsTest, EachChangeOfThePendingProjectNotifiesTheListeners) {
     EXPECT_FALSE(session.push_edit("Rename core", rename_core("")).has_value());
 
     EXPECT_EQ(notified, 3);
+}
+
+// A listener that adds a listener while it is notified (as the Target panel does when it shows a new target)
+// grows the list under the notification: the notification stays valid and the new listener hears the next change.
+TEST_F(EditCommandsTest, AListenerAddingAListenerDuringTheNotificationIsSafe) {
+    int added_notified = 0;
+    bool added = false;
+    session.add_listener([&] {
+        if (!added) {
+            added = true;
+            for (int count = 0; count < 8; ++count) {
+                session.add_listener([&] { ++added_notified; });
+            }
+        }
+    });
+    int second_notifications = 0;
+    session.add_listener([&second_notifications] { ++second_notifications; });
+
+    ASSERT_TRUE(session.push_edit("Rename core", rename_core("base")).has_value());
+    stack.undo();
+
+    EXPECT_EQ(second_notifications, 2);
+    EXPECT_EQ(added_notified, 8);
+}
+
+// The views of a session leave it while it still lives, when it is destroyed.
+TEST(EditSessionEnd, DestroyingTheSessionNotifiesItsEndListenersWhileItStillLives) {
+    CommandStack stack;
+    auto session = std::make_unique<EditSession>(stack, sample_pending());
+    std::vector<std::string> seen;
+    session->add_end_listener([&, shown = session.get()] { seen = names(shown->pending()); });
+    ASSERT_TRUE(session->push_edit("Rename core", rename_core("base")).has_value());
+    stack.clear();
+    EXPECT_TRUE(seen.empty());
+
+    session.reset();
+
+    EXPECT_EQ(seen, (std::vector<std::string>{"app", "base"}));
 }

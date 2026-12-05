@@ -174,8 +174,10 @@ TEST(ProjectWriter, NewTargetIsAppendedToItsDirectoryFile) {
 
     const auto changes = changes_of(pending);
 
-    ASSERT_EQ(paths(changes), std::vector<std::string>{"app/CMakeLists.txt"});
-    EXPECT_EQ(changes[0].new_text, SampleFiles.at("app/CMakeLists.txt") + "\nadd_executable(cli)\n");
+    ASSERT_EQ(paths(changes), (std::vector<std::string>{"app/CMakeLists.txt", "app/cli.cpp"}));
+    EXPECT_EQ(changes[0].new_text, SampleFiles.at("app/CMakeLists.txt") +
+                                       "\nadd_executable(cli)\ntarget_sources(cli PRIVATE cli.cpp)\n");
+    EXPECT_EQ(change_of(changes, "app/cli.cpp").new_text, "");
 }
 
 TEST(ProjectWriter, NewTargetInNewSubdirectoryGivesNewFileAndAddSubdirectory) {
@@ -185,12 +187,15 @@ TEST(ProjectWriter, NewTargetInNewSubdirectoryGivesNewFileAndAddSubdirectory) {
 
     const auto changes = changes_of(pending);
 
-    ASSERT_EQ(paths(changes), (std::vector<std::string>{"app/CMakeLists.txt", "app/util/CMakeLists.txt"}));
+    ASSERT_EQ(paths(changes), (std::vector<std::string>{"app/CMakeLists.txt", "app/util/CMakeLists.txt",
+                                                        "app/util/util.cpp"}));
     EXPECT_EQ(change_of(changes, "app/CMakeLists.txt").new_text,
               SampleFiles.at("app/CMakeLists.txt") + "\nadd_subdirectory(util)\n");
     const auto& created = change_of(changes, "app/util/CMakeLists.txt");
     EXPECT_EQ(created.old_text, std::nullopt);
-    EXPECT_EQ(created.new_text, "add_library(util STATIC)\ntarget_compile_features(util PUBLIC cxx_std_26)\n");
+    EXPECT_EQ(created.new_text, "add_library(util STATIC)\n"
+                                "target_sources(util PRIVATE util.cpp)\n"
+                                "target_compile_features(util PUBLIC cxx_std_26)\n");
 }
 
 TEST(ProjectWriter, DeletedTargetIsRemovedFromItsFile) {
@@ -266,7 +271,7 @@ TEST(ProjectWriter, TwoTargetsOfOneFileGiveOneChange) {
 
     const auto changes = changes_of(pending);
 
-    ASSERT_EQ(paths(changes), std::vector<std::string>{"CMakeLists.txt"});
+    ASSERT_EQ(paths(changes), (std::vector<std::string>{"CMakeLists.txt", "tool.cpp"}));
     EXPECT_EQ(changes[0].new_text, "cmake_minimum_required(VERSION 4.5)\n"
                                    "project(demo LANGUAGES CXX)\n"
                                    "find_package(Foo_Bar CONFIG REQUIRED)\n"
@@ -278,7 +283,8 @@ TEST(ProjectWriter, TwoTargetsOfOneFileGiveOneChange) {
                                    "\n"
                                    "add_subdirectory(app)\n"
                                    "\n"
-                                   "add_executable(tool)\n");
+                                   "add_executable(tool)\n"
+                                   "target_sources(tool PRIVATE tool.cpp)\n");
 }
 
 TEST(ProjectWriter, TwoRewrittenTargetsOfOneFileKeepTheirLines) {
@@ -331,7 +337,7 @@ TEST(ProjectWriter, MalformedManifestIsAnError) {
     EXPECT_FALSE(changes.has_value());
 }
 
-// A1: link fmt::fmt to app, create tool in a new subdirectory tools with the missing source tool.cpp.
+// A1: link fmt::fmt to app, create tool in a new subdirectory tools, with its missing source tool.cpp.
 TEST(ProjectWriter, AcceptanceLinkCreateAndAddSource) {
     auto pending = edited(link_package(sample_pending(), "app", Fmt, Visibility::Private));
     pending = edited(create_target(pending, {.name = "tool", .directory = 0, .subdirectory = "tools"}));

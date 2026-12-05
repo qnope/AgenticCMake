@@ -33,13 +33,23 @@ void TargetSelectionLink::set_project(model::Project project) {
     show_node({});
 }
 
-// The listener of a previous session does nothing once the link shows another one.
+// The listeners of a previous session do nothing once the link shows another one. A destroyed session is left
+// while it still lives: the link never keeps it.
 void TargetSelectionLink::set_session(model::EditSession& session) {
     set_project({});
     session_ = &session;
-    session.add_listener([alive = std::weak_ptr{alive_}, shown = &session] {
-        if (const auto link = alive.lock(); link && (*link)->session_ == shown) {
-            (*link)->pending_changed();
+    const auto showing = [alive = std::weak_ptr{alive_}, shown = &session] {
+        const auto link = alive.lock();
+        return link && (*link)->session_ == shown ? *link : nullptr;
+    };
+    session.add_listener([showing] {
+        if (auto* link = showing()) {
+            link->pending_changed();
+        }
+    });
+    session.add_end_listener([showing] {
+        if (auto* link = showing()) {
+            link->set_project({});
         }
     });
 }

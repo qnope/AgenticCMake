@@ -70,7 +70,9 @@ void CommandStack::notify_if_changed(const State& before) const {
     if (state() == before) {
         return;
     }
-    for (const auto& listener : listeners_) {
+    // A listener may add listeners: the copy is not changed while it is notified.
+    const auto listeners = listeners_;
+    for (const auto& listener : listeners) {
         listener();
     }
 }

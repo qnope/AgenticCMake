@@ -1,4 +1,5 @@
 #include <cstddef>
+#include <optional>
 #include <string>
 #include <utility>
 
@@ -237,4 +238,74 @@ TEST(ProjectTreeModel, TargetThatIsNotConditionalHasNoToolTip) {
     const auto model = app_conditional_core_not();
     EXPECT_FALSE(model.data(model.find_target("core"), Qt::ToolTipRole).isValid());
     EXPECT_FALSE(model.data(model.index(0, 0), Qt::ToolTipRole).isValid());
+}
+
+namespace {
+
+Target editable_target(std::string name, std::size_t directory) {
+    return Target{.name = std::move(name), .directory = directory, .editable = true};
+}
+
+// `app` (editable) and `core` (not editable) in the top directory, `lib` (editable) in `lib`, and the external
+// target `zlib`.
+Project pending_project() {
+    return Project{{Directory{.source_path = ".", .subdirectories = {1}, .targets = {"app", "core", "zlib"}},
+                    Directory{.source_path = "lib", .parent = 0, .targets = {"lib"}}},
+                   {editable_target("app", 0), target("core", 0), editable_target("lib", 1),
+                    external_target("zlib", 0)}};
+}
+
+}  // namespace
+
+TEST(ProjectTreeModel, ChangedTargetsAreBold) {
+    const ProjectTreeModel model{pending_project(), "/dev/MyEngine", {"lib"}};
+    EXPECT_TRUE(model.data(model.find_target("lib"), Qt::FontRole).toBool());
+    EXPECT_FALSE(model.data(model.find_target("app"), Qt::FontRole).toBool());
+    EXPECT_FALSE(model.data(model.index(0, 0), Qt::FontRole).toBool());
+}
+
+TEST(ProjectTreeModel, NoTargetIsBoldWithoutChangedTargets) {
+    const ProjectTreeModel model{pending_project(), "/dev/MyEngine"};
+    EXPECT_FALSE(model.data(model.find_target("lib"), Qt::FontRole).toBool());
+}
+
+TEST(ProjectTreeModel, ProjectDirectoriesAndEditableTargetsAreEditable) {
+    const ProjectTreeModel model{pending_project(), "/dev/MyEngine"};
+    const auto root = model.index(0, 0);
+    EXPECT_TRUE(model.data(root, ProjectTreeModel::EditableRole).toBool());
+    EXPECT_TRUE(model.data(model.index(0, 0, root), ProjectTreeModel::EditableRole).toBool());
+    EXPECT_TRUE(model.data(model.find_target("app"), ProjectTreeModel::EditableRole).toBool());
+    EXPECT_FALSE(model.data(model.find_target("core"), ProjectTreeModel::EditableRole).toBool());
+}
+
+TEST(ProjectTreeModel, ExternalFolderAndExternalTargetsAreNotEditable) {
+    const ProjectTreeModel model{pending_project(), "/dev/MyEngine"};
+    const auto external = model.parent(model.find_target("zlib"));
+    EXPECT_EQ(text(model, external), "External dependencies");
+    EXPECT_FALSE(model.data(external, ProjectTreeModel::EditableRole).toBool());
+    EXPECT_FALSE(model.data(model.find_target("zlib"), ProjectTreeModel::EditableRole).toBool());
+}
+
+TEST(ProjectTreeFollow, CurrentTargetStaysWhenItIsStillThere) {
+    EXPECT_EQ(followed_target(pending_project(), pending_project(), "app"), "app");
+}
+
+TEST(ProjectTreeFollow, RenamedTargetIsFollowed) {
+    const Project renamed{{Directory{.source_path = ".", .targets = {"application", "core"}}},
+                          {editable_target("application", 0), target("core", 0)}};
+    const Project before{{Directory{.source_path = ".", .targets = {"app", "core"}}},
+                         {editable_target("app", 0), target("core", 0)}};
+    EXPECT_EQ(followed_target(before, renamed, "app"), "application");
+    EXPECT_EQ(followed_target(renamed, before, "application"), "app");
+}
+
+TEST(ProjectTreeFollow, DeletedTargetIsFollowedByNoTarget) {
+    const Project after{{Directory{.source_path = ".", .targets = {"core"}}}, {target("core", 0)}};
+    EXPECT_EQ(followed_target(pending_project(), after, "app"), "");
+}
+
+TEST(ProjectTreeDirectory, DirectoryIndexIsFoundByItsSourcePath) {
+    EXPECT_EQ(directory_index(pending_project(), "."), 0u);
+    EXPECT_EQ(directory_index(pending_project(), "lib"), 1u);
+    EXPECT_EQ(directory_index(pending_project(), "missing"), std::nullopt);
 }

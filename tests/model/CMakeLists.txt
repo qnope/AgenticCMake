@@ -8,6 +8,7 @@ target_sources(agentic_cmake_model_tests PRIVATE
     graph_layout_test.cpp
     new_project_test.cpp
     package_guess_test.cpp
+    project_editing_test.cpp
     project_edits_test.cpp
     project_writer_test.cpp
     project_test.cpp

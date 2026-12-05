@@ -14,6 +14,7 @@
 #include "gui/fwd_decls.h"
 #include "gui/palette.h"
 #include "model/fwd_decls.h"
+#include "model/project_tree_model.h"
 
 namespace agentic_cmake::gui {
 
@@ -24,10 +25,13 @@ struct NodeBox {
     QColor color;
     QColor text_color;
     bool conditional = false;
+    // A target that the pending edits changed: its name is bold.
+    bool changed = false;
 };
 
 // One box per target, the targets of higher layout rows above the lower ones.
-std::vector<NodeBox> node_boxes(const Palette& palette, const model::Project& project);
+std::vector<NodeBox> node_boxes(const Palette& palette, const model::Project& project,
+                                const model::ChangedTargets& changed = {});
 
 // One line per dependency, from the target's box to its dependency's box.
 std::vector<QLineF> dependency_lines(const model::Project& project, const std::vector<NodeBox>& boxes);
@@ -42,7 +46,8 @@ class DependencyGraphScene : public QGraphicsScene {
 public:
     using QGraphicsScene::QGraphicsScene;
 
-    void show_project(const model::Project& project);
+    // Draws the project, the names of the changed targets in bold.
+    void show_project(const model::Project& project, const model::ChangedTargets& changed = {});
 
     [[nodiscard]] QGraphicsRectItem* node(const std::string& name) const;
 

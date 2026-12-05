@@ -177,3 +177,25 @@ TEST_F(CommandStackTest, ThreePushesTwoUndosOneRedoThenAFourthPush) {
     EXPECT_FALSE(stack.can_redo());
     EXPECT_EQ(stack.undo_text(), "fourth");
 }
+
+// The Edit menu and the panels may add listeners while they are notified.
+TEST_F(CommandStackTest, AListenerAddingAListenerDuringTheNotificationIsSafe) {
+    int added_notifications = 0;
+    bool added = false;
+    stack.add_listener([&] {
+        if (!added) {
+            added = true;
+            for (int count = 0; count < 8; ++count) {
+                stack.add_listener([&added_notifications] { ++added_notifications; });
+            }
+        }
+    });
+    int second_notifications = 0;
+    stack.add_listener([&second_notifications] { ++second_notifications; });
+
+    push("first");
+    stack.undo();
+
+    EXPECT_EQ(second_notifications, 2);
+    EXPECT_EQ(added_notifications, 8);
+}

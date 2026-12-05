@@ -25,11 +25,22 @@ void EditSession::cancel() {
     }
 }
 
+EditSession::~EditSession() {
+    const auto listeners = end_listeners_;
+    for (const auto& listener : listeners) {
+        listener();
+    }
+}
+
 void EditSession::add_listener(Listener listener) { listeners_.push_back(std::move(listener)); }
 
+void EditSession::add_end_listener(Listener listener) { end_listeners_.push_back(std::move(listener)); }
+
+// A listener may add listeners: the copy is not changed while it is notified.
 void EditSession::set_state(State state) {
     state_ = std::move(state);
-    for (const auto& listener : listeners_) {
+    const auto listeners = listeners_;
+    for (const auto& listener : listeners) {
         listener();
     }
 }

@@ -261,7 +261,10 @@ EditResult create_target(const PendingProject& pending, const NewTarget& request
     auto result = pending;
     result.project = Project{std::move(directories), std::move(targets), pending.project.aliases()};
     result.changed_targets.insert(request.name);
-    return result;
+    if (request.type == TargetType::InterfaceLibrary) {
+        return result;
+    }
+    return add_source(result, request.name, request.name + ".cpp");
 }
 
 EditResult delete_target(const PendingProject& pending, std::string_view name) {

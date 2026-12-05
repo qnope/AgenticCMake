@@ -632,9 +632,41 @@
         "T15",
         "T16"
       ],
-      "status": "new",
-      "rejections": 0,
-      "note": ""
+      "status": "done",
+      "rejections": 1,
+      "note": "FAILED\n- B24 / A1 (Open read-only): opened My_App, made edits, left lib selected in the tree, then File > Open read-only / remote\u2026 on My_App/CMakeLists.txt -> ASan heap-use-after-free in Project::find_target, called from TargetSelectionLink::target() <- TargetDetailsPanel::show_header <- TargetDetailsPanel::set_read_only (main_window_editing.cpp:79); freed by ProjectEditing::loaded (project_editing.cpp:19) called by MainWindow::show_loaded line 77: show_loaded destroys the old edit session, then asks the Target panel to redraw from it (run3.log line 345) -> the read-only project must load with every edit action disabled, without crash.\n- other (rename in the Target panel): after Apply of lib, typed core in the name field + Enter -> ASan heap-use-after-free in EditSession::set_state (edit_commands.cpp:33): set_state loops over listeners_, during the loop show_pending makes the tree select the target again -> TargetSelectionLink::show_target builds a new TargetDetailsModel -> EditSession::add_listener; the vector grows while being iterated (run2.log line 263) -> the rename must be pushed, shown bold, undoable, without crash.\n- A1 (Apply): new target lib of the dialog's default type Static library, Apply wrote add_library(lib STATIC) -> the background reconfigure fails: \"CMake Error at src/CMakeLists.txt:5 (add_library): No SOURCES given to target: lib \u2026 Generate step failed\", in a box titled \"Cannot open project\" (misleading after an Apply); the app does not show the reloaded project. A new STATIC/SHARED/MODULE/OBJECT library or executable can never reload, since it has no source. (A new INTERFACE library reloads correctly.)\n- Parts matching the spec: New project, Undo/Redo disabled with texts and shortcuts, New target\u2026 on src, lib bold in tree and graph, Undo/Redo texts and states, Undo of Apply restores files, Delete target and its undo, retype and its undo/redo, variable edit on the same stack, read-only with nothing selected disables everything.\nEvidence: specs/edit-targets/real-testing/T17/",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-05T12:22:04Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T12:33:47Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T12:38:26Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-05T12:44:10Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T12:51:57Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T12:59:25Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T13:02:10Z"
+        }
+      ],
+      "review": "APPROVED\n- EditMenu.NothingToUndoOrRedoDisablesBoth\n- EditMenu.UndoNamesTheLastDoneCommand\n- EditMenu.RedoNamesTheLastUndoneCommand\n- EditMenu.ReadOnlyDisablesUndoAndRedo\n- ProjectTreeModel.ChangedTargetsAreBold\n- ProjectTreeModel.NoTargetIsBoldWithoutChangedTargets\n- ProjectTreeModel.ProjectDirectoriesAndEditableTargetsAreEditable\n- ProjectTreeModel.ExternalFolderAndExternalTargetsAreNotEditable\n- ProjectTreePanelTest.ChangedTargetIsShownInBold\n- DependencyGraphSceneTest.ChangedTargetsAreMarked\n- ProjectTreeMenu.DirectoryOffersNewTarget\n- ProjectTreeMenu.TargetOffersDeleteTarget\n- ProjectTreeMenu.TargetThatIsNotEditableOrExternalCannotBeDeleted\n- ProjectTreeMenu.ReadOnlyDisablesEveryEntry\n- ProjectTreeMenu.NoNodeHasNoEntry\n- ProjectEditing.OpenClearsTheStackAndStartsASessionOnTheProject\n- ProjectEditing.OpenOfAnotherProjectDropsTheEditsOfTheFirst\n- ProjectEditing.ReadOnlyOpenClearsTheStackAndHasNoSession\n- ProjectEditing.ReconfigureKeepsTheStackAndShowsTheReloadedProject\n- ProjectEditing.ReconfigureKeepsThePendingEdits\n- ProjectEditing.ReconfigureWithoutSessionStartsOne",
+      "real_testing": "PASSED\n- A1 (new project + New target\u2026 default type): 768/768 tests; File > New project My_App; right click src -> one entry \"New target\u2026\"; dialog lib / Static library / Selected directory (src); after OK lib bold in tree and graph, disk unchanged (06).\n- A1 (Undo / Redo): \"Undo New target Ctrl+Z\" enabled, Redo disabled (07); Undo removes lib (08), Undo disabled and \"Redo New target\" enabled (09); Redo brings lib back bold (10).\n- A1 (Apply): Target panel shows lib, Static library, Sources lib.cpp PRIVATE bold (11); Apply -> \"Configuring\u2026\" (12), src/CMakeLists.txt gets add_library(lib STATIC) + target_sources(lib PRIVATE lib.cpp), empty src/lib.cpp created, reconfigure succeeds, reloaded project shown with lib not bold, \"Undo Apply\" (13).\n- A1 (Undo of Apply): files restored, lib.cpp deleted, reconfigured, lib pending bold again (15); Redo Apply writes back (17).\n- A1 (Open read-only with lib selected): no crash, no ASan report; Undo/Redo disabled, New target\u2026 and Delete target disabled, Target panel labels only, controls disabled, Ctrl+Z does nothing (31-36).\n- B24 (Delete target): removed from tree and graph, disk unchanged, \"Undo Delete target\", Ctrl+Z restores (19, 20).\n- B24 (retype and rename): Shared library bold, \"Undo Change target type\" (21); rename to core bold, \"Undo Rename target\", no crash (22); Ctrl+Z / Ctrl+Shift+Z (23, 24).\n- B24 (variables on the same stack): CMAKE_BUILD_TYPE edit and target edits undone/redone in order (25-28).\n- B24 (stack cleared on load or create): Undo/Redo disabled after New project and Open read-only.\n- other: no error box, crash or sanitizer report; exit 0.\nEvidence: specs/edit-targets/real-testing/T17/"
     }
   ],
   "review_comments": [
@@ -679,6 +711,11 @@
       "task": "T15",
       "time": "2026-12-05T12:07:13Z",
       "comment": "FAILED\n- B23 (Visibility editor): selected app, linked core from Add > Links, opened the Visibility cell of core with tree->edit(). The editor is a combo box with the right choices (PUBLIC, PRIVATE, INTERFACE), but it is narrower than its text: the current value is cut to \"PRIVA\" followed by the arrow (shots/06_vis_editor.png, 06b_vis_editor_zoom.png). The Visibility column is sized to the text only, so the combo's arrow does not fit. -> the user must be able to read the visibility being edited, with no clipped value (e.g. size the Visibility column, or the delegate's sizeHint, so that the combo with its arrow fits the longest keyword).\n- Everything else in B23 matched the spec: header rename and refusal, retype, Add menu (Sources\u2026, four categories, Links submenu with targets, imported targets and vcpkg package\u2026), Sources file dialog, vcpkg dialog, Remove of unlocked values, Apply/Cancel enabled only while edits are pending, Apply with real cmake, undo of Apply, Cancel, read-only mode.\nEvidence: specs/edit-targets/real-testing/T15/"
+    },
+    {
+      "task": "T17",
+      "time": "2026-12-05T12:44:10Z",
+      "comment": "FAILED\n- B24 / A1 (Open read-only): opened My_App, made edits, left lib selected in the tree, then File > Open read-only / remote\u2026 on My_App/CMakeLists.txt -> ASan heap-use-after-free in Project::find_target, called from TargetSelectionLink::target() <- TargetDetailsPanel::show_header <- TargetDetailsPanel::set_read_only (main_window_editing.cpp:79); freed by ProjectEditing::loaded (project_editing.cpp:19) called by MainWindow::show_loaded line 77: show_loaded destroys the old edit session, then asks the Target panel to redraw from it (run3.log line 345) -> the read-only project must load with every edit action disabled, without crash.\n- other (rename in the Target panel): after Apply of lib, typed core in the name field + Enter -> ASan heap-use-after-free in EditSession::set_state (edit_commands.cpp:33): set_state loops over listeners_, during the loop show_pending makes the tree select the target again -> TargetSelectionLink::show_target builds a new TargetDetailsModel -> EditSession::add_listener; the vector grows while being iterated (run2.log line 263) -> the rename must be pushed, shown bold, undoable, without crash.\n- A1 (Apply): new target lib of the dialog's default type Static library, Apply wrote add_library(lib STATIC) -> the background reconfigure fails: \"CMake Error at src/CMakeLists.txt:5 (add_library): No SOURCES given to target: lib \u2026 Generate step failed\", in a box titled \"Cannot open project\" (misleading after an Apply); the app does not show the reloaded project. A new STATIC/SHARED/MODULE/OBJECT library or executable can never reload, since it has no source. (A new INTERFACE library reloads correctly.)\n- Parts matching the spec: New project, Undo/Redo disabled with texts and shortcuts, New target\u2026 on src, lib bold in tree and graph, Undo/Redo texts and states, Undo of Apply restores files, Delete target and its undo, retype and its undo/redo, variable edit on the same stack, read-only with nothing selected disables everything.\nEvidence: specs/edit-targets/real-testing/T17/"
     }
   ]
 }

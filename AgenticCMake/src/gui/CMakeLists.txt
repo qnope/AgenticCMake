@@ -14,6 +14,8 @@ target_sources(agentic_cmake_gui PRIVATE
     dependency_graph_panel.h
     dependency_graph_scene.cpp
     dependency_graph_scene.h
+    edit_actions.cpp
+    edit_actions.h
     fwd_decls.h
     graph_view.cpp
     graph_view.h
@@ -23,6 +25,7 @@ target_sources(agentic_cmake_gui PRIVATE
     new_target_dialog.h
     main_window.cpp
     main_window.h
+    main_window_editing.cpp
     new_project_dialog.cpp
     new_project_dialog.h
     open_project_dialog.cpp

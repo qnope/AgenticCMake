@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <filesystem>
+#include <fstream>
 #include <ranges>
 
 #include <QtLogging>
@@ -209,7 +210,7 @@ TEST(TargetStructureEdits, ChangingFromAnInterfaceLibraryKeepsTheValuesInterface
               (std::vector{SettingValue{.value = "api", .visibility = Visibility::Interface}}));
 }
 
-TEST(TargetStructureEdits, CreatingInADirectoryAddsATargetWithNoValue) {
+TEST(TargetStructureEdits, CreatingInADirectoryAddsATargetWithItsSourceToCreate) {
     auto request = new_target("tool", 1);
     request.type = TargetType::SharedLibrary;
     const auto result = create_target(sample_pending(), request);
@@ -220,10 +221,34 @@ TEST(TargetStructureEdits, CreatingInADirectoryAddsATargetWithNoValue) {
     EXPECT_EQ(tool.definition_file, "app/CMakeLists.txt");
     EXPECT_TRUE(tool.editable);
     EXPECT_FALSE(tool.external);
-    EXPECT_EQ(tool.declared, TargetSettings{});
+    const TargetSettings with_source{.sources = {{.value = "tool.cpp", .visibility = Visibility::Private}}};
+    EXPECT_EQ(tool.declared, with_source);
+    EXPECT_EQ(result->sources_to_create, (std::vector<std::string>{"app/tool.cpp"}));
     EXPECT_EQ(result->project.directories()[1].targets, (std::vector<std::string>{"app", "tool"}));
     EXPECT_EQ(result->project.directories().size(), 2U);
     EXPECT_EQ(result->changed_targets, (std::set<std::string, std::less<>>{"tool"}));
+}
+
+TEST(TargetStructureEdits, EveryTypeButInterfaceLibraryGetsASource) {
+    for (const auto type : {TargetType::Executable, TargetType::StaticLibrary, TargetType::SharedLibrary,
+                            TargetType::ModuleLibrary, TargetType::ObjectLibrary}) {
+        SCOPED_TRACE(static_cast<int>(type));
+        auto request = new_target("tool");
+        request.type = type;
+        const auto result = create_target(sample_pending(), request);
+        ASSERT_TRUE(result.has_value()) << result.error();
+        EXPECT_EQ(target(*result, "tool").declared.sources.size(), 1U);
+        EXPECT_EQ(result->sources_to_create, (std::vector<std::string>{"tool.cpp"}));
+    }
+}
+
+TEST(TargetStructureEdits, AnInterfaceLibraryIsCreatedWithNoValue) {
+    auto request = new_target("tool", 1);
+    request.type = TargetType::InterfaceLibrary;
+    const auto result = create_target(sample_pending(), request);
+    ASSERT_TRUE(result.has_value()) << result.error();
+    EXPECT_EQ(target(*result, "tool").declared, TargetSettings{});
+    EXPECT_TRUE(result->sources_to_create.empty());
 }
 
 TEST(TargetStructureEdits, CreatingInANewSubdirectoryAddsADirectoryToTheProject) {
@@ -237,6 +262,7 @@ TEST(TargetStructureEdits, CreatingInANewSubdirectoryAddsADirectoryToTheProject)
     EXPECT_EQ(directories[1].subdirectories, std::vector<std::size_t>{2});
     EXPECT_EQ(target(*result, "tool").directory, 2U);
     EXPECT_EQ(target(*result, "tool").definition_file, "app/tool/CMakeLists.txt");
+    EXPECT_EQ(result->sources_to_create, (std::vector<std::string>{"app/tool/tool.cpp"}));
 }
 
 TEST(TargetStructureEdits, ANewSubdirectoryOfTheTopLevelDirectoryHasNoDotInItsPath) {
@@ -340,4 +366,13 @@ TEST(TargetStructureEditsDisk, CreatingIsRefusedForASubdirectoryThatExistsOnDisk
     expect_refused(create_target(pending, new_target("tool", 1, "tool")));
     const auto elsewhere = create_target(pending, new_target("tool", 1, "other"));
     EXPECT_TRUE(elsewhere.has_value()) << elsewhere.error();
+}
+
+TEST(TargetStructureEditsDisk, ASourceOfANewTargetThatExistsOnDiskIsNotToCreate) {
+    const auto folder = test_folder();
+    std::ofstream{folder / "app" / "cli.cpp"};
+    const auto result = create_target(sample_pending(folder), new_target("cli", 1));
+    ASSERT_TRUE(result.has_value()) << result.error();
+    EXPECT_EQ(target(*result, "cli").declared.sources.size(), 1U);
+    EXPECT_TRUE(result->sources_to_create.empty());
 }

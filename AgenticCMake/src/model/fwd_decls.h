@@ -31,6 +31,8 @@ class VariablesModel;
 class Command;
 class CommandStack;
 class EditSession;
+class ProjectEditing;
+enum class LoadKind;
 class EditCommand;
 class ApplyCommand;
 

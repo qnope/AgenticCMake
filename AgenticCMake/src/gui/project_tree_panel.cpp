@@ -3,19 +3,44 @@
 #include <utility>
 
 #include <QApplication>
-
-#include "model/project.h"
+#include <QCoreApplication>
+#include <QFont>
+#include <QMenu>
+#include <QSignalBlocker>
 
 namespace agentic_cmake::gui {
 
 using model::NodeKind;
 using model::ProjectTreeModel;
 
+namespace {
+
+// The node of the project tree icons, under `parent`, whose value is this directory path; invalid when none.
+QModelIndex directory_node(const QAbstractItemModel& icons, const std::string& path, const QModelIndex& parent = {}) {
+    for (int row = 0; row < icons.rowCount(parent); ++row) {
+        const auto child = icons.index(row, 0, parent);
+        if (target_name(child).empty() && child.data(ProjectTreeModel::ValueRole).toString().toStdString() == path) {
+            return child;
+        }
+        if (const auto found = directory_node(icons, path, child); found.isValid()) {
+            return found;
+        }
+    }
+    return {};
+}
+
+}  // namespace
+
 QStyle::StandardPixmap icon_of(model::NodeKind kind) {
     return kind == NodeKind::Directory ? QStyle::SP_DirIcon : QStyle::SP_FileIcon;
 }
 
 QVariant ProjectTreeIcons::data(const QModelIndex& index, int role) const {
+    if (index.isValid() && role == Qt::FontRole) {
+        QFont font;
+        font.setBold(QIdentityProxyModel::data(index, role).toBool());
+        return font;
+    }
     if (!index.isValid() || (role != Qt::DecorationRole && role != TargetRole)) {
         return QIdentityProxyModel::data(index, role);
     }
@@ -45,6 +70,21 @@ QModelIndex target_index(const QAbstractItemModel& icons, const std::string& nam
     return {};
 }
 
+std::vector<TreeMenuEntry> tree_menu_entries(const QModelIndex& index, bool read_only) {
+    if (!index.isValid()) {
+        return {};
+    }
+    const bool enabled = !read_only && index.data(ProjectTreeModel::EditableRole).toBool();
+    if (target_name(index).empty()) {
+        return {{.action = TreeAction::NewTarget,
+                 .text = QCoreApplication::translate("ProjectTreePanel", "New target…"),
+                 .enabled = enabled}};
+    }
+    return {{.action = TreeAction::DeleteTarget,
+             .text = QCoreApplication::translate("ProjectTreePanel", "Delete target"),
+             .enabled = enabled}};
+}
+
 ProjectTreePanel::ProjectTreePanel(QWidget* parent) : QWidget(parent) {
     ui_.setupUi(this);
     ui_.tree->setModel(&icons_);
@@ -54,15 +94,65 @@ ProjectTreePanel::ProjectTreePanel(QWidget* parent) : QWidget(parent) {
     delete own_selection;
     connect(&selection_, &QItemSelectionModel::currentChanged, this,
             [this](const QModelIndex& current) { ui_.tree->scrollTo(current); });
+    connect(ui_.tree, &QWidget::customContextMenuRequested, this,
+            [this](const QPoint& position) { show_menu(position); });
 }
 
-void ProjectTreePanel::show_project(const model::Project& project, const std::filesystem::path& source_folder) {
-    auto model = std::make_unique<ProjectTreeModel>(project, source_folder);
+void ProjectTreePanel::show_project(const model::Project& project, const std::filesystem::path& source_folder,
+                                    const model::ChangedTargets& changed) {
+    const auto current = selection_.currentIndex();
+    const auto current_target = target_name(current);
+    const auto followed = model::followed_target(project_, project, current_target);
+    const auto directory = current.data(ProjectTreeModel::ValueRole).toString().toStdString();
+    auto model = std::make_unique<ProjectTreeModel>(project, source_folder, changed);
     icons_.setSourceModel(model.get());
     model_ = std::move(model);
+    project_ = project;
     ui_.tree->expandAll();
+    if (!current.isValid()) {
+        return;
+    }
+    if (current_target.empty()) {
+        keep_current(directory_node(icons_, directory));
+    } else if (followed == current_target) {
+        keep_current(target_index(icons_, followed));
+    } else if (!followed.empty()) {
+        selection_.setCurrentIndex(target_index(icons_, followed), QItemSelectionModel::ClearAndSelect);
+    }
 }
 
+void ProjectTreePanel::set_read_only(bool read_only) { read_only_ = read_only; }
+
+void ProjectTreePanel::on_action(ActionCallback callback) { action_ = std::move(callback); }
+
 QItemSelectionModel& ProjectTreePanel::selection_model() { return selection_; }
+
+// The node is the one the panels already show: they are not told.
+void ProjectTreePanel::keep_current(const QModelIndex& node) {
+    if (!node.isValid()) {
+        return;
+    }
+    const QSignalBlocker blocker{selection_};
+    selection_.setCurrentIndex(node, QItemSelectionModel::ClearAndSelect);
+}
+
+void ProjectTreePanel::show_menu(const QPoint& position) {
+    const auto index = ui_.tree->indexAt(position);
+    const auto entries = tree_menu_entries(index, read_only_);
+    if (entries.empty()) {
+        return;
+    }
+    QMenu menu;
+    for (const auto& entry : entries) {
+        auto* action = menu.addAction(entry.text);
+        action->setEnabled(entry.enabled);
+        connect(action, &QAction::triggered, this, [this, entry, index] {
+            if (action_) {
+                action_(entry.action, index.data(ProjectTreeModel::ValueRole).toString().toStdString());
+            }
+        });
+    }
+    menu.exec(ui_.tree->viewport()->mapToGlobal(position));
+}
 
 }  // namespace agentic_cmake::gui

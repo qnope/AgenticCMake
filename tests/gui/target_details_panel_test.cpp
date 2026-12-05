@@ -1,3 +1,4 @@
+#include <memory>
 #include <optional>
 #include <string>
 
@@ -236,4 +237,22 @@ TEST_F(EditableTargetLinkTest, AddingALinkAndCancellingGivesTheLoadedValuesBack)
 
     EXPECT_FALSE(declared("lib").isValid());
     EXPECT_FALSE(link_.controls(false).cancel);
+}
+
+// Opening another project destroys the session the link shows: the link leaves it, and shows no target.
+TEST_F(TargetSelectionLinkTest, DestroyedSessionShowsNoTarget) {
+    model::CommandStack stack;
+    auto session = std::make_unique<model::EditSession>(stack, editable_pending());
+    link_.set_session(*session);
+    select(gui::target_index(icons_, "app"));
+    ASSERT_TRUE(link_.header().has_value());
+
+    session.reset();
+    link_.set_read_only(true);
+
+    EXPECT_FALSE(link_.target().has_value());
+    EXPECT_FALSE(link_.header().has_value());
+    EXPECT_EQ(link_.details(), nullptr);
+    EXPECT_EQ(link_.session(), nullptr);
+    EXPECT_FALSE(selection_.hasSelection());
 }

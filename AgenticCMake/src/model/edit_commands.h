@@ -30,6 +30,11 @@ public:
 
     // `pending` is the loaded project with no edit yet.
     EditSession(CommandStack& stack, PendingProject pending);
+    EditSession(const EditSession&) = delete;
+    EditSession& operator=(const EditSession&) = delete;
+    EditSession(EditSession&&) = delete;
+    EditSession& operator=(EditSession&&) = delete;
+    ~EditSession();
 
     [[nodiscard]] const Project& loaded() const { return state_.loaded; }
     [[nodiscard]] const PendingProject& pending() const { return state_.pending; }
@@ -43,6 +48,8 @@ public:
     void cancel();
     // Called each time the pending project changes.
     void add_listener(Listener listener);
+    // Called when the session is destroyed, while it still lives.
+    void add_end_listener(Listener listener);
 
     // Used by the commands: the current state, and its replacement.
     [[nodiscard]] const State& state() const { return state_; }
@@ -52,6 +59,7 @@ private:
     CommandStack& stack_;
     State state_;
     std::vector<Listener> listeners_;
+    std::vector<Listener> end_listeners_;
 };
 
 // An edit of the pending project: redo gives the pending project after it, undo the one before it.

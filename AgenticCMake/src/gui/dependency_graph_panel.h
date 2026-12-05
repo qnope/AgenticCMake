@@ -47,8 +47,9 @@ public:
     explicit DependencyGraphPanel(QWidget* parent = nullptr);
     ~DependencyGraphPanel() override;
 
-    // Draws the project, without its external targets while "Show external dependencies" is unchecked.
-    void show_project(const model::Project& project);
+    // Draws the project, without its external targets while "Show external dependencies" is unchecked, the
+    // changed targets in bold.
+    void show_project(const model::Project& project, const model::ChangedTargets& changed = {});
 
     // The colors of the nodes, used from the next show_project().
     void set_palette(const Palette& palette);
@@ -71,6 +72,7 @@ private:
     Ui::DependencyGraphPanel ui_;
     DependencyGraphScene scene_;
     model::Project project_;
+    model::ChangedTargets changed_;
     std::unique_ptr<GraphSelectionLink> link_;
     bool silent_ = false;
 };
