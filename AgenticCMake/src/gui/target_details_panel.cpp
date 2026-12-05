@@ -1,77 +1,63 @@
 #include "gui/target_details_panel.h"
 
+#include <array>
 #include <string>
 #include <utility>
 
-#include <QCoreApplication>
+#include <QFileDialog>
 #include <QHeaderView>
 #include <QItemSelectionModel>
+#include <QMenu>
 
-#include "gui/project_tree_panel.h"
+#include "gui/link_package_dialog.h"
+#include "gui/visibility_delegate.h"
+#include "model/edit_commands.h"
 #include "model/target_details_model.h"
 
 namespace agentic_cmake::gui {
 
 using model::TargetDetailsModel;
+using model::TargetType;
 
-QString no_target_text() { return QCoreApplication::translate("TargetDetailsPanel", "No target selected"); }
+namespace {
 
-TargetSelectionLink::TargetSelectionLink(QItemSelectionModel& selection, Changed changed)
-    : selection_(&selection), changed_(std::move(changed)) {
-    connect(&selection, &QItemSelectionModel::currentChanged, this,
-            [this](const QModelIndex& current) { show_node(current); });
-}
+// The types a target can be given, those of add_executable and add_library.
+constexpr std::array<TargetType, 6> EditableTypes{TargetType::Executable,    TargetType::StaticLibrary,
+                                                  TargetType::SharedLibrary, TargetType::ModuleLibrary,
+                                                  TargetType::ObjectLibrary, TargetType::InterfaceLibrary};
 
-TargetSelectionLink::~TargetSelectionLink() = default;
+}  // namespace
 
-void TargetSelectionLink::set_project(model::Project project) {
-    project_ = std::move(project);
-    if (selection_) {
-        selection_->clear();
-    }
-    show_node({});
-}
-
-const std::optional<TargetHeader>& TargetSelectionLink::header() const { return header_; }
-
-TargetDetailsModel* TargetSelectionLink::details() const { return details_.get(); }
-
-void TargetSelectionLink::activate(const QModelIndex& details_index) {
-    const auto name = details_index.siblingAtColumn(TargetDetailsModel::ValueColumn)
-                          .data(TargetDetailsModel::TargetRole)
-                          .toString()
-                          .toStdString();
-    if (name.empty() || !selection_) {
-        return;
-    }
-    if (const auto node = target_index(*selection_->model(), name); node.isValid()) {
-        selection_->setCurrentIndex(node, QItemSelectionModel::ClearAndSelect);
-    }
-}
-
-// The previous details live until the panel shows the new ones.
-void TargetSelectionLink::show_node(const QModelIndex& current) {
-    const auto previous = std::move(details_);
-    const auto target = project_.find_target(target_name(current));
-    header_ = target ? std::optional{target_header(*target)} : std::nullopt;
-    if (target) {
-        details_ = std::make_unique<TargetDetailsModel>(project_, target->name, project_.aliases());
-    }
-    if (changed_) {
-        changed_();
-    }
-}
-
-TargetDetailsPanel::TargetDetailsPanel(QWidget* parent) : QWidget(parent) {
+TargetDetailsPanel::TargetDetailsPanel(QWidget* parent)
+    : QWidget(parent), add_menu_(new QMenu(this)), links_menu_(new QMenu(this)) {
     ui_.setupUi(this);
     ui_.no_target->setText(no_target_text());
     ui_.pages->setCurrentWidget(ui_.empty_page);
+    ui_.tree->setItemDelegate(new VisibilityDelegate(ui_.tree));
+    for (const auto type : EditableTypes) {
+        ui_.type_edit->addItem(type_text(type), static_cast<int>(type));
+    }
+    fill_add_menu();
+    ui_.add->setMenu(add_menu_);
+    connect(ui_.remove, &QPushButton::clicked, this, [this] {
+        show_result(link_->remove(ui_.tree->selectionModel()->selectedIndexes()));
+    });
+    connect(ui_.apply, &QPushButton::clicked, this, [this] {
+        if (apply_) {
+            apply_();
+        }
+    });
+    connect(ui_.cancel, &QPushButton::clicked, this, [this] { link_->cancel(); });
+    connect(ui_.name_edit, &QLineEdit::editingFinished, this, [this] { rename_from_header(); });
+    connect(ui_.type_edit, &QComboBox::activated, this, [this] { change_type_from_header(); });
+    update_controls();
 }
 
 TargetDetailsPanel::~TargetDetailsPanel() = default;
 
 void TargetDetailsPanel::set_selection_model(QItemSelectionModel& selection) {
     link_ = std::make_unique<TargetSelectionLink>(selection, [this] { show_current(); });
+    link_->set_read_only(read_only_);
     connect(ui_.tree, &QAbstractItemView::activated, link_.get(),
             [this](const QModelIndex& index) { link_->activate(index); });
 }
@@ -82,26 +68,184 @@ void TargetDetailsPanel::show_project(const model::Project& project) {
     }
 }
 
+void TargetDetailsPanel::show_session(model::EditSession& session) {
+    if (link_) {
+        link_->set_session(session);
+    }
+}
+
+void TargetDetailsPanel::set_read_only(bool read_only) {
+    read_only_ = read_only;
+    if (link_) {
+        link_->set_read_only(read_only);
+    }
+    update_controls();
+}
+
+void TargetDetailsPanel::on_apply(ApplyCallback callback) { apply_ = std::move(callback); }
+
 void TargetDetailsPanel::show_current() {
+    show_details();
     const auto& header = link_->header();
-    ui_.tree->setModel(link_->details());
-    if (!header) {
-        ui_.pages->setCurrentWidget(ui_.empty_page);
+    if (header) {
+        show_header(*header, link_->controls(has_removable_selection()));
+    }
+    update_controls();
+    ui_.pages->setCurrentWidget(header ? ui_.target_page : ui_.empty_page);
+}
+
+// A new model is expanded, and stays expanded when the pending edits add rows to it.
+void TargetDetailsPanel::show_details() {
+    auto* details = link_->details();
+    if (ui_.tree->model() == details) {
         return;
     }
-    ui_.name->setText(header->name);
-    ui_.type->setText(header->type);
-    ui_.header_layout->setRowVisible(ui_.type, !header->type.isEmpty());
-    ui_.definition->setText(header->definition);
-    ui_.header_layout->setRowVisible(ui_.definition, !header->definition.isEmpty());
-    ui_.mention->setText(header->mention);
-    ui_.mention->setVisible(!header->mention.isEmpty());
+    ui_.error->clear();
+    ui_.tree->setModel(details);
+    if (details == nullptr) {
+        return;
+    }
     auto* columns = ui_.tree->header();
     columns->setStretchLastSection(false);
     columns->setSectionResizeMode(TargetDetailsModel::ValueColumn, QHeaderView::Stretch);
     columns->setSectionResizeMode(TargetDetailsModel::VisibilityColumn, QHeaderView::ResizeToContents);
     ui_.tree->expandAll();
-    ui_.pages->setCurrentWidget(ui_.target_page);
+    connect(details, &QAbstractItemModel::rowsInserted, ui_.tree, [this] { ui_.tree->expandAll(); });
+    connect(ui_.tree->selectionModel(), &QItemSelectionModel::selectionChanged, this, [this] { update_controls(); });
+}
+
+void TargetDetailsPanel::show_header(const TargetHeader& header, const EditControls& controls) {
+    ui_.name->setText(header.name);
+    ui_.name_edit->setText(header.name);
+    ui_.header_layout->setRowVisible(ui_.name, !controls.name);
+    ui_.header_layout->setRowVisible(ui_.name_edit, controls.name);
+    const auto target = link_->target();
+    ui_.type->setText(header.type);
+    ui_.header_layout->setRowVisible(ui_.type, !controls.type && !header.type.isEmpty());
+    ui_.header_layout->setRowVisible(ui_.type_edit, controls.type);
+    if (target) {
+        ui_.type_edit->setCurrentIndex(ui_.type_edit->findData(static_cast<int>(target->type)));
+    }
+    ui_.definition->setText(header.definition);
+    ui_.header_layout->setRowVisible(ui_.definition, !header.definition.isEmpty());
+    ui_.mention->setText(header.mention);
+    ui_.mention->setVisible(!header.mention.isEmpty());
+}
+
+void TargetDetailsPanel::update_controls() {
+    const auto controls = link_ ? link_->controls(has_removable_selection()) : EditControls{};
+    ui_.name_edit->setEnabled(controls.name);
+    ui_.type_edit->setEnabled(controls.type);
+    ui_.add->setEnabled(controls.add);
+    ui_.remove->setEnabled(controls.remove);
+    ui_.apply->setEnabled(controls.apply);
+    ui_.cancel->setEnabled(controls.cancel);
+    ui_.error->setVisible(!ui_.error->text().isEmpty());
+}
+
+bool TargetDetailsPanel::has_removable_selection() const {
+    const auto* details = link_ ? link_->details() : nullptr;
+    const auto* selection = ui_.tree->selectionModel();
+    return details != nullptr && selection != nullptr && ui_.tree->model() == details &&
+           !removable_values(*details, selection->selectedIndexes()).empty();
+}
+
+void TargetDetailsPanel::show_result(const std::expected<void, std::string>& done) {
+    ui_.error->setText(done ? QString{} : QString::fromStdString(done.error()));
+    update_controls();
+}
+
+void TargetDetailsPanel::fill_add_menu() {
+    for (const auto& entry : add_menu_entries()) {
+        if (entry.category == model::SettingCategory::Links) {
+            links_menu_->setTitle(entry.text);
+            add_menu_->addMenu(links_menu_);
+        } else if (entry.category == model::SettingCategory::Sources) {
+            add_menu_->addAction(entry.text, this, [this] { add_source(); });
+        } else {
+            add_menu_->addAction(entry.text, this, [this, category = entry.category] { add_value(category); });
+        }
+    }
+    connect(links_menu_, &QMenu::aboutToShow, this, [this] { fill_links_menu(); });
+}
+
+void TargetDetailsPanel::fill_links_menu() {
+    links_menu_->clear();
+    if (!link_ || link_->session() == nullptr) {
+        return;
+    }
+    const auto target = link_->target();
+    const auto candidates = link_candidates(link_->session()->pending(), target ? target->name : std::string{});
+    for (const auto& candidate : candidates) {
+        if (candidate.kind == LinkKind::VcpkgPackage) {
+            links_menu_->addSeparator();
+            links_menu_->addAction(candidate.text, this, [this] { link_vcpkg_package(); });
+        } else {
+            links_menu_->addAction(candidate.text, this,
+                                   [this, name = candidate.name] { show_result(link_->add_link(name)); });
+        }
+    }
+}
+
+void TargetDetailsPanel::add_value(model::SettingCategory category) {
+    const auto row = link_->add_empty_value(category);
+    show_result(row ? std::expected<void, std::string>{} : std::unexpected{row.error()});
+    if (row && row->isValid()) {
+        ui_.tree->setCurrentIndex(*row);
+        ui_.tree->edit(*row);
+    }
+}
+
+// A typed name of a file that does not exist yet is accepted: the file is created by Apply.
+void TargetDetailsPanel::add_source() {
+    const auto target = link_->target();
+    if (!target || link_->session() == nullptr) {
+        return;
+    }
+    const auto& pending = link_->session()->pending();
+    const auto chosen = QFileDialog::getSaveFileName(
+        this, tr("Add source"), QString::fromStdString(target_folder(pending, target->name).string()), {}, nullptr,
+        QFileDialog::DontConfirmOverwrite);
+    if (!chosen.isEmpty()) {
+        show_result(link_->add_source(source_path(pending, target->name, chosen.toStdString())));
+    }
+}
+
+void TargetDetailsPanel::link_vcpkg_package() {
+    LinkPackageDialog dialog(this);
+    if (dialog.exec() != QDialog::Accepted) {
+        return;
+    }
+    const auto fields = dialog.fields();
+    show_result(link_->link_package({.port = fields.port,
+                                     .find_package_name = fields.find_package_name,
+                                     .imported_target = fields.imported_target}));
+}
+
+void TargetDetailsPanel::rename_from_header() {
+    const auto target = link_ ? link_->target() : std::nullopt;
+    const auto name = ui_.name_edit->text().trimmed().toStdString();
+    if (!target || name == target->name) {
+        return;
+    }
+    const auto done = link_->rename(name);
+    if (!done) {
+        ui_.name_edit->setText(QString::fromStdString(target->name));
+    }
+    show_result(done);
+}
+
+void TargetDetailsPanel::change_type_from_header() {
+    const auto target = link_ ? link_->target() : std::nullopt;
+    const auto type = static_cast<TargetType>(ui_.type_edit->currentData().toInt());
+    if (!target || type == target->type) {
+        return;
+    }
+    const auto done = link_->change_type(type);
+    if (!done) {
+        ui_.type_edit->setCurrentIndex(ui_.type_edit->findData(static_cast<int>(target->type)));
+    }
+    show_result(done);
 }
 
 }  // namespace agentic_cmake::gui

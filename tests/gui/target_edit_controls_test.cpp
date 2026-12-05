@@ -1,0 +1,205 @@
+#include <algorithm>
+#include <string>
+#include <vector>
+
+#include <gtest/gtest.h>
+
+#include <QModelIndexList>
+
+#include "gui/target_edit_controls.h"
+#include "model/command_stack.h"
+#include "model/edit_commands.h"
+#include "model/project.h"
+#include "model/project_edits.h"
+#include "model/target_details_model.h"
+
+using namespace agentic_cmake;
+using gui::LinkKind;
+using model::CallLock;
+using model::Directory;
+using model::PendingProject;
+using model::Project;
+using model::SettingCategory;
+using model::SettingValue;
+using model::Target;
+using model::TargetDetailsModel;
+using model::TargetType;
+using model::Visibility;
+
+namespace {
+
+SettingValue unlocked(std::string value) {
+    return {.value = std::move(value),
+            .visibility = Visibility::Private,
+            .call = {.file = "CMakeLists.txt", .line = 2}};
+}
+
+SettingValue locked(std::string value) {
+    return {.value = std::move(value),
+            .visibility = Visibility::Private,
+            .call = {.file = "CMakeLists.txt", .line = 3, .lock = CallLock::Written}};
+}
+
+// app links core, fmt::fmt and ${LIBS} (locked) and has the definitions A, B and IN_IF (locked); core, in lib/,
+// links spdlog::spdlog; tool links core through its alias demo::core and is not editable; fmt::fmt is external.
+PendingProject sample_pending() {
+    Target app{.name = "app", .type = TargetType::Executable, .definition_file = "CMakeLists.txt", .editable = true};
+    app.declared.links = {unlocked("core"), unlocked("fmt::fmt"), locked("${LIBS}")};
+    app.declared.compile_definitions = {unlocked("A"), unlocked("B"), locked("IN_IF")};
+    Target core{.name = "core", .type = TargetType::StaticLibrary, .directory = 1, .editable = true};
+    core.declared.links = {unlocked("spdlog::spdlog")};
+    Target tool{.name = "tool", .type = TargetType::Executable};
+    tool.declared.links = {unlocked("demo::core")};
+    Target iface{.name = "iface", .type = TargetType::InterfaceLibrary, .editable = true};
+    return {.source_folder = "/work/proj",
+            .project = Project{{Directory{.source_path = ".", .subdirectories = {1},
+                                          .targets = {"app", "tool", "iface", "fmt::fmt"}},
+                                Directory{.source_path = "lib", .parent = 0, .targets = {"core"}}},
+                               {app, core, tool, iface, Target{.name = "fmt::fmt", .external = true}},
+                               {{"demo::core", "core"}}}};
+}
+
+std::vector<std::string> names(const std::vector<gui::LinkCandidate>& candidates, LinkKind kind) {
+    std::vector<std::string> result;
+    for (const auto& candidate : candidates) {
+        if (candidate.kind == kind) {
+            result.push_back(candidate.name);
+        }
+    }
+    return result;
+}
+
+class EditControlsTest : public testing::Test {
+protected:
+    // The row (column `column`) of the declared value `value` of app.
+    QModelIndex value_row(const QString& value, int column = TargetDetailsModel::ValueColumn) const {
+        return details_.find([&](const model::DetailsNode& node) {
+                                 return node.category && QString::fromStdString(node.text) == value;
+                             })
+            .siblingAtColumn(column);
+    }
+
+    model::CommandStack stack_;
+    model::EditSession session_{stack_, sample_pending()};
+    TargetDetailsModel details_{session_, "app"};
+};
+
+}  // namespace
+
+TEST(TargetEditControls, AddMenuOffersEveryCategorySourcesFirstLinksLast) {
+    const auto entries = gui::add_menu_entries();
+
+    ASSERT_EQ(entries.size(), 6U);
+    EXPECT_EQ(entries.front().category, SettingCategory::Sources);
+    EXPECT_EQ(entries.front().text, QString("Sources…"));
+    EXPECT_EQ(entries[1].category, SettingCategory::IncludeDirectories);
+    EXPECT_EQ(entries[2].category, SettingCategory::CompileDefinitions);
+    EXPECT_EQ(entries[3].category, SettingCategory::CompileOptions);
+    EXPECT_EQ(entries[4].category, SettingCategory::CompileFeatures);
+    EXPECT_EQ(entries.back().category, SettingCategory::Links);
+    EXPECT_EQ(entries.back().text, QString("Links"));
+}
+
+TEST(TargetEditControls, LinkCandidatesAreTheOtherProjectTargetsTheLinkedImportedTargetsAndAVcpkgPackage) {
+    const auto candidates = gui::link_candidates(sample_pending(), "app");
+
+    EXPECT_EQ(names(candidates, LinkKind::Target), (std::vector<std::string>{"core", "tool", "iface"}));
+    EXPECT_EQ(names(candidates, LinkKind::Imported), (std::vector<std::string>{"fmt::fmt", "spdlog::spdlog"}));
+    ASSERT_FALSE(candidates.empty());
+    EXPECT_EQ(candidates.back().kind, LinkKind::VcpkgPackage);
+    EXPECT_EQ(candidates.back().text, QString("vcpkg package…"));
+    EXPECT_EQ(candidates.front().text, QString("core"));
+}
+
+TEST(TargetEditControls, NewValuesArePrivateExceptOnAnInterfaceLibrary) {
+    EXPECT_EQ(gui::default_visibility(TargetType::Executable), Visibility::Private);
+    EXPECT_EQ(gui::default_visibility(TargetType::StaticLibrary), Visibility::Private);
+    EXPECT_EQ(gui::default_visibility(TargetType::InterfaceLibrary), Visibility::Interface);
+}
+
+TEST(TargetEditControls, ChosenSourceIsRelativeToTheTargetDirectory) {
+    const auto pending = sample_pending();
+
+    EXPECT_EQ(gui::target_folder(pending, "core"), std::filesystem::path("/work/proj/lib"));
+    EXPECT_EQ(gui::source_path(pending, "core", "/work/proj/lib/src/a.cpp"), "src/a.cpp");
+    EXPECT_EQ(gui::source_path(pending, "core", "/work/proj/main.cpp"), "../main.cpp");
+    EXPECT_EQ(gui::source_path(pending, "app", "/work/proj/main.cpp"), "main.cpp");
+}
+
+TEST_F(EditControlsTest, RemovableValuesKeepTheLockedAndTheCategoryRowsOut) {
+    const QModelIndexList selected{value_row("A"), value_row("A", TargetDetailsModel::VisibilityColumn),
+                                   value_row("IN_IF"), value_row("${LIBS}"), value_row("B"),
+                                   value_row("A").parent()};
+
+    const auto removable = gui::removable_values(details_, selected);
+
+    ASSERT_EQ(removable.size(), 2U);
+    EXPECT_TRUE(std::ranges::all_of(removable, [](const gui::ValueRef& ref) {
+        return ref.category == SettingCategory::CompileDefinitions;
+    }));
+}
+
+TEST_F(EditControlsTest, RemovingSelectedValuesRemovesOnlyTheUnlockedOnes) {
+    const QModelIndexList selected{value_row("A"), value_row("IN_IF"), value_row("B"), value_row("core")};
+
+    const auto removed = gui::remove_values(session_.pending(), "app", gui::removable_values(details_, selected));
+
+    ASSERT_TRUE(removed.has_value());
+    const auto app = removed->project.find_target("app");
+    ASSERT_TRUE(app.has_value());
+    EXPECT_EQ(app->declared.compile_definitions, (std::vector<SettingValue>{locked("IN_IF")}));
+    EXPECT_EQ(app->declared.links, (std::vector<SettingValue>{unlocked("fmt::fmt"), locked("${LIBS}")}));
+}
+
+TEST_F(EditControlsTest, ApplyAndCancelAreEnabledOnlyWhileEditsArePending) {
+    EXPECT_FALSE(gui::edit_controls(&session_, "app", false, false).apply);
+    EXPECT_FALSE(gui::edit_controls(&session_, "app", false, false).cancel);
+
+    ASSERT_TRUE(session_.push_edit("Add", [](const PendingProject& pending) {
+        return model::add_value(pending, "app", SettingCategory::CompileOptions, "-g", Visibility::Private);
+    }));
+
+    EXPECT_TRUE(gui::edit_controls(&session_, "app", false, false).apply);
+    EXPECT_TRUE(gui::edit_controls(&session_, "app", false, false).cancel);
+
+    session_.cancel();
+
+    EXPECT_FALSE(gui::edit_controls(&session_, "app", false, false).apply);
+}
+
+TEST_F(EditControlsTest, HeaderIsEditableOnlyWhenTheTargetNameAndTypeAre) {
+    const auto app = gui::edit_controls(&session_, "app", false, false);
+    EXPECT_TRUE(app.name);
+    EXPECT_TRUE(app.type);
+    EXPECT_TRUE(app.add);
+
+    const auto tool = gui::edit_controls(&session_, "tool", false, false);
+    EXPECT_FALSE(tool.name);
+    EXPECT_FALSE(tool.type);
+    EXPECT_TRUE(tool.add);
+}
+
+TEST_F(EditControlsTest, RemoveIsEnabledOnlyWithRemovableValuesSelected) {
+    EXPECT_FALSE(gui::edit_controls(&session_, "app", false, false).remove);
+    EXPECT_TRUE(gui::edit_controls(&session_, "app", false, true).remove);
+}
+
+TEST_F(EditControlsTest, ReadOnlyOrNoSessionDisablesEveryControl) {
+    ASSERT_TRUE(session_.push_edit("Add", [](const PendingProject& pending) {
+        return model::add_value(pending, "app", SettingCategory::CompileOptions, "-g", Visibility::Private);
+    }));
+    const gui::EditControls none{};
+
+    EXPECT_EQ(gui::edit_controls(&session_, "app", true, true), none);
+    EXPECT_EQ(gui::edit_controls(nullptr, "app", false, true), none);
+}
+
+TEST_F(EditControlsTest, ExternalTargetOnlyKeepsApplyAndCancel) {
+    ASSERT_TRUE(session_.push_edit("Add", [](const PendingProject& pending) {
+        return model::add_value(pending, "app", SettingCategory::CompileOptions, "-g", Visibility::Private);
+    }));
+    const gui::EditControls project_wide{.apply = true, .cancel = true};
+
+    EXPECT_EQ(gui::edit_controls(&session_, "fmt::fmt", false, true), project_wide);
+    EXPECT_EQ(gui::edit_controls(&session_, "missing", false, true), project_wide);
+}

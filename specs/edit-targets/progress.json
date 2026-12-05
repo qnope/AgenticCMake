@@ -517,9 +517,41 @@
         "T9",
         "T13"
       ],
-      "status": "new",
-      "rejections": 0,
-      "note": ""
+      "status": "done",
+      "rejections": 1,
+      "note": "FAILED\n- B23 (Visibility editor): selected app, linked core from Add > Links, opened the Visibility cell of core with tree->edit(). The editor is a combo box with the right choices (PUBLIC, PRIVATE, INTERFACE), but it is narrower than its text: the current value is cut to \"PRIVA\" followed by the arrow (shots/06_vis_editor.png, 06b_vis_editor_zoom.png). The Visibility column is sized to the text only, so the combo's arrow does not fit. -> the user must be able to read the visibility being edited, with no clipped value (e.g. size the Visibility column, or the delegate's sizeHint, so that the combo with its arrow fits the longest keyword).\n- Everything else in B23 matched the spec: header rename and refusal, retype, Add menu (Sources\u2026, four categories, Links submenu with targets, imported targets and vcpkg package\u2026), Sources file dialog, vcpkg dialog, Remove of unlocked values, Apply/Cancel enabled only while edits are pending, Apply with real cmake, undo of Apply, Cancel, read-only mode.\nEvidence: specs/edit-targets/real-testing/T15/",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-05T11:52:29Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T12:02:01Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T12:02:42Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-05T12:07:13Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T12:16:21Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T12:20:45Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T12:22:03Z"
+        }
+      ],
+      "review": "APPROVED\n- TargetEditControls.AddMenuOffersEveryCategorySourcesFirstLinksLast\n- TargetEditControls.LinkCandidatesAreTheOtherProjectTargetsTheLinkedImportedTargetsAndAVcpkgPackage\n- EditControlsTest.RemovableValuesKeepTheLockedAndTheCategoryRowsOut\n- EditControlsTest.RemovingSelectedValuesRemovesOnlyTheUnlockedOnes\n- EditableTargetLinkTest.RemoveRemovesTheSelectedUnlockedValuesAsOneCommand\n- EditControlsTest.ApplyAndCancelAreEnabledOnlyWhileEditsArePending\n- EditableTargetLinkTest.AddingALinkAndCancellingGivesTheLoadedValuesBack\n- EditControlsTest.HeaderIsEditableOnlyWhenTheTargetNameAndTypeAre\n- EditControlsTest.ReadOnlyOrNoSessionDisablesEveryControl\n- EditableTargetLinkTest.ReadOnlyLinkHasReadOnlyDetailsAndNoControl\n- VisibilityDelegate.ReadOnlyDetailsHaveNoEditor\n- VisibilityDelegate.EditableVisibilityCellIsWideEnoughForAComboBoxOfTheLongestKeyword\n- VisibilityDelegate.ValueCellAndLockedVisibilityCellKeepTheirSize",
+      "real_testing": "PASSED\n- B23 (visibility editor, earlier remark): 735/735; Visibility editor shows \"PRIVATE\" in full with its arrow (06_vis_editor.png, 06b zoom); PUBLIC shown bold (07).\n- B23 (header): rename app -> app2 and retype util to Shared library work; \"bad name\" refused with a readable error, name restored (09).\n- B23 (Add menu): Sources..., four categories, Links submenu (core, util, Threads::Threads, vcpkg package\u2026, not app); empty values with editors; Sources file dialog in the target's directory; vcpkg dialog links nlohmann_json::nlohmann_json.\n- B23 (Remove): disabled with no or only locked selection; removes only unlocked values.\n- B23 (Apply/Cancel): enabled only while edits are pending; Apply rewrites files and the panel shows new values; Cancel removes the pending link.\n- B23 (read-only): every control disabled, name/type plain labels, no editor (24).\n- A1 (panel part): link core, PUBLIC, rename, Apply -> app/CMakeLists.txt rewritten, cmake exit 0; undo restores the file and deletes extra.cpp; undo of the vcpkg edit removes nlohmann-json. Main window Apply + Ctrl+Z is T17's.\nEvidence: specs/edit-targets/real-testing/T15/"
     },
     {
       "id": "T16",
@@ -642,6 +674,11 @@
       "task": "T13",
       "time": "2026-12-05T11:42:57Z",
       "comment": "FAILED\n- other: QTreeView on TargetDetailsModel(session, \"app\"), tree expanded, edited the Value cell include -> include2 through the view's editor. The edit worked (\"Change value\" pushed, row bold after re-expanding), but right after the edit the view shows only the collapsed \"Declared\" row: every category folded, current index invalid, edited row not visible (4a_right_after_view_edit_no_expand.png). Cause: refresh() removes every row and inserts them again on each session change instead of updating rows in place (dataChanged, or inserting/removing only the rows that changed). It also happens when an edit is made through another model on the same session (9_read_only.png). -> The user must see the edited row, bold, where it was, with the tree still expanded and the current index kept.\n- B20/A1 otherwise pass: visibility edits pushed and bold; locked values not editable with the three tooltips; only the three keywords accepted, INTERFACE only on an interface library; undo/redo of bold; read-only mode; external target has no row.\nEvidence: specs/edit-targets/real-testing/T13/"
+    },
+    {
+      "task": "T15",
+      "time": "2026-12-05T12:07:13Z",
+      "comment": "FAILED\n- B23 (Visibility editor): selected app, linked core from Add > Links, opened the Visibility cell of core with tree->edit(). The editor is a combo box with the right choices (PUBLIC, PRIVATE, INTERFACE), but it is narrower than its text: the current value is cut to \"PRIVA\" followed by the arrow (shots/06_vis_editor.png, 06b_vis_editor_zoom.png). The Visibility column is sized to the text only, so the combo's arrow does not fit. -> the user must be able to read the visibility being edited, with no clipped value (e.g. size the Visibility column, or the delegate's sizeHint, so that the combo with its arrow fits the longest keyword).\n- Everything else in B23 matched the spec: header rename and refusal, retype, Add menu (Sources\u2026, four categories, Links submenu with targets, imported targets and vcpkg package\u2026), Sources file dialog, vcpkg dialog, Remove of unlocked values, Apply/Cancel enabled only while edits are pending, Apply with real cmake, undo of Apply, Cancel, read-only mode.\nEvidence: specs/edit-targets/real-testing/T15/"
     }
   ]
 }

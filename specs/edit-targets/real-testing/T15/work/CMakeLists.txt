@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 4.5)
+project(demo LANGUAGES CXX)
+set(DEFS APP_MODE=1)
+add_subdirectory(core)
+add_subdirectory(util)
+add_subdirectory(app)

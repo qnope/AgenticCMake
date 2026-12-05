@@ -7,6 +7,10 @@
 
 #include "gui/project_tree_panel.h"
 #include "gui/target_details_panel.h"
+#include "gui/target_edit_controls.h"
+#include "gui/target_header.h"
+#include "model/command_stack.h"
+#include "model/edit_commands.h"
 #include "model/project.h"
 #include "model/project_tree_model.h"
 #include "model/target_details_model.h"
@@ -128,4 +132,108 @@ TEST_F(TargetSelectionLinkTest, LoadingAnotherProjectClearsTheSelectionAndThePan
     EXPECT_FALSE(selection_.hasSelection());
     EXPECT_FALSE(link_.header().has_value());
     EXPECT_EQ(link_.details(), nullptr);
+}
+
+namespace {
+
+model::PendingProject editable_pending() {
+    auto app = make_project().targets()[0];
+    app.editable = true;
+    app.declared.compile_definitions = {
+        SettingValue{.value = "A", .visibility = Visibility::Private},
+        SettingValue{.value = "${DEFS}", .visibility = Visibility::Private,
+                     .call = {.file = "CMakeLists.txt", .lock = model::CallLock::Written}}};
+    auto lib = make_project().targets()[1];
+    lib.editable = true;
+    return {.project = Project{make_project().directories(), {app, lib}, make_project().aliases()}};
+}
+
+// The Target panel's link on an edit session of the project.
+class EditableTargetLinkTest : public TargetSelectionLinkTest {
+protected:
+    EditableTargetLinkTest() {
+        link_.set_session(session_);
+        select(gui::target_index(icons_, "app"));
+    }
+
+    QModelIndex declared(const QString& value) const {
+        return link_.details()->find([&](const model::DetailsNode& node) {
+            return node.category && QString::fromStdString(node.text) == value;
+        });
+    }
+
+    model::CommandStack stack_;
+    model::EditSession session_{stack_, editable_pending()};
+};
+
+}  // namespace
+
+TEST_F(EditableTargetLinkTest, DetailsOnASessionAreEditable) {
+    ASSERT_NE(link_.details(), nullptr);
+    EXPECT_TRUE(link_.details()->flags(declared("A")).testFlag(Qt::ItemIsEditable));
+    EXPECT_TRUE(link_.controls(false).add);
+}
+
+TEST_F(EditableTargetLinkTest, ReadOnlyLinkHasReadOnlyDetailsAndNoControl) {
+    link_.set_read_only(true);
+
+    ASSERT_NE(link_.details(), nullptr);
+    EXPECT_FALSE(link_.details()->flags(declared("A")).testFlag(Qt::ItemIsEditable));
+    EXPECT_EQ(link_.controls(true), gui::EditControls{});
+}
+
+TEST_F(EditableTargetLinkTest, RenameShowsTheTargetUnderItsNewName) {
+    select(gui::target_index(icons_, "lib"));
+
+    ASSERT_TRUE(link_.rename("core").has_value());
+
+    ASSERT_TRUE(link_.header().has_value());
+    EXPECT_EQ(link_.header()->name, QString("core"));
+    ASSERT_NE(link_.details(), nullptr);
+    EXPECT_TRUE(declared("lib.cpp").isValid());
+    EXPECT_TRUE(link_.controls(false).apply);
+}
+
+TEST_F(EditableTargetLinkTest, RefusedRenameGivesItsErrorAndKeepsTheTarget) {
+    const auto renamed = link_.rename("lib");
+
+    ASSERT_FALSE(renamed.has_value());
+    EXPECT_FALSE(renamed.error().empty());
+    EXPECT_EQ(link_.header()->name, QString("app"));
+    EXPECT_FALSE(stack_.can_undo());
+}
+
+TEST_F(EditableTargetLinkTest, ChangeTypeShowsTheNewType) {
+    ASSERT_TRUE(link_.change_type(model::TargetType::SharedLibrary).has_value());
+
+    EXPECT_EQ(link_.header()->type, gui::type_text(model::TargetType::SharedLibrary));
+}
+
+TEST_F(EditableTargetLinkTest, AddingAnEmptyValueGivesItsEditableRow) {
+    const auto row = link_.add_empty_value(model::SettingCategory::CompileOptions);
+
+    ASSERT_TRUE(row.has_value());
+    ASSERT_TRUE(row->isValid());
+    EXPECT_EQ(row->data().toString(), QString());
+    EXPECT_EQ(row->parent().data().toString(), QString("Compile options"));
+    EXPECT_TRUE(row->flags().testFlag(Qt::ItemIsEditable));
+}
+
+TEST_F(EditableTargetLinkTest, RemoveRemovesTheSelectedUnlockedValuesAsOneCommand) {
+    ASSERT_TRUE(link_.remove({declared("A"), declared("${DEFS}")}).has_value());
+
+    EXPECT_FALSE(declared("A").isValid());
+    EXPECT_TRUE(declared("${DEFS}").isValid());
+    stack_.undo();
+    EXPECT_TRUE(declared("A").isValid());
+}
+
+TEST_F(EditableTargetLinkTest, AddingALinkAndCancellingGivesTheLoadedValuesBack) {
+    ASSERT_TRUE(link_.add_link("lib").has_value());
+    EXPECT_TRUE(declared("lib").isValid());
+
+    link_.cancel();
+
+    EXPECT_FALSE(declared("lib").isValid());
+    EXPECT_FALSE(link_.controls(false).cancel);
 }

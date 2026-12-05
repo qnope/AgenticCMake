@@ -37,12 +37,18 @@ target_sources(agentic_cmake_gui PRIVATE
     read_only_open.h
     target_details_panel.cpp
     target_details_panel.h
+    target_edit_controls.cpp
+    target_edit_controls.h
     target_header.cpp
     target_header.h
+    target_selection_link.cpp
+    target_selection_link.h
     theme.cpp
     theme.h
     variable_delegate.cpp
     variable_delegate.h
+    visibility_delegate.cpp
+    visibility_delegate.h
     variables_panel.cpp
     variables_panel.h)
 target_include_directories(agentic_cmake_gui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
