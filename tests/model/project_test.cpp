@@ -151,3 +151,18 @@ TEST(ProjectModel, TargetSettingsAreReturnedAsGiven) {
     EXPECT_EQ(project.targets().at(1).declared, TargetSettings{});
     EXPECT_FALSE(project.targets().at(1).effective.has_value());
 }
+
+TEST(ProjectModel, ProjectBuiltWithoutAliasesHasNone) {
+    const auto project = make_project();
+
+    EXPECT_TRUE(project.aliases().empty());
+}
+
+TEST(ProjectModel, AliasesAreReturnedAsGiven) {
+    const Project::Aliases aliases{{"demo::core", "core"}, {"demo::app", "app"}};
+    const Project project{make_project().directories(), make_project().targets(), aliases};
+
+    EXPECT_EQ(project.aliases(), aliases);
+    EXPECT_EQ(project.aliases().at("demo::core"), "core");
+    EXPECT_EQ(project.targets().size(), 2U);
+}

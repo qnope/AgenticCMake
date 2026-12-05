@@ -1,0 +1,3 @@
+OK  other: declared lines=3 eff=present cond_ro=True ext_ro=False
+OK  tool: declared lines=8 eff=present cond_ro=True ext_ro=False
+bad = 0

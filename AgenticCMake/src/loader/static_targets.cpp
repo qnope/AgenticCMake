@@ -57,8 +57,14 @@ std::string target_name_in(const std::string& item, bool unknown, const Scope& s
     return found == state.unknown_named_targets.end() ? item : found->second;
 }
 
+// Adds `target`; a later definition of a target already defined in the same directory (in another branch
+// of an undecided condition) adds only its declared settings to the first definition.
 void add_target(model::Target target, const Scope& scope, ReadState& state) {
-    if (has_target(state, target.name)) {
+    const auto existing = std::ranges::find(state.targets, target.name, &model::Target::name);
+    if (existing != state.targets.end()) {
+        if (existing->directory == target.directory && !existing->external && !target.external) {
+            append_settings(existing->declared, target.declared);
+        }
         return;
     }
     if (!target.external) {
@@ -163,7 +169,7 @@ model::Project build_project(ReadState state) {
     for (auto& target : targets) {
         target.conditional = target.conditional || (target.external && state.unknown_link_items.contains(target.name));
     }
-    return model::Project{std::move(state.directories), std::move(targets)};
+    return model::Project{std::move(state.directories), std::move(targets), std::move(state.aliases)};
 }
 
 }  // namespace agentic_cmake::loader

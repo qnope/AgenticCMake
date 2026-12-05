@@ -5,6 +5,7 @@ add_executable(agentic_cmake_loader_tests)
 target_sources(agentic_cmake_loader_tests PRIVATE
     main.cpp
     cmake_project_source_test.cpp
+    declared_settings_test.cpp
     external_dependencies_test.cpp
     file_api_reply_test.cpp
     file_api_settings_test.cpp
@@ -25,7 +26,8 @@ agentic_cmake_apply_options(agentic_cmake_loader_tests)
 target_precompile_headers(agentic_cmake_loader_tests REUSE_FROM agentic_cmake_pch_core)
 # Each test runs in under 1 ms, except these, labelled "slow" (measured with ASan + UBSan, Debug):
 # - ProjectLoader.*: runs a real cmake configure of a project without a language (90-160 ms).
-# - CMakeProjectSource.*: runs the same real cmake configure through a CMakeProjectSource.
+# - CMakeProjectSource.*: runs the same real cmake configure through a CMakeProjectSource; one configures a
+#   small C++ project (with compiler detection, about 400 ms) to get the effective settings of an executable.
 # - FileApiReply.*: writes and reads the File API JSON files on disk (1-6 ms), external_dependencies_test.cpp too.
 # - LocalFileReader.*: writes and reads files on disk.
 # - HttpFileReader.*: talks to a local QTcpServer over TCP; one test waits for a 200 ms timeout.

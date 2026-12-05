@@ -14,6 +14,8 @@
 #include "cmake/configure_runner.h"
 #include "loader/cmake_project_source.h"
 #include "loader/project_loader.h"
+#include "model/project.h"
+#include "model/target_settings.h"
 
 namespace {
 
@@ -81,6 +83,46 @@ TEST(CMakeProjectSource, FailedConfigureGivesItsError) {
     const auto loaded = CMakeProjectSource{source, std::nullopt, {}, failing}.load();
     ASSERT_FALSE(loaded.has_value());
     EXPECT_TRUE(loaded.error().contains("CMake Error: broken")) << loaded.error();
+}
+
+
+// A temporary C++ project, so that cmake gives compile groups: an executable with declared settings,
+// linked through an alias to an interface library.
+fs::path write_cxx_project(const std::string& name) {
+    const auto dir = fs::temp_directory_path() / "agentic_cmake_cmake_project_source_test" / name;
+    fs::remove_all(dir);
+    fs::create_directories(dir);
+    std::ofstream{dir / "main.cpp"} << "int main() { return 0; }\n";
+    std::ofstream{dir / "CMakeLists.txt"} << "cmake_minimum_required(VERSION 3.20)\n"
+                                             "project(demo LANGUAGES CXX)\n"
+                                             "add_library(greet INTERFACE)\n"
+                                             "add_library(demo::greet ALIAS greet)\n"
+                                             "add_executable(app main.cpp)\n"
+                                             "target_compile_definitions(app PRIVATE APP_FLAG=1)\n"
+                                             "target_link_libraries(app PRIVATE demo::greet)\n";
+    return dir;
+}
+
+TEST(CMakeProjectSource, ExecutableHasDeclaredAndEffectiveSettingsAndTheProjectItsAliases) {
+    using agentic_cmake::model::SettingValue;
+    using agentic_cmake::model::Visibility;
+    const auto source = write_cxx_project("declared");
+
+    const auto loaded = CMakeProjectSource{source, std::nullopt, {}}.load();
+
+    ASSERT_TRUE(loaded.has_value()) << loaded.error();
+    const auto app = loaded->project.find_target("app");
+    ASSERT_TRUE(app.has_value());
+    EXPECT_EQ(app->declared.compile_definitions,
+              (std::vector<SettingValue>{{.value = "APP_FLAG=1", .visibility = Visibility::Private}}));
+    EXPECT_EQ(app->declared.links,
+              (std::vector<SettingValue>{{.value = "demo::greet", .visibility = Visibility::Private}}));
+    EXPECT_EQ(app->declared.sources,
+              (std::vector<SettingValue>{{.value = "main.cpp", .visibility = Visibility::Private}}));
+    ASSERT_TRUE(app->effective.has_value());
+    EXPECT_EQ(app->effective->compile_definitions, (std::vector<SettingValue>{{.value = "APP_FLAG=1"}}));
+    EXPECT_EQ(loaded->project.aliases(),
+              (agentic_cmake::model::Project::Aliases{{"demo::greet", "greet"}}));
 }
 
 }  // namespace

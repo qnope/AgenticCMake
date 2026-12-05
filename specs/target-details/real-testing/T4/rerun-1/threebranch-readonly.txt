@@ -1,0 +1,19 @@
+mode=readonly read_only=1 build=(none)
+aliases (0):
+target tool (CMakeLists.txt:4) conditional
+    declared:
+      compile_options:
+        [PRIVATE] /W4
+        [PRIVATE] -Weverything
+        [PRIVATE] -Wall
+      sources:
+        [PRIVATE] msvc.cpp
+        [PRIVATE] clang.cpp
+        [PRIVATE] main.cpp
+    effective: NONE
+target other (sub/CMakeLists.txt:2) conditional
+    declared:
+      sources:
+        [PRIVATE] a.cpp
+        [PRIVATE] b.cpp
+    effective: NONE

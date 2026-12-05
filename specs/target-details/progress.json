@@ -127,9 +127,41 @@
         "T2",
         "T3"
       ],
-      "status": "new",
-      "rejections": 0,
-      "note": ""
+      "status": "done",
+      "rejections": 1,
+      "note": "FAILED\n- B7 (normal mode): `projects/twobranch` defines `tool` in both branches of `if(CMAKE_CXX_COMPILER_ID STREQUAL \"MSVC\") add_executable(tool msvc.cpp) ... else() add_executable(tool main.cpp) ... endif()`. With GCC the merged `tool` has effective sources `main.cpp` and definition `GNU_BRANCH`, but declared sources `[PRIVATE] msvc.cpp` only (the `main.cpp` of the `else()` branch is missing) and definitions `MSVC_BRANCH` and `GNU_BRANCH`. The read-only read gives the same. So Declared names a file cmake does not build and leaves out the one it builds. Cause: the static reader keeps only the first `add_executable` of a duplicated name. -> the declared settings of a target should match what is written for the target of that name: the `add_executable(tool main.cpp)` should give `main.cpp` as a declared source too.\n- Everything else passed: sample project (visibilities, aliases both modes, subdirectory target, external m empty), read-only has no effective settings, conditional targets, this repository (20 static targets match by name, 9 aliases), broken static read still loads with empty declared settings. 456/456 tests.\nEvidence: specs/target-details/real-testing/T4/",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-05T00:57:36Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T01:06:01Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T01:07:36Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-05T01:10:35Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T01:11:51Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T01:12:16Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T01:13:48Z"
+        }
+      ],
+      "review": "APPROVED (reviewer, no remark)",
+      "real_testing": "PASSED: twobranch/threebranch declare the sources of each definition; sample, cond, broken, broken2 and this repository unchanged byte for byte in both modes; declared settings in normal mode equal the static read by name; read-only has no effective settings; 457/457 tests. Evidence: specs/target-details/real-testing/T4/rerun-1/"
     },
     {
       "id": "T5",
@@ -233,6 +265,11 @@
       "task": "T2",
       "time": "2026-12-05T00:49:29Z",
       "comment": "FAILED\n- B1/B4: `target_compile_definitions(agentic_cmake_loader_tests PRIVATE AGENTIC_CMAKE_TESTS_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/..\")` (tests/loader/CMakeLists.txt:21-22), and isolated `DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/..\" K=\"${V}/x\" P=\"plain\" Q=1` -> the reader splits one definition into two broken values and drops the quotes: `AGENTIC_CMAKE_TESTS_DIR=` + `${CMAKE_CURRENT_SOURCE_DIR}/..`, `K=` + `vv/x`, `P=` + `plain`. Real cmake 4.5.1 stores `DIR=\"/.../edge3/..\";K=\"vv/x\";P=\"plain\";Q=1`: one value per argument, quotes kept. The split seems to come from the cmake/ command parser, which treats the quoted part of an unquoted argument `A=\"b\"` as a separate Quoted argument. -> Expected `AGENTIC_CMAKE_TESTS_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/..\"` and `K=\"vv/x\"`.\n- Earlier remarks (1) generator expressions and (2) source-folder variables: fixed, values match cmake.\n- No regression on A1, A2, B2, B3, rest of B4, targets, links, conditions.\nEvidence: specs/target-details/real-testing/T2/rerun-1/ (edge3.log, cmake-compare.log)"
+    },
+    {
+      "task": "T4",
+      "time": "2026-12-05T01:10:35Z",
+      "comment": "FAILED\n- B7 (normal mode): `projects/twobranch` defines `tool` in both branches of `if(CMAKE_CXX_COMPILER_ID STREQUAL \"MSVC\") add_executable(tool msvc.cpp) ... else() add_executable(tool main.cpp) ... endif()`. With GCC the merged `tool` has effective sources `main.cpp` and definition `GNU_BRANCH`, but declared sources `[PRIVATE] msvc.cpp` only (the `main.cpp` of the `else()` branch is missing) and definitions `MSVC_BRANCH` and `GNU_BRANCH`. The read-only read gives the same. So Declared names a file cmake does not build and leaves out the one it builds. Cause: the static reader keeps only the first `add_executable` of a duplicated name. -> the declared settings of a target should match what is written for the target of that name: the `add_executable(tool main.cpp)` should give `main.cpp` as a declared source too.\n- Everything else passed: sample project (visibilities, aliases both modes, subdirectory target, external m empty), read-only has no effective settings, conditional targets, this repository (20 static targets match by name, 9 aliases), broken static read still loads with empty declared settings. 456/456 tests.\nEvidence: specs/target-details/real-testing/T4/"
     }
   ]
 }

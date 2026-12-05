@@ -2,7 +2,9 @@
 
 #include <utility>
 
+#include "loader/declared_settings.h"
 #include "loader/file_fetcher.h"
+#include "loader/static_reader.h"
 
 namespace agentic_cmake::loader {
 
@@ -34,6 +36,13 @@ FileTexts read_texts(const model::Project& project, const std::filesystem::path&
     return texts;
 }
 
+// The project loaded by cmake with the declared settings and the aliases that the static reader finds in
+// `source`; unchanged when the static read fails.
+model::Project with_static_read(const model::Project& loaded, const std::filesystem::path& source) {
+    const auto read = read_project_statically(local_file_reader(source));
+    return read ? with_declared_settings(loaded, read->project) : loaded;
+}
+
 }  // namespace
 
 CMakeProjectSource::CMakeProjectSource(std::filesystem::path source, std::optional<std::filesystem::path> build,
@@ -43,7 +52,7 @@ CMakeProjectSource::CMakeProjectSource(std::filesystem::path source, std::option
 std::expected<SourcedProject, std::string> CMakeProjectSource::load() const {
     return load_project(source_, build_, changes_, run_).transform([this](LoadedProject loaded) {
         auto texts = read_texts(loaded.project, source_);
-        return SourcedProject{.project = std::move(loaded.project),
+        return SourcedProject{.project = with_static_read(loaded.project, source_),
                               .variables = std::move(loaded.cache),
                               .texts = std::move(texts),
                               .missing_files = {},
