@@ -1,0 +1,197 @@
+QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-root'
+translate(QGuiApplication, QT_LAYOUT_DIRECTION)
+translate(TargetDetailsModel, Declared)
+translate(TargetDetailsModel, Links)
+translate(TargetDetailsModel, Compile features)
+translate(TargetDetailsModel, Compile definitions)
+translate(TargetDetailsModel, Include directories)
+translate(TargetDetailsModel, Compile options)
+translate(TargetDetailsModel, Sources)
+translate(TargetDetailsModel, Effective)
+translate(TargetDetailsModel, Links)
+translate(TargetDetailsModel, Compile features)
+translate(TargetDetailsModel, Compile definitions)
+translate(TargetDetailsModel, Include directories)
+translate(TargetDetailsModel, Compile options)
+translate(TargetDetailsModel, Sources)
+translate(QAbstractItemModel, Value)
+translate(QAbstractItemModel, Visibility)
+translate(QAbstractItemModel, Value)
+translate(QAbstractItemModel, Visibility)
+translate(QAbstractItemModel, Value)
+translate(QAbstractItemModel, Visibility)
+translate(QAbstractItemModel, Value)
+translate(QAbstractItemModel, Visibility)
+translate(TargetDetailsModel, PUBLIC)
+translate(TargetDetailsModel, PRIVATE)
+translate(TargetDetailsModel, PRIVATE)
+translate(TargetDetailsModel, PRIVATE)
+translate(TargetDetailsModel, INTERFACE)
+translate(TargetDetailsModel, PRIVATE)
+translate(TargetDetailsModel, PRIVATE)
+translate(TargetDetailsModel, PUBLIC)
+translate(TargetDetailsModel, PRIVATE)
+translate(TargetDetailsModel, PRIVATE)
+translate(TargetDetailsModel, PRIVATE)
+translate(TargetDetailsModel, PUBLIC)
+translate(QAbstractItemModel, Value)
+translate(QAbstractItemModel, Visibility)
+translate(QAbstractItemModel, Value)
+translate(QAbstractItemModel, Visibility)
+translate(TargetDetailsModel, PUBLIC)
+translate(TargetDetailsModel, PRIVATE)
+translate(TargetDetailsModel, PRIVATE)
+translate(TargetDetailsModel, PRIVATE)
+translate(TargetDetailsModel, PUBLIC)
+translate(TargetDetailsModel, PRIVATE)
+translate(TargetDetailsModel, PRIVATE)
+translate(TargetDetailsModel, INTERFACE)
+translate(TargetDetailsModel, PRIVATE)
+translate(TargetDetailsModel, PRIVATE)
+translate(TargetDetailsModel, PRIVATE)
+translate(TargetDetailsModel, PUBLIC)
+translate(QAbstractItemModel, Value)
+translate(QAbstractItemModel, Visibility)
+translate(TargetDetailsModel, PUBLIC)
+translate(TargetDetailsModel, PRIVATE)
+translate(TargetDetailsModel, PRIVATE)
+translate(TargetDetailsModel, PRIVATE)
+translate(TargetDetailsModel, PUBLIC)
+translate(TargetDetailsModel, PRIVATE)
+translate(TargetDetailsModel, PRIVATE)
+translate(TargetDetailsModel, INTERFACE)
+translate(TargetDetailsModel, PRIVATE)
+translate(TargetDetailsModel, PRIVATE)
+translate(TargetDetailsModel, PRIVATE)
+translate(TargetDetailsModel, PUBLIC)
+translate(QAbstractItemModel, Value)
+translate(QAbstractItemModel, Visibility)
+translate(QImageWriter, Unknown error)
+translate(QAbstractItemModel, Visibility)
+translate(QAbstractItemModel, Value)
+translate(TargetDetailsModel, PUBLIC)
+translate(TargetDetailsModel, PRIVATE)
+translate(TargetDetailsModel, PRIVATE)
+translate(TargetDetailsModel, PRIVATE)
+translate(TargetDetailsModel, PUBLIC)
+translate(TargetDetailsModel, PRIVATE)
+translate(TargetDetailsModel, PRIVATE)
+translate(TargetDetailsModel, INTERFACE)
+== app: top rows 2
+header: [Value] [Visibility] cols=2
+Declared
+  Links (user=)
+    core             | PUBLIC     | UserRole col0='core' valid=1 col1='core'
+    Net::net         | PRIVATE    | UserRole col0='net' valid=1 col1='net'
+    m                | PRIVATE    | UserRole col0='' valid=0 col1=''
+    Qt6::Widgets     | PRIVATE    | UserRole col0='' valid=0 col1=''
+    plain            |            | UserRole col0='' valid=0 col1=''
+  Compile features (user=)
+    cxx_std_26       | PUBLIC     | UserRole col0='' valid=0 col1=''
+  Compile definitions (user=)
+    A=1              | PRIVATE    | UserRole col0='' valid=0 col1=''
+    B                | PRIVATE    | UserRole col0='' valid=0 col1=''
+  Include directories (user=)
+    inc              | INTERFACE  | UserRole col0='' valid=0 col1=''
+  Compile options (user=)
+    -Wall            | PRIVATE    | UserRole col0='' valid=0 col1=''
+  Sources (user=)
+    main.cpp         | PRIVATE    | UserRole col0='' valid=0 col1=''
+    a.cpp            | PRIVATE    | UserRole col0='' valid=0 col1=''
+    a.h              | PUBLIC     | UserRole col0='' valid=0 col1=''
+Effective
+  Links (user=)
+    core             |            | UserRole col0='core' valid=1 col1='core'
+    net              |            | UserRole col0='net' valid=1 col1='net'
+    m                |            | UserRole col0='' valid=0 col1=''
+  Compile features (user=)
+    CXX 26           |            | UserRole col0='' valid=0 col1=''
+  Compile definitions (user=)
+    A=1              |            | UserRole col0='' valid=0 col1=''
+    B                |            | UserRole col0='' valid=0 col1=''
+  Include directories (user=)
+    /src/inc         |            | UserRole col0='' valid=0 col1=''
+  Compile options (user=)
+    -Wall            |            | UserRole col0='' valid=0 col1=''
+  Sources (user=)
+    /src/main.cpp    |            | UserRole col0='' valid=0 col1=''
+    /src/a.cpp       |            | UserRole col0='' valid=0 col1=''
+== lib: top rows 1
+header: [Value] [Visibility] cols=2
+Declared
+  Links (user=)
+    core             | PUBLIC     | UserRole col0='' valid=0 col1=''
+    Net::net         | PRIVATE    | UserRole col0='' valid=0 col1=''
+    m                | PRIVATE    | UserRole col0='' valid=0 col1=''
+    Qt6::Widgets     | PRIVATE    | UserRole col0='' valid=0 col1=''
+    plain            |            | UserRole col0='' valid=0 col1=''
+  Compile features (user=)
+    cxx_std_26       | PUBLIC     | UserRole col0='' valid=0 col1=''
+  Compile definitions (user=)
+    A=1              | PRIVATE    | UserRole col0='' valid=0 col1=''
+    B                | PRIVATE    | UserRole col0='' valid=0 col1=''
+  Include directories (user=)
+    inc              | INTERFACE  | UserRole col0='' valid=0 col1=''
+  Compile options (user=)
+    -Wall            | PRIVATE    | UserRole col0='' valid=0 col1=''
+  Sources (user=)
+    main.cpp         | PRIVATE    | UserRole col0='' valid=0 col1=''
+    a.cpp            | PRIVATE    | UserRole col0='' valid=0 col1=''
+    a.h              | PUBLIC     | UserRole col0='' valid=0 col1=''
+== m: top rows 0
+header: [Value] [Visibility] cols=2
+== nope: top rows 0
+header: [Value] [Visibility] cols=2
+== empty: top rows 1
+header: [Value] [Visibility] cols=2
+Declared
+translator installed 1
+== app: top rows 2
+header: [Value] [Visibility] cols=2
+Déclaré
+  Liens (user=)
+    core             | PUBLIQUE   | UserRole col0='core' valid=1 col1='core'
+    Net::net         | PRIVÉE    | UserRole col0='net' valid=1 col1='net'
+    m                | PRIVÉE    | UserRole col0='' valid=0 col1=''
+    Qt6::Widgets     | PRIVÉE    | UserRole col0='' valid=0 col1=''
+    plain            |            | UserRole col0='' valid=0 col1=''
+  Fonctionnalités de compilation (user=)
+    cxx_std_26       | PUBLIQUE   | UserRole col0='' valid=0 col1=''
+  Définitions de compilation (user=)
+    A=1              | PRIVÉE    | UserRole col0='' valid=0 col1=''
+    B                | PRIVÉE    | UserRole col0='' valid=0 col1=''
+  Répertoires d'inclusion (user=)
+    inc              | INTERFACE  | UserRole translate(TargetDetailsModel, PRIVATE)
+translate(TargetDetailsModel, PRIVATE)
+translate(TargetDetailsModel, PRIVATE)
+translate(TargetDetailsModel, PUBLIC)
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+      1       1032 libdbus
+-----------------------------------------------------
+
+col0='' valid=0 col1=''
+  Options de compilation (user=)
+    -Wall            | PRIVÉE    | UserRole col0='' valid=0 col1=''
+  Fichiers sources (user=)
+    main.cpp         | PRIVÉE    | UserRole col0='' valid=0 col1=''
+    a.cpp            | PRIVÉE    | UserRole col0='' valid=0 col1=''
+    a.h              | PUBLIQUE   | UserRole col0='' valid=0 col1=''
+Effectif
+  Liens (user=)
+    core             |            | UserRole col0='core' valid=1 col1='core'
+    net              |            | UserRole col0='net' valid=1 col1='net'
+    m                |            | UserRole col0='' valid=0 col1=''
+  Fonctionnalités de compilation (user=)
+    CXX 26           |            | UserRole col0='' valid=0 col1=''
+  Définitions de compilation (user=)
+    A=1              |            | UserRole col0='' valid=0 col1=''
+    B                |            | UserRole col0='' valid=0 col1=''
+  Répertoires d'inclusion (user=)
+    /src/inc         |            | UserRole col0='' valid=0 col1=''
+  Options de compilation (user=)
+    -Wall            |            | UserRole col0='' valid=0 col1=''
+  Fichiers sources (user=)
+    /src/main.cpp    |            | UserRole col0='' valid=0 col1=''
+    /src/a.cpp       |            | UserRole col0='' valid=0 col1=''

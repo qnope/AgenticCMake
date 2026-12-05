@@ -334,3 +334,17 @@ TEST(FileApiReply, DeferredCallMarkerIsNotACall) {
     EXPECT_EQ(docs.definition_file, "CMakeLists.txt");
     EXPECT_EQ(docs.definition_line, 0);
 }
+
+TEST(FileApiReply, TargetsHaveTheirEffectiveSettings) {
+    const auto project = read_fixture();
+    const auto app = target(project, "app");
+    const auto headers = target(project, "headers");
+
+    ASSERT_TRUE(app.effective.has_value());
+    EXPECT_EQ(app.effective->compile_options, (std::vector<model::SettingValue>{{.value = "-arch arm64"}}));
+    EXPECT_EQ(app.effective->sources, (std::vector<model::SettingValue>{{.value = "app/main.cpp"}}));
+    EXPECT_EQ(app.effective->links, (std::vector<model::SettingValue>{{.value = "core"}}));
+    ASSERT_TRUE(headers.effective.has_value());
+    EXPECT_TRUE(headers.effective->compile_options.empty());
+    EXPECT_TRUE(headers.effective->compile_features.empty());
+}

@@ -1,0 +1,8 @@
+423/423 Test  #17: CommandParser.CallOnOneLineGivesLowerCaseNameArgumentsAndLine ..................................   Passed    0.02 sec
+
+100% tests passed out of 423
+
+Label Time Summary:
+slow    =   7.35 sec*proc (83 tests)
+
+Total Test time (real) =   6.32 sec

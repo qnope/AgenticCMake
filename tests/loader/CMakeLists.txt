@@ -7,6 +7,7 @@ target_sources(agentic_cmake_loader_tests PRIVATE
     cmake_project_source_test.cpp
     external_dependencies_test.cpp
     file_api_reply_test.cpp
+    file_api_settings_test.cpp
     file_fetcher_test.cpp
     project_loader_test.cpp
     remote_url_test.cpp

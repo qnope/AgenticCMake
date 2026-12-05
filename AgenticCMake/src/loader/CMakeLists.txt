@@ -9,6 +9,8 @@ target_sources(agentic_cmake_loader PRIVATE
     external_dependencies.h
     file_api_reply.cpp
     file_api_reply.h
+    file_api_settings.cpp
+    file_api_settings.h
     file_fetcher.cpp
     file_fetcher.h
     fwd_decls.h
