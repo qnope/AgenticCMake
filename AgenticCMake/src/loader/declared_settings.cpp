@@ -10,6 +10,7 @@ model::Project with_declared_settings(const model::Project& loaded, const model:
     for (auto& target : targets) {
         if (const auto declared = read.find_target(target.name)) {
             target.declared = declared->declared;
+            target.editable = declared->editable;
         }
     }
     return model::Project{loaded.directories(), std::move(targets), read.aliases()};

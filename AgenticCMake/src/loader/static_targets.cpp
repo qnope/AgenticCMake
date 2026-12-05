@@ -25,6 +25,22 @@ std::vector<std::string> written_values(const cmake::CommandCall& call, const Sc
 
 using model::TargetType;
 
+// The call `call` read in `scope`, locked as call_lock says; `other_file` when it is not in the definition file.
+model::DeclaringCall declaring_call(const cmake::CommandCall& call, const Scope& scope, bool other_file) {
+    return {.file = scope.list_file, .line = call.line, .lock = call_lock(call.arguments, scope.in_block, other_file)};
+}
+
+// The sources that the add_* call `call` declares, none when it `declares_nothing` (custom or imported target).
+model::TargetSettings add_call_settings(const cmake::CommandCall& call, bool declares_nothing, const Scope& scope,
+                                        const ReadState& state) {
+    if (declares_nothing) {
+        return {};
+    }
+    auto settings = add_settings(call.name == "add_library", written_values(call, scope, state));
+    set_call(settings, declaring_call(call, scope, false));
+    return settings;
+}
+
 bool contains(std::span<const std::string> items, std::string_view item) {
     return std::ranges::find(items, item) != items.end();
 }
@@ -127,8 +143,8 @@ void run_add(const cmake::CommandCall& call, const Values& args, const Scope& sc
                 .definition_line = call.line,
                 .external = external,
                 .conditional = scope.conditional || args.unknown[0] || unknown_type,
-                .declared = is_custom || external ? model::TargetSettings{}
-                                                  : add_settings(is_library, written_values(call, scope, state))},
+                .editable = !is_custom && !external && !scope.in_block && !has_variable(call.arguments.front()),
+                .declared = add_call_settings(call, is_custom || external, scope, state)},
                scope, state);
 }
 
@@ -148,7 +164,9 @@ void run_settings(const cmake::CommandCall& call, const Values& args, const Scop
     const auto name = target_name_in(args.items.front(), args.unknown[0], scope, state);
     const auto target = std::ranges::find(state.targets, name, &model::Target::name);
     if (target != state.targets.end() && !target->external) {
-        append_settings(target->declared, call_settings(call.name, written_values(call, scope, state)));
+        auto settings = call_settings(call.name, written_values(call, scope, state));
+        set_call(settings, declaring_call(call, scope, scope.list_file != target->definition_file));
+        append_settings(target->declared, settings);
     }
 }
 

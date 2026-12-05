@@ -38,10 +38,9 @@
       "title": "Locked calls in the static reader",
       "file": "tasks/T2.md",
       "depends_on": [],
-      "status": "real-testing",
+      "status": "done",
       "rejections": 0,
       "note": "",
-      "worktree": ".worktrees/edit-targets/T2",
       "history": [
         {
           "status": "dev",
@@ -54,9 +53,14 @@
         {
           "status": "real-testing",
           "time": "2026-12-05T09:29:49Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T09:37:51Z"
         }
       ],
-      "review": "APPROVED\n- StaticLockedCalls.EachValueRecordsTheFileAndFirstLineOfItsCall\n- StaticLockedCalls.VariableGeneratorExpressionOrAtLocksEveryValueOfItsCall\n- StaticLockedCalls.CallInsideAnIfForeachWhileFunctionOrMacroBodyIsLocked\n- StaticLockedCalls.TargetSourcesWithAFileSetIsLocked\n- StaticLockedCalls.CallInAnotherFileThanTheDefinitionFileIsLocked\n- StaticLockedCalls.NameAndTypeAreEditableForAnUnconditionalAddExecutableOrAddLibrary\n- StaticLockedCalls.NameAndTypeAreNotEditableForAliasImportedVariableNameConditionOrFunction\n- StaticLockedCalls.SourcesOfTheAddCallAreValuesOfThisCallLockedUnderTheSameRule\n- StaticLockedCalls.AcceptanceProjectLocksTheDefinitionAndTheConditionalSource"
+      "review": "APPROVED\n- StaticLockedCalls.EachValueRecordsTheFileAndFirstLineOfItsCall\n- StaticLockedCalls.VariableGeneratorExpressionOrAtLocksEveryValueOfItsCall\n- StaticLockedCalls.CallInsideAnIfForeachWhileFunctionOrMacroBodyIsLocked\n- StaticLockedCalls.TargetSourcesWithAFileSetIsLocked\n- StaticLockedCalls.CallInAnotherFileThanTheDefinitionFileIsLocked\n- StaticLockedCalls.NameAndTypeAreEditableForAnUnconditionalAddExecutableOrAddLibrary\n- StaticLockedCalls.NameAndTypeAreNotEditableForAliasImportedVariableNameConditionOrFunction\n- StaticLockedCalls.SourcesOfTheAddCallAreValuesOfThisCallLockedUnderTheSameRule\n- StaticLockedCalls.AcceptanceProjectLocksTheDefinitionAndTheConditionalSource",
+      "real_testing": "PASSED\n- B2: program against read_project_statically + local_file_reader (read_locks.cpp) on proj2 and proj3 -> each value records file and first line of its call (multi-line call gives its first line; include()d file gives cmake/extra.cmake:1). Values locked when written with ${}, $<>, @; plain values in the same call locked too; FILE_SET locked; calls inside if/elseif/else, foreach, while, function, macro locked; calls in parent dir or include()d file locked as other-file; plain calls in the definition file unlocked.\n- B3: add_executable and add_library STATIC/SHARED/OBJECT/MODULE/INTERFACE editable (uppercase too); name with ${LIBNAME}, add_executable under if(), IMPORTED GLOBAL not editable; ALIAS and qt_add_executable give no editable target; sources in add_* are values of that call.\n- A1: read_locks on the A1 app/CMakeLists.txt -> main.cpp (:1) and core (:2) unlocked, ${DEFS} (:3) locked as written, win.cpp (:5) locked by its block, app editable; same after a real cmake configure loaded with CMakeProjectSource.\nEvidence: specs/edit-targets/real-testing/T2/"
     },
     {
       "id": "T3",

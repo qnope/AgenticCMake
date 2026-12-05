@@ -87,7 +87,7 @@ void add_section(DetailsNode& root, const char* title, const TargetSettings& set
             continue;
         }
         auto& category_node = section.add(translated_string(category.title));
-        for (const auto& [value, visibility] : values) {
+        for (const auto& [value, visibility, call] : values) {
             category_node.add(value, visibility, category.links ? linked_target(project, aliases, value) : "");
         }
     }

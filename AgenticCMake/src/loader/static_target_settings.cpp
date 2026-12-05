@@ -118,6 +118,28 @@ TargetSettings add_settings(bool is_library, std::span<const std::string> values
     return settings;
 }
 
+bool has_variable(const cmake::Argument& argument) {
+    const auto& value = argument.value;
+    return value.contains("${") || value.contains("$<") || value.contains('@');
+}
+
+model::CallLock call_lock(std::span<const cmake::Argument> arguments, bool in_block, bool other_file) {
+    const auto written = std::ranges::any_of(
+        arguments, [](const cmake::Argument& argument) { return has_variable(argument) || argument.value == "FILE_SET"; });
+    return written      ? model::CallLock::Written
+           : in_block   ? model::CallLock::Block
+           : other_file ? model::CallLock::OtherFile
+                        : model::CallLock::None;
+}
+
+void set_call(TargetSettings& settings, const model::DeclaringCall& call) {
+    for (const auto category : Categories | std::views::values) {
+        for (auto& value : settings.*category) {
+            value.call = call;
+        }
+    }
+}
+
 void append_settings(TargetSettings& settings, const TargetSettings& added) {
     for (const auto category : Categories | std::views::values) {
         const auto& values = added.*category;

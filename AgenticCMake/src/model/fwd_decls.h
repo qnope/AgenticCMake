@@ -12,6 +12,8 @@ namespace agentic_cmake::model {
 
 enum class TargetType;
 enum class Visibility;
+enum class CallLock;
+struct DeclaringCall;
 struct SettingValue;
 struct TargetSettings;
 struct DetailsNode;
