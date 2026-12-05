@@ -11,6 +11,7 @@
 #include <unistd.h>
 
 #include <cstring>
+#include <filesystem>
 #include <vector>
 
 extern char** environ;
@@ -43,6 +44,19 @@ std::vector<char*> argv_of(ConfigureCommand& command) {
     return argv;
 }
 
+// Makes the child start in `folder`. macOS 26 deprecates the _np name for the POSIX one, which older
+// systems and glibc do not all have, so the _np name is kept there with its deprecation silenced.
+void add_chdir(posix_spawn_file_actions_t& actions, const std::filesystem::path& folder) {
+#if defined(__APPLE__)
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+#endif
+    posix_spawn_file_actions_addchdir_np(&actions, folder.c_str());
+#if defined(__APPLE__)
+#pragma clang diagnostic pop
+#endif
+}
+
 // Runs the command with its output and error streams merged in one pipe.
 std::expected<std::string, std::string> run_process(ConfigureCommand command) {
     int fds[2];
@@ -56,7 +70,7 @@ std::expected<std::string, std::string> run_process(ConfigureCommand command) {
     posix_spawn_file_actions_adddup2(&actions, fds[1], STDERR_FILENO);
     posix_spawn_file_actions_addclose(&actions, fds[1]);
     if (command.working_folder) {
-        posix_spawn_file_actions_addchdir_np(&actions, command.working_folder->c_str());
+        add_chdir(actions, *command.working_folder);
     }
     auto argv = argv_of(command);
     pid_t pid = 0;
