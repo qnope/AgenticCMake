@@ -149,11 +149,17 @@ only `gui` (and `app`) depend on Qt Widgets. `tests/` mirrors the `src/` folders
 
 Features follow the tdd-loop workflow, through the project skills:
 
-1. `tdd-elaborate` writes `specs/<feature>/spec.md` with the user.
+1. `tdd-elaborate` writes `~/specs/<project>/<feature>/spec.md` with the user
+   (in the home folder, not in this repo; `<project>` is the name of the
+   project root folder).
 2. `tdd-plan` splits the approved spec into tasks and creates
-   `specs/<feature>/progress.json`.
-3. `tdd-implement` develops each task test-first, then reviews and really tests it.
+   `~/specs/<project>/<feature>/progress.json`.
+3. `tdd-implement` develops each task test-first and reviews it; when the spec
+   asks for a real test, the whole feature is really tested once at the end.
+
+A small task that needs no spec goes through `tdd-do`.
 
 Bugs go through `tdd-bugfix`. Never edit `progress.json` by hand: use the
 `tdd-progress` MCP tools. A Stop hook (`hooks/tdd_gate.py`) prevents finishing
-while a started feature has unfinished tasks or failing tests.
+while a started feature has unfinished tasks, a real test to do or failing
+tests.
