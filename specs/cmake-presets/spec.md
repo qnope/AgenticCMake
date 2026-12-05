@@ -1,6 +1,6 @@
 # Spec: cmake-presets
 
-Status: draft
+Status: approved
 
 ## Goal
 A "Presets" panel shows every preset of the `CMakePresets.json` of the opened project (configure, build, test, package and workflow presets, and the presets of the files it includes) and the details of the selected one, with its own values and, in grey, the values it inherits. In a normal project the user creates, edits, renames and deletes the presets of `CMakePresets.json` (each edit written at once and undoable with the Edit menu), and "Use" runs a preset: a configure preset reconfigures the project with `cmake --preset` and reloads it from the preset's `binaryDir`, the other kinds run their command (`cmake --build`, `ctest`, `cpack`, `cmake --workflow`) and show its output in an "Output" panel. In read-only mode the panel only shows the presets.
