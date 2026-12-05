@@ -8,6 +8,7 @@ target_sources(agentic_cmake_gui_tests PRIVATE
     dependency_graph_panel_test.cpp
     dependency_graph_scene_test.cpp
     link_package_dialog_test.cpp
+    new_target_dialog_test.cpp
     main_window_test.cpp
     open_project_dialog_test.cpp
     open_read_only_dialog_test.cpp

@@ -1,0 +1,9 @@
+[T16] main window title: Agentic CMake -> window_start.png
+[T16] File menu: &New project… [Ctrl+N] | &Open… [Ctrl+O] | Open &read-only / remote… [] | --- | &Quit [Ctrl+Q]
+[T16] dialog title: New project
+[T16] dialog: OK enabled=0 message visible=1 message='The project name is empty.'
+[T16] browse button text: Browse…
+[T16] file dialog shown: Parent folder dir=/home/user/AgenticCMake/.worktrees/edit-targets/T16/specs/edit-targets/real-testing/T16
+[T16] parent after browse: /tmp
+[T16] dialog: OK enabled=1 message visible=0 message=''
+exit=0
