@@ -9,9 +9,29 @@
       "title": "Presets file reading",
       "file": "tasks/T1.md",
       "depends_on": [],
-      "status": "new",
+      "status": "done",
       "rejections": 0,
-      "note": ""
+      "note": "",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-05T16:20:59Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T16:22:54Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T16:27:21Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T16:28:35Z"
+        }
+      ],
+      "review": "APPROVED\n- PresetsFile.AValidFileGivesItsVersionIncludesAndPresetsInFileOrder\n- PresetsFile.EachPresetKeepsItsOwnFields\n- PresetsFile.AMissingKindGivesAnEmptyList\n- PresetsFile.InvalidJsonGivesAnErrorWithoutException\n- PresetsFile.ARootThatIsNotAnObjectGivesAnError\n- PresetsFile.APresetWithoutNameGivesAnErrorThatNamesItsKind",
+      "real_testing": "PASSED (see real tester output above in previous attempt)\n- B1: real CMakePresets.json of the repo read correctly; broken files give clear errors, no exception; A1 checked with out-of-order kinds and includes. Evidence: /tmp/t1-real/"
     },
     {
       "id": "T2",

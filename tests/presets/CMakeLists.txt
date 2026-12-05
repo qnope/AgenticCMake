@@ -1,0 +1,8 @@
+add_executable(agentic_cmake_presets_tests)
+target_sources(agentic_cmake_presets_tests PRIVATE
+    main.cpp
+    presets_file_test.cpp)
+target_link_libraries(agentic_cmake_presets_tests PRIVATE AgenticCMake::presets GTest::gtest)
+agentic_cmake_apply_options(agentic_cmake_presets_tests)
+target_precompile_headers(agentic_cmake_presets_tests REUSE_FROM agentic_cmake_pch_core)
+gtest_discover_tests(agentic_cmake_presets_tests)
