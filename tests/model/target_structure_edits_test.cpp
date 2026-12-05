@@ -163,6 +163,14 @@ TEST(TargetStructureEdits, RenamingIsRefusedWhenALockedLinkNamesTheTarget) {
     expect_refused(rename_target(sample_pending(), "iface", "api"));
 }
 
+TEST(TargetStructureEdits, RenamingIsRefusedWhenAValueOfTheTargetIsLocked) {
+    const auto pending = sample_pending();
+    expect_refused_silently([&] { return rename_target(pending, "guarded", "kept"); });
+    expect_refused(rename_target(pending, "app", "main"));
+    EXPECT_TRUE(pending.project.find_target("guarded"));
+    EXPECT_TRUE(pending.project.find_target("app"));
+}
+
 TEST(TargetStructureEdits, ChangingToAnInterfaceLibraryMakesPublicValuesInterfaceAndRemovesPrivateOnes) {
     const auto result = change_type(sample_pending(), "core", TargetType::InterfaceLibrary);
     ASSERT_TRUE(result.has_value()) << result.error();
@@ -279,6 +287,13 @@ TEST(TargetStructureEdits, DeletingIsRefusedWhenTheTargetIsNotEditable) {
 
 TEST(TargetStructureEdits, DeletingIsRefusedWhenALockedLinkNamesTheTarget) {
     expect_refused(delete_target(sample_pending(), "iface"));
+}
+
+TEST(TargetStructureEdits, DeletingIsRefusedWhenAValueOfTheTargetIsLocked) {
+    const auto pending = sample_pending();
+    expect_refused_silently([&] { return delete_target(pending, "guarded"); });
+    expect_refused(delete_target(pending, "app"));
+    EXPECT_EQ(target_names(pending), (std::vector<std::string>{"app", "core", "iface", "guarded", "generated", "zlib"}));
 }
 
 TEST(TargetStructureEdits, AcceptanceRenameRetypeCreateAndDelete) {

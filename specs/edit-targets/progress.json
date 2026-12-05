@@ -328,10 +328,9 @@
         "T6",
         "T8"
       ],
-      "status": "dev",
+      "status": "done",
       "rejections": 1,
       "note": "FAILED\n- other: in a copy of a real project, core has a locked call target_compile_definitions(core PRIVATE \"CORE_VERSION=\\\"${PROJECT_VERSION}\\\"\") (locked: it uses a variable). rename_target core -> engine was accepted; project_changes renamed add_library(engine STATIC) and the links in app and old, but kept the locked call under the old name core. Configuring the copy with cmake 4.5.1 fails: core/CMakeLists.txt:10 (target_compile_definitions): Cannot specify compile definitions for target \"core\" which is not built by this project. -> every change the app writes must give a project that resolves. The same holds for deleting a target that has a locked call of its own (the locked call stays and names a target that no longer exists).\n- A1, package add/remove, delete, retype, new target, combining changes and no-change cases all behave as the spec says (5 changes for A1, old texts match the disk, copies configure).\nEvidence: specs/edit-targets/real-testing/T10/",
-      "worktree": ".worktrees/edit-targets/T10",
       "history": [
         {
           "status": "dev",
@@ -348,9 +347,22 @@
         {
           "status": "dev",
           "time": "2026-12-05T11:01:56Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T11:04:41Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T11:09:23Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T11:19:44Z"
         }
       ],
-      "review": "APPROVED\n- ProjectWriter.EditedTargetRewritesItsDefinitionFile\n- ProjectWriter.NewTargetIsAppendedToItsDirectoryFile\n- ProjectWriter.NewTargetInNewSubdirectoryGivesNewFileAndAddSubdirectory\n- ProjectWriter.DeletedTargetIsRemovedFromItsFile\n- ProjectWriter.SourceToCreateGivesNewEmptyFile\n- ProjectWriter.PackageLinkedForTheFirstTimeAddsFindPackageAndPort\n- ProjectWriter.PackageNoLongerLinkedRemovesFindPackageAndPort\n- ProjectWriter.TwoTargetsOfOneFileGiveOneChange\n- ProjectWriter.NoEditGivesNoChange"
+      "review": "APPROVED\n- ProjectWriter.EditedTargetRewritesItsDefinitionFile\n- ProjectWriter.RenamedTargetRewritesItsCallsAndTheLinksToIt\n- ProjectWriter.RenamedTargetWithOnlyUnlockedCallsWritesEveryCallUnderTheNewName\n- ProjectWriter.NewTargetIsAppendedToItsDirectoryFile\n- ProjectWriter.NewTargetInNewSubdirectoryGivesNewFileAndAddSubdirectory\n- ProjectWriter.DeletedTargetIsRemovedFromItsFile\n- ProjectWriter.SourceToCreateGivesNewEmptyFile\n- ProjectWriter.PackageLinkedForTheFirstTimeAddsFindPackageAndPort\n- ProjectWriter.PackageNoLongerLinkedRemovesFindPackageAndPort\n- ProjectWriter.PackageStillLinkedByAnotherImportedTargetIsKept\n- ProjectWriter.TwoTargetsOfOneFileGiveOneChange\n- ProjectWriter.TwoRewrittenTargetsOfOneFileKeepTheirLines\n- ProjectWriter.NoEditGivesNoChange\n- ProjectWriter.EditUndoneByHandGivesNoChange\n- ProjectWriter.AcceptanceLinkCreateAndAddSource\n- TargetStructureEdits.RenamingIsRefusedWhenAValueOfTheTargetIsLocked\n- TargetStructureEdits.DeletingIsRefusedWhenAValueOfTheTargetIsLocked",
+      "real_testing": "PASSED\n- B11 (rename of a target with a locked value, earlier remark): writer_cli rebuilt; rename core -> engine refused with \"The value CORE_VERSION=\"${PROJECT_VERSION}\" of core is locked: the call that holds it is kept as written, so core cannot be renamed or deleted\"; no file written.\n- B13 (delete of a target with a locked value): delete_core and delete_core_after_unlink refused with the same message; copy unchanged, configures and builds.\n- B16 (rename without locked call): old renamed legacy -> 4 changes, old/CMakeLists.txt rewritten as legacy with comment kept, locked call in core kept as written, Foo_Bar find_package and port removed; builds.\n- B16 (value edits): 3 changes in B6 format, locked call kept, Foo_Bar removed; builds.\n- B16 (delete and retype): old's calls removed, add_library(core SHARED), spdlog find_package and port removed, foo-bar kept; builds.\n- B16 (new target, package linked by two targets): 5 changes, one find_package(fmt), one port, helper appended, core/helper.cpp empty; builds.\n- B16 (no edit / cancelling edits): 0 changes. Old text of each change equals the file on disk.\n- A1: 5 changes (app rewritten with fmt::fmt; one CMakeLists.txt change with find_package(fmt CONFIG REQUIRED) and add_subdirectory(tools); new tools/CMakeLists.txt; empty tools/tool.cpp; vcpkg.json gets fmt); cmake 4.5 configures; builds once tool.cpp has a main.\nEvidence: specs/edit-targets/real-testing/T10/"
     },
     {
       "id": "T11",
@@ -458,8 +470,8 @@
         "T6"
       ],
       "status": "real-testing",
-      "rejections": 2,
-      "note": "tests/model/CMakeLists.txt: merge conflict with the last commit of the project root -> in the worktree .worktrees/edit-targets/T16, run `git merge 48f26e929accdb31afc3977e0103ddd029872333`, keep the work of both sides and make the tests pass",
+      "rejections": 3,
+      "note": "AgenticCMake/src/gui/fwd_decls.h, AgenticCMake/src/ui/CMakeLists.txt: merge conflict with the last commit of the project root -> in the worktree .worktrees/edit-targets/T16, run `git merge 167be7e7e5e80a347c59a536fc4b2d4698984599`, keep the work of both sides and make the tests pass",
       "worktree": ".worktrees/edit-targets/T16",
       "history": [
         {
@@ -497,9 +509,21 @@
         {
           "status": "real-testing",
           "time": "2026-12-05T10:55:29Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-05T11:04:10Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T11:09:23Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T11:17:15Z"
         }
       ],
-      "review": "APPROVED\n- NewProject.HasTheFiveFiles\n- NewProject.TopLevelCMakeListsDeclaresTheProjectAndItsSrcFolder\n- NewProject.SrcCMakeListsDefinesTheExecutableWithItsSourceAndCxx26\n- NewProject.MainReturnsZero\n- NewProject.VcpkgManifestNameIsLowerCaseWithDashes\n- NewProject.PresetsHaveTheDefaultPresetBuildingInBuildWithVcpkg\n- NewProject.EmptyNameIsRefused\n- NewProject.NameWithACharacterOutsideTheAllowedOnesIsRefused\n- NewProjectDisk.MissingParentIsRefused\n- NewProjectDisk.ExistingNonEmptyFolderIsRefused\n- NewProjectDisk.ExistingFileWithTheNameIsRefused\n- NewProjectDisk.ExistingEmptyFolderIsAccepted\n- NewProjectDisk.NewFolderWithEveryAllowedCharacterIsAccepted\n- NewProjectDisk.WritingCreatesTheFilesInTheProjectFolder\n- NewProjectDisk.ParentThatIsAFileGivesTheError\n- NewProjectDisk.FileThatCannotBeWrittenGivesTheErrorNamingIt\n- NewProjectDialog.EmptyNameDisablesOkWithAMessage\n- NewProjectDialog.NameWithASpaceDisablesOkWithAMessage\n- NewProjectDialogDisk.ValidNameInAnExistingFolderEnablesOkWithoutMessage\n- NewProjectDialogDisk.MissingParentDisablesOkWithAMessage\n- NewProjectDialogDisk.EmptyParentDisablesOk\n- NewProjectDialogDisk.ExistingNonEmptyFolderDisablesOkWithAMessage\n- NewProjectOpening.WrittenProjectIsOpenedFromItsFolderWithTheBuildFolderInside\n- NewProjectOpeningDisk.WrittenProjectIsConfiguredIntoTheBuildFolderInsideIt\n- NewProjectOpening.WriteFailureOpensNothingAndGivesTheError\n- NewProjectOpening.ErrorTextNamesTheFolderAndTheError"
+      "review": "APPROVED\n- NewProject.HasTheFiveFiles\n- NewProject.TopLevelCMakeListsDeclaresTheProjectAndItsSrcFolder\n- NewProject.SrcCMakeListsDefinesTheExecutableWithItsSourceAndCxx26\n- NewProject.MainReturnsZero\n- NewProject.VcpkgManifestNameIsLowerCaseWithDashes\n- NewProject.PresetsHaveTheDefaultPresetBuildingInBuildWithVcpkg\n- NewProject.EmptyNameIsRefused\n- NewProject.NameWithACharacterOutsideTheAllowedOnesIsRefused\n- NewProjectDisk.MissingParentIsRefused\n- NewProjectDisk.ExistingNonEmptyFolderIsRefused\n- NewProjectDisk.ExistingEmptyFolderIsAccepted\n- NewProjectDisk.WritingCreatesTheFilesInTheProjectFolder\n- NewProjectDisk.ParentThatIsAFileGivesTheError\n- NewProjectDisk.FileThatCannotBeWrittenGivesTheErrorNamingIt\n- NewProjectDialog.EmptyNameDisablesOkWithAMessage\n- NewProjectDialog.NameWithASpaceDisablesOkWithAMessage\n- NewProjectDialogDisk.ValidNameInAnExistingFolderEnablesOkWithoutMessage\n- NewProjectDialogDisk.MissingParentDisablesOkWithAMessage\n- NewProjectDialogDisk.ExistingNonEmptyFolderDisablesOkWithAMessage\n- NewProjectOpening.WrittenProjectIsOpenedFromItsFolderWithTheBuildFolderInside\n- NewProjectOpening.WriteFailureOpensNothingAndGivesTheError\n- NewProjectOpeningDisk.WrittenProjectIsConfiguredIntoTheBuildFolderInsideIt"
     },
     {
       "id": "T17",

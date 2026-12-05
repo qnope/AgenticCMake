@@ -16,6 +16,10 @@ target_sources(agentic_cmake_model PRIVATE
     project.h
     project_edits.cpp
     project_edits.h
+    project_writer.cpp
+    project_workspace.cpp
+    project_workspace.h
+    project_writer.h
     project_tree_model.cpp
     project_tree_model.h
     table_model.h
@@ -30,7 +34,8 @@ target_sources(agentic_cmake_model PRIVATE
     variable_commands.h
     variables_model.cpp
     variables_model.h)
-target_link_libraries(agentic_cmake_model PUBLIC Qt6::Core AgenticCMake::cmake AgenticCMake::pch_core)
+target_link_libraries(agentic_cmake_model PUBLIC Qt6::Core AgenticCMake::cmake AgenticCMake::pch_core
+    PRIVATE AgenticCMake::vcpkg)
 target_include_directories(agentic_cmake_model PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
 agentic_cmake_apply_options(agentic_cmake_model)
 target_precompile_headers(agentic_cmake_model REUSE_FROM agentic_cmake_pch_core)

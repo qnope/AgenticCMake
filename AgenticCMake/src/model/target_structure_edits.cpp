@@ -21,11 +21,19 @@ std::unexpected<std::string> refused(const char* text) {
     return std::unexpected{QCoreApplication::translate(Context, text).toStdString()};
 }
 
+QString to_qstring(std::string_view text) {
+    return QString::fromUtf8(text.data(), static_cast<qsizetype>(text.size()));
+}
+
 // A refusal whose message has a %1, replaced by `argument`.
 std::unexpected<std::string> refused(const char* text, std::string_view argument) {
-    return std::unexpected{QCoreApplication::translate(Context, text)
-                               .arg(QString::fromUtf8(argument.data(), static_cast<qsizetype>(argument.size())))
-                               .toStdString()};
+    return std::unexpected{QCoreApplication::translate(Context, text).arg(to_qstring(argument)).toStdString()};
+}
+
+// A refusal whose message has a %1 and a %2, replaced by `first` and `second`.
+std::unexpected<std::string> refused(const char* text, std::string_view first, std::string_view second) {
+    return std::unexpected{
+        QCoreApplication::translate(Context, text).arg(to_qstring(first), to_qstring(second)).toStdString()};
 }
 
 bool is_name_character(char character) {
@@ -73,6 +81,30 @@ Check check_no_locked_link(const PendingProject& pending, std::string_view name)
         }
     }
     return {};
+}
+
+// A locked call of the target names it as written: renaming or deleting the target would leave that call on a
+// target that no longer exists.
+Check check_no_locked_value(const Target& target) {
+    const auto& settings = target.declared;
+    for (const auto* values : {&settings.sources, &settings.include_directories, &settings.compile_definitions,
+                               &settings.compile_options, &settings.compile_features, &settings.links}) {
+        if (const auto value = std::ranges::find_if(*values, is_locked); value != values->end()) {
+            return refused(QT_TRANSLATE_NOOP("TargetStructureEdits",
+                                             "The value %1 of %2 is locked: the call that holds it is kept as "
+                                             "written, so %2 cannot be renamed or deleted"),
+                           value->value, target.name);
+        }
+    }
+    return {};
+}
+
+// The checks that the target of this name may be renamed or deleted.
+Check check_unlocked(const PendingProject& pending, const Target& target) {
+    if (auto checked = check_no_locked_value(target); !checked) {
+        return checked;
+    }
+    return check_no_locked_link(pending, target.name);
 }
 
 // The pending project with every unlocked link to `name` renamed to `replacement`, or removed when there is
@@ -171,7 +203,7 @@ EditResult rename_target(const PendingProject& pending, std::string_view name, c
     if (!target) {
         return std::unexpected{target.error()};
     }
-    for (const auto& checked : {check_name(pending, new_name), check_no_locked_link(pending, name)}) {
+    for (const auto& checked : {check_name(pending, new_name), check_unlocked(pending, *target)}) {
         if (!checked) {
             return std::unexpected{checked.error()};
         }
@@ -233,10 +265,11 @@ EditResult create_target(const PendingProject& pending, const NewTarget& request
 }
 
 EditResult delete_target(const PendingProject& pending, std::string_view name) {
-    if (auto target = structure_target(pending, name); !target) {
+    auto target = structure_target(pending, name);
+    if (!target) {
         return std::unexpected{target.error()};
     }
-    if (auto checked = check_no_locked_link(pending, name); !checked) {
+    if (auto checked = check_unlocked(pending, *target); !checked) {
         return std::unexpected{checked.error()};
     }
     auto result = with_edited_target(pending, name, [&](auto& targets, auto deleted, auto& directory_targets) {
