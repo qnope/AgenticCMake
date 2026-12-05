@@ -47,6 +47,9 @@ struct Target {
     bool external = false;
     // True for a target defined under a condition that cannot be decided without running cmake.
     bool conditional = false;
+    // True when the app may rename and retype the target: an add_executable or add_library call outside any
+    // block body, neither ALIAS nor IMPORTED, whose name is written without variable.
+    bool editable = false;
     // The settings written in the CMakeLists.txt, read by the static reader.
     TargetSettings declared{};
     // The settings computed by cmake (File API); none when cmake did not run.

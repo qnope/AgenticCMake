@@ -15,6 +15,8 @@
 #include "cmake/condition.h"
 #include "loader/static_commands.h"
 #include "loader/static_scopes.h"
+#include "loader/static_target_settings.h"
+#include "loader/static_targets.h"
 
 namespace agentic_cmake::loader {
 namespace {
@@ -86,9 +88,12 @@ private:
         return calls;
     }
 
+    // Reads the calls of another file, out of the blocks of the file that reads it.
     void run_file(const Calls& calls, Scope& scope) {
         ++depth_;
+        const auto in_block = std::exchange(scope.in_block, false);
         run(calls, 0, calls.size(), scope);
+        scope.in_block = in_block;
         --depth_;
     }
 
@@ -98,13 +103,31 @@ private:
             if (name == "if") {
                 index = run_if(calls, index, end, scope);
             } else if (name == "function" || name == "macro" || name == "foreach" || name == "while") {
-                index = block_end(calls, index, end, name, "end" + name);
+                const auto body_end = block_end(calls, index, end, name, "end" + name);
+                read_block_settings(calls, index + 1, body_end, scope);
+                index = body_end;
             } else if (name == "add_subdirectory") {
                 add_subdirectory(calls[index], scope);
             } else if (name == "include") {
                 include(calls[index], scope);
             } else {
                 run_command(calls[index], scope, state_);
+            }
+        }
+    }
+
+    // Adds the values of the `target_*` calls of a foreach(), while(), function() or macro() body, which is
+    // not run, as locked declared settings; any other call of the body does nothing.
+    void read_block_settings(const Calls& calls, std::size_t begin, std::size_t end, const Scope& scope) {
+        auto body = scope;
+        body.in_block = true;
+        for (auto index = begin; index < end; ++index) {
+            if (!is_settings_command(calls[index].name)) {
+                continue;
+            }
+            const auto values = expand_values(calls[index].arguments, body, state_.set_names);
+            if (!values.items.empty()) {
+                run_settings(calls[index], values, body, state_);
             }
         }
     }
@@ -124,9 +147,13 @@ private:
             if (!outcomes.empty() || condition == cmake::Condition::Undecided) {
                 auto& outcome = outcomes.emplace_back(scope);
                 outcome.conditional = true;
+                outcome.in_block = true;
                 run(calls, head + 1, body_end, outcome);
+                outcome.in_block = scope.in_block;
             } else if (condition == cmake::Condition::True) {
+                const auto in_block = std::exchange(scope.in_block, true);
                 run(calls, head + 1, body_end, scope);
+                scope.in_block = in_block;
                 break;
             }
         }

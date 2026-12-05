@@ -36,6 +36,8 @@ struct Scope {
     std::string directory_path{};
     std::string list_file{};
     bool conditional = false;
+    // True inside an if(), foreach(), while(), function() or macro() body of the file being read.
+    bool in_block = false;
     std::map<std::string, std::optional<std::string>, std::less<>> parent_values{};
     cmake::VariableNames parent_unknown_names{};
 };

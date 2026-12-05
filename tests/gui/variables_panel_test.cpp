@@ -41,3 +41,13 @@ TEST(VariablesPanel, ButtonsAreHiddenWhileTheModelIsReadOnly) {
     model.set_read_only(false);
     EXPECT_TRUE(buttons_visible(model));
 }
+
+// Headless: the panel is not created; its "Cancel" button calls cancel() of the model.
+TEST(VariablesPanel, ButtonsAreDisabledOnceCancelUndidTheEdits) {
+    VariablesModel model({{.name = "NAME", .type = "STRING", .value = "a"}});
+    const auto value = model.index(0, VariablesModel::ValueColumn);
+    model.setData(value, QString("b"));
+    model.setData(value, QString("c"));
+    model.cancel();
+    EXPECT_FALSE(buttons_enabled(model));
+}

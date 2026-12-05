@@ -1,0 +1,31 @@
+### case 1: target_include_directories(app INTERFACE C:\dev\include)
+CMake Error at CMakeLists.txt:6 (target_include_directories):
+  Syntax error in cmake code at
+
+    /home/user/AgenticCMake/.worktrees/edit-targets/T3/specs/edit-targets/real-testing/T3/proj4_1/CMakeLists.txt:6
+
+  when parsing string
+
+    C:\dev\include
+
+  Invalid character escape '\d'.
+
+
+-- Configuring incomplete, errors occurred!
+### case 2: target_compile_definitions(app INTERFACE A#B)
+CMake Error at CMakeLists.txt:6:
+  Parse error.  Function missing ending ")".  End of file reached.
+
+
+-- Configuring incomplete, errors occurred!
+### case 3: target_compile_definitions(app INTERFACE T=a	b)
+-- defs=[T=a;b]
+-- Configuring done (0.0s)
+### case 4: target_link_libraries(app     a     INTERFACE         b )
+CMake Error at CMakeLists.txt:6 (target_link_libraries):
+  INTERFACE library can only be used with the INTERFACE keyword of
+  target_link_libraries
+
+
+-- defs=[v-NOTFOUND]
+-- Configuring incomplete, errors occurred!

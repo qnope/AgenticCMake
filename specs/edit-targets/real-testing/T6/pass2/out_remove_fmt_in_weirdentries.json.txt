@@ -1,0 +1,14 @@
+{
+  "name": "x",
+  "dependencies": [
+    1,
+    {
+      "features": [
+        "a"
+      ]
+    },
+    {
+      "name": 5
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+#include "cmake/target_rewrite.h"
+
+#include <algorithm>
+#include <array>
+#include <cstddef>
+#include <set>
+
+#include "cmake/call_extent.h"
+#include "cmake/command_parser.h"
+
+namespace agentic_cmake::cmake {
+
+namespace {
+
+// The commands that follow the `add_*` call, in the order they are written.
+constexpr std::array<std::string_view, 6> CallOrder = {
+    "target_sources",         "target_include_directories", "target_compile_definitions",
+    "target_compile_options", "target_compile_features",    "target_link_libraries",
+};
+
+// The place of a call in the written order: the `add_*` call first, an unknown command last.
+std::size_t call_rank(std::string_view call) {
+    const auto name = call.substr(0, call.find('('));
+    if (name.starts_with("add_")) {
+        return 0;
+    }
+    return static_cast<std::size_t>(std::ranges::find(CallOrder, name) - CallOrder.begin()) + 1;
+}
+
+// `calls` in the written order.
+std::vector<std::string> ordered(std::vector<std::string> calls) {
+    std::ranges::stable_sort(calls, {}, [](const std::string& call) { return call_rank(call); });
+    return calls;
+}
+
+// The lines of `text`, without their `\n`.
+std::vector<std::string_view> split_lines(std::string_view text) {
+    std::vector<std::string_view> lines;
+    while (!text.empty()) {
+        const auto end = text.find('\n');
+        lines.push_back(text.substr(0, end));
+        text = end == std::string_view::npos ? std::string_view{} : text.substr(end + 1);
+    }
+    return lines;
+}
+
+// The 1-based lines covered by the calls that start on `first_lines`.
+std::set<int> covered_lines(std::string_view text, const std::vector<int>& first_lines) {
+    std::set<int> lines;
+    for (const int first : first_lines) {
+        const int last = call_last_line(text, first).value_or(first - 1);
+        for (int line = first; line <= last; ++line) {
+            lines.insert(line);
+        }
+    }
+    return lines;
+}
+
+std::string join_lines(const std::vector<std::string>& lines) {
+    std::string text;
+    for (const auto& line : lines) {
+        text += line;
+        text += '\n';
+    }
+    return text;
+}
+
+}  // namespace
+
+std::string rewrite_target(std::string_view text, const TargetCallLines& lines,
+                           const std::vector<std::string>& new_calls) {
+    auto first_lines = lines.call_lines;
+    first_lines.push_back(lines.add_line);
+    const auto removed = covered_lines(text, first_lines);
+    const auto inserted = join_lines(ordered(new_calls));
+    const auto text_lines = split_lines(text);
+    std::string result;
+    for (int line = 1; line <= static_cast<int>(text_lines.size()); ++line) {
+        if (line == lines.add_line) {
+            result += inserted;
+        }
+        if (!removed.contains(line)) {
+            result.append(text_lines[line - 1]).append("\n");
+        }
+    }
+    if (!text.ends_with('\n') && result.ends_with('\n')) {
+        result.pop_back();
+    }
+    return result;
+}
+
+std::string append_calls(std::string_view text, const std::vector<std::string>& calls) {
+    std::string result{text};
+    if (!result.empty()) {
+        result += result.ends_with('\n') ? "\n" : "\n\n";
+    }
+    return result + join_lines(calls);
+}
+
+std::string append_subdirectory(std::string_view text, std::string_view name) {
+    const auto commands = parse_commands(text);
+    const bool present = std::ranges::any_of(commands, [&](const CommandCall& call) {
+        return call.name == "add_subdirectory" && !call.arguments.empty() &&
+               call.arguments.front().value == name;
+    });
+    return present ? std::string{text}
+                   : append_calls(text, {"add_subdirectory(" + std::string{name} + ")"});
+}
+
+}  // namespace agentic_cmake::cmake

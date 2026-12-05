@@ -4,6 +4,7 @@
 #include <string>
 #include <string_view>
 
+#include "cmake/command_parser.h"
 #include "model/target_settings.h"
 
 namespace agentic_cmake::loader {
@@ -25,6 +26,16 @@ model::TargetSettings call_settings(std::string_view command, std::span<const st
 // The PRIVATE sources that add_executable or add_library (`is_library`) declares with `values`, the
 // arguments after the target name: the target type and the other keywords are no sources.
 model::TargetSettings add_settings(bool is_library, std::span<const std::string> values);
+
+// The lock of a call written with `arguments`: Written when an argument holds `${`, `$<` or `@` or is
+// FILE_SET, else Block when the call is `in_block`, else OtherFile when it is in `other_file`, else None.
+model::CallLock call_lock(std::span<const cmake::Argument> arguments, bool in_block, bool other_file);
+
+// Gives each value of `settings` the call `call`.
+void set_call(model::TargetSettings& settings, const model::DeclaringCall& call);
+
+// Whether the argument `argument` is written with a variable (`${`, `@`) or a generator expression (`$<`).
+bool has_variable(const cmake::Argument& argument);
 
 // Appends each category of `added` to the one of `settings`.
 void append_settings(model::TargetSettings& settings, const model::TargetSettings& added);

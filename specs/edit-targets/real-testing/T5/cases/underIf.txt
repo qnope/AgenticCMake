@@ -1,0 +1,5 @@
+project(x)
+if(WIN32)
+  find_package(fmt REQUIRED)
+endif()
+find_package(Qt6 REQUIRED)

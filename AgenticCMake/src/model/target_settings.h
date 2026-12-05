@@ -15,12 +15,34 @@ enum class Visibility {
     Interface,
 };
 
-// One value of a target setting with its visibility.
+// Why the app keeps the call of a declared value exactly as written instead of rewriting it.
+enum class CallLock {
+    None,       // the app may rewrite the call
+    Written,    // an argument holds `${`, `$<` or `@`, or the call has a FILE_SET
+    Block,      // the call is in an if(), foreach(), while(), function() or macro() body
+    OtherFile,  // the call is not in the definition file of its target
+};
+
+// The call that writes a declared value: its file, relative to the project root, its first line, its lock.
+struct DeclaringCall {
+    std::string file{};
+    int line = 0;
+    CallLock lock = CallLock::None;
+
+    friend bool operator==(const DeclaringCall&, const DeclaringCall&) = default;
+};
+
+// One value of a target setting with its visibility, and the call that declares it (none, an empty file,
+// for an effective value).
 struct SettingValue {
     std::string value{};
     Visibility visibility = Visibility::None;
+    DeclaringCall call{};
 
-    friend bool operator==(const SettingValue&, const SettingValue&) = default;
+    // Two values are equal when they hold the same value with the same visibility, wherever they are written.
+    friend bool operator==(const SettingValue& left, const SettingValue& right) {
+        return left.value == right.value && left.visibility == right.visibility;
+    }
 };
 
 // The settings of a target, per category, each in the order of its values.

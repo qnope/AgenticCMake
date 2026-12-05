@@ -12,7 +12,11 @@ namespace agentic_cmake::model {
 
 enum class TargetType;
 enum class Visibility;
+enum class CallLock;
+struct DeclaringCall;
 struct SettingValue;
+struct PackageGuess;
+struct NewProjectFile;
 struct TargetSettings;
 struct DetailsNode;
 class TargetDetailsModel;
@@ -24,6 +28,13 @@ struct NodePlacement;
 struct ProjectNode;
 class ProjectTreeModel;
 class VariablesModel;
+class Command;
+class CommandStack;
+class EditSession;
+class ProjectEditing;
+enum class LoadKind;
+class EditCommand;
+class ApplyCommand;
 
 template <class Node>
 class NodeBase;

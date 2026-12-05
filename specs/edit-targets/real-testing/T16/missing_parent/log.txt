@@ -1,0 +1,3 @@
+[T16] dialog: OK enabled=0 message visible=1 message='The project name is empty.'
+[T16] dialog: OK enabled=0 message visible=1 message='The parent folder "/tmp/t16_does_not_exist" does not exist.'
+exit=0

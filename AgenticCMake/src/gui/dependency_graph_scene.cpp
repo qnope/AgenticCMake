@@ -4,6 +4,7 @@
 #include <optional>
 
 #include <QBrush>
+#include <QFont>
 #include <QGraphicsItem>
 #include <QGraphicsPolygonItem>
 #include <QGraphicsRectItem>
@@ -57,7 +58,8 @@ QPolygonF arrow_head(const QLineF& line) {
 
 }  // namespace
 
-std::vector<NodeBox> node_boxes(const Palette& palette, const model::Project& project) {
+std::vector<NodeBox> node_boxes(const Palette& palette, const model::Project& project,
+                                const model::ChangedTargets& changed) {
     const auto layout = model::layout_graph(project);
     int top_row = 0;
     for (const auto& placement : layout) {
@@ -71,7 +73,8 @@ std::vector<NodeBox> node_boxes(const Palette& palette, const model::Project& pr
                          .rect = QRectF(position_of(placement, top_row), QSizeF(NodeWidth, NodeHeight)),
                          .color = to_qcolor(fill),
                          .text_color = to_qcolor(label_color(palette, fill)),
-                         .conditional = target->conditional});
+                         .conditional = target->conditional,
+                         .changed = changed.contains(placement.name)});
     }
     return boxes;
 }
@@ -103,11 +106,11 @@ QPen node_pen(const Palette& palette, bool selected, bool conditional) {
     return pen;
 }
 
-void DependencyGraphScene::show_project(const model::Project& project) {
+void DependencyGraphScene::show_project(const model::Project& project, const model::ChangedTargets& changed) {
     nodes_.clear();
     conditional_nodes_.clear();
     clear();
-    const auto boxes = node_boxes(palette_, project);
+    const auto boxes = node_boxes(palette_, project, changed);
     for (const auto& box : boxes) {
         add_node(box);
     }
@@ -146,6 +149,9 @@ void DependencyGraphScene::add_node(const NodeBox& box) {
     node->setZValue(1);
     auto* label = new QGraphicsSimpleTextItem(QString::fromStdString(box.name), node);
     label->setBrush(box.text_color);
+    auto font = label->font();
+    font.setBold(box.changed);
+    label->setFont(font);
     label->setPos((NodeWidth - label->boundingRect().width()) / 2,
                   (NodeHeight - label->boundingRect().height()) / 2);
     nodes_[box.name] = node;

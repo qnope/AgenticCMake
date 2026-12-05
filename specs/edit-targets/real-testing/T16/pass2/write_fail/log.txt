@@ -1,0 +1,21 @@
+Detected locale "C" with character encoding "ANSI_X3.4-1968", which is not UTF-8.
+Qt depends on a UTF-8 locale, and has switched to "C.UTF-8" instead.
+If this causes problems, reconfigure your locale. See the locale(1) manual
+for more information.
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+[T16] main window title: My_App - Agentic CMake -> window_before_new.png
+[T16] File menu: &New project… [Ctrl+N] | &Open… [Ctrl+O] | Open &read-only / remote… [] | --- | &Quit [Ctrl+Q]
+This plugin does not support raise()
+This plugin does not support grabbing the keyboard
+This plugin does not support propagateSizeHints()
+[T16] dialog title: New project
+[T16] dialog: OK enabled=0 message visible=1 message='The project name is empty.'
+[T16] dialog: OK enabled=1 message visible=0 message=''
+This plugin does not support propagateSizeHints()
+[T16] message box: title='Cannot create project' text='Cannot create the project in /tmp/t16p2/fail/Broken:
+
+Cannot create the folder /tmp/t16p2/fail/Broken/src: File exists'
+[T16] main window title: My_App - Agentic CMake -> window_with_error_box.png
+[T16] main window title: My_App - Agentic CMake -> window_after_ok.png
+exit=0

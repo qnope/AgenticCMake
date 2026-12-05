@@ -2,8 +2,12 @@
 
 #include <cstddef>
 #include <filesystem>
+#include <functional>
 #include <memory>
+#include <optional>
+#include <set>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include <QModelIndex>
@@ -31,17 +35,28 @@ struct ProjectNode : NodeBase<ProjectNode> {
     std::string value;
     // A target defined under a condition that the static reader cannot decide.
     bool conditional = false;
+    // A target that the pending edits changed.
+    bool changed = false;
+    // A directory of the project, or a target that the app may delete; not the external folder or its targets.
+    bool editable = false;
     ProjectNode* owner = nullptr;
     std::vector<std::unique_ptr<ProjectNode>> nodes;
 };
 
+// The names of the targets that the pending edits changed.
+using ChangedTargets = std::set<std::string, std::less<>>;
+
 // Read-only tree of the project: directories, then their targets sorted by name, then a last folder
 // "External dependencies" with the external targets sorted by name; external directories are not shown.
+// The changed targets are bold: Qt::FontRole holds true (the model has no Qt Gui, the view makes the font bold).
 class ProjectTreeModel : public TreeModel<ProjectNode> {
 public:
     static constexpr int ValueRole = Qt::UserRole + 1;
+    // True for a directory of the project, and for a target the app may delete.
+    static constexpr int EditableRole = Qt::UserRole + 10;
 
-    ProjectTreeModel(const Project& project, const std::filesystem::path& source_folder);
+    ProjectTreeModel(const Project& project, const std::filesystem::path& source_folder,
+                     const ChangedTargets& changed = {});
 
     [[nodiscard]] NodeKind kind(const QModelIndex& index) const;
     [[nodiscard]] std::string value(const QModelIndex& index) const;
@@ -49,5 +64,12 @@ public:
     // The index of the target node with this name, invalid when there is none.
     [[nodiscard]] QModelIndex find_target(const std::string& name) const;
 };
+
+// The target the tree keeps current when the project changes from `before` to `after`: `current` while it is still
+// there; else, when the change removed it and added exactly one target (a rename), that target; else none.
+std::string followed_target(const Project& before, const Project& after, const std::string& current);
+
+// The index in the project of the directory of the project at this source path, the value of its tree node.
+std::optional<std::size_t> directory_index(const Project& project, std::string_view source_path);
 
 }  // namespace agentic_cmake::model

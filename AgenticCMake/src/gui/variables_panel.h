@@ -32,7 +32,8 @@ bool buttons_enabled(const model::VariablesModel& model);
 bool buttons_visible(const model::VariablesModel& model);
 
 // The panel of the cache variables, with a name filter and an "Advanced" checkbox. The values are
-// edited in the table; "Configure" hands the pending changes to its callback, "Cancel" discards them.
+// edited in the table, each edit a command on the command stack; "Configure" pushes the command that
+// hands the pending changes to its callback, "Cancel" undoes the pending edits.
 class VariablesPanel : public QWidget {
 public:
     explicit VariablesPanel(QWidget* parent = nullptr);
@@ -42,6 +43,8 @@ public:
     // Shows the entries, with no pending change.
     void show_entries(std::vector<cmake::CacheEntry> entries);
     void on_configure(ConfigureCallback callback);
+    // The stack the edits and Configure are pushed on, instead of the model's own one.
+    void set_command_stack(model::CommandStack& stack);
     // Read-only: the values cannot be edited and the "Configure" and "Cancel" buttons are hidden.
     void set_read_only(bool read_only);
 

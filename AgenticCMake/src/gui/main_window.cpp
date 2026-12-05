@@ -37,6 +37,11 @@ QString window_title(const std::filesystem::path& source) {
     return window_tr("%1 - Agentic CMake").arg(QString::fromStdString(source.filename().string()));
 }
 
+QString load_error_title(model::LoadKind kind) {
+    return kind == model::LoadKind::Reconfigure ? window_tr("Cannot reconfigure the project")
+                                                : window_tr("Cannot open project");
+}
+
 QString load_error_text(const std::filesystem::path& source, const std::string& error) {
     return window_tr("Cannot open the project in %1:\n\n%2")
         .arg(QString::fromStdString(source.string()), QString::fromStdString(error));
@@ -92,39 +97,42 @@ MainWindow::MainWindow(CMakeSourceFactory cmake_sources, QWidget* parent)
     ui_.target_dock->raise();
     resizeDocks({ui_.tree_dock, ui_.graph_dock}, {TreeDockWidth, RightDocksWidth}, Qt::Horizontal);
     resizeDocks({ui_.graph_dock, ui_.variables_dock}, {GraphDockHeight, VariablesDockHeight}, Qt::Vertical);
+    connect(ui_.action_new_project, &QAction::triggered, this, [this] { ask_new_project(); });
     connect(ui_.action_open, &QAction::triggered, this, [this] { ask_project(); });
     connect(ui_.action_open_read_only, &QAction::triggered, this, [this] { ask_read_only_project(); });
     connect(ui_.action_quit, &QAction::triggered, this, &QMainWindow::close);
     connect_theme_menu();
     connect_panels();
+    connect_editing();
 }
 
 void MainWindow::open_project(const std::filesystem::path& source, const std::optional<std::filesystem::path>& build) {
-    load(cmake_sources_(source, build, {}), source, window_tr("Configuring…"));
+    load(cmake_sources_(source, build, {}), source, window_tr("Configuring…"), model::LoadKind::Open);
 }
 
 void MainWindow::open_read_only(const QString& location) {
-    load(read_only_source(make_reader(reader_choice(location))), location.toStdString(), window_tr("Reading…"));
+    load(read_only_source(make_reader(reader_choice(location))), location.toStdString(), window_tr("Reading…"),
+         model::LoadKind::Open);
 }
 
 void MainWindow::load(std::shared_ptr<const loader::ProjectSource> source, const std::filesystem::path& location,
-                      const QString& message) {
+                      const QString& message, model::LoadKind kind) {
     if (worker_.joinable()) {
         worker_.join();
     }
     set_loading(true);
     statusBar()->showMessage(message);
-    worker_ = std::jthread([this, source = std::move(source), location] {
+    worker_ = std::jthread([this, source = std::move(source), location, kind] {
         auto result = std::make_shared<LoadResult>(source->load());
         QMetaObject::invokeMethod(
-            this, [this, location, result] { finish_loading(location, *result); }, Qt::QueuedConnection);
+            this, [this, location, kind, result] { finish_loading(location, kind, *result); }, Qt::QueuedConnection);
     });
 }
 
 void MainWindow::apply_palette(const Palette& palette) {
     apply_to_application(palette);
     graph_panel_->set_palette(palette);
-    graph_panel_->show_project(project_);
+    show_pending();
     file_view_->set_palette(palette);
     const auto menu = theme_menu(palette.id);
     for (const auto& [action, entry] : std::views::zip(theme_actions(), menu.entries)) {
@@ -196,19 +204,21 @@ void MainWindow::ask_read_only_project() {
 void MainWindow::reconfigure(std::vector<cmake::CacheEntry> changes) {
     auto request = reconfigure_request(source_, build_folder_, std::move(changes));
     load(cmake_sources_(request.source, request.build, std::move(request.changes)), request.source,
-         window_tr("Configuring…"));
+         window_tr("Configuring…"), model::LoadKind::Reconfigure);
 }
 
 void MainWindow::set_loading(bool loading) {
+    ui_.action_new_project->setEnabled(!loading);
     ui_.action_open->setEnabled(!loading);
     ui_.action_open_read_only->setEnabled(!loading);
 }
 
-void MainWindow::finish_loading(const std::filesystem::path& location, const LoadResult& result) {
+void MainWindow::finish_loading(const std::filesystem::path& location, model::LoadKind kind,
+                                const LoadResult& result) {
     statusBar()->clearMessage();
     set_loading(false);
     if (keeps_pending_changes(result)) {
-        show_error(location, result.error());
+        show_error(location, kind, result.error());
         return;
     }
     read_only_ = result->read_only;
@@ -218,12 +228,7 @@ void MainWindow::finish_loading(const std::filesystem::path& location, const Loa
     texts_ = result->texts;
     // The tree names its root row after the folder; a read-only project has no local folder, only a name.
     const auto location_text = QString::fromStdString(location.string());
-    tree_panel_->show_project(project_, read_only_ ? std::filesystem::path{read_only_project_name(location_text)}
-                                                   : source_);
-    // Nothing is selected in the new project.
-    target_panel_->show_project(project_);
-    graph_panel_->show_project(project_);
-    graph_panel_->fit_graph();
+    show_loaded(kind, read_only_ ? std::filesystem::path{read_only_project_name(location_text)} : source_);
     variables_panel_->show_entries(result->variables);
     variables_panel_->set_read_only(read_only_);
     show_file(read_only_ ? std::filesystem::path{"CMakeLists.txt"} : source_ / "CMakeLists.txt");
@@ -231,9 +236,12 @@ void MainWindow::finish_loading(const std::filesystem::path& location, const Loa
     show_missing_files(result->missing_files);
 }
 
-void MainWindow::show_error(const std::filesystem::path& source, const std::string& error) {
-    auto* box = new QMessageBox(QMessageBox::Critical, window_tr("Cannot open project"),
-                                load_error_text(source, error), QMessageBox::Ok, this);
+void MainWindow::show_error(const std::filesystem::path& source, model::LoadKind kind, const std::string& error) {
+    show_message(QMessageBox::Critical, load_error_title(kind), load_error_text(source, error));
+}
+
+void MainWindow::show_message(QMessageBox::Icon icon, const QString& title, const QString& text) {
+    auto* box = new QMessageBox(icon, title, text, QMessageBox::Ok, this);
     box->setAttribute(Qt::WA_DeleteOnClose);
     box->open();
 }
@@ -243,9 +251,7 @@ void MainWindow::show_missing_files(const std::vector<loader::MissingFile>& miss
     if (text.isEmpty()) {
         return;
     }
-    auto* box = new QMessageBox(QMessageBox::Warning, window_tr("Missing files"), text, QMessageBox::Ok, this);
-    box->setAttribute(Qt::WA_DeleteOnClose);
-    box->open();
+    show_message(QMessageBox::Warning, window_tr("Missing files"), text);
 }
 
 // A read-only project shows the texts read without cmake, a configured one its files on disk.

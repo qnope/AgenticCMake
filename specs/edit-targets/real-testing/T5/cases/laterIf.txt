@@ -1,0 +1,6 @@
+project(x)
+find_package(Qt6 REQUIRED)
+if(A)
+find_package(ZLIB)
+endif()
+add_executable(app main.cpp)

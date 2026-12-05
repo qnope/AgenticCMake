@@ -14,11 +14,20 @@ target_sources(agentic_cmake_gui PRIVATE
     dependency_graph_panel.h
     dependency_graph_scene.cpp
     dependency_graph_scene.h
+    edit_actions.cpp
+    edit_actions.h
     fwd_decls.h
     graph_view.cpp
     graph_view.h
+    link_package_dialog.cpp
+    link_package_dialog.h
+    new_target_dialog.cpp
+    new_target_dialog.h
     main_window.cpp
     main_window.h
+    main_window_editing.cpp
+    new_project_dialog.cpp
+    new_project_dialog.h
     open_project_dialog.cpp
     open_project_dialog.h
     open_read_only_dialog.cpp
@@ -31,12 +40,18 @@ target_sources(agentic_cmake_gui PRIVATE
     read_only_open.h
     target_details_panel.cpp
     target_details_panel.h
+    target_edit_controls.cpp
+    target_edit_controls.h
     target_header.cpp
     target_header.h
+    target_selection_link.cpp
+    target_selection_link.h
     theme.cpp
     theme.h
     variable_delegate.cpp
     variable_delegate.h
+    visibility_delegate.cpp
+    visibility_delegate.h
     variables_panel.cpp
     variables_panel.h)
 target_include_directories(agentic_cmake_gui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)

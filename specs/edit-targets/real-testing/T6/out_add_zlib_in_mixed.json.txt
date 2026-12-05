@@ -1,0 +1,14 @@
+{
+  "name": "mixed",
+  "dependencies": [
+    "fmt",
+    {
+      "name": "fmt",
+      "platform": "windows"
+    },
+    "zlib",
+    {
+      "name": "spdlog"
+    }
+  ]
+}

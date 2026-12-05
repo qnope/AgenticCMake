@@ -12,6 +12,7 @@
 #include <vector>
 
 #include <QMainWindow>
+#include <QMessageBox>
 #include <QString>
 
 #include "cmake/cmake_cache.h"
@@ -19,7 +20,9 @@
 #include "gui/palette.h"
 #include "loader/project_source.h"
 #include "gui/read_only_open.h"
+#include "model/new_project.h"
 #include "model/project.h"
+#include "model/project_editing.h"
 #include "ui_main_window.h"
 
 class QAction;
@@ -27,6 +30,9 @@ class QAction;
 namespace agentic_cmake::gui {
 
 QString window_title(const std::filesystem::path& source);
+
+// The title of the box that says why a project could not be opened or configured again.
+QString load_error_title(model::LoadKind kind);
 
 QString load_error_text(const std::filesystem::path& source, const std::string& error);
 
@@ -74,7 +80,28 @@ ReconfigureRequest reconfigure_request(const std::filesystem::path& source, cons
 // The pending changes stay when the load fails; a loaded project shows its new cache instead.
 bool keeps_pending_changes(const LoadResult& result);
 
+// The folders a project is opened with: its source folder and its build folder, none to let the loader configure
+// `<source>/build` like File > Open of a source folder that has no build folder yet.
+struct ProjectFolders {
+    std::filesystem::path source;
+    std::optional<std::filesystem::path> build;
+};
+
+// Writes the files of a new project (name, parent folder), or says why it cannot.
+using NewProjectWriter =
+    std::function<std::expected<void, std::string>(std::string_view, const std::filesystem::path&)>;
+
+// Writes the new project `name` in `<parent>/<name>` and gives the folders to open it with: no build folder yet,
+// so the loader configures `<parent>/<name>/build`; when writing fails, nothing is to be opened and the error is given.
+std::expected<ProjectFolders, std::string> create_new_project(std::string_view name,
+                                                              const std::filesystem::path& parent,
+                                                              const NewProjectWriter& write = model::write_new_project);
+
+QString new_project_error_text(const std::filesystem::path& folder, const std::string& error);
+
 // The main window: the CMakeLists view in the centre, the panels in docks, the selection linked between them.
+// The edits of the project are commands on one stack (Edit > Undo, Redo), cleared when a project is opened or
+// created; the tree and the graph show the pending project, "Apply" reconfigures in the background.
 class MainWindow : public QMainWindow {
 public:
     explicit MainWindow(CMakeSourceFactory cmake_sources = default_cmake_sources(), QWidget* parent = nullptr);
@@ -108,15 +135,28 @@ private:
 
     void connect_theme_menu();
     void connect_panels();
+    // main_window_editing.cpp: the command stack, the edit session and the edit actions.
+    void connect_editing();
+    void update_edit_actions();
+    // Starts or refreshes the edit session of the project just loaded, and shows it.
+    void show_loaded(model::LoadKind kind, const std::filesystem::path& tree_folder);
+    // Shows the pending project, or the loaded one without session, in the tree and the graph.
+    void show_pending();
+    void apply();
+    void tree_action(TreeAction action, const std::string& value);
+    std::expected<void, std::string> ask_new_target(model::EditSession& session, const std::string& directory);
     void ask_project();
+    void ask_new_project();
     void ask_read_only_project();
     // Loads `source` in the background; `location` is the source folder, or the path or URL opened read-only.
     void load(std::shared_ptr<const loader::ProjectSource> source, const std::filesystem::path& location,
-              const QString& message);
+              const QString& message, model::LoadKind kind);
     void reconfigure(std::vector<cmake::CacheEntry> changes);
     void set_loading(bool loading);
-    void finish_loading(const std::filesystem::path& location, const LoadResult& result);
-    void show_error(const std::filesystem::path& source, const std::string& error);
+    void finish_loading(const std::filesystem::path& location, model::LoadKind kind, const LoadResult& result);
+    void show_error(const std::filesystem::path& source, model::LoadKind kind, const std::string& error);
+    // Opens a box with the message, closed and deleted by its OK button.
+    void show_message(QMessageBox::Icon icon, const QString& title, const QString& text);
     void show_missing_files(const std::vector<loader::MissingFile>& missing_files);
     void show_file(const std::filesystem::path& file);
     void show_directory(const std::string& path);
@@ -133,7 +173,10 @@ private:
     std::filesystem::path build_folder_;
     model::Project project_;
     loader::FileTexts texts_;
+    // The folder the tree names its root row after.
+    std::filesystem::path tree_folder_;
     bool read_only_ = false;
+    model::ProjectEditing editing_;
     std::jthread worker_;
 };
 

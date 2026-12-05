@@ -54,14 +54,15 @@ DependencyGraphPanel::DependencyGraphPanel(QWidget* parent) : QWidget(parent) {
 
 DependencyGraphPanel::~DependencyGraphPanel() { disconnect(&scene_, nullptr, this, nullptr); }
 
-void DependencyGraphPanel::show_project(const model::Project& project) {
+void DependencyGraphPanel::show_project(const model::Project& project, const model::ChangedTargets& changed) {
     project_ = project;
+    changed_ = changed;
     draw_project();
 }
 
 void DependencyGraphPanel::draw_project() {
     silent_ = true;
-    scene_.show_project(graph_project(project_, ui_.show_external->isChecked()));
+    scene_.show_project(graph_project(project_, ui_.show_external->isChecked()), changed_);
     silent_ = false;
     if (link_) {
         link_->graph_redrawn();

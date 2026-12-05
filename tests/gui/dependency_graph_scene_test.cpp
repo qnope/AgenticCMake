@@ -192,3 +192,11 @@ TEST(GraphView, WheelUpZoomsInAndDownZoomsOut) {
     EXPECT_LT(zoom_factor(-120), 1.0);
     EXPECT_DOUBLE_EQ(zoom_factor(0), 1.0);
 }
+
+TEST(DependencyGraphSceneTest, ChangedTargetsAreMarked) {
+    const auto boxes = node_boxes(palette_by_id("dark"),
+                                  project({target("app", TargetType::Executable), target("lib", TargetType::StaticLibrary)}),
+                                  {"lib"});
+    EXPECT_TRUE(box(boxes, "lib").changed);
+    EXPECT_FALSE(box(boxes, "app").changed);
+}

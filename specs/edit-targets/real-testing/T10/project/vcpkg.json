@@ -1,0 +1,8 @@
+{
+  "name": "demo",
+  "version-string": "1.2.0",
+  "dependencies": [
+    "spdlog",
+    { "name": "foo-bar", "features": ["x"] }
+  ]
+}

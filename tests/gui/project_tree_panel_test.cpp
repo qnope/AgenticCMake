@@ -1,3 +1,4 @@
+#include <QFont>
 #include <gtest/gtest.h>
 
 #include "model/project.h"
@@ -37,3 +38,76 @@ TEST(ProjectTreePanelTest, TargetIndexFindsTheNodeOfATargetByItsName) {
     EXPECT_EQ(target_name(icons.index(0, 0)), "");
     EXPECT_FALSE(target_index(icons, "missing").isValid());
 }
+
+namespace {
+
+using agentic_cmake::gui::TreeAction;
+using agentic_cmake::gui::tree_menu_entries;
+
+// `app` (editable) and `core` (not editable) in the top directory, the external target `zlib`; `app` is changed.
+ProjectTreeModel editable_tree() {
+    return ProjectTreeModel{
+        Project{{Directory{.source_path = ".", .targets = {"app", "core", "zlib"}}},
+                {Target{.name = "app", .type = TargetType::Executable, .directory = 0, .editable = true},
+                 Target{.name = "core", .type = TargetType::StaticLibrary, .directory = 0},
+                 Target{.name = "zlib", .directory = 0, .external = true}}},
+        "root", {"app"}};
+}
+
+}  // namespace
+
+TEST(ProjectTreePanelTest, ChangedTargetIsShownInBold) {
+    auto tree = editable_tree();
+    ProjectTreeIcons icons;
+    icons.setSourceModel(&tree);
+
+    EXPECT_TRUE(target_index(icons, "app").data(Qt::FontRole).value<QFont>().bold());
+    EXPECT_FALSE(target_index(icons, "core").data(Qt::FontRole).value<QFont>().bold());
+}
+
+TEST(ProjectTreeMenu, DirectoryOffersNewTarget) {
+    auto tree = editable_tree();
+    ProjectTreeIcons icons;
+    icons.setSourceModel(&tree);
+
+    const auto entries = tree_menu_entries(icons.index(0, 0), false);
+
+    ASSERT_EQ(entries.size(), 1u);
+    EXPECT_EQ(entries[0].action, TreeAction::NewTarget);
+    EXPECT_EQ(entries[0].text, QString("New target…"));
+    EXPECT_TRUE(entries[0].enabled);
+}
+
+TEST(ProjectTreeMenu, TargetOffersDeleteTarget) {
+    auto tree = editable_tree();
+    ProjectTreeIcons icons;
+    icons.setSourceModel(&tree);
+
+    const auto entries = tree_menu_entries(target_index(icons, "app"), false);
+
+    ASSERT_EQ(entries.size(), 1u);
+    EXPECT_EQ(entries[0].action, TreeAction::DeleteTarget);
+    EXPECT_EQ(entries[0].text, QString("Delete target"));
+    EXPECT_TRUE(entries[0].enabled);
+}
+
+TEST(ProjectTreeMenu, TargetThatIsNotEditableOrExternalCannotBeDeleted) {
+    auto tree = editable_tree();
+    ProjectTreeIcons icons;
+    icons.setSourceModel(&tree);
+
+    EXPECT_FALSE(tree_menu_entries(target_index(icons, "core"), false).at(0).enabled);
+    EXPECT_FALSE(tree_menu_entries(target_index(icons, "zlib"), false).at(0).enabled);
+    EXPECT_FALSE(tree_menu_entries(target_index(icons, "zlib").parent(), false).at(0).enabled);
+}
+
+TEST(ProjectTreeMenu, ReadOnlyDisablesEveryEntry) {
+    auto tree = editable_tree();
+    ProjectTreeIcons icons;
+    icons.setSourceModel(&tree);
+
+    EXPECT_FALSE(tree_menu_entries(icons.index(0, 0), true).at(0).enabled);
+    EXPECT_FALSE(tree_menu_entries(target_index(icons, "app"), true).at(0).enabled);
+}
+
+TEST(ProjectTreeMenu, NoNodeHasNoEntry) { EXPECT_TRUE(tree_menu_entries({}, false).empty()); }

@@ -1,6 +1,7 @@
 #include <expected>
 #include <filesystem>
 #include <map>
+#include <memory>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -10,10 +11,13 @@
 #include "cmake/cmake_cache.h"
 #include "loader/project_source.h"
 #include "loader/remote_url.h"
+#include "model/command.h"
+#include "model/command_stack.h"
 #include "model/project.h"
 #include "model/project_tree_model.h"
 #include "settings/theme_setting.h"
 
+#include "gui/edit_actions.h"
 #include "gui/main_window.h"
 #include "gui/palette.h"
 
@@ -58,6 +62,11 @@ TEST(MainWindowTest, LoadErrorTextHasTheCMakeError) {
     const auto text = gui::load_error_text("/dev/MyEngine", "CMake Error at CMakeLists.txt:2: broken");
     EXPECT_TRUE(text.contains("CMake Error at CMakeLists.txt:2: broken"));
     EXPECT_TRUE(text.contains("/dev/MyEngine"));
+}
+
+TEST(MainWindowTest, LoadErrorTitleSaysWhetherTheProjectWasOpenedOrReconfigured) {
+    EXPECT_EQ(gui::load_error_title(model::LoadKind::Open), QString("Cannot open project"));
+    EXPECT_EQ(gui::load_error_title(model::LoadKind::Reconfigure), QString("Cannot reconfigure the project"));
 }
 
 TEST(MainWindowTest, SelectingADirectoryShowsItsCMakeListsFromTheTop) {
@@ -258,4 +267,59 @@ TEST(ReadOnlyOpen, DirectoryShowsTheTextRead) {
     EXPECT_EQ(gui::read_only_directory_location("libs/math"), (FileLocation{"libs/math/CMakeLists.txt", 1, 1}));
     EXPECT_EQ(gui::read_only_text(texts, "libs/math/CMakeLists.txt"), texts.at("libs/math/CMakeLists.txt"));
     EXPECT_EQ(gui::read_only_text(texts, "other/CMakeLists.txt"), "");
+}
+
+namespace {
+
+// A command that does nothing, named `text`.
+class NamedCommand : public model::Command {
+public:
+    explicit NamedCommand(std::string text) : text_(std::move(text)) {}
+    void redo() override {}
+    void undo() override {}
+    std::string text() const override { return text_; }
+
+private:
+    std::string text_;
+};
+
+}  // namespace
+
+TEST(EditMenu, NothingToUndoOrRedoDisablesBoth) {
+    const model::CommandStack stack;
+    const auto actions = gui::edit_actions(stack, false);
+    EXPECT_FALSE(actions.undo_enabled);
+    EXPECT_FALSE(actions.redo_enabled);
+    EXPECT_EQ(actions.undo_text, QString("&Undo"));
+    EXPECT_EQ(actions.redo_text, QString("&Redo"));
+}
+
+TEST(EditMenu, UndoNamesTheLastDoneCommand) {
+    model::CommandStack stack;
+    stack.push(std::make_unique<NamedCommand>("New target"));
+    const auto actions = gui::edit_actions(stack, false);
+    EXPECT_TRUE(actions.undo_enabled);
+    EXPECT_EQ(actions.undo_text, QString("&Undo New target"));
+    EXPECT_FALSE(actions.redo_enabled);
+}
+
+TEST(EditMenu, RedoNamesTheLastUndoneCommand) {
+    model::CommandStack stack;
+    stack.push(std::make_unique<NamedCommand>("New target"));
+    stack.push(std::make_unique<NamedCommand>("Delete target"));
+    stack.undo();
+    const auto actions = gui::edit_actions(stack, false);
+    EXPECT_EQ(actions.undo_text, QString("&Undo New target"));
+    EXPECT_TRUE(actions.redo_enabled);
+    EXPECT_EQ(actions.redo_text, QString("&Redo Delete target"));
+}
+
+TEST(EditMenu, ReadOnlyDisablesUndoAndRedo) {
+    model::CommandStack stack;
+    stack.push(std::make_unique<NamedCommand>("New target"));
+    stack.push(std::make_unique<NamedCommand>("Delete target"));
+    stack.undo();
+    const auto actions = gui::edit_actions(stack, true);
+    EXPECT_FALSE(actions.undo_enabled);
+    EXPECT_FALSE(actions.redo_enabled);
 }

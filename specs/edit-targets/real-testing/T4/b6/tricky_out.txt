@@ -1,0 +1,3 @@
+add_executable(app)
+target_compile_definitions(app PRIVATE X=1)
+message(STATUS "kept")

@@ -1,0 +1,20 @@
+-- The CXX compiler identification is GNU 15.3.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /opt/conda-env/bin/x86_64-conda-linux-gnu-g++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.2s)
+-- Generating done (0.0s)
+-- Build files have been written to: /tmp/t4rt-b6
+[1/11] Scanning /opt/conda-env/lib/gcc/x86_64-conda-linux-gnu/15.3.0/include/c++/bits/std.compat.cc for CXX dependencies
+[2/11] Scanning /opt/conda-env/lib/gcc/x86_64-conda-linux-gnu/15.3.0/include/c++/bits/std.cc for CXX dependencies
+[3/11] Generating CXX dyndep file 'CMakeFiles/@cmake_cxx_std@synth_0.dir/CXX.dd'
+[4/11] Scanning /home/user/AgenticCMake/.worktrees/edit-targets/T4/specs/edit-targets/real-testing/T4/b6/proj/core.cpp for CXX dependencies
+[5/11] Scanning /home/user/AgenticCMake/.worktrees/edit-targets/T4/specs/edit-targets/real-testing/T4/b6/proj/main.cpp for CXX dependencies
+[6/11] Generating CXX dyndep file CMakeFiles/core.dir/CXX.dd
+[7/11] Generating CXX dyndep file CMakeFiles/app.dir/CXX.dd
+[8/11] Building CXX object CMakeFiles/core.dir/core.cpp.o
+[9/11] Building CXX object CMakeFiles/app.dir/main.cpp.o
+[10/11] Linking CXX shared library libcore.so
+[11/11] Linking CXX executable app

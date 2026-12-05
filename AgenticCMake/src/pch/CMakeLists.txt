@@ -1,5 +1,5 @@
 # The precompiled header of the core folders (standard + Qt Core), built once
-# and reused by cmake/, model/, loader/, settings/ and their tests.
+# and reused by cmake/, model/, loader/, settings/, vcpkg/ and their tests.
 add_library(agentic_cmake_pch_core STATIC)
 add_library(AgenticCMake::pch_core ALIAS agentic_cmake_pch_core)
 target_sources(agentic_cmake_pch_core PRIVATE core_pch.cpp)

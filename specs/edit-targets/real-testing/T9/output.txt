@@ -1,0 +1,21 @@
+Detected locale "C" with character encoding "ANSI_X3.4-1968", which is not UTF-8.
+Qt depends on a UTF-8 locale, and has switched to "C.UTF-8" instead.
+If this causes problems, reconfigure your locale. See the locale(1) manual
+for more information.
+This plugin does not support propagateSizeHints()
+guess('fmt') -> 'fmt' 'fmt::fmt'
+guess('nlohmann-json') -> 'nlohmann_json' 'nlohmann_json::nlohmann_json'
+guess('') -> '' ''
+guess('a-b-c') -> 'a_b_c' 'a_b_c::a_b_c'
+[01 empty] port='' find_package='' target='' OK=disabled
+[02 fmt] port='fmt' find_package='fmt' target='fmt::fmt' OK=enabled
+[03 cleared] port='' find_package='' target='' OK=disabled
+[04 nlohmann-json] port='nlohmann-json' find_package='nlohmann_json' target='nlohmann_json::nlohmann_json' OK=enabled
+[05 target edited] port='nlohmann-json' find_package='nlohmann_json' target='nlohmann_json::json_custom' OK=enabled
+[06 port typed more] port='nlohmann-json-extra' find_package='nlohmann_json_extra' target='nlohmann_json::json_custom' OK=enabled
+[07 target emptied by user] port='nlohmann-json-extra' find_package='nlohmann_json_extra' target='' OK=disabled
+[08 port typed after target emptied] port='nlohmann-json-extra2' find_package='nlohmann_json_extra2' target='' OK=disabled
+[09 find_package blanks] port='nlohmann-json-extra2' find_package='   ' target='' OK=disabled
+[10 all filled] port='nlohmann-json-extra2' find_package='foo' target='foo::foo' OK=enabled
+[11 port emptied] port='' find_package='foo' target='foo::foo' OK=disabled
+fields(): '' 'foo' 'foo::foo' edited=1/1

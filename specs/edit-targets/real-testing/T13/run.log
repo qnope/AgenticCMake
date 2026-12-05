@@ -1,0 +1,133 @@
+Detected locale "C" with character encoding "ANSI_X3.4-1968", which is not UTF-8.
+Qt depends on a UTF-8 locale, and has switched to "C.UTF-8" instead.
+If this causes problems, reconfigure your locale. See the locale(1) manual
+for more information.
+edit: editing failed
+This plugin does not support raise()
+edit: editing failed
+edit: editing failed
+== initial rows of app
+Declared               | vis=           | edit(value)=0 edit(vis)=0 bold=0 choices=[] tip=""
+  Links                  | vis=           | edit(value)=0 edit(vis)=0 bold=0 choices=[] tip=""
+    core                   | vis=PRIVATE    | edit(value)=1 edit(vis)=1 bold=0 choices=[PUBLIC,PRIVATE,INTERFACE] tip=""
+    headers                | vis=PRIVATE    | edit(value)=1 edit(vis)=1 bold=0 choices=[PUBLIC,PRIVATE,INTERFACE] tip=""
+    m                      | vis=PRIVATE    | edit(value)=1 edit(vis)=1 bold=0 choices=[PUBLIC,PRIVATE,INTERFACE] tip=""
+  Compile features       | vis=           | edit(value)=0 edit(vis)=0 bold=0 choices=[] tip=""
+    cxx_std_20             | vis=PRIVATE    | edit(value)=1 edit(vis)=1 bold=0 choices=[PUBLIC,PRIVATE,INTERFACE] tip=""
+  Compile definitions    | vis=           | edit(value)=0 edit(vis)=0 bold=0 choices=[] tip=""
+    APP_MODE=1             | vis=PRIVATE    | edit(value)=0 edit(vis)=0 bold=0 choices=[] tip="Written with a variable, a generator expression or a file set"
+    FAST=1                 | vis=PRIVATE    | edit(value)=0 edit(vis)=0 bold=0 choices=[] tip="Written under a condition or in a function"
+  Include directories    | vis=           | edit(value)=0 edit(vis)=0 bold=0 choices=[] tip=""
+    include                | vis=PUBLIC     | edit(value)=1 edit(vis)=1 bold=0 choices=[PUBLIC,PRIVATE,INTERFACE] tip=""
+  Compile options        | vis=           | edit(value)=0 edit(vis)=0 bold=0 choices=[] tip=""
+    -Wextra                | vis=PRIVATE    | edit(value)=0 edit(vis)=0 bold=0 choices=[] tip="Written in another file"
+  Sources                | vis=           | edit(value)=0 edit(vis)=0 bold=0 choices=[] tip=""
+    main.cpp               | vis=PRIVATE    | edit(value)=1 edit(vis)=1 bold=0 choices=[PUBLIC,PRIVATE,INTERFACE] tip=""
+  screenshot 1_initial.png
+== A1: Visibility of core -> PUBLIC through setData
+  [ok]   setData returns true
+  [ok]   command pushed
+  undo_text="Change visibility"
+  [ok]   core shows PUBLIC
+  [ok]   core row bold
+  [ok]   ${DEFS} not editable
+  [ok]   ${DEFS} tooltip says variable
+  [ok]   setData on ${DEFS} refused
+  screenshot 2_core_public_bold.png
+== bad visibility values
+  [ok]   FOO refused
+  [ok]   empty refused
+== edit Value through the view editor: include -> include2
+  screenshot 3_editor_open.png
+  [ok]   editor opened on value cell
+  screenshot 4a_right_after_view_edit_no_expand.png
+  right after edit: current valid=1, top rows expanded=1
+  [ok]   tree still fully expanded after view edit (no expandAll)
+  [ok]   include2 row visible after view edit
+  [ok]   include2 bold right after view edit
+  [ok]   current index kept on edited row
+== edit through another model on the same session: headers -> INTERFACE
+  [ok]   other model setData accepted
+  [ok]   view tree still expanded after edit through other model
+  [ok]   headers row visible in view
+  [ok]   view model shows headers INTERFACE bold
+  screenshot 4b_after_other_model_edit_no_expand.png
+== undo/redo through the stack, no expandAll
+  [ok]   still expanded after undo
+  [ok]   undo restores PRIVATE
+  [ok]   still expanded after redo
+  screenshot 4c_after_undo_redo_no_expand.png
+  [ok]   include2 shown bold
+  undo_text="Change visibility"
+  screenshot 4_after_view_edit.png
+== edit Visibility through the view editor: cxx_std_20 -> INTERFACE
+  screenshot 5_vis_editor.png
+  [ok]   editor opened on vis cell
+  [ok]   tree still expanded after vis edit in view
+  [ok]   cxx_std_20 visible after vis edit
+  screenshot 5b_after_vis_edit_no_expand.png
+  [ok]   cxx_std_20 INTERFACE bold
+== locked rows: editor must not open
+  APP_MODE=1: editor visible=0 tooltip="Written with a variable, a generator expression or a file set"
+  [ok]   no editor on locked row
+  FAST=1: editor visible=0 tooltip="Written under a condition or in a function"
+  [ok]   no editor on locked row
+  -Wextra: editor visible=0 tooltip="Written in another file"
+  [ok]   no editor on locked row
+== state after edits
+Declared               | vis=           | edit(value)=0 edit(vis)=0 bold=0 choices=[] tip=""
+  Links                  | vis=           | edit(value)=0 edit(vis)=0 bold=0 choices=[] tip=""
+    core                   | vis=PUBLIC     | edit(value)=1 edit(vis)=1 bold=1 choices=[PUBLIC,PRIVATE,INTERFACE] tip=""
+    headers                | vis=INTERFACE  | edit(value)=1 edit(vis)=1 bold=1 choices=[PUBLIC,PRIVATE,INTERFACE] tip=""
+    m                      | vis=PRIVATE    | edit(value)=1 edit(vis)=1 bold=0 choices=[PUBLIC,PRIVATE,INTERFACE] tip=""
+  Compile features       | vis=           | edit(value)=0 edit(vis)=0 bold=0 choices=[] tip=""
+    cxx_std_20             | vis=INTERFACE  | edit(value)=1 edit(vis)=1 bold=1 choices=[PUBLIC,PRIVATE,INTERFACE] tip=""
+  Compile definitions    | vis=           | edit(value)=0 edit(vis)=0 bold=0 choices=[] tip=""
+    APP_MODE=1             | vis=PRIVATE    | edit(value)=0 edit(vis)=0 bold=0 choices=[] tip="Written with a variable, a generator expression or a file set"
+    FAST=1                 | vis=PRIVATE    | edit(value)=0 edit(vis)=0 bold=0 choices=[] tip="Written under a condition or in a function"
+  Include directories    | vis=           | edit(value)=0 edit(vis)=0 bold=0 choices=[] tip=""
+    include2               | vis=PUBLIC     | edit(value)=1 edit(vis)=1 bold=1 choices=[PUBLIC,PRIVATE,INTERFACE] tip=""
+  Compile options        | vis=           | edit(value)=0 edit(vis)=0 bold=0 choices=[] tip=""
+    -Wextra                | vis=PRIVATE    | edit(value)=0 edit(vis)=0 bold=0 choices=[] tip="Written in another file"
+  Sources                | vis=           | edit(value)=0 edit(vis)=0 bold=0 choices=[] tip=""
+    main.cpp               | vis=PRIVATE    | edit(value)=1 edit(vis)=1 bold=0 choices=[PUBLIC,PRIVATE,INTERFACE] tip=""
+== undo all
+Declared               | vis=           | edit(value)=0 edit(vis)=0 bold=0 choices=[] tip=""
+  Links                  | vis=           | edit(value)=0 edit(vis)=0 bold=0 choices=[] tip=""
+    core                   | vis=PRIVATE    | edit(value)=1 edit(vis)=1 bold=0 choices=[PUBLIC,PRIVATE,INTERFACE] tip=""
+    headers                | vis=PRIVATE    | edit(value)=1 edit(vis)=1 bold=0 choices=[PUBLIC,PRIVATE,INTERFACE] tip=""
+    m                      | vis=PRIVATE    | edit(value)=1 edit(vis)=1 bold=0 choices=[PUBLIC,PRIVATE,INTERFACE] tip=""
+  Compile features       | vis=           | edit(value)=0 edit(vis)=0 bold=0 choices=[] tip=""
+    cxx_std_20             | vis=PRIVATE    | edit(value)=1 edit(vis)=1 bold=0 choices=[PUBLIC,PRIVATE,INTERFACE] tip=""
+  Compile definitions    | vis=           | edit(value)=0 edit(vis)=0 bold=0 choices=[] tip=""
+    APP_MODE=1             | vis=PRIVATE    | edit(value)=0 edit(vis)=0 bold=0 choices=[] tip="Written with a variable, a generator expression or a file set"
+    FAST=1                 | vis=PRIVATE    | edit(value)=0 edit(vis)=0 bold=0 choices=[] tip="Written under a condition or in a function"
+  Include directories    | vis=           | edit(value)=0 edit(vis)=0 bold=0 choices=[] tip=""
+    include                | vis=PUBLIC     | edit(value)=1 edit(vis)=1 bold=0 choices=[PUBLIC,PRIVATE,INTERFACE] tip=""
+  Compile options        | vis=           | edit(value)=0 edit(vis)=0 bold=0 choices=[] tip=""
+    -Wextra                | vis=PRIVATE    | edit(value)=0 edit(vis)=0 bold=0 choices=[] tip="Written in another file"
+  Sources                | vis=           | edit(value)=0 edit(vis)=0 bold=0 choices=[] tip=""
+    main.cpp               | vis=PRIVATE    | edit(value)=1 edit(vis)=1 bold=0 choices=[PUBLIC,PRIVATE,INTERFACE] tip=""
+  [ok]   undo gives PRIVATE, not bold
+  screenshot 7_after_undo.png
+  [ok]   redo gives bold back
+== interface library headers
+Declared               | vis=           | edit(value)=0 edit(vis)=0 bold=0 choices=[] tip=""
+  Include directories    | vis=           | edit(value)=0 edit(vis)=0 bold=0 choices=[] tip=""
+    inc                    | vis=INTERFACE  | edit(value)=1 edit(vis)=1 bold=0 choices=[INTERFACE] tip=""
+  [ok]   choices only INTERFACE
+  [ok]   PUBLIC refused on interface library
+  [ok]   PRIVATE refused on interface library
+  [ok]   value edit accedit: editing failed
+epted on interface library
+  screenshot 8_headers.png
+== read-only
+  [ok]   no editable cell in read-only
+  [ok]   setData refused in read-only
+  [ok]   no editor in read-only
+  screenshot 9_read_only.png
+  [ok]   editable again after read-only off
+== external target m
+  external m exists=1 external=1 rows=0
+  [ok]   external target has no row, so no editable cell
+failures=0

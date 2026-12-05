@@ -10,6 +10,8 @@
 
 #include <QStringList>
 
+#include "model/variable_commands.h"
+
 namespace agentic_cmake::model {
 
 namespace {
@@ -75,7 +77,10 @@ VariablesModel::VariablesModel(std::vector<cmake::CacheEntry> entries, QObject* 
 void VariablesModel::set_entries(std::vector<cmake::CacheEntry> entries) {
     set_rows(std::move(entries));
     remember_original_values();
+    carry_pending_changes();
 }
+
+void VariablesModel::set_command_stack(CommandStack& stack) { stack_ = &stack; }
 
 void VariablesModel::set_name_filter(const QString& filter) {
     name_filter_ = filter;
@@ -89,7 +94,7 @@ void VariablesModel::set_show_advanced(bool show) {
 
 void VariablesModel::set_read_only(bool read_only) {
     read_only_ = read_only;
-    notify_rows_changed(0, rowCount() - 1);
+    notify_all_rows_changed();
 }
 
 bool VariablesModel::is_read_only() const { return read_only_; }
@@ -125,9 +130,10 @@ bool VariablesModel::setData(const QModelIndex& index, const QVariant& value, in
         || role != edit_role(row(index.row()))) {
         return false;
     }
-    auto& entry = row_to_change(index.row());
-    entry.value = new_value(entry, value);
-    notify_rows_changed(index.row(), index.row());
+    const auto& entry = row(index.row());
+    if (auto changed = new_value(entry, value); changed != entry.value) {
+        stack_->push(std::make_unique<SetVariableCommand>(*this, entry.name, entry.value, std::move(changed)));
+    }
     return true;
 }
 
@@ -146,7 +152,48 @@ void VariablesModel::discard_changes() {
     for (auto& entry : rows_to_change()) {
         entry.value = original_values_.at(entry.name);
     }
-    notify_rows_changed(0, rowCount() - 1);
+    notify_all_rows_changed();
+}
+
+void VariablesModel::cancel() {
+    while (pending_edits_ > 0 && stack_->can_undo()) {
+        stack_->undo();
+    }
+}
+
+void VariablesModel::configure(ConfigureFunction run) {
+    auto changed = changes();
+    if (changed.empty()) {
+        return;
+    }
+    auto before = changed;
+    for (auto& entry : before) {
+        entry.value = original_values_.at(entry.name);
+    }
+    stack_->push(std::make_unique<ConfigureVariablesCommand>(*this, std::move(changed), std::move(before), std::move(run)));
+}
+
+void VariablesModel::apply_edit(const std::string& name, const std::string& value, bool done) {
+    pending_edits_ += done ? 1 : -1;
+    set_value(name, value);
+    if (!carried_changes_.empty()) {
+        carried_changes_ = changes();  // the reload still to come keeps the edits made since
+    }
+}
+
+int VariablesModel::forget_pending_edits() {
+    carried_changes_.clear();
+    return std::exchange(pending_edits_, 0);
+}
+
+void VariablesModel::restore_pending(const std::vector<cmake::CacheEntry>& changes,
+                                     const std::vector<cmake::CacheEntry>& before, int pending_edits) {
+    for (const auto& entry : before) {
+        original_values_.insert_or_assign(entry.name, entry.value);
+    }
+    pending_edits_ = pending_edits;
+    carried_changes_ = changes;
+    set_values(changes);
 }
 
 void VariablesModel::apply_filter() {
@@ -172,6 +219,42 @@ void VariablesModel::notify_rows_changed(int first, int last) {
     if (first <= last) {
         emit dataChanged(index(first, 0), index(last, columnCount() - 1));
     }
+}
+
+void VariablesModel::notify_all_rows_changed() { notify_rows_changed(0, rowCount() - 1); }
+
+void VariablesModel::set_value(const std::string& name, const std::string& value) {
+    for (int visible = 0; visible < rowCount(); ++visible) {
+        if (row(visible).name == name) {
+            row_to_change(visible).value = value;
+            notify_rows_changed(visible, visible);
+            return;
+        }
+    }
+    auto& entries = rows_to_change();  // a row hidden by the filter
+    if (const auto entry = std::ranges::find(entries, name, &cmake::CacheEntry::name); entry != entries.end()) {
+        entry->value = value;
+    }
+}
+
+void VariablesModel::set_values(const std::vector<cmake::CacheEntry>& values) {
+    for (auto& entry : rows_to_change()) {
+        if (const auto found = std::ranges::find(values, entry.name, &cmake::CacheEntry::name);
+            found != values.end()) {
+            entry.value = found->value;
+        }
+    }
+    notify_all_rows_changed();
+}
+
+// After the reload of an undone Configure, its changes are pending again over the reloaded values.
+// Any other new entries end the edits of the stack: none is pending.
+void VariablesModel::carry_pending_changes() {
+    if (carried_changes_.empty()) {
+        pending_edits_ = 0;
+        return;
+    }
+    set_values(std::exchange(carried_changes_, {}));
 }
 
 }  // namespace agentic_cmake::model

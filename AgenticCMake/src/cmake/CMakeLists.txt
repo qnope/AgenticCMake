@@ -6,6 +6,8 @@ target_sources(agentic_cmake_cmake PRIVATE
     build_folder.h
     call_extent.cpp
     call_extent.h
+    call_format.cpp
+    call_format.h
     command_parser.cpp
     command_parser.h
     condition.cpp
@@ -20,7 +22,11 @@ target_sources(agentic_cmake_cmake PRIVATE
     configure_runner_windows.h
     file_api_query.cpp
     file_api_query.h
+    find_package_edit.cpp
+    find_package_edit.h
     fwd_decls.h
+    target_rewrite.cpp
+    target_rewrite.h
     variable_expansion.cpp
     variable_expansion.h)
 target_link_libraries(agentic_cmake_cmake PUBLIC Qt6::Core AgenticCMake::pch_core)

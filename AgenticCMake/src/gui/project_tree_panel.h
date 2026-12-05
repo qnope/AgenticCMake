@@ -1,16 +1,20 @@
 #pragma once
 
 #include <filesystem>
+#include <functional>
 #include <memory>
 #include <string>
+#include <vector>
 
 #include <QIdentityProxyModel>
 #include <QItemSelectionModel>
+#include <QString>
 #include <QStyle>
 #include <QWidget>
 
 #include "gui/fwd_decls.h"
 #include "model/fwd_decls.h"
+#include "model/project.h"
 #include "model/project_tree_model.h"
 #include "ui_project_tree_panel.h"
 
@@ -19,7 +23,8 @@ namespace agentic_cmake::gui {
 // The style icon of a node of the project tree.
 QStyle::StandardPixmap icon_of(model::NodeKind kind);
 
-// Adds the folder and file icons of the style to the project tree model, and the target name of its nodes.
+// Adds the folder and file icons of the style to the project tree model, the target name of its nodes, and the
+// bold font of its changed targets.
 class ProjectTreeIcons : public QIdentityProxyModel {
 public:
     // The name of a target node, an empty string for a directory node.
@@ -34,21 +39,50 @@ std::string target_name(const QModelIndex& index);
 // The node of this target in the project tree icons, under `parent`; invalid when there is none.
 QModelIndex target_index(const QAbstractItemModel& icons, const std::string& name, const QModelIndex& parent = {});
 
+// An action of the context menu of the project tree.
+enum class TreeAction { NewTarget, DeleteTarget };
+
+struct TreeMenuEntry {
+    TreeAction action = TreeAction::NewTarget;
+    QString text;
+    bool enabled = false;
+};
+
+// The context menu of a node of the project tree: "New target…" on a directory, "Delete target" on a target,
+// enabled when the node is editable and the project is not read-only; no entry without a node.
+std::vector<TreeMenuEntry> tree_menu_entries(const QModelIndex& index, bool read_only);
+
 // The panel of the project tree; its view shows the current index of the shared selection model.
 class ProjectTreePanel : public QWidget {
 public:
+    // Called by an entry of the context menu with the value of its node: a directory path or a target name.
+    using ActionCallback = std::function<void(TreeAction, const std::string&)>;
+
     explicit ProjectTreePanel(QWidget* parent = nullptr);
 
-    void show_project(const model::Project& project, const std::filesystem::path& source_folder);
+    // Shows the project, the changed targets in bold. The current node stays: the same directory, or the same
+    // target (followed through a rename, see model::followed_target); the panels are told only when the current
+    // target changes its name.
+    void show_project(const model::Project& project, const std::filesystem::path& source_folder,
+                      const model::ChangedTargets& changed = {});
+    // Read-only: the entries of the context menu are disabled.
+    void set_read_only(bool read_only);
+    void on_action(ActionCallback callback);
 
     // The selection model over the project tree icons that the other panels share; it lives as long as the panel.
     [[nodiscard]] QItemSelectionModel& selection_model();
 
 private:
+    void keep_current(const QModelIndex& node);
+    void show_menu(const QPoint& position);
+
     Ui::ProjectTreePanel ui_;
     ProjectTreeIcons icons_;
     QItemSelectionModel selection_{&icons_};
     std::unique_ptr<model::ProjectTreeModel> model_;
+    model::Project project_;
+    bool read_only_ = false;
+    ActionCallback action_;
 };
 
 }  // namespace agentic_cmake::gui

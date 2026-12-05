@@ -1,0 +1,7 @@
+target core def=CMakeLists.txt:3 editable=yes external=0 conditional=0
+    source core.cpp [PRIVATE] at CMakeLists.txt:3 unlocked
+target app def=app/CMakeLists.txt:1 editable=yes external=0 conditional=0
+    source main.cpp [PRIVATE] at app/CMakeLists.txt:1 unlocked
+    source win.cpp [PRIVATE] at app/CMakeLists.txt:5 LOCKED(block)
+    definition ${DEFS} [PRIVATE] at app/CMakeLists.txt:3 LOCKED(written)
+    link core [PRIVATE] at app/CMakeLists.txt:2 unlocked

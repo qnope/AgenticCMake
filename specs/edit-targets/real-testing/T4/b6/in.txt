@@ -1,0 +1,13 @@
+cmake_minimum_required(VERSION 4.5)
+project(demo LANGUAGES CXX)
+
+add_library(core STATIC
+    core.cpp)
+# a comment between calls
+target_include_directories(core PUBLIC inc)
+target_compile_definitions(core PRIVATE "A=1;B=2")
+
+target_compile_options(core PRIVATE -Wall)
+target_link_libraries(core PUBLIC $<BUILD_INTERFACE:m>)
+add_executable(app main.cpp)
+target_link_libraries(app PRIVATE core)
