@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "configurePresets": [
+    {"name": "cfg", "generator": "Ninja", "binaryDir": "${sourceDir}/b", "hidden": true},
+    {"name": "cfg2", "generator": "Ninja", "binaryDir": "${sourceDir}/b2"}
+  ]
+}

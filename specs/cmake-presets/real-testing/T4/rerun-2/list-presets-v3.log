@@ -1,0 +1,437 @@
+### out3/empty-cfg (size 382)
+Available configure presets:
+
+  "dev"
+
+Available build presets:
+
+  "b"
+
+Available workflow presets:
+
+  "ci"
+rc=0
+### out3/empty-field (size 0)
+CMake Error: Could not read presets from /tmp/t4-real/out3/empty-field:
+A JSON document cannot be empty
+rc=1
+### out3/empty-wf (size 0)
+CMake Error: Could not read presets from /tmp/t4-real/out3/empty-wf:
+A JSON document cannot be empty
+rc=1
+### out3/repo-edited (size 4156)
+Available configure presets:
+
+  "debug"   - Debug
+  "release" - Release (no tests)
+  "test"    - Debug with ASan + UBSan
+  "mycfg"
+
+Available build presets:
+
+  "debug"
+  "release"
+  "test"
+  "mybuild"
+
+Available test presets:
+
+  "debug"
+  "test"
+  "mytest"
+
+Available package presets:
+
+  "release"
+  "mypkg"
+
+Available workflow presets:
+
+  "debug"
+  "release"
+  "test"
+  "mywf"
+rc=0
+### out3/repo-f1 (size 3762)
+Available configure presets:
+
+  "debug"   - Debug
+  "release" - Release (no tests)
+  "test"    - Debug with ASan + UBSan
+
+Available build presets:
+
+  "debug"
+  "release"
+  "test"
+
+Available test presets:
+
+  "debug"
+  "test"
+
+Available package presets:
+
+  "release"
+
+Available workflow presets:
+
+  "debug"
+  "release"
+  "test"
+rc=0
+### out3/repo-f2 (size 3689)
+Available configure presets:
+
+  "debug"
+  "release" - Release (no tests)
+  "test"    - Debug with ASan + UBSan
+
+Available build presets:
+
+  "debug"
+  "release"
+  "test"
+
+Available test presets:
+
+  "debug"
+  "test"
+
+Available package presets:
+
+  "release"
+
+Available workflow presets:
+
+  "debug"
+  "release"
+  "test"
+rc=0
+### out3/repo-f3 (size 3741)
+Available configure presets:
+
+  "debug"   - Debug
+  "release" - Release (no tests)
+  "test"    - Debug with ASan + UBSan
+
+Available build presets:
+
+  "debug"
+  "release"
+  "test"
+
+Available test presets:
+
+  "debug"
+  "test"
+
+Available package presets:
+
+  "release"
+
+Available workflow presets:
+
+  "debug"
+  "release"
+  "test"
+rc=0
+### out3/repo-f4 (size 3648)
+Available configure presets:
+
+  "debug"   - Debug
+  "release" - Release (no tests)
+  "test"    - Debug with ASan + UBSan
+
+Available build presets:
+
+  "debug"
+  "release"
+  "test"
+
+Available test presets:
+
+  "debug"
+  "test"
+
+Available package presets:
+
+  "release"
+
+Available workflow presets:
+
+  "debug"
+  "release"
+  "test"
+rc=0
+### out3/repo-f5 (size 3771)
+Available configure presets:
+
+  "debug"   - Debug
+  "release" - Release (no tests)
+  "test"    - Debug with ASan + UBSan
+
+Available build presets:
+
+  "debug"
+  "release"
+  "test"
+
+Available test presets:
+
+  "debug"
+  "test"
+
+Available package presets:
+
+  "release"
+
+Available workflow presets:
+
+  "debug"
+  "release"
+  "test"
+rc=0
+### out3/repo-f6 (size 3719)
+Available configure presets:
+
+  "debug"   - Debug
+  "release" - Release (no tests)
+  "test"    - Debug with ASan + UBSan
+
+Available build presets:
+
+  "debug"
+  "release"
+  "test"
+
+Available test presets:
+
+  "debug"
+  "test"
+
+Available package presets:
+
+  "release"
+
+Available workflow presets:
+
+  "debug"
+  "release"
+  "test"
+rc=0
+### out3/repo-orig (size 3367)
+Available configure presets:
+
+  "debug"   - Debug
+  "release" - Release (no tests)
+  "test"    - Debug with ASan + UBSan
+
+Available build presets:
+
+  "debug"
+  "release"
+  "test"
+
+Available test presets:
+
+  "debug"
+  "test"
+
+Available package presets:
+
+  "release"
+
+Available workflow presets:
+
+  "debug"
+  "release"
+  "test"
+rc=0
+### out3/v1-orig (size 169)
+CMake Error: Could not read presets from /tmp/t4-real/out3/v1-orig:
+Preset "cfg2" missing field "generator"
+Invalid configure preset: "cfg2"
+rc=1
+### out3/v1-test (size 298)
+CMake Error: Could not read presets from /tmp/t4-real/out3/v1-test:
+Preset "cfg2" missing field "generator"
+Invalid configure preset: "cfg2"
+rc=1
+### out3/v2-binaryDir (size 226)
+CMake Error: Could not read presets from /tmp/t4-real/out3/v2-binaryDir:
+CMakePresets.json:3: Invalid extra field "x-unknown" in root object
+  "x-unknown": {
+               ^
+rc=1
+### out3/v2-build (size 315)
+CMake Error: Could not read presets from /tmp/t4-real/out3/v2-build:
+CMakePresets.json:3: Invalid extra field "x-unknown" in root object
+  "x-unknown": {
+               ^
+rc=1
+### out3/v2-condition (size 305)
+CMake Error: Could not read presets from /tmp/t4-real/out3/v2-condition:
+CMakePresets.json:3: Invalid extra field "x-unknown" in root object
+  "x-unknown": {
+               ^
+rc=1
+### out3/v2-orig (size 204)
+CMake Error: Could not read presets from /tmp/t4-real/out3/v2-orig:
+CMakePresets.json:3: Invalid extra field "x-unknown" in root object
+  "x-unknown": {"a": 1},
+               ^
+rc=1
+### out3/v2-package (size 317)
+CMake Error: Could not read presets from /tmp/t4-real/out3/v2-package:
+CMakePresets.json:3: Invalid extra field "x-unknown" in root object
+  "x-unknown": {
+               ^
+rc=1
+### out3/v2-toolchain (size 274)
+CMake Error: Could not read presets from /tmp/t4-real/out3/v2-toolchain:
+CMakePresets.json:3: Invalid extra field "x-unknown" in root object
+  "x-unknown": {
+               ^
+rc=1
+### out3b/v1-cfg (size 354)
+Available configure presets:
+
+  "cfg2"
+  "c3"
+rc=0
+### out3b/v1-orig (size 213)
+Available configure presets:
+
+  "cfg2"
+rc=0
+### out3b/v1-test (size 354)
+Available configure presets:
+
+  "cfg2"
+
+Available test presets:
+
+  "t"
+rc=0
+### out3b/v2-binaryDir (size 257)
+Available configure presets:
+
+  "cfg"
+rc=0
+### out3b/v2-build (size 346)
+Available configure presets:
+
+  "cfg"
+
+Available build presets:
+
+  "b"
+rc=0
+### out3b/v2-condition (size 336)
+Available configure presets:
+
+  "cfg"
+rc=0
+### out3b/v2-orig (size 223)
+Available configure presets:
+
+  "cfg"
+rc=0
+### out3b/v2-package (size 348)
+Available configure presets:
+
+  "cfg"
+
+Available package presets:
+
+  "p"
+rc=0
+### out3b/v2-toolchain (size 305)
+Available configure presets:
+
+  "cfg"
+rc=0
+### out3b/v2-workflow (size 418)
+Available configure presets:
+
+  "cfg"
+
+Available workflow presets:
+
+  "w"
+rc=0
+### r3/a1-ci (size 295)
+Available configure presets:
+
+  "dev"
+
+Available workflow presets:
+
+  "ci"
+rc=0
+### r3/a1-dev (size 135)
+Available configure presets:
+
+  "dev"
+rc=0
+### r3/a1-v2-binaryDir (size 233)
+CMake Error: Could not read presets from /tmp/t4-real/r3/a1-v2-binaryDir:
+CMakePresets.json:13: Invalid extra field "x-unknown" in Preset
+      "x-unknown": 5
+                   ^
+rc=1
+### r3/a1-v2-orig (size 215)
+CMake Error: Could not read presets from /tmp/t4-real/r3/a1-v2-orig:
+CMakePresets.json:9: Invalid extra field "x-unknown" in Preset
+      "x-unknown": 5
+                   ^
+rc=1
+### r3/a1-v2-toolchain (size 281)
+CMake Error: Could not read presets from /tmp/t4-real/r3/a1-v2-toolchain:
+CMakePresets.json:13: Invalid extra field "x-unknown" in Preset
+      "x-unknown": 5,
+                   ^
+rc=1
+### r3/cv-remove-last (size 131)
+CMake Error: Could not read presets from /tmp/t4-real/r3/cv-remove-last:
+CMakePresets.json:7: Invalid extra field "zzz" in Preset
+      "zzz": 1
+             ^
+rc=1
+### r3/cv-set-bool (size 259)
+CMake Error: Could not read presets from /tmp/t4-real/r3/cv-set-bool:
+CMakePresets.json:14: Invalid extra field "zzz" in Preset
+      "zzz": 1
+             ^
+rc=1
+### r3/hidden-build (size 223)
+CMake Error: Could not read presets from /tmp/t4-real/r3/hidden-build:
+Invalid build preset: "b": Build presets must either be hidden or have an associated configure preset
+rc=1
+### r3/v1-addcfg (size 232)
+Available configure presets:
+
+  "cfg"
+  "c2"
+rc=0
+### r3/v2-addcfg (size 322)
+CMake Error: Could not read presets from /tmp/t4-real/r3/v2-addcfg:
+CMakePresets.json:13: Invalid extra field "x-unknown" in Preset
+      "x-unknown": 5
+                   ^
+rc=1
+### r3/v5-addcfg (size 133)
+Available configure presets:
+
+  "c"
+rc=0
+### r3/v8-addwf (size 272)
+Available configure presets:
+
+  "a"
+
+Available workflow presets:
+
+  "w"
+rc=0

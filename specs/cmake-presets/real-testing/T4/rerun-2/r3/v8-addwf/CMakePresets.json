@@ -1,0 +1,20 @@
+{
+  "version": 8,
+  "configurePresets": [
+    {
+      "name": "a",
+      "binaryDir": "${sourceDir}/a"
+    }
+  ],
+  "workflowPresets": [
+    {
+      "name": "w",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "a"
+        }
+      ]
+    }
+  ]
+}

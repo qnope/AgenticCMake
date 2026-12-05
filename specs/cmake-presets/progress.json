@@ -114,10 +114,9 @@
       "depends_on": [
         "T1"
       ],
-      "status": "real-testing",
-      "rejections": 2,
-      "note": "Remark to fix: add_preset of a build, test or package preset when there is no visible configure preset must be refused with a message (e.g. 'a build preset needs a configure preset first'), the same way as the workflow case, so that every file it writes is accepted by CMake. Add tests (empty text, and a file whose only configure preset is hidden), for build, test and package.",
-      "worktree": ".worktrees/cmake-presets/T4",
+      "status": "done",
+      "rejections": 3,
+      "note": "AgenticCMake/src/presets/CMakeLists.txt, tests/presets/CMakeLists.txt: merge conflict with the last commit of the project root -> in the worktree .worktrees/cmake-presets/T4, run `git merge 74977919fd48bc0667af95414adb2f38cfad36ce`, keep the work of both sides and make the tests pass",
       "history": [
         {
           "status": "dev",
@@ -154,9 +153,26 @@
         {
           "status": "real-testing",
           "time": "2026-12-05T18:07:18Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-05T18:12:15Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T18:17:11Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T18:17:45Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T18:20:22Z"
         }
       ],
-      "review": "APPROVED (reviewer: all tests of the task present and checking the behaviors, full workflow passes)"
+      "review": "APPROVED (merge resolution checked, all task tests present and passing)",
+      "real_testing": "PASSED: after the merge, scratch programs re-run on real files; every output accepted by cmake 4.5 --list-presets; refusals without configure preset; A1 sequence. Evidence: worktree specs/cmake-presets/real-testing/T4/rerun-4/"
     },
     {
       "id": "T5",
@@ -338,9 +354,9 @@
         "T1",
         "T3"
       ],
-      "status": "real-testing",
-      "rejections": 0,
-      "note": "",
+      "status": "dev",
+      "rejections": 1,
+      "note": "AgenticCMake/src/presets/CMakeLists.txt, AgenticCMake/src/presets/fwd_decls.h, tests/presets/CMakeLists.txt: merge conflict with the last commit of the project root -> in the worktree .worktrees/cmake-presets/T9, run `git merge 74977919fd48bc0667af95414adb2f38cfad36ce`, keep the work of both sides and make the tests pass",
       "worktree": ".worktrees/cmake-presets/T9",
       "history": [
         {
@@ -354,6 +370,10 @@
         {
           "status": "real-testing",
           "time": "2026-12-05T18:07:19Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-05T18:12:15Z"
         }
       ],
       "review": "APPROVED (reviewer: all tests of the task present and checking the behaviors, full workflow passes)"

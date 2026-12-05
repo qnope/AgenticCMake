@@ -1,0 +1,10 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "a",
+      "binaryDir": "${sourceDir}/a",
+      "zzz": 1
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "configurePresets": [
+    {"name": "cfg", "binaryDir": "${sourceDir}/b", "hidden": true},
+    {"name": "cfg2", "binaryDir": "${sourceDir}/b2"}
+  ]
+}

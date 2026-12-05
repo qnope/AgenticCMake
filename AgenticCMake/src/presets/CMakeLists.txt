@@ -8,12 +8,16 @@ target_sources(agentic_cmake_presets PRIVATE
     fwd_decls.h
     preset_condition.cpp
     preset_condition.h
+    preset_edits.cpp
+    preset_edits.h
     preset_inheritance.cpp
     preset_inheritance.h
     preset_run_command.cpp
     preset_run_command.h
     presets_file.cpp
-    presets_file.h)
+    presets_file.h
+    presets_version.cpp
+    presets_version.h)
 target_link_libraries(agentic_cmake_presets
     PUBLIC AgenticCMake::pch_core nlohmann_json::nlohmann_json)
 target_include_directories(agentic_cmake_presets PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)

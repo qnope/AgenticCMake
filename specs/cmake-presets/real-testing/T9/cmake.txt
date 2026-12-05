@@ -1,0 +1,22 @@
+== dev rc=0
+-- Build files have been written to: /tmp/t9-real/parent/proj/build/dev
+== macros rc=0
+-- Build files have been written to: /tmp/t9-real/parent/out/proj/macros/Ninja/Linux
+== envpreset rc=0
+-- Build files have been written to: /tmp/t9-real/parent/proj/b/fromPreset/pv
+== penv rc=0
+-- Build files have been written to: /tmp/t9-real/parent/proj/p/fromProcess
+== relchild rc=0
+-- Build files have been written to: /tmp/t9-real/parent/proj/out/child
+== inh rc=0
+-- Build files have been written to: /tmp/t9-real/parent/proj/build/inh
+== misc rc=0
+-- Build files have been written to: /tmp/t9-real/parent/proj/m/$x:y
+== envmacro rc=0
+-- Build files have been written to: /tmp/t9-real/parent/proj/e/envmacro-x
+== envunset rc=0
+-- Build files have been written to: /tmp/t9-real/parent/proj/n/z
+== nobin rc=0
+-- Build files have been written to: /tmp/t9-real/run
+== nobinchild rc=0
+-- Build files have been written to: /tmp/t9-real/run
