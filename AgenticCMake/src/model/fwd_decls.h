@@ -14,6 +14,8 @@ enum class TargetType;
 enum class Visibility;
 struct SettingValue;
 struct TargetSettings;
+struct DetailsNode;
+class TargetDetailsModel;
 enum class NodeKind;
 struct Directory;
 struct Target;

@@ -1,0 +1,20 @@
+target app  (CMakeLists.txt:4) deps:
+    compile_definitions:
+      [PUBLIC] $<$<BOOL:1>:X=1;Y=2>
+      [PUBLIC] Z
+    include_directories:
+      [PUBLIC] ${CMAKE_CURRENT_SOURCE_DIR}/inc
+      [PUBLIC] ${CMAKE_CURRENT_LIST_DIR}/inc2
+      [PUBLIC] ${PROJECT_SOURCE_DIR}/p
+      [PUBLIC] include
+      [PRIVATE] $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+      [PRIVATE] $<INSTALL_INTERFACE:include>
+    compile_options:
+      [PRIVATE] $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Werror>
+      [PRIVATE] -O2
+      [PRIVATE] $<$<CONFIG:Debug>:-g;-O0>
+      [PRIVATE] $<$<CONFIG:Debug>:-g;-O0
+      [PRIVATE] -after
+    sources:
+      [PRIVATE] main.cpp
+      [PRIVATE] ${CMAKE_CURRENT_SOURCE_DIR}/b.cpp

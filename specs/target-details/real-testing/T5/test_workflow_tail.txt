@@ -1,8 +1,8 @@
-423/423 Test  #17: CommandParser.CallOnOneLineGivesLowerCaseNameArgumentsAndLine ..................................   Passed    0.02 sec
+424/424 Test #140: TargetDetailsModel.SectionsHoldTheNonEmptyCategoriesInTheFixedOrder ............................   Passed    0.03 sec
 
-100% tests passed out of 423
+100% tests passed out of 424
 
 Label Time Summary:
-slow    =   7.35 sec*proc (83 tests)
+slow    =   6.34 sec*proc (83 tests)
 
-Total Test time (real) =   6.32 sec
+Total Test time (real) =   5.09 sec

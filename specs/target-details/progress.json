@@ -41,8 +41,8 @@
         "T1"
       ],
       "status": "dev",
-      "rejections": 1,
-      "note": "FAILED\n- A2/B4: in config/CMakeLists.txt, `target_compile_options(agentic_cmake_options INTERFACE $<${agentic_cmake_gnu_like}:-Wall -Wextra -Wpedantic -Werror> $<${agentic_cmake_msvc}:/W4 /WX /external:anglebrackets /external:W0>)` -> each unquoted generator expression is split at its spaces into broken values (`$<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-Wall`, `-Wextra`, `-Wpedantic`, `-Werror>`, `$<$<CXX_COMPILER_ID:MSVC>:/W4`, `/WX`, ..., `/external:W0>`), same for the sanitizer flags and in nlohmann/json test_main. Read alone, `-Wextra` / `/WX` look as if they apply to every compiler. B4 says a generator expression is kept as written: each generator expression must be one value, e.g. `$<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-Wall -Wextra -Wpedantic -Werror>` (as CMake itself does: an unquoted argument with `$<...>` containing spaces is one argument up to the matching `>`). A quoted generator expression is already kept whole.\n- B4/other: expanding `${CMAKE_CURRENT_SOURCE_DIR}` gives the made-up path `/static-reader-source/...` (placeholder SourceRoot of static_reader.cpp), e.g. include dir `/static-reader-source/src/<dir>/..`, `$<BUILD_INTERFACE:/static-reader-source/include>`. T2 now shows it in the declared settings. -> A known variable expands to its real value; if the real value is not available (placeholder), the value stays as written (`${CMAKE_CURRENT_SOURCE_DIR}/..`), never a fake absolute path.\n- Passed: A1 (app: main.cpp PRIVATE, core PUBLIC, m PRIVATE, cxx_std_26 PUBLIC); B1-B3 and the rest of B4 on a crafted file; agentic_cmake_loader links and 26 sources match its CMakeLists.txt.\nEvidence: specs/target-details/real-testing/T2/",
+      "rejections": 2,
+      "note": "FAILED\n- B1/B4: `target_compile_definitions(agentic_cmake_loader_tests PRIVATE AGENTIC_CMAKE_TESTS_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/..\")` (tests/loader/CMakeLists.txt:21-22), and isolated `DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/..\" K=\"${V}/x\" P=\"plain\" Q=1` -> the reader splits one definition into two broken values and drops the quotes: `AGENTIC_CMAKE_TESTS_DIR=` + `${CMAKE_CURRENT_SOURCE_DIR}/..`, `K=` + `vv/x`, `P=` + `plain`. Real cmake 4.5.1 stores `DIR=\"/.../edge3/..\";K=\"vv/x\";P=\"plain\";Q=1`: one value per argument, quotes kept. The split seems to come from the cmake/ command parser, which treats the quoted part of an unquoted argument `A=\"b\"` as a separate Quoted argument. -> Expected `AGENTIC_CMAKE_TESTS_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/..\"` and `K=\"vv/x\"`.\n- Earlier remarks (1) generator expressions and (2) source-folder variables: fixed, values match cmake.\n- No regression on A1, A2, B2, B3, rest of B4, targets, links, conditions.\nEvidence: specs/target-details/real-testing/T2/rerun-1/ (edge3.log, cmake-compare.log)",
       "worktree": ".worktrees/target-details/T2",
       "history": [
         {
@@ -60,6 +60,18 @@
         {
           "status": "dev",
           "time": "2026-12-05T00:41:27Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T00:46:16Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T00:47:07Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-05T00:49:29Z"
         }
       ],
       "review": "APPROVED (reviewer: all tests of the task listed, no remark)"
@@ -114,10 +126,9 @@
       "depends_on": [
         "T1"
       ],
-      "status": "dev",
+      "status": "done",
       "rejections": 1,
       "note": "FAILED\n- other (B8 header translation through tr): with a QTranslator answering only the context `TargetDetailsModel`, section, category and visibility texts are translated, but the column headers stay \"Value\" / \"Visibility\": `headerData` asks for them under the context `QAbstractItemModel`. Inside the member `TargetDetailsModel::headerData`, `tr(\"Value\")` calls the inherited static `QObject::tr` (the class has no Q_OBJECT), not the file's own `tr` helper of the anonymous namespace (context \"TargetDetailsModel\"), at target_details_model.cpp lines 135 and 137. lupdate files these strings under `TargetDetailsModel`, so a real translation never reaches the headers. -> Every user-visible string goes through tr() and is translated, with one context for all strings of the model.\n- Passed (B8, B9, A1): 423/423 tests; QAbstractItemModelTester (Fatal) silent on 6 models; Declared/Effective > categories in spec order > values with Value/Visibility; only Declared without effective; no row for external/unknown; UserRole core / alias Net::net -> net; empty for m, Qt6::Widgets, plain, non-link rows.\n- Info: a target with no settings shows a bare \"Declared\" row with no children (fits the spec wording).\nEvidence: specs/target-details/real-testing/T5/",
-      "worktree": ".worktrees/target-details/T5",
       "history": [
         {
           "status": "dev",
@@ -134,9 +145,22 @@
         {
           "status": "dev",
           "time": "2026-12-05T00:41:27Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T00:46:16Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T00:47:07Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T00:51:15Z"
         }
       ],
-      "review": "APPROVED (reviewer: all tests of the task listed, no remark)"
+      "review": "APPROVED (reviewer: all tests of the task listed, no remark)",
+      "real_testing": "PASSED: headers translated in context TargetDetailsModel (Valeur/Visibilit\u00e9); B8/B9/A1 re-checked in a QTreeView under xvfb with QAbstractItemModelTester (Fatal), aliases and external links correct; 424/424 tests. Evidence: specs/target-details/real-testing/T5/"
     },
     {
       "id": "T6",
@@ -192,6 +216,11 @@
       "task": "T5",
       "time": "2026-12-05T00:41:27Z",
       "comment": "FAILED\n- other (B8 header translation through tr): with a QTranslator answering only the context `TargetDetailsModel`, section, category and visibility texts are translated, but the column headers stay \"Value\" / \"Visibility\": `headerData` asks for them under the context `QAbstractItemModel`. Inside the member `TargetDetailsModel::headerData`, `tr(\"Value\")` calls the inherited static `QObject::tr` (the class has no Q_OBJECT), not the file's own `tr` helper of the anonymous namespace (context \"TargetDetailsModel\"), at target_details_model.cpp lines 135 and 137. lupdate files these strings under `TargetDetailsModel`, so a real translation never reaches the headers. -> Every user-visible string goes through tr() and is translated, with one context for all strings of the model.\n- Passed (B8, B9, A1): 423/423 tests; QAbstractItemModelTester (Fatal) silent on 6 models; Declared/Effective > categories in spec order > values with Value/Visibility; only Declared without effective; no row for external/unknown; UserRole core / alias Net::net -> net; empty for m, Qt6::Widgets, plain, non-link rows.\n- Info: a target with no settings shows a bare \"Declared\" row with no children (fits the spec wording).\nEvidence: specs/target-details/real-testing/T5/"
+    },
+    {
+      "task": "T2",
+      "time": "2026-12-05T00:49:29Z",
+      "comment": "FAILED\n- B1/B4: `target_compile_definitions(agentic_cmake_loader_tests PRIVATE AGENTIC_CMAKE_TESTS_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/..\")` (tests/loader/CMakeLists.txt:21-22), and isolated `DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/..\" K=\"${V}/x\" P=\"plain\" Q=1` -> the reader splits one definition into two broken values and drops the quotes: `AGENTIC_CMAKE_TESTS_DIR=` + `${CMAKE_CURRENT_SOURCE_DIR}/..`, `K=` + `vv/x`, `P=` + `plain`. Real cmake 4.5.1 stores `DIR=\"/.../edge3/..\";K=\"vv/x\";P=\"plain\";Q=1`: one value per argument, quotes kept. The split seems to come from the cmake/ command parser, which treats the quoted part of an unquoted argument `A=\"b\"` as a separate Quoted argument. -> Expected `AGENTIC_CMAKE_TESTS_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/..\"` and `K=\"vv/x\"`.\n- Earlier remarks (1) generator expressions and (2) source-folder variables: fixed, values match cmake.\n- No regression on A1, A2, B2, B3, rest of B4, targets, links, conditions.\nEvidence: specs/target-details/real-testing/T2/rerun-1/ (edge3.log, cmake-compare.log)"
     }
   ]
 }
