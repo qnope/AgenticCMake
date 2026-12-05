@@ -35,6 +35,4 @@ target_precompile_headers(agentic_cmake_loader_tests REUSE_FROM agentic_cmake_pc
 # - HttpFileReader.*: talks to a local QTcpServer over TCP; one test waits for a 200 ms timeout.
 # - PresetsLoaderOnDisk.*: writes CMakePresets.json and the files it includes on disk, then reads them.
 set(agentic_cmake_slow_loader_tests "ProjectLoader.*:CMakeProjectSource.*:FileApiReply.*:LocalFileReader.*:HttpFileReader.*:PresetsLoaderOnDisk.*")
-gtest_discover_tests(agentic_cmake_loader_tests TEST_FILTER "-${agentic_cmake_slow_loader_tests}")
-gtest_discover_tests(agentic_cmake_loader_tests TEST_FILTER "${agentic_cmake_slow_loader_tests}"
-    PROPERTIES LABELS slow TIMEOUT 60)
+agentic_cmake_add_gtest(agentic_cmake_loader_tests SLOW "${agentic_cmake_slow_loader_tests}")

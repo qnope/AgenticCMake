@@ -78,6 +78,10 @@ that package from `vcpkg.json` (and the now-unused `find_package`).
   into a function or a model that the widget calls, and test that.
 - When a test needs Qt, it uses the single `QCoreApplication` created in the
   `main.cpp` of the test executable, never one per test.
+- Each test executable is registered with `agentic_cmake_add_gtest` of
+  `tests/CMakeLists.txt` (plain `add_test`, one ctest entry per executable and
+  one for its slow tests), never `gtest_discover_tests`: one process per test
+  made ctest ten times slower.
 - ctest runs the tests in parallel (`execution.jobs` of the test presets): a
   test that writes on disk uses its own folder, named after the test, never a
   path that another test also writes.

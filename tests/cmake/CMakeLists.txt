@@ -22,6 +22,4 @@ target_precompile_headers(agentic_cmake_cmake_tests REUSE_FROM agentic_cmake_pch
 # - ConfigureRunner.*: starts a real process, cmake or a shell (3-55 ms).
 # - FileApiQuery.*: writes the File API query files on disk (1-6 ms).
 set(agentic_cmake_slow_cmake_tests "ConfigureRunner.*:FileApiQuery.*")
-gtest_discover_tests(agentic_cmake_cmake_tests TEST_FILTER "-${agentic_cmake_slow_cmake_tests}")
-gtest_discover_tests(agentic_cmake_cmake_tests TEST_FILTER "${agentic_cmake_slow_cmake_tests}"
-    PROPERTIES LABELS slow TIMEOUT 60)
+agentic_cmake_add_gtest(agentic_cmake_cmake_tests SLOW "${agentic_cmake_slow_cmake_tests}")

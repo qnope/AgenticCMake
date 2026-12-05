@@ -39,6 +39,4 @@ target_precompile_headers(agentic_cmake_gui_tests REUSE_FROM agentic_cmake_pch_w
 # PresetsUseDisk.* runs the real cmake: configures a project with a preset, runs a command with QProcess.
 # ThemeChoice.* writes a QSettings file in a temporary folder: about 1 ms, labelled "slow".
 set(agentic_cmake_slow_gui_tests "OpenProjectDialog.*:OpenReadOnlyDialogDisk.*:BuildFolderFilter.*:ThemeChoice.*:NewProjectDialogDisk.*:NewProjectOpeningDisk.*:PresetsUseDisk.*")
-gtest_discover_tests(agentic_cmake_gui_tests TEST_FILTER "-${agentic_cmake_slow_gui_tests}" DISCOVERY_MODE PRE_TEST)
-gtest_discover_tests(agentic_cmake_gui_tests TEST_FILTER "${agentic_cmake_slow_gui_tests}"
-    PROPERTIES LABELS slow TIMEOUT 60 DISCOVERY_MODE PRE_TEST)
+agentic_cmake_add_gtest(agentic_cmake_gui_tests SLOW "${agentic_cmake_slow_gui_tests}")
