@@ -140,21 +140,6 @@ TEST(PresetsUse, CMakeCommandIsTheOneOfTheCache) {
     EXPECT_EQ(cmake_command_of({}), std::nullopt);
 }
 
-TEST(PresetsUse, PresetSourceRunsCMakeWithThePresetInTheSourceFolder) {
-    std::optional<cmake::ConfigureCommand> received;
-    const auto run = [&](const cmake::ConfigureCommand& command) -> std::expected<std::string, std::string> {
-        received = command;
-        return std::unexpected("CMake Error: broken");
-    };
-    const auto source = preset_project_source("/src/engine", configure_presets(), "dev", run,
-                                              {.system_name = "Linux", .environment = {}});
-    const auto loaded = source->load();
-    ASSERT_FALSE(loaded.has_value());
-    EXPECT_TRUE(loaded.error().contains("CMake Error: broken"));
-    ASSERT_TRUE(received.has_value());
-    EXPECT_EQ(received->arguments, (std::vector<std::string>{"--preset", "dev"}));
-}
-
 // Real cmake: configures a project with a preset into its binaryDir, and runs a command with QProcess.
 namespace {
 
@@ -177,6 +162,24 @@ void wait_for_exit(const std::optional<int>& exit_code) {
 }
 
 }  // namespace
+
+// Writes the File API query in the binaryDir of the preset, in a folder of its own.
+TEST(PresetsUseDisk, PresetSourceRunsCMakeWithThePresetInTheSourceFolder) {
+    std::optional<cmake::ConfigureCommand> received;
+    const auto run = [&](const cmake::ConfigureCommand& command) -> std::expected<std::string, std::string> {
+        received = command;
+        return std::unexpected("CMake Error: broken");
+    };
+    const auto folder = fresh_folder("PresetSourceRunsCMakeWithThePresetInTheSourceFolder");
+    const auto source = preset_project_source(folder, configure_presets(), "dev", run,
+                                              {.system_name = "Linux", .environment = {}});
+    const auto loaded = source->load();
+    ASSERT_FALSE(loaded.has_value());
+    EXPECT_TRUE(loaded.error().contains("CMake Error: broken"));
+    ASSERT_TRUE(received.has_value());
+    EXPECT_EQ(received->arguments, (std::vector<std::string>{"--preset", "dev"}));
+    EXPECT_EQ(received->working_folder, folder);
+}
 
 TEST(PresetsUseDisk, PresetSourceLoadsTheProjectFromTheBinaryDirOfThePreset) {
     const auto source = fresh_folder("PresetSourceLoadsTheProjectFromTheBinaryDirOfThePreset");
