@@ -1,0 +1,153 @@
+QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-root'
+target dock title='Target' tabified with: 'Variables'
+> theme:light
+> ro:/tmp/realtest-T7/demo/CMakeLists.txt
+> wait:3000
+> tops
+  title='/tmp/realtest-T7/demo/CMakeLists.txt (read-only)' status=''
+> info
+  panel page=empty_page
+   no_target='No target selected' visible=1
+   name='' visible=0
+   type='' visible=0
+   definition='' visible=0
+   mention='' visible=0
+  current='' graphSelected= treeCurrent=''
+> click:app
+> info
+  panel page=target_page
+   no_target='No target selected' visible=0
+   name='app' visible=1
+   type='Executable' visible=1
+   definition='CMakeLists.txt:7' visible=1
+   mention='' visible=0
+  current='app' graphSelected=app  treeCurrent='app'
+    Declared |  | role=
+      Links |  | role=
+        demo::core | PRIVATE | role=core
+        Threads::Threads | PRIVATE | role=
+        iface | PRIVATE | role=iface
+      Compile features |  | role=
+        cxx_std_20 | PRIVATE | role=
+      Compile definitions |  | role=
+        APP_NAME="demo" | PRIVATE | role=
+        DEBUG_LEVEL=2 | PRIVATE | role=
+        SHARED_FLAG | PUBLIC | role=
+      Sources |  | role=
+        main.cpp | PRIVATE | role=
+        util.cpp | PRIVATE | role=
+> shot:ro_1_app
+> dbl:demo::core
+> info
+  panel page=target_page
+   no_target='No target selected' visible=0
+   name='core' visible=1
+   type='Static library' visible=1
+   definition='libs/core/CMakeLists.txt:1' visible=1
+   mention='' visible=0
+  current='core' graphSelected=core  treeCurrent='core'
+    Declared |  | role=
+      Include directories |  | role=
+        ${CMAKE_CURRENT_SOURCE_DIR} | PUBLIC | role=
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/detail> | PRIVATE | role=
+      Compile options |  | role=
+        -Wall | PRIVATE | role=
+        $<$<CONFIG:Debug>:-O0> | PRIVATE | role=
+      Sources |  | role=
+        core.cpp | PRIVATE | role=
+        core.h | PRIVATE | role=
+> shot:ro_2_dbl_alias
+> click:linux_tool
+> info
+  panel page=target_page
+   no_target='No target selected' visible=0
+   name='linux_tool' visible=1
+   type='Executable' visible=1
+   definition='CMakeLists.txt:18' visible=1
+   mention='Conditional' visible=1
+  current='linux_tool' graphSelected=linux_tool  treeCurrent='linux_tool'
+    Declared |  | role=
+      Links |  | role=
+        core | PRIVATE | role=core
+      Sources |  | role=
+        tools/tool.cpp | PRIVATE | role=
+> shot:c_ro_conditional
+> watch
+> theme:dark
+> info
+  panel page=target_page
+   no_target='No target selected' visible=0
+   name='linux_tool' visible=1
+   type='Executable' visible=1
+   definition='CMakeLists.txt:18' visible=1
+   mention='Conditional' visible=1
+  current='linux_tool' graphSelected=linux_tool  treeCurrent='linux_tool'
+    Declared |  | role=
+      Links |  | role=
+        core | PRIVATE | role=core
+      Sources |  | role=
+        tools/tool.cpp | PRIVATE | role=
+> count
+  currentChanged count=0 graphSelectionChanged=2
+> theme:light
+> count
+  currentChanged count=0 graphSelectionChanged=2
+> click:Threads::Threads
+  [currentChanged -> 'Threads::Threads']
+> info
+  panel page=target_page
+   no_target='No target selected' visible=0
+   name='Threads::Threads' visible=1
+   type='' visible=0
+   definition='' visible=0
+   mention='External dependency' visible=1
+  current='Threads::Threads' graphSelected=Threads::Threads  treeCurrent='Threads::Threads'
+> shot:d_ro_external
+> ext
+  checkbox 'Show external dependencies' now 0
+> info
+  panel page=target_page
+   no_target='No target selected' visible=0
+   name='Threads::Threads' visible=1
+   type='' visible=0
+   definition='' visible=0
+   mention='External dependency' visible=1
+  current='Threads::Threads' graphSelected= treeCurrent='Threads::Threads'
+> count
+  currentChanged count=1 graphSelectionChanged=3
+> ext
+  checkbox 'Show external dependencies' now 1
+> info
+  panel page=target_page
+   no_target='No target selected' visible=0
+   name='Threads::Threads' visible=1
+   type='' visible=0
+   definition='' visible=0
+   mention='External dependency' visible=1
+  current='Threads::Threads' graphSelected=Threads::Threads  treeCurrent='Threads::Threads'
+> count
+  currentChanged count=0 graphSelectionChanged=1
+> clickdir:0
+  [currentChanged -> 'demo']
+> info
+  panel page=empty_page
+   no_target='No target selected' visible=1
+   name='Threads::Threads' visible=0
+   type='' visible=0
+   definition='' visible=0
+   mention='External dependency' visible=0
+  current='demo' graphSelected= treeCurrent='demo'
+> shot:ro_5_dir
+> cmake:/tmp/realtest-T7/demo:/tmp/realtest-T7/demo-build
+> wait:8000
+> tops
+  title='demo - Agentic CMake' status=''
+> info
+  panel page=empty_page
+   no_target='No target selected' visible=1
+   name='Threads::Threads' visible=0
+   type='' visible=0
+   definition='' visible=0
+   mention='External dependency' visible=0
+  current='' graphSelected= treeCurrent=''
+> shot:ro_7_reload_normal

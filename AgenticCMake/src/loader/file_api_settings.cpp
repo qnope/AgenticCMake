@@ -62,7 +62,7 @@ model::TargetSettings read_effective_settings(const json& reply_target,
                                               const std::map<std::string, std::string>& target_names) {
     model::TargetSettings settings;
     for (const auto& item : reply_target.value("linkLibraries", json::array())) {
-        if (auto name = link_item_name(item, target_names)) {
+        if (auto name = link_item_name(item, target_names); name && !name->starts_with('@')) {
             add_once(settings.links, std::move(*name));
         }
     }

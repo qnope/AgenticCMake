@@ -1,0 +1,50 @@
+QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-root'
+target dock title='Target' tabified with: 'Variables'
+> theme:dark
+> cmake:/tmp/realtest-T7/demo:/tmp/realtest-T7/demo-build
+> wait:8000
+> click:app
+> info
+  panel page=target_page
+   no_target='No target selected' visible=0
+   name='app' visible=1
+   type='Executable' visible=1
+   definition='CMakeLists.txt:7' visible=1
+   mention='' visible=0
+  current='app' graphSelected=app  treeCurrent='app'
+    Declared |  | role=
+      Links |  | role=
+        demo::core | PRIVATE | role=core
+        Threads::Threads | PRIVATE | role=
+        iface | PRIVATE | role=iface
+      Compile features |  | role=
+        cxx_std_20 | PRIVATE | role=
+      Compile definitions |  | role=
+        APP_NAME="demo" | PRIVATE | role=
+        DEBUG_LEVEL=2 | PRIVATE | role=
+        SHARED_FLAG | PUBLIC | role=
+      Sources |  | role=
+        main.cpp | PRIVATE | role=
+        util.cpp | PRIVATE | role=
+    Effective |  | role=
+      Links |  | role=
+        core |  | role=core
+        Threads::Threads |  | role=
+        iface |  | role=iface
+      Compile features |  | role=
+        CXX 20 |  | role=
+      Compile definitions |  | role=
+        APP_NAME="demo" |  | role=
+        DEBUG_LEVEL=2 |  | role=
+        SHARED_FLAG |  | role=
+      Include directories |  | role=
+        /tmp/realtest-T7/demo/libs/core |  | role=
+        /tmp/realtest-T7/demo/include |  | role=
+      Compile options |  | role=
+        -std=gnu++20 |  | role=
+      Sources |  | role=
+        main.cpp |  | role=
+        util.cpp |  | role=
+> shot:e_dark_app
+> shotpanel:e_dark_app_panel
+> theme:light

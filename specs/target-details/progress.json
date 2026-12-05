@@ -244,9 +244,65 @@
         "T5",
         "T6"
       ],
-      "status": "new",
-      "rejections": 0,
-      "note": ""
+      "status": "done",
+      "rejections": 3,
+      "note": "FAILED\n- A1 (graph follows the selection): demo, normal mode, click `app` in the tree (graph selects app), then change the theme (View > Theme) or toggle \"Show external dependencies\" off and on -> tree and Target panel still on `app`, but no graph node is selected any more; it comes back only after clicking another target then app again (graph_after_dark.png, e_dark_gui.png, graph_dark_reclick.png, theme_selection.log). -> after the graph is rebuilt (theme change or external toggle) it must select the node of the current index again.\n- Checked and correct: syntax colors and line numbers >= 4.5:1 / 5.0:1 in all themes; dock buttons show their icons; A1, A2 and the earlier fixed points on the demo and this repository in both modes.\nEvidence: specs/target-details/real-testing/T7/rerun-2/",
+      "history": [
+        {
+          "status": "dev",
+          "time": "2026-12-05T01:13:48Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T01:22:34Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T01:23:13Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-05T01:29:59Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T01:37:38Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T01:42:06Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-05T01:46:56Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T01:53:46Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T01:54:27Z"
+        },
+        {
+          "status": "dev",
+          "time": "2026-12-05T02:01:46Z"
+        },
+        {
+          "status": "review",
+          "time": "2026-12-05T02:03:48Z"
+        },
+        {
+          "status": "real-testing",
+          "time": "2026-12-05T02:04:17Z"
+        },
+        {
+          "status": "done",
+          "time": "2026-12-05T02:07:56Z"
+        }
+      ],
+      "review": "APPROVED (reviewer, no remark)",
+      "real_testing": "PASSED: graph reselects the current target after theme change and external toggle, quietly (0 currentChanged), hidden external comes back; B10, B12, B13, A1, A2 re-checked on the demo and this repository in both modes and three themes. Evidence: specs/target-details/real-testing/T7/rerun-3/"
     }
   ],
   "review_comments": [],
@@ -270,6 +326,21 @@
       "task": "T4",
       "time": "2026-12-05T01:10:35Z",
       "comment": "FAILED\n- B7 (normal mode): `projects/twobranch` defines `tool` in both branches of `if(CMAKE_CXX_COMPILER_ID STREQUAL \"MSVC\") add_executable(tool msvc.cpp) ... else() add_executable(tool main.cpp) ... endif()`. With GCC the merged `tool` has effective sources `main.cpp` and definition `GNU_BRANCH`, but declared sources `[PRIVATE] msvc.cpp` only (the `main.cpp` of the `else()` branch is missing) and definitions `MSVC_BRANCH` and `GNU_BRANCH`. The read-only read gives the same. So Declared names a file cmake does not build and leaves out the one it builds. Cause: the static reader keeps only the first `add_executable` of a duplicated name. -> the declared settings of a target should match what is written for the target of that name: the `add_executable(tool main.cpp)` should give `main.cpp` as a declared source too.\n- Everything else passed: sample project (visibilities, aliases both modes, subdirectory target, external m empty), read-only has no effective settings, conditional targets, this repository (20 static targets match by name, 9 aliases), broken static read still loads with empty declared settings. 456/456 tests.\nEvidence: specs/target-details/real-testing/T4/"
+    },
+    {
+      "task": "T7",
+      "time": "2026-12-05T01:29:59Z",
+      "comment": "FAILED\n- B10 / A2 (read-only, external target): `Threads::Threads` / `Qt6::Widgets` under \"External dependencies\" in read-only mode -> header \"Type: Utility\", \"Defined in:\" with nothing after it, then \"External dependency\", and an empty tree (ro_4_external.png, repo_ro_3_external.png). In normal mode the same targets show \"Interface library\" / \"Shared library\" with a file:line. -> With no type or file known, the panel must not claim one: hide the row (or say unknown).\n- Shared selection on a directory click: after clicking a target then a directory row, tree and Target panel say \"No target selected\" but the graph still highlights the old node (demo_4_directory.png, repo_ro_4_dir.png). -> tree, graph and panel share one current index: the graph must clear its node selection.\n- Normal mode, interface library `iface`: a top row \"Effective\" with nothing under it and no expand arrow (demo_6_iface.png) looks like missing data. -> drop a section that has no non-empty category.\n- Dark theme: the definition-line highlight of the CMakeLists view is pale yellow and the light-grey arguments on it can barely be read (repo_theme_dark.png, crop_dark_highlight.png); probably existing before T7. The Target panel itself is readable in all three themes.\n- Checked and correct: B13 (dock tabbed with Variables, reload clears selection), A1 normal mode (tree click, graph click, alias double click, non-target double click does nothing), A2 read-only (Declared only, Conditional, directory -> No target selected).\nEvidence: specs/target-details/real-testing/T7/"
+    },
+    {
+      "task": "T7",
+      "time": "2026-12-05T01:46:56Z",
+      "comment": "FAILED\n- Highlighted line in the CMakeLists view, Dark and High contrast: the highlight background follows the palette now (#4a4320 Dark, #4a3d00 HC), but the syntax colors are fixed values in cmake_highlighter.cpp (lines 41-47): command names #1f4fb0 have a contrast of 1.33:1 (Dark) / 1.43:1 (HC) on the highlight, variables #8a3fa8 1.59:1, command names 1.84:1 off the highlight in Dark; the line numbers of the margin are almost invisible in Dark. Light is fine (6.5:1). -> once a target is picked, the CMakeLists view must stay readable in every theme (rerun-1/view_dark.png, view_hc.png, crop_views_all.png, contrast.txt).\n- Dock title bars: with the theme applied at startup (as main.cpp does), the float and close buttons of the Target, Project and Dependency graph docks show as dark grey filled squares with faint icons, in Light and Dark (rerun-1/crop_dock_buttons_light.png). Seems to come from the theme style sheet, not from T7.\n- Fixes 1, 2, 3, 5 checked OK; A1/A2/B10/B12/B13 regression run OK in both modes on the demo and this repository.\nEvidence: specs/target-details/real-testing/T7/rerun-1/"
+    },
+    {
+      "task": "T7",
+      "time": "2026-12-05T02:01:46Z",
+      "comment": "FAILED\n- A1 (graph follows the selection): demo, normal mode, click `app` in the tree (graph selects app), then change the theme (View > Theme) or toggle \"Show external dependencies\" off and on -> tree and Target panel still on `app`, but no graph node is selected any more; it comes back only after clicking another target then app again (graph_after_dark.png, e_dark_gui.png, graph_dark_reclick.png, theme_selection.log). -> after the graph is rebuilt (theme change or external toggle) it must select the node of the current index again.\n- Checked and correct: syntax colors and line numbers >= 4.5:1 / 5.0:1 in all themes; dock buttons show their icons; A1, A2 and the earlier fixed points on the demo and this repository in both modes.\nEvidence: specs/target-details/real-testing/T7/rerun-2/"
     }
   ]
 }

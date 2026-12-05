@@ -26,6 +26,7 @@ std::vector<SettingValue> values(const std::vector<std::string>& texts) {
 const std::map<std::string, std::string> TargetNames{
     {"core::@6890427a1f51a3e7e1df", "core"},
     {"iface::@6890427a1f51a3e7e1df", "iface"},
+    {"@cmake_cxx_std::@9cfed6ed9920a6dc9a63", "@cmake_cxx_std"},
 };
 
 // The compile groups of a target with a C++ and a C source, as cmake 4.5 writes them.
@@ -91,6 +92,21 @@ TEST(FileApiSettings, LinkLibrariesGiveTargetsAndFragmentsOnceWithoutFlags) {
     const auto settings = read_effective_settings(reply_target, TargetNames);
 
     EXPECT_EQ(settings.links, values({"core", "dl", "iface", "m"}));
+}
+
+TEST(FileApiSettings, LinkLibrariesLeaveOutTheTargetsThatCMakeAddsOnItsOwn) {
+    const auto reply_target = json::parse(R"({
+        "type": "EXECUTABLE",
+        "linkLibraries": [
+            {"id": "@cmake_cxx_std::@9cfed6ed9920a6dc9a63"},
+            {"backtrace": 2, "id": "core::@6890427a1f51a3e7e1df"},
+            {"fragment": "@internal"}
+        ]
+    })");
+
+    const auto settings = read_effective_settings(reply_target, TargetNames);
+
+    EXPECT_EQ(settings.links, values({"core"}));
 }
 
 }  // namespace

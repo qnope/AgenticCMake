@@ -20,16 +20,20 @@ namespace agentic_cmake::gui {
 model::Project graph_project(const model::Project& project, bool show_external);
 
 // Keeps the graph and the shared selection model of the project tree on the same target: the current target
-// node is selected in the graph, and a node the user clicks in the graph becomes the current index.
+// node is selected in the graph, no node is selected when the current index is no target, and a node the user clicks in the graph becomes the current index.
 class GraphSelectionLink : public QObject {
 public:
-    // Selects and centers the node of a target in the graph.
+    // Selects and centers the node of a target in the graph; an empty name selects no node.
     using Selector = std::function<void(const std::string&)>;
 
     GraphSelectionLink(QItemSelectionModel& selection, Selector select_node);
 
     // The user selected the node of this target in the graph.
     void node_clicked(const std::string& name);
+
+    // The graph was drawn again and lost its selection: selects the node of the current target again,
+    // without changing the current index.
+    void graph_redrawn();
 
 private:
     QPointer<QItemSelectionModel> selection_;
@@ -60,7 +64,7 @@ public:
 
 private:
     void draw_project();
-    // Selects and centers the target's node without reporting it as a click.
+    // Selects and centers the target's node, or no node when it has none, without reporting it as a click.
     void select_target(const std::string& name);
     void notify() const;
 

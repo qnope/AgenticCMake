@@ -1,5 +1,6 @@
 #include "model/target_details_model.h"
 
+#include <algorithm>
 #include <array>
 #include <optional>
 #include <utility>
@@ -68,8 +69,17 @@ std::string linked_target(const Project& project, const TargetDetailsModel::Alia
     return target && !target->external ? target->name : std::string{};
 }
 
+bool has_values(const TargetSettings& settings) {
+    return std::ranges::any_of(Categories,
+                               [&](const Category& category) { return !(settings.*category.values).empty(); });
+}
+
+// A section with no value gives no row.
 void add_section(DetailsNode& root, const char* title, const TargetSettings& settings, const Project& project,
                  const TargetDetailsModel::Aliases& aliases) {
+    if (!has_values(settings)) {
+        return;
+    }
     auto& section = root.add(translated_string(title));
     for (const auto& category : Categories) {
         const auto& values = settings.*category.values;

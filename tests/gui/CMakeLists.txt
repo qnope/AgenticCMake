@@ -12,6 +12,8 @@ target_sources(agentic_cmake_gui_tests PRIVATE
     open_read_only_dialog_test.cpp
     palette_test.cpp
     project_tree_panel_test.cpp
+    target_details_panel_test.cpp
+    target_header_test.cpp
     theme_test.cpp
     variable_delegate_test.cpp
     variables_panel_test.cpp)

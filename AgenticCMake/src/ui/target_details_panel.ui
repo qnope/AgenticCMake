@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>TargetDetailsPanel</class>
+ <widget class="QWidget" name="TargetDetailsPanel">
+  <property name="windowTitle">
+   <string>Target</string>
+  </property>
+  <layout class="QVBoxLayout" name="layout">
+   <property name="leftMargin"><number>0</number></property>
+   <property name="topMargin"><number>0</number></property>
+   <property name="rightMargin"><number>0</number></property>
+   <property name="bottomMargin"><number>0</number></property>
+   <item>
+    <widget class="QStackedWidget" name="pages">
+     <widget class="QWidget" name="empty_page">
+      <layout class="QVBoxLayout" name="empty_layout">
+       <item>
+        <widget class="QLabel" name="no_target">
+         <property name="text">
+          <string>No target selected</string>
+         </property>
+         <property name="alignment">
+          <set>Qt::AlignCenter</set>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="target_page">
+      <layout class="QVBoxLayout" name="target_layout">
+       <property name="leftMargin"><number>0</number></property>
+       <property name="topMargin"><number>0</number></property>
+       <property name="rightMargin"><number>0</number></property>
+       <property name="bottomMargin"><number>0</number></property>
+       <item>
+        <layout class="QFormLayout" name="header_layout">
+         <property name="leftMargin"><number>6</number></property>
+         <property name="topMargin"><number>6</number></property>
+         <property name="rightMargin"><number>6</number></property>
+         <item row="0" column="0" colspan="2">
+          <widget class="QLabel" name="name">
+           <property name="font">
+            <font><bold>true</bold></font>
+           </property>
+           <property name="textInteractionFlags">
+            <set>Qt::TextSelectableByMouse</set>
+           </property>
+          </widget>
+         </item>
+         <item row="1" column="0">
+          <widget class="QLabel" name="type_label">
+           <property name="text">
+            <string>Type:</string>
+           </property>
+          </widget>
+         </item>
+         <item row="1" column="1">
+          <widget class="QLabel" name="type"/>
+         </item>
+         <item row="2" column="0">
+          <widget class="QLabel" name="definition_label">
+           <property name="text">
+            <string>Defined in:</string>
+           </property>
+          </widget>
+         </item>
+         <item row="2" column="1">
+          <widget class="QLabel" name="definition">
+           <property name="textInteractionFlags">
+            <set>Qt::TextSelectableByMouse</set>
+           </property>
+          </widget>
+         </item>
+         <item row="3" column="0" colspan="2">
+          <widget class="QLabel" name="mention"/>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QTreeView" name="tree">
+         <property name="editTriggers">
+          <set>QAbstractItemView::NoEditTriggers</set>
+         </property>
+         <property name="uniformRowHeights">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

@@ -13,12 +13,15 @@
 #include <QTextEdit>
 
 #include "gui/cmake_highlighter.h"
+#include "gui/palette.h"
 
 namespace agentic_cmake::gui {
 
 namespace {
 
 QString tr(const char* text) { return QCoreApplication::translate("CMakeFileView", text); }
+
+QColor to_qcolor(Color color) { return QColor{color.red, color.green, color.blue}; }
 
 }  // namespace
 
@@ -31,6 +34,12 @@ public:
         return 8 + editor_->fontMetrics().horizontalAdvance(u'9') * line_number_digits(editor_->blockCount());
     }
 
+    void set_colors(const Palette& palette) {
+        background_ = to_qcolor(gutter_color(palette));
+        text_ = to_qcolor(line_number_color(palette));
+        update();
+    }
+
     void update_geometry() {
         setFixedWidth(width_for_lines());
         update();
@@ -39,8 +48,8 @@ public:
 protected:
     void paintEvent(QPaintEvent*) override {
         QPainter painter{this};
-        painter.fillRect(rect(), palette().alternateBase());
-        painter.setPen(palette().color(QPalette::PlaceholderText));
+        painter.fillRect(rect(), background_);
+        painter.setPen(text_);
         const QPoint offset = editor_->viewport()->mapToGlobal(QPoint{}) - mapToGlobal(QPoint{});
         for (QTextBlock block = editor_->document()->firstBlock(); block.isValid(); block = block.next()) {
             const QRect line = editor_->cursorRect(QTextCursor{block}).translated(offset);
@@ -54,6 +63,8 @@ protected:
 
 private:
     QPlainTextEdit* editor_;
+    QColor background_;
+    QColor text_;
 };
 
 namespace {
@@ -98,17 +109,22 @@ int line_number_digits(int line_count) {
     return static_cast<int>(QString::number(std::max(1, line_count)).size());
 }
 
-QColor line_highlight_color(const QColor& base) {
-    return base.lightness() >= 128 ? QColor{255, 236, 140} : QColor{96, 84, 24};
-}
+QColor line_highlight_color(const Palette& palette) { return to_qcolor(palette.line_highlight); }
 
-CMakeFileView::CMakeFileView(QWidget* parent) : QWidget{parent} {
+Color gutter_color(const Palette& palette) { return palette.window; }
+
+Color line_number_color(const Palette& palette) { return palette.muted; }
+
+CMakeFileView::CMakeFileView(QWidget* parent)
+    : QWidget{parent}, highlight_{line_highlight_color(palette_by_id({}))} {
+    const Palette palette = palette_by_id({});
     ui_.setupUi(this);
     auto font = QFontDatabase::systemFont(QFontDatabase::FixedFont);
     font.setFixedPitch(true);
     ui_.text_edit->setFont(font);
-    highlighter_ = new CMakeHighlighter{ui_.text_edit->document()};
+    highlighter_ = new CMakeHighlighter{ui_.text_edit->document(), palette};
     gutter_ = new LineNumberGutter{ui_.text_edit};
+    gutter_->set_colors(palette);
     ui_.editor_layout->insertWidget(0, gutter_);
     new GutterSync{ui_.text_edit, gutter_};
     gutter_->update_geometry();
@@ -123,6 +139,7 @@ void CMakeFileView::show_file(const FileText& file) {
     ui_.error_label->setText(file.error);
     ui_.error_label->setVisible(!file.error.isEmpty());
     ui_.text_edit->setExtraSelections({});
+    first_ = 0;
     gutter_->update_geometry();
 }
 
@@ -133,8 +150,24 @@ void CMakeFileView::show_lines(int first, int last) {
     }
     ui_.text_edit->setTextCursor(QTextCursor{first_block});
     ui_.text_edit->centerCursor();
+    highlight_lines(first, last);
+}
+
+void CMakeFileView::set_palette(const Palette& palette) {
+    highlight_ = line_highlight_color(palette);
+    highlighter_->set_palette(palette);
+    gutter_->set_colors(palette);
+    if (first_ > 0) {
+        highlight_lines(first_, last_);
+    }
+}
+
+void CMakeFileView::highlight_lines(int first, int last) {
+    first_ = first;
+    last_ = last;
+    const QTextBlock first_block = ui_.text_edit->document()->findBlockByNumber(first - 1);
     QTextEdit::ExtraSelection line_selection;
-    line_selection.format.setBackground(line_highlight_color(ui_.text_edit->palette().color(QPalette::Base)));
+    line_selection.format.setBackground(highlight_);
     line_selection.format.setProperty(QTextFormat::FullWidthSelection, true);
     const int last_block_number = std::max(first, last) - 1;
     QList<QTextEdit::ExtraSelection> selections;

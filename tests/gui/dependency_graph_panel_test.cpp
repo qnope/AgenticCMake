@@ -89,9 +89,26 @@ TEST_F(GraphSelectionLinkTest, SettingTheCurrentIndexToATargetSelectsItsNodeInTh
     const gui::GraphSelectionLink graph{selection_, recorder()};
 
     select("lib");
-    selection_.setCurrentIndex(icons_.index(0, 0), QItemSelectionModel::ClearAndSelect);
 
     EXPECT_EQ(selected_nodes_, std::vector<std::string>{"lib"});
+}
+
+TEST_F(GraphSelectionLinkTest, SettingTheCurrentIndexToADirectoryClearsTheNodeSelection) {
+    const gui::GraphSelectionLink graph{selection_, recorder()};
+
+    select("lib");
+    selection_.setCurrentIndex(icons_.index(0, 0), QItemSelectionModel::ClearAndSelect);
+
+    EXPECT_EQ(selected_nodes_, (std::vector<std::string>{"lib", ""}));
+}
+
+TEST_F(GraphSelectionLinkTest, ClearingTheCurrentIndexClearsTheNodeSelection) {
+    const gui::GraphSelectionLink graph{selection_, recorder()};
+
+    select("lib");
+    selection_.clearCurrentIndex();
+
+    EXPECT_EQ(selected_nodes_, (std::vector<std::string>{"lib", ""}));
 }
 
 TEST_F(GraphSelectionLinkTest, ClickingANodeMakesItsTargetTheCurrentIndex) {
@@ -120,4 +137,25 @@ TEST_F(GraphSelectionLinkTest, OneChangeOfTheCurrentIndexNotifiesItsObserversOnc
 
     EXPECT_EQ(changes, 2);
     EXPECT_EQ(selected_nodes_, std::vector<std::string>{"lib"});
+}
+
+TEST_F(GraphSelectionLinkTest, RedrawingTheGraphSelectsTheNodeOfTheCurrentTargetAgainQuietly) {
+    gui::GraphSelectionLink graph{selection_, recorder()};
+    select("lib");
+    int changes = 0;
+    QObject::connect(&selection_, &QItemSelectionModel::currentChanged, [&changes] { ++changes; });
+
+    graph.graph_redrawn();
+
+    EXPECT_EQ(selected_nodes_, (std::vector<std::string>{"lib", "lib"}));
+    EXPECT_EQ(changes, 0);
+    EXPECT_EQ(selection_.currentIndex(), gui::target_index(icons_, "lib"));
+}
+
+TEST_F(GraphSelectionLinkTest, RedrawingTheGraphWithNoCurrentTargetSelectsNoNode) {
+    gui::GraphSelectionLink graph{selection_, recorder()};
+
+    graph.graph_redrawn();
+
+    EXPECT_EQ(selected_nodes_, std::vector<std::string>{""});
 }

@@ -139,6 +139,23 @@ TEST(TargetDetailsModel, ATargetWithoutEffectiveSettingsHasOnlyDeclared) {
     EXPECT_EQ(cell(model, 0, ValueColumn, {}), "Declared");
 }
 
+TEST(TargetDetailsModel, EmptyEffectiveSettingsGiveNoEffectiveRow) {
+    const TargetDetailsModel model{project_with(app_target(TargetSettings{})), "app"};
+    ASSERT_EQ(model.rowCount(), 1);
+    EXPECT_EQ(cell(model, 0, ValueColumn, {}), "Declared");
+}
+
+TEST(TargetDetailsModel, EmptyDeclaredSettingsGiveNoDeclaredRow) {
+    const TargetDetailsModel model{project_with(Target{.name = "app", .effective = effective_settings()}), "app"};
+    ASSERT_EQ(model.rowCount(), 1);
+    EXPECT_EQ(cell(model, 0, ValueColumn, {}), "Effective");
+}
+
+TEST(TargetDetailsModel, ATargetWithNoSettingAtAllGivesNoRow) {
+    const TargetDetailsModel model{project_with(Target{.name = "app", .effective = TargetSettings{}}), "app"};
+    EXPECT_EQ(model.rowCount(), 0);
+}
+
 TEST(TargetDetailsModel, AnExternalTargetGivesNoRow) {
     auto app = app_target(effective_settings());
     app.external = true;

@@ -1,0 +1,40 @@
+== view_light.png
+  line1 cmake_minimum_required   bg=(255, 255, 255) 7:#1f4fb0=7.49 grey:#1f2328=15.80
+  line3 option "string"          bg=(255, 255, 255) grey:#1f2328=15.80 7:#1f4fb0=7.49
+  line7 highlighted ${VAR}       bg=(255, 240, 168) 11:#ac779e=3.11 7:#1f4fb0=6.52 1:#dabaa3=1.59 grey:#24282b=12.93 10:#803798=6.27 2:#7d795d=3.84 9:#7a2f98=6.80
+  line9 "demo"                   bg=(255, 255, 255) 7:#1f4fb0=7.49 grey:#1f2328=15.80 4:#246e2a=6.29
+  line13 endif                   bg=(255, 255, 255) 7:#1f4fb0=7.49 grey:#292c31=14.01
+  gutter line1                   bg=(247, 248, 250) number=#636a74 5.14
+  gutter line7                   bg=(247, 248, 250) number=#5f6670 5.46
+== view_dark.png
+  line1 cmake_minimum_required   bg=(43, 45, 48) grey:#dfe1e5=10.55 7:#8cc4ff=7.53
+  line3 option "string"          bg=(43, 45, 48) grey:#dfe1e5=10.55 7:#8cc4ff=7.53
+  line7 highlighted ${VAR}       bg=(74, 67, 32) 7:#8cc4ff=5.42 grey:#dcdee1=7.37 10:#a785b2=3.14 9:#d8a8ff=5.18 1:#65564a=1.41 2:#726e55=1.93
+  line9 "demo"                   bg=(43, 45, 48) grey:#dfe1e5=10.55 7:#8cc4ff=7.53 4:#91d297=7.80
+  line13 endif                   bg=(43, 45, 48) 7:#8cc4ff=7.53 grey:#d7d9dd=9.77
+  gutter line1                   bg=(30, 31, 34) number=#8a8e94 5.00
+  gutter line7                   bg=(30, 31, 34) number=#8c9096 5.14
+== view_hc.png
+  line1 cmake_minimum_required   bg=(0, 0, 0) 7:#9ccfff=12.78 grey:#ffffff=21.00
+  line3 option "string"          bg=(0, 0, 0) 7:#9ccfff=12.78 grey:#ffffff=21.00
+  line7 highlighted ${VAR}       bg=(74, 61, 0) 2:#9e9776=3.65 grey:#fbfaf9=10.28 7:#9ccfff=6.53 9:#e2b8ff=6.40 1:#876e65=2.27 3:#646c51=1.94
+  line9 "demo"                   bg=(0, 0, 0) 7:#9ccfff=12.78 4:#a0eaa4=14.80 grey:#ffffff=21.00
+  line13 endif                   bg=(0, 0, 0) 7:#9ccfff=12.78 grey:#f4f4f4=19.09
+  gutter line1                   bg=(0, 0, 0) number=#cecece 13.34
+  gutter line7                   bg=(0, 0, 0) number=#d0d0d0 13.62
+== repo_view_light.png
+  line1 comment        bg=(255, 255, 255) grey:#5a606a=6.33
+  line2 highlighted    bg=(255, 240, 168) grey:#1f2328=13.75 7:#1f4fb0=6.52 2:#7c785d=3.89
+  line42 ${VAR}        bg=(255, 255, 255) 7:#1f4fb0=7.49 9:#7a2f98=7.81 grey:#1f2328=15.80
+== repo_view_dark.png
+  line1 comment        bg=(43, 45, 48) grey:#b4b8bf=6.94
+  line2 highlighted    bg=(74, 67, 32) grey:#dfe1e5=7.58 7:#8cc4ff=5.42 2:#736f56=1.96
+  line42 ${VAR}        bg=(43, 45, 48) grey:#dfe1e5=10.55 9:#d8a8ff=7.21 7:#8cc4ff=7.53
+== repo_view_hc.png
+  line1 comment        bg=(0, 0, 0) grey:#d8d8d8=14.73
+  line2 highlighted    bg=(74, 61, 0) 2:#9d9675=3.60 7:#9ccfff=6.53 grey:#ffffff=10.72 3:#646b50=1.92
+  line42 ${VAR}        bg=(0, 0, 0) 7:#9ccfff=12.78 grey:#ffffff=21.00 9:#e2b8ff=12.53
+== computed: colors measured on base, against the measured line-highlight color of the same theme
+  light comment=5.51 string=5.48 variable=6.80
+  dark comment=4.99 string=5.61 variable=5.18
+  hc comment=7.52 string=7.56 variable=6.40

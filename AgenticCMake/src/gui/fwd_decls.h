@@ -29,6 +29,7 @@ struct ChoiceItem;
 struct ChoiceList;
 struct ColumnWidths;
 struct TokenSpan;
+struct TargetHeader;
 enum class CMakeToken;
 enum class FolderChoice;
 enum class EditorKind;
@@ -42,6 +43,8 @@ class LineNumberGutter;
 class MainWindow;
 class OpenProjectDialog;
 class ProjectTreePanel;
+class TargetDetailsPanel;
+class TargetSelectionLink;
 class VariableDelegate;
 class VariablesPanel;
 

@@ -49,7 +49,7 @@ QString to_stylesheet(const Palette& palette) {
                "QToolButton { color: %5; background: %4; border: 1px solid %1; padding: 2px; }\n"
                "QDockWidget { color: %5; }\n"
                "QDockWidget::title { background: %3; color: %5; padding: 4px; }\n"
-               "QDockWidget::close-button, QDockWidget::float-button { background: %7; border: 1px solid %1; }\n"
+               "QDockWidget::close-button, QDockWidget::float-button { background: transparent; border: 1px solid transparent; }\n"
                "QDockWidget::close-button:hover, QDockWidget::float-button:hover { border: 1px solid %2; }\n"
                "QHeaderView::section { color: %5; background: %3; border: 1px solid %1; padding: 2px; }\n"
                "QMenuBar { color: %5; background: %3; }\n"

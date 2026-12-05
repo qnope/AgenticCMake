@@ -29,6 +29,10 @@ target_sources(agentic_cmake_gui PRIVATE
     project_tree_panel.h
     read_only_open.cpp
     read_only_open.h
+    target_details_panel.cpp
+    target_details_panel.h
+    target_header.cpp
+    target_header.h
     theme.cpp
     theme.h
     variable_delegate.cpp

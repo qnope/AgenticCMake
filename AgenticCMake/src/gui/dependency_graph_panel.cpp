@@ -21,8 +21,8 @@ model::Project graph_project(const model::Project& project, bool show_external) 
 GraphSelectionLink::GraphSelectionLink(QItemSelectionModel& selection, Selector select_node)
     : selection_(&selection), select_node_(std::move(select_node)) {
     connect(&selection, &QItemSelectionModel::currentChanged, this, [this](const QModelIndex& current) {
-        if (const auto name = target_name(current); !clicking_ && !name.empty()) {
-            select_node_(name);
+        if (!clicking_) {
+            select_node_(target_name(current));
         }
     });
 }
@@ -35,6 +35,10 @@ void GraphSelectionLink::node_clicked(const std::string& name) {
     clicking_ = true;
     selection_->setCurrentIndex(index, QItemSelectionModel::ClearAndSelect);
     clicking_ = false;
+}
+
+void GraphSelectionLink::graph_redrawn() {
+    select_node_(selection_ ? target_name(selection_->currentIndex()) : std::string{});
 }
 
 DependencyGraphPanel::DependencyGraphPanel(QWidget* parent) : QWidget(parent) {
@@ -59,6 +63,9 @@ void DependencyGraphPanel::draw_project() {
     silent_ = true;
     scene_.show_project(graph_project(project_, ui_.show_external->isChecked()));
     silent_ = false;
+    if (link_) {
+        link_->graph_redrawn();
+    }
 }
 
 void DependencyGraphPanel::set_palette(const Palette& palette) { scene_.set_palette(palette); }
@@ -76,14 +83,15 @@ void DependencyGraphPanel::set_selection_model(QItemSelectionModel& selection) {
 
 void DependencyGraphPanel::select_target(const std::string& name) {
     auto* node = scene_.node(name);
-    if (!node) {
-        return;
-    }
     silent_ = true;
     scene_.clearSelection();
-    node->setSelected(true);
+    if (node) {
+        node->setSelected(true);
+    }
     silent_ = false;
-    ui_.view->centerOn(node);
+    if (node) {
+        ui_.view->centerOn(node);
+    }
 }
 
 DependencyGraphScene& DependencyGraphPanel::scene() { return scene_; }

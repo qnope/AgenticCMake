@@ -20,6 +20,7 @@
 #include "gui/open_project_dialog.h"
 #include "gui/open_read_only_dialog.h"
 #include "gui/project_tree_panel.h"
+#include "gui/target_details_panel.h"
 #include "gui/theme.h"
 #include "gui/variables_panel.h"
 #include "settings/theme_setting.h"
@@ -77,13 +78,18 @@ MainWindow::MainWindow(CMakeSourceFactory cmake_sources, QWidget* parent)
       file_view_(new CMakeFileView),
       tree_panel_(new ProjectTreePanel),
       graph_panel_(new DependencyGraphPanel),
-      variables_panel_(new VariablesPanel) {
+      variables_panel_(new VariablesPanel),
+      target_panel_(new TargetDetailsPanel) {
     ui_.setupUi(this);
     ui_.central_layout->addWidget(file_view_);
     ui_.tree_dock->setWidget(tree_panel_);
     ui_.graph_dock->setWidget(graph_panel_);
     ui_.variables_dock->setWidget(variables_panel_);
+    ui_.target_dock->setWidget(target_panel_);
     splitDockWidget(ui_.graph_dock, ui_.variables_dock, Qt::Vertical);
+    // Target and Variables share the lower right area; Target, which follows the selection, is raised.
+    tabifyDockWidget(ui_.variables_dock, ui_.target_dock);
+    ui_.target_dock->raise();
     resizeDocks({ui_.tree_dock, ui_.graph_dock}, {TreeDockWidth, RightDocksWidth}, Qt::Horizontal);
     resizeDocks({ui_.graph_dock, ui_.variables_dock}, {GraphDockHeight, VariablesDockHeight}, Qt::Vertical);
     connect(ui_.action_open, &QAction::triggered, this, [this] { ask_project(); });
@@ -119,6 +125,7 @@ void MainWindow::apply_palette(const Palette& palette) {
     apply_to_application(palette);
     graph_panel_->set_palette(palette);
     graph_panel_->show_project(project_);
+    file_view_->set_palette(palette);
     const auto menu = theme_menu(palette.id);
     for (const auto& [action, entry] : std::views::zip(theme_actions(), menu.entries)) {
         action->setChecked(entry.checked);
@@ -129,6 +136,7 @@ ProjectTreePanel& MainWindow::tree_panel() const { return *tree_panel_; }
 DependencyGraphPanel& MainWindow::graph_panel() const { return *graph_panel_; }
 VariablesPanel& MainWindow::variables_panel() const { return *variables_panel_; }
 CMakeFileView& MainWindow::file_view() const { return *file_view_; }
+TargetDetailsPanel& MainWindow::target_panel() const { return *target_panel_; }
 
 CMakeSourceFactory MainWindow::default_cmake_sources() {
     return [](const std::filesystem::path& source, const std::optional<std::filesystem::path>& build,
@@ -157,6 +165,7 @@ void MainWindow::connect_theme_menu() {
 void MainWindow::connect_panels() {
     auto& selection = tree_panel_->selection_model();
     graph_panel_->set_selection_model(selection);
+    target_panel_->set_selection_model(selection);
     connect(&selection, &QItemSelectionModel::currentChanged, this, [this](const QModelIndex& current) {
         if (!current.isValid()) {
             return;
@@ -211,6 +220,8 @@ void MainWindow::finish_loading(const std::filesystem::path& location, const Loa
     const auto location_text = QString::fromStdString(location.string());
     tree_panel_->show_project(project_, read_only_ ? std::filesystem::path{read_only_project_name(location_text)}
                                                    : source_);
+    // Nothing is selected in the new project.
+    target_panel_->show_project(project_);
     graph_panel_->show_project(project_);
     graph_panel_->fit_graph();
     variables_panel_->show_entries(result->variables);
