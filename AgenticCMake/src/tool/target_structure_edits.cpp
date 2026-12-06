@@ -132,10 +132,10 @@ Check check_no_locked_alias_link(const PendingProject& pending, const Target& ta
     return {};
 }
 
-// The project with these directories, targets and aliases, and the name of `project`.
+// `project` with these directories, targets and aliases; its name, Qt switches and options are kept.
 Project rebuilt(const Project& project, std::vector<Directory> directories, std::vector<Target> targets,
                 Project::Aliases aliases) {
-    return Project{std::move(directories), std::move(targets), std::move(aliases), project.name(), project.qt_auto()};
+    return project.with_targets(std::move(directories), std::move(targets)).with_aliases(std::move(aliases));
 }
 
 // The pending project where every dependency on `name` is renamed to `replacement`, or removed when there is
@@ -184,8 +184,7 @@ PendingProject relinked(PendingProject pending, std::string_view name, const std
         }
         pending.changed_targets.insert(target.name);
     }
-    pending.project =
-        rebuilt(pending.project, pending.project.directories(), std::move(targets), pending.project.aliases());
+    pending.project = pending.project.with_targets(pending.project.directories(), std::move(targets));
     return pending;
 }
 
@@ -197,7 +196,7 @@ PendingProject with_edited_target(const PendingProject& pending, std::string_vie
     auto targets = pending.project.targets();
     const auto target = std::ranges::find(targets, name, &Target::name);
     edit(targets, target, directories[target->directory].targets);
-    result.project = rebuilt(pending.project, std::move(directories), std::move(targets), pending.project.aliases());
+    result.project = pending.project.with_targets(std::move(directories), std::move(targets));
     return result;
 }
 
@@ -315,7 +314,7 @@ EditResult create_target(const PendingProject& pending, const NewTarget& request
         .editable = true,
     });
     auto result = pending;
-    result.project = rebuilt(pending.project, std::move(directories), std::move(targets), pending.project.aliases());
+    result.project = pending.project.with_targets(std::move(directories), std::move(targets));
     result.changed_targets.insert(request.name);
     if (request.type == TargetType::InterfaceLibrary) {
         return result;

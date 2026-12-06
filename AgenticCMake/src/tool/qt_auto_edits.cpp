@@ -66,8 +66,7 @@ bool is_locked(const TargetAutoSwitch& value) {
 // The pending project with these targets and project switches.
 PendingProject with_switches(const PendingProject& pending, std::vector<Target> targets, ProjectQtAuto qt_auto) {
     auto result = pending;
-    result.project = Project{pending.project.directories(), std::move(targets), pending.project.aliases(),
-                             pending.project.name(), qt_auto};
+    result.project = pending.project.with_targets(pending.project.directories(), std::move(targets)).with_qt_auto(qt_auto);
     return result;
 }
 

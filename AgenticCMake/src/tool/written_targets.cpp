@@ -109,7 +109,7 @@ Project with_written_lines(const Project& project, const ReadFile& read) {
             target = located(std::move(target), cmake::parse_commands(*text));
         }
     }
-    return Project{project.directories(), std::move(targets), project.aliases(), project.name(), project.qt_auto()};
+    return project.with_targets(project.directories(), std::move(targets));
 }
 
 std::expected<void, std::string> check_single_definitions(const std::vector<FileChange>& changes) {

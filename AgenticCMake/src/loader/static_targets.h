@@ -2,6 +2,8 @@
 
 #include "cmake/command_parser.h"
 #include "loader/static_commands.h"
+#include "loader/static_conditions.h"
+#include "loader/static_scopes.h"
 #include "loader/static_variables.h"
 
 namespace agentic_cmake::loader {
@@ -29,5 +31,13 @@ void run_link(const Values& args, const Scope& scope, ReadState& state);
 // A `target_*` call of `is_settings_command`: its values, as expanded, are added to the declared settings
 // of the target, unless the target is not defined or is imported.
 void run_settings(const cmake::CommandCall& call, const Values& args, const Scope& scope, ReadState& state);
+
+// Reads the recognized chain `chain`, the if() block `branches` of `calls` at `lines`, outside any other block
+// of `scope`: when its target is a target of the project defined in the file of `scope`, the target records
+// the chain and its lines, and the values of the calls of every branch, whatever its condition, are added to
+// its declared settings with their branch, unlocked unless call_lock (out of any block) locks them. Gives
+// false, reading nothing, for any other target.
+bool run_chain(const Calls& calls, const IfBranches& branches, const RecognizedChain& chain, model::ChainLines lines,
+               const Scope& scope, ReadState& state);
 
 }  // namespace agentic_cmake::loader

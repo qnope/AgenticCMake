@@ -296,3 +296,17 @@ TEST_F(EditableTargetLinkTest, OpeningAReadOnlyProjectShowsNoTarget) {
     EXPECT_EQ(link_.session(), nullptr);
     EXPECT_FALSE(selection_.hasSelection());
 }
+
+// Real test 3: in a 1700 px window the Condition column took almost all the width and cut the values to 95 px.
+TEST(TargetDetailsColumns, LongConditionsTakeAtMostAThirdOfTheView) {
+    EXPECT_EQ(gui::condition_column_width(810, 650), 270);
+}
+
+TEST(TargetDetailsColumns, ShortConditionsTakeTheirWidth) {
+    EXPECT_EQ(gui::condition_column_width(810, 120), 120);
+}
+
+// A view not shown yet has no width: the Condition column still gets a readable width.
+TEST(TargetDetailsColumns, ViewWithNoWidthYetGivesAReadableWidth) {
+    EXPECT_EQ(gui::condition_column_width(0, 650), 120);
+}

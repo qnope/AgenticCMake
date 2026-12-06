@@ -4,6 +4,7 @@ target_sources(agentic_cmake_model_tests PRIVATE
     cache_variable_choices_test.cpp
     external_filter_test.cpp
     graph_layout_test.cpp
+    option_rows_test.cpp
     package_guess_test.cpp
     project_test.cpp
     qt_file_kind_test.cpp

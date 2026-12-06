@@ -1,5 +1,5 @@
-// The target and preset tools of ProjectTools: each one checks that the project is editable, then forwards to
-// TargetTools or PresetTools.
+// The target, option and preset tools of ProjectTools: each one checks that the project is editable, then
+// forwards to TargetTools, OptionTools or PresetTools.
 #include <utility>
 
 #include "tool/project_tools.h"
@@ -8,6 +8,10 @@ namespace agentic_cmake::tool {
 
 ProjectTools::Result<TargetTools> ProjectTools::target_tools() {
     return check_editable().transform([this] { return TargetTools{*editing_.session()}; });
+}
+
+ProjectTools::Result<OptionTools> ProjectTools::option_tools() {
+    return check_editable().transform([this] { return OptionTools{*editing_.session()}; });
 }
 
 ProjectTools::Result<PresetTools*> ProjectTools::preset_tools() {
@@ -67,6 +71,30 @@ ProjectTools::Done ProjectTools::add_source(std::string_view target, const std::
 ProjectTools::Done ProjectTools::link_package(std::string_view target, const LinkedPackage& package,
                                               Visibility visibility) {
     return target_tools().and_then([&](TargetTools tools) { return tools.link_package(target, package, visibility); });
+}
+
+ProjectTools::Done ProjectTools::set_condition(std::string_view target, SettingCategory category, std::size_t index,
+                                               const ConditionRequest& request) {
+    return target_tools().and_then(
+        [&](TargetTools tools) { return tools.set_condition(target, category, index, request); });
+}
+
+ProjectTools::Done ProjectTools::set_directory_condition(std::string_view source_path,
+                                                         const std::optional<cmake::BlockCondition>& condition) {
+    return target_tools().and_then(
+        [&](TargetTools tools) { return tools.set_directory_condition(source_path, condition); });
+}
+
+ProjectTools::Done ProjectTools::create_option(const cmake::OptionCall& option) {
+    return option_tools().and_then([&](OptionTools tools) { return tools.create_option(option); });
+}
+
+ProjectTools::Done ProjectTools::edit_option(std::string_view name, const cmake::OptionCall& option) {
+    return option_tools().and_then([&](OptionTools tools) { return tools.edit_option(name, option); });
+}
+
+ProjectTools::Done ProjectTools::delete_option(std::string_view name) {
+    return option_tools().and_then([&](OptionTools tools) { return tools.delete_option(name); });
 }
 
 ProjectTools::Done ProjectTools::add_namespace(std::string_view ns) {

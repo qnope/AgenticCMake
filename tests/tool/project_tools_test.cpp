@@ -6,6 +6,7 @@
 #include <utility>
 #include <vector>
 
+#include "tool/condition_edits.h"
 #include "tool/new_project.h"
 #include "tool/project_editing.h"
 #include "tool/project_tools.h"
@@ -193,6 +194,30 @@ TEST_F(ProjectToolsTest, NewProjectWithABadNameIsRefusedWithTheMessageOfTheCheck
     EXPECT_EQ(tools.new_project("bad name", parent), (std::unexpected{expected.error()}));
     load(LoadKind::Open, true);
     EXPECT_EQ(tools.new_project("bad name", parent), (std::unexpected{expected.error()}));
+}
+
+TEST_F(ProjectToolsTest, TheConditionAndOptionToolsPushTheirCommandOnTheStack) {
+    load();
+    const agentic_cmake::cmake::BlockCondition opt{.option = agentic_cmake::cmake::OptionTerm{.name = "OPT"}};
+
+    ASSERT_TRUE(tools.create_option({.name = "OPT", .help = ""}).has_value());
+    EXPECT_EQ(tools.state().undo_text, "Create option OPT");
+    ASSERT_TRUE(tools.set_condition("app", SettingCategory::Sources, 0, {.block = NewBlock{opt}}).has_value());
+    EXPECT_EQ(tools.state().undo_text, "Set condition");
+    EXPECT_EQ(tools.project().value().project.find_target("app")->chains.size(), 1U);
+    ASSERT_TRUE(tools.edit_option("OPT", {.name = "OPT", .help = "Help"}).has_value());
+    EXPECT_EQ(tools.state().undo_text, "Edit option OPT");
+    ASSERT_TRUE(tools.delete_option("OPT").has_value());
+    EXPECT_EQ(tools.state().undo_text, "Delete option OPT");
+    EXPECT_EQ(tools.set_directory_condition(".", opt),
+              (std::unexpected{set_directory_condition(tools.project().value(), ".", opt).error()}));
+    EXPECT_EQ(tools.state().undo_text, "Delete option OPT");
+
+    for (int undo = 0; undo < 4; ++undo) {
+        ASSERT_TRUE(tools.undo().has_value());
+    }
+    EXPECT_TRUE(tools.project().value().project.options().empty());
+    EXPECT_TRUE(tools.project().value().project.find_target("app")->chains.empty());
 }
 
 TEST(ProjectToolsCheck, CheckNewProjectGivesTheMessageOfTheCheck) {

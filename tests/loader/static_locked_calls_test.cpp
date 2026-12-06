@@ -44,7 +44,7 @@ const Files LockedCallsFiles{{"CMakeLists.txt", "add_subdirectory(core)\nadd_sub
                               "add_executable(app main.cpp)\n"
                               "target_link_libraries(app PRIVATE core)\n"
                               "target_compile_definitions(app PRIVATE ${DEFS})\n"
-                              "if(WIN32)\n"
+                              "if(CMAKE_SYSTEM_NAME STREQUAL \"Windows\")\n"
                               "  target_sources(app PRIVATE win.cpp)\n"
                               "endif()\n"}};
 
@@ -80,7 +80,7 @@ TEST(StaticLockedCalls, VariableGeneratorExpressionOrAtLocksEveryValueOfItsCall)
                                    "set(DEFS B)\n"
                                    "add_executable(app)\n"
                                    "target_compile_definitions(app PRIVATE A ${DEFS})\n"
-                                   "target_compile_options(app PRIVATE -Wall $<$<CONFIG:Debug>:-O0>)\n"
+                                   "target_compile_options(app PRIVATE -Wall $<$<BOOL:1>:-O0>)\n"
                                    "target_include_directories(app PRIVATE inc @DIR@)\n"
                                    "target_link_libraries(app PRIVATE m)\n"}})
                                 .project,
@@ -97,7 +97,7 @@ TEST(StaticLockedCalls, CallInsideAnIfForeachWhileFunctionOrMacroBodyIsLocked) {
     const auto app = target(read({{"CMakeLists.txt",
                                    "add_executable(app)\n"
                                    "if(TRUE)\n target_sources(app PRIVATE if_true.cpp)\nendif()\n"
-                                   "if(WIN32)\n target_sources(app PRIVATE if_win.cpp)\nendif()\n"
+                                   "if(UNIX)\n target_sources(app PRIVATE if_unix.cpp)\nendif()\n"
                                    "foreach(x a)\n target_sources(app PRIVATE foreach.cpp)\nendforeach()\n"
                                    "while(FALSE)\n target_sources(app PRIVATE while.cpp)\nendwhile()\n"
                                    "function(f)\n target_sources(app PRIVATE function.cpp)\nendfunction()\n"
@@ -106,7 +106,7 @@ TEST(StaticLockedCalls, CallInsideAnIfForeachWhileFunctionOrMacroBodyIsLocked) {
                                 .project,
                             "app");
 
-    for (const auto* source : {"if_true.cpp", "if_win.cpp", "foreach.cpp", "while.cpp", "function.cpp", "macro.cpp"}) {
+    for (const auto* source : {"if_true.cpp", "if_unix.cpp", "foreach.cpp", "while.cpp", "function.cpp", "macro.cpp"}) {
         EXPECT_EQ(lock_of(app.declared.sources, source), CallLock::Block) << source;
     }
     EXPECT_EQ(lock_of(app.declared.sources, "after.cpp"), CallLock::None);

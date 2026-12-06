@@ -11,6 +11,7 @@
 #include <QStringList>
 #include <QVariant>
 
+#include "cmake/block_condition.h"
 #include "model/project.h"
 #include "model/qt_file_kind.h"
 #include "model/target_details_merge.h"
@@ -163,8 +164,17 @@ bool has_values(const TargetSettings& settings) {
                                [&](const Category& category) { return !values_of(settings, category).empty(); });
 }
 
+// The Condition column text of a declared value of a target with these chains.
+std::string condition_text(const std::vector<cmake::ChainConditions>& chains, const SettingValue& value) {
+    if (value.branch && value.branch->chain < chains.size()) {
+        return cmake::condition_column_text(chains[value.branch->chain], value.branch->branch, value.configuration);
+    }
+    return cmake::condition_column_text({}, std::nullopt, value.configuration);
+}
+
+// Adds the row of a value; `declared` names the target whose declared values the row shows.
 void add_value(DetailsNode& category_node, const Category& category, const CategoryValue& row,
-               const RowSource& source, bool declared) {
+               const RowSource& source, const Target* declared) {
     const auto& value = row.value;
     auto& node = category_node.add(value.value, value.visibility,
                                    category.links ? linked_target(source.project, source.aliases, value.value) : "");
@@ -177,11 +187,13 @@ void add_value(DetailsNode& category_node, const Category& category, const Categ
     }
     node.lock = value.call.lock;
     node.changed = source.original && !std::ranges::contains((*source.original).*row.values, value);
+    node.condition = condition_text(declared->chains, value);
 }
 
-// A section with no value gives no row, a category with no value neither.
+// A section with no value gives no row, a category with no value neither; `declared` names the target whose
+// declared values it shows.
 void add_section(DetailsNode& root, const char* title, const TargetSettings& settings, const RowSource& source,
-                 bool declared) {
+                 const Target* declared) {
     if (!has_values(settings)) {
         return;
     }
@@ -204,9 +216,9 @@ std::unique_ptr<DetailsNode> root_of(const RowSource& source, std::string_view t
     if (!target || target->external) {
         return root;
     }
-    add_section(*root, QT_TRANSLATE_NOOP("TargetDetailsModel", "Declared"), target->declared, source, true);
+    add_section(*root, QT_TRANSLATE_NOOP("TargetDetailsModel", "Declared"), target->declared, source, &*target);
     if (target->effective) {
-        add_section(*root, QT_TRANSLATE_NOOP("TargetDetailsModel", "Effective"), *target->effective, source, false);
+        add_section(*root, QT_TRANSLATE_NOOP("TargetDetailsModel", "Effective"), *target->effective, source, nullptr);
     }
     return root;
 }
@@ -225,6 +237,11 @@ std::unique_ptr<DetailsNode> root_of(const PendingProject& pending, const Projec
 bool is_interface_library(const Project& project, std::string_view target_name) {
     const auto target = project.find_target(target_name);
     return target && target->type == TargetType::InterfaceLibrary;
+}
+
+bool is_editable_target(const Project& project, std::string_view target_name) {
+    const auto target = project.find_target(target_name);
+    return target && target->editable && !target->external;
 }
 
 }  // namespace
@@ -247,14 +264,16 @@ TargetDetailsModel::TargetDetailsModel(const PendingProject& pending, const Proj
     : TreeModel(root_of(pending, loaded, target_name), roles(), parent),
       edit_(std::move(edit)),
       target_name_(target_name),
-      interface_library_(is_interface_library(pending.project, target_name)) {}
+      interface_library_(is_interface_library(pending.project, target_name)),
+      editable_target_(is_editable_target(pending.project, target_name)) {}
 
 void TargetDetailsModel::set_pending(const PendingProject& pending, const Project& loaded) {
     interface_library_ = is_interface_library(pending.project, target_name_);
+    editable_target_ = is_editable_target(pending.project, target_name_);
     const auto fresh = root_of(pending, loaded, target_name_);
     merge_rows(root(), *fresh, [this](const DetailsNode& row) {
         const auto first = row.model_index();
-        emit dataChanged(first, first.siblingAtColumn(VisibilityColumn));
+        emit dataChanged(first, first.siblingAtColumn(ConditionColumn));
     });
 }
 
@@ -268,11 +287,19 @@ QModelIndex TargetDetailsModel::index(int row, int column, const QModelIndex& pa
     return first.isValid() ? createIndex(row, column, first.internalPointer()) : QModelIndex{};
 }
 
-int TargetDetailsModel::columnCount(const QModelIndex&) const { return 2; }
+int TargetDetailsModel::columnCount(const QModelIndex&) const { return 3; }
 
 QVariant TargetDetailsModel::data(const QModelIndex& index, int role) const {
     if (index.isValid() && index.column() == VisibilityColumn && (role == Qt::DisplayRole || role == Qt::EditRole)) {
         return visibility_text(node(index).visibility);
+    }
+    if (index.isValid() && index.column() == ConditionColumn) {
+        if (role == Qt::DisplayRole) {
+            return QString::fromStdString(node(index).condition);
+        }
+        if (role == ConditionEditableRole) {
+            return is_condition_editable(index);
+        }
     }
     if (role == ChoicesRole) {
         if (!is_editable(index) || index.column() != VisibilityColumn) {
@@ -314,7 +341,7 @@ bool TargetDetailsModel::forward_edit(const char* text, const DetailsNode& row,
                                                     .change = std::move(change)});
 }
 
-bool TargetDetailsModel::is_editable(const QModelIndex& index) const {
+bool TargetDetailsModel::is_editable_value(const QModelIndex& index) const {
     if (!index.isValid() || !edit_ || read_only_) {
         return false;
     }
@@ -323,6 +350,14 @@ bool TargetDetailsModel::is_editable(const QModelIndex& index) const {
     const bool has_visibility = row.category != SettingCategory::Aliases;
     return row.category.has_value() && row.lock == CallLock::None &&
            (index.column() == ValueColumn || has_visibility);
+}
+
+bool TargetDetailsModel::is_editable(const QModelIndex& index) const {
+    return index.column() != ConditionColumn && is_editable_value(index);
+}
+
+bool TargetDetailsModel::is_condition_editable(const QModelIndex& index) const {
+    return editable_target_ && is_editable_value(index);
 }
 
 QVariant TargetDetailsModel::headerData(int section, Qt::Orientation orientation, int role) const {
@@ -334,6 +369,8 @@ QVariant TargetDetailsModel::headerData(int section, Qt::Orientation orientation
         return translated(QT_TRANSLATE_NOOP("TargetDetailsModel", "Value"));
     case VisibilityColumn:
         return translated(QT_TRANSLATE_NOOP("TargetDetailsModel", "Visibility"));
+    case ConditionColumn:
+        return translated(QT_TRANSLATE_NOOP("TargetDetailsModel", "Condition"));
     default:
         return {};
     }

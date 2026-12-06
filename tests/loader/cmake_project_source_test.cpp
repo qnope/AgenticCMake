@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <expected>
 #include <filesystem>
 #include <fstream>
@@ -123,6 +124,47 @@ TEST(CMakeProjectSource, ExecutableHasDeclaredAndEffectiveSettingsAndTheProjectI
     EXPECT_EQ(app->effective->compile_definitions, (std::vector<SettingValue>{{.value = "APP_FLAG=1"}}));
     EXPECT_EQ(loaded->project.aliases(),
               (agentic_cmake::model::Project::Aliases{{"demo::greet", "greet"}}));
+}
+
+// T7 A1: `tests` under `if(ENABLE_TESTS)`, the option OFF; the File API reply of the configure has no `tests`.
+TEST(CMakeProjectSource, DirectoryUnderAFalseConditionKeepsItsEditableConditionAndItsFile) {
+    using agentic_cmake::model::Directory;
+    using agentic_cmake::model::Project;
+    using agentic_cmake::model::Target;
+    const auto dir = fs::temp_directory_path() / "agentic_cmake_cmake_project_source_test" / "false_condition";
+    fs::remove_all(dir);
+    fs::create_directories(dir / "tests");
+    std::ofstream{dir / "CMakeLists.txt"} << "cmake_minimum_required(VERSION 3.28)\n"
+                                             "project(t7 LANGUAGES CXX)\n"
+                                             "option(ENABLE_TESTS \"Build the tests\" OFF)\n"
+                                             "add_executable(app main.cpp)\n"
+                                             "if(ENABLE_TESTS)\n"
+                                             "    add_subdirectory(tests)\n"
+                                             "endif()\n"
+                                             "message(${ENABLE_TESTS})\n";
+    std::ofstream{dir / "tests/CMakeLists.txt", std::ios::binary} << "add_executable(app_tests t.cpp)\n";
+    const auto configured = [] {
+        return agentic_cmake::loader::LoadedProject{
+            .project = Project{{Directory{.source_path = ".", .targets = {"app"}}},
+                               {Target{.name = "app", .definition_file = "CMakeLists.txt", .definition_line = 4}}},
+            .cache = {},
+            .build_folder = {}};
+    };
+
+    const auto loaded = CMakeProjectSource{dir, configured}.load();
+
+    ASSERT_TRUE(loaded.has_value()) << loaded.error();
+    const auto& directories = loaded->project.directories();
+    const auto tests = std::ranges::find(directories, std::string{"tests"}, &Directory::source_path);
+    ASSERT_NE(tests, directories.end());
+    ASSERT_TRUE(tests->condition.has_value());
+    EXPECT_EQ(tests->condition->option, (agentic_cmake::cmake::OptionTerm{.name = "ENABLE_TESTS"}));
+    EXPECT_TRUE(tests->condition_editable);
+    const auto app_tests = loaded->project.find_target("app_tests");
+    ASSERT_TRUE(app_tests.has_value());
+    EXPECT_TRUE(app_tests->conditional);
+    ASSERT_TRUE(loaded->texts.contains("tests/CMakeLists.txt"));
+    EXPECT_EQ(loaded->texts.at("tests/CMakeLists.txt"), "add_executable(app_tests t.cpp)\n");
 }
 
 // A temporary project without language, so that cmake needs no compiler nor Qt: it turns AUTOMOC ON for the

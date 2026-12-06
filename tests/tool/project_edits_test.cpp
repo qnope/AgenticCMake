@@ -253,3 +253,14 @@ TEST(ProjectEditsDisk, ASourceInAnotherFolderOfTheProjectIsKept) {
         EXPECT_EQ(declared(*result, "app").sources.back().value, path);
     }
 }
+
+TEST(ProjectEdits, AnEditKeepsTheDeclaredOptions) {
+    auto pending = sample_pending();
+    const std::vector<DeclaredOption> options{{.name = "ENABLE_TESTS", .help = "Build the tests"}};
+    pending.project = pending.project.with_options(options);
+
+    const auto result = add_value(pending, "app", SettingCategory::CompileOptions, "-Wall", Visibility::Public);
+
+    ASSERT_TRUE(result.has_value()) << result.error();
+    EXPECT_EQ(result->project.options(), options);
+}

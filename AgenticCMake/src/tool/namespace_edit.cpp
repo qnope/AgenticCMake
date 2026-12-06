@@ -55,8 +55,7 @@ PendingProject with_links_renamed(PendingProject pending, const Renames& renames
             }
         }
     }
-    pending.project = Project{pending.project.directories(), std::move(targets), pending.project.aliases(),
-                              pending.project.name(), pending.project.qt_auto()};
+    pending.project = pending.project.with_targets(pending.project.directories(), std::move(targets));
     return pending;
 }
 

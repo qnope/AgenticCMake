@@ -57,8 +57,9 @@ CMakeProjectSource::CMakeProjectSource(std::filesystem::path source, ProjectLoad
 
 std::expected<SourcedProject, std::string> CMakeProjectSource::load() const {
     return load_().transform([this](LoadedProject loaded) {
-        auto texts = read_texts(loaded.project, source_);
-        return SourcedProject{.project = with_static_read(loaded.project, source_),
+        auto project = with_static_read(loaded.project, source_);
+        auto texts = read_texts(project, source_);
+        return SourcedProject{.project = std::move(project),
                               .variables = std::move(loaded.cache),
                               .texts = std::move(texts),
                               .missing_files = {},

@@ -31,6 +31,8 @@ target_sources(agentic_cmake_gui PRIVATE
     namespace_dialog.h
     new_target_dialog.cpp
     new_target_dialog.h
+    option_dialog.cpp
+    option_dialog.h
     main_window.cpp
     main_window.h
     main_window_editing.cpp
@@ -65,6 +67,7 @@ target_sources(agentic_cmake_gui PRIVATE
     qt_switches_panel.h
     read_only_open.cpp
     read_only_open.h
+    target_details_condition.cpp
     target_details_panel.cpp
     target_details_panel.h
     target_edit_controls.cpp
@@ -75,12 +78,16 @@ target_sources(agentic_cmake_gui PRIVATE
     target_selection_link.h
     theme.cpp
     theme.h
+    value_condition_dialog.cpp
+    value_condition_dialog.h
+    value_condition_dialog_widget.cpp
     variable_delegate.cpp
     variable_delegate.h
     visibility_delegate.cpp
     visibility_delegate.h
     variables_panel.cpp
-    variables_panel.h)
+    variables_panel.h
+    variables_panel_options.cpp)
 agentic_cmake_add_logo_resources(agentic_cmake_gui)
 target_include_directories(agentic_cmake_gui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
 target_link_libraries(agentic_cmake_gui PUBLIC AgenticCMake::presets)

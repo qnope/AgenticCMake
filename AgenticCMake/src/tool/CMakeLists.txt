@@ -65,6 +65,28 @@ target_sources(agentic_cmake_tool PRIVATE
     project_tools.h
     project_tools_editing.cpp)
 
+# Condition edits (target-conditions T9)
+target_sources(agentic_cmake_tool PRIVATE
+    condition_edits.cpp
+    condition_edits.h)
+
+# Project writer with conditions (target-conditions T11)
+target_sources(agentic_cmake_tool PRIVATE
+    condition_writer.cpp
+    condition_writer.h)
+
+# Option edits (target-conditions T10)
+target_sources(agentic_cmake_tool PRIVATE
+    option_edits.cpp
+    option_edits.h
+    option_usage.cpp
+    option_usage.h)
+
+# Condition and option tools (target-conditions T12)
+target_sources(agentic_cmake_tool PRIVATE
+    option_tools.cpp
+    option_tools.h)
+
 # Alias name check (alias-namespaces T4)
 target_sources(agentic_cmake_tool PRIVATE
     alias_name.cpp
@@ -79,6 +101,7 @@ target_sources(agentic_cmake_tool PRIVATE
 target_sources(agentic_cmake_tool PRIVATE
     namespace_edit.cpp
     namespace_edit.h)
+
 # Qt AUTOMOC / AUTOUIC / AUTORCC switches (qt-support T9)
 target_sources(agentic_cmake_tool PRIVATE
     qt_auto_edits.cpp

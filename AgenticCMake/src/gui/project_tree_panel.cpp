@@ -1,5 +1,6 @@
 #include "gui/project_tree_panel.h"
 
+#include <optional>
 #include <utility>
 
 #include <QApplication>
@@ -27,6 +28,23 @@ QModelIndex directory_node(const QAbstractItemModel& icons, const std::string& p
         }
     }
     return {};
+}
+
+// "Condition…" on a directory of the project that has a parent; none on the top-level directory.
+std::optional<TreeMenuEntry> condition_entry(const model::Project& project, const QModelIndex& index,
+                                             bool read_only) {
+    const auto path = index.data(ProjectTreeModel::ValueRole).toString().toStdString();
+    const auto found = model::directory_index(project, path);
+    if (!found) {
+        return std::nullopt;
+    }
+    const auto& directory = project.directories()[*found];
+    if (!directory.parent || directory.external) {
+        return std::nullopt;
+    }
+    return TreeMenuEntry{.action = TreeAction::DirectoryCondition,
+                         .text = QCoreApplication::translate("ProjectTreePanel", "Condition…"),
+                         .enabled = !read_only && directory.condition_editable};
 }
 
 }  // namespace
@@ -70,15 +88,19 @@ QModelIndex target_index(const QAbstractItemModel& icons, const std::string& nam
     return {};
 }
 
-std::vector<TreeMenuEntry> tree_menu_entries(const QModelIndex& index, bool read_only) {
+std::vector<TreeMenuEntry> tree_menu_entries(const QModelIndex& index, bool read_only, const model::Project& project) {
     if (!index.isValid()) {
         return {};
     }
     const bool enabled = !read_only && index.data(ProjectTreeModel::EditableRole).toBool();
     if (target_name(index).empty()) {
-        return {{.action = TreeAction::NewTarget,
-                 .text = QCoreApplication::translate("ProjectTreePanel", "New target…"),
-                 .enabled = enabled}};
+        std::vector<TreeMenuEntry> entries{{.action = TreeAction::NewTarget,
+                                            .text = QCoreApplication::translate("ProjectTreePanel", "New target…"),
+                                            .enabled = enabled}};
+        if (auto condition = condition_entry(project, index, read_only)) {
+            entries.push_back(std::move(*condition));
+        }
+        return entries;
     }
     return {{.action = TreeAction::DeleteTarget,
              .text = QCoreApplication::translate("ProjectTreePanel", "Delete target"),
@@ -99,12 +121,13 @@ ProjectTreePanel::ProjectTreePanel(QWidget* parent) : QWidget(parent) {
 }
 
 void ProjectTreePanel::show_project(const model::Project& project, const std::filesystem::path& source_folder,
-                                    const model::ChangedTargets& changed) {
+                                    const model::ChangedTargets& changed,
+                                    const model::ChangedDirectories& changed_directories) {
     const auto current = selection_.currentIndex();
     const auto current_target = target_name(current);
     const auto followed = model::followed_target(project_, project, current_target);
     const auto directory = current.data(ProjectTreeModel::ValueRole).toString().toStdString();
-    auto model = std::make_unique<ProjectTreeModel>(project, source_folder, changed);
+    auto model = std::make_unique<ProjectTreeModel>(project, source_folder, changed, changed_directories);
     icons_.setSourceModel(model.get());
     model_ = std::move(model);
     project_ = project;
@@ -138,7 +161,7 @@ void ProjectTreePanel::keep_current(const QModelIndex& node) {
 
 void ProjectTreePanel::show_menu(const QPoint& position) {
     const auto index = ui_.tree->indexAt(position);
-    const auto entries = tree_menu_entries(index, read_only_);
+    const auto entries = tree_menu_entries(index, read_only_, project_);
     if (entries.empty()) {
         return;
     }

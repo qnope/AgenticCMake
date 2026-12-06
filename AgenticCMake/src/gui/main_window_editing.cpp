@@ -19,6 +19,7 @@
 #include "gui/presets_controller.h"
 #include "gui/project_tree_panel.h"
 #include "gui/target_details_panel.h"
+#include "gui/value_condition_dialog.h"
 #include "gui/variables_panel.h"
 
 namespace agentic_cmake::gui {
@@ -113,6 +114,7 @@ void MainWindow::connect_editing() {
                }));
     });
     variables_panel_->on_edit(variable_edit(tools_));
+    variables_panel_->show_tools(tools_);
     variables_panel_->on_configure(
         [this] { report(editing_tr("Cannot configure the project"), tools_.configure_variables()); });
     variables_panel_->on_cancel([this] { report(editing_tr("Cannot edit the project"), tools_.cancel_variables()); });
@@ -170,6 +172,7 @@ void MainWindow::show_loaded(tool::LoadKind kind, const std::filesystem::path& t
                    .cache_entries = entries});
     tree_panel_->set_read_only(read_only_);
     target_panel_->set_read_only(read_only_);
+    variables_panel_->show_locked_uses(option_locked_uses(texts_, project_));
     update_edit_actions();
     if (tools_.session() == nullptr) {
         target_panel_->show_project(project_);
@@ -183,7 +186,8 @@ void MainWindow::show_loaded(tool::LoadKind kind, const std::filesystem::path& t
 
 void MainWindow::show_pending() {
     const auto pending = tools_.project().value_or(model::PendingProject{.project = project_});
-    tree_panel_->show_project(pending.project, tree_folder_, pending.changed_targets);
+    tree_panel_->show_project(pending.project, tree_folder_, pending.changed_targets, pending.changed_directories);
+    variables_panel_->show_options(pending.project.options());
     graph_panel_->show_project(pending.project, pending.changed_targets);
     update_qt_menu();
     show_new_warnings(pending.warnings);
@@ -202,8 +206,18 @@ void MainWindow::report(const QString& title, const tool::ProjectTools::Done& do
 }
 
 void MainWindow::tree_action(TreeAction action, const std::string& value) {
-    report(editing_tr("Cannot edit the project"),
-           action == TreeAction::NewTarget ? ask_new_target(value) : tools_.delete_target(value));
+    const auto done = [&] {
+        switch (action) {
+            case TreeAction::NewTarget:
+                return ask_new_target(value);
+            case TreeAction::DeleteTarget:
+                return tools_.delete_target(value);
+            case TreeAction::DirectoryCondition:
+                return ask_directory_condition(value);
+        }
+        return tool::ProjectTools::Done{};
+    }();
+    report(editing_tr("Cannot edit the project"), done);
 }
 
 tool::ProjectTools::Done MainWindow::ask_new_target(const std::string& directory) {
@@ -220,6 +234,15 @@ tool::ProjectTools::Done MainWindow::ask_new_target(const std::string& directory
         return {};
     }
     return tools_.create_target(dialog.request());
+}
+
+// The dialog pushes only a new option; the condition is set here, on OK.
+tool::ProjectTools::Done MainWindow::ask_directory_condition(const std::string& directory) {
+    ValueConditionDialog dialog(tools_, DirectorySubject{.source_path = directory}, this);
+    if (dialog.exec() != QDialog::Accepted) {
+        return {};
+    }
+    return tools_.set_directory_condition(directory, dialog.directory_condition());
 }
 
 }  // namespace agentic_cmake::gui

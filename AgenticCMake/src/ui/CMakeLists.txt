@@ -12,6 +12,7 @@ qt_wrap_ui(agentic_cmake_ui_headers
     new_preset_dialog.ui
     new_project_dialog.ui
     new_target_dialog.ui
+    option_dialog.ui
     open_project_dialog.ui
     open_read_only_dialog.ui
     output_panel.ui
@@ -20,6 +21,7 @@ qt_wrap_ui(agentic_cmake_ui_headers
     project_tree_panel.ui
     qt_switches.ui
     target_details_panel.ui
+    value_condition_dialog.ui
     variables_panel.ui)
 add_library(agentic_cmake_ui INTERFACE)
 add_library(AgenticCMake::ui ALIAS agentic_cmake_ui)

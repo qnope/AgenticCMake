@@ -5,11 +5,19 @@
 
 #include <gtest/gtest.h>
 
+#include "cmake/block_condition.h"
 #include "model/pending_project.h"
 #include "model/project.h"
 #include "model/qt_auto.h"
 
 using namespace agentic_cmake::model;
+using agentic_cmake::cmake::BlockCondition;
+using agentic_cmake::cmake::ChainConditions;
+using agentic_cmake::cmake::Compiler;
+using agentic_cmake::cmake::CompilerTerm;
+using agentic_cmake::cmake::Configuration;
+using agentic_cmake::cmake::ConfigurationTerm;
+using agentic_cmake::cmake::OptionTerm;
 
 namespace {
 
@@ -169,6 +177,133 @@ TEST(ProjectModel, AliasesAreReturnedAsGiven) {
     EXPECT_EQ(project.targets().size(), 2U);
 }
 
+namespace {
+
+const BlockCondition Msvc{.compiler = CompilerTerm{.compilers = {Compiler::Msvc}}};
+const ConfigurationTerm DebugOnly{.configurations = {Configuration::Debug}};
+
+SettingValue private_value(std::string value) {
+    return {.value = std::move(value), .visibility = Visibility::Private};
+}
+
+SettingValue in_branch(std::string value, std::size_t chain, std::size_t branch) {
+    auto result = private_value(std::move(value));
+    result.branch = ChainBranch{.chain = chain, .branch = branch};
+    return result;
+}
+
+DeclaredOption sanitizers_option() {
+    return {.name = "ENABLE_SANITIZERS", .help = "Build with sanitizers", .default_on = true,
+            .file = "CMakeLists.txt", .line = 5, .editable = true};
+}
+
+// `app` has the chain `if(MSVC)` / `else()` with `/W4` in the `if` branch and `-Wall` in the `else`;
+// `tests/` is added only with ENABLE_TESTS; ENABLE_TESTS and ENABLE_SANITIZERS are declared options.
+Project conditional_project() {
+    Target app{.name = "app", .type = TargetType::Executable, .definition_file = "CMakeLists.txt"};
+    app.chains = {ChainConditions{Msvc, std::nullopt}};
+    app.declared.compile_options = {in_branch("/W4", 0, 0), in_branch("-Wall", 0, 1)};
+    return Project{
+        {Directory{.source_path = ".", .subdirectories = {1}, .targets = {"app"}, .condition_editable = true},
+         Directory{.source_path = "tests", .parent = 0,
+                   .condition = BlockCondition{.option = OptionTerm{.name = "ENABLE_TESTS"}},
+                   .condition_editable = true}},
+        {app},
+        {},
+        {},
+        {},
+        {DeclaredOption{.name = "ENABLE_TESTS", .help = "Build the tests", .file = "CMakeLists.txt", .line = 4,
+                        .editable = true},
+         sanitizers_option()}};
+}
+
+}  // namespace
+
+TEST(ProjectModel, ValuesThatDifferOnlyByTheirBranchAreNotEqual) {
+    EXPECT_NE(in_branch("-Wall", 0, 0), private_value("-Wall"));
+    EXPECT_NE(in_branch("-Wall", 0, 0), in_branch("-Wall", 0, 1));
+    EXPECT_NE(in_branch("-Wall", 0, 0), in_branch("-Wall", 1, 0));
+}
+
+TEST(ProjectModel, ValuesThatDifferOnlyByTheirConfigurationAreNotEqual) {
+    auto debug = private_value("-O0");
+    debug.configuration = DebugOnly;
+    auto not_debug = debug;
+    not_debug.configuration->negated = true;
+
+    EXPECT_NE(debug, private_value("-O0"));
+    EXPECT_NE(debug, not_debug);
+}
+
+TEST(ProjectModel, ValuesWithTheSameValueVisibilityBranchAndConfigurationAreEqual) {
+    auto left = in_branch("-O0", 0, 1);
+    left.configuration = DebugOnly;
+    auto right = left;
+    right.call = {.file = "other/CMakeLists.txt", .line = 12};
+
+    EXPECT_EQ(left, right);
+}
+
+TEST(ProjectModel, TargetWithValuesInBranchesDiffersFromTheSameValuesWithoutBranch) {
+    const auto app = conditional_project().find_target("app");
+    ASSERT_TRUE(app.has_value());
+    const TargetSettings unconditional{.compile_options = {private_value("/W4"), private_value("-Wall")}};
+
+    EXPECT_EQ(app->chains, std::vector<ChainConditions>{(ChainConditions{Msvc, std::nullopt})});
+    EXPECT_EQ(app->declared.compile_options.at(1).branch, (ChainBranch{.chain = 0, .branch = 1}));
+    EXPECT_NE(app->declared, unconditional);
+}
+
+TEST(ProjectModel, DirectoryConditionsAreReturnedAsGiven) {
+    const auto project = conditional_project();
+    const auto& root = project.directories().at(0);
+    const auto& tests = project.directories().at(1);
+
+    EXPECT_FALSE(root.condition.has_value());
+    EXPECT_TRUE(root.condition_editable);
+    EXPECT_EQ(tests.condition, (BlockCondition{.option = OptionTerm{.name = "ENABLE_TESTS"}}));
+    EXPECT_TRUE(tests.condition_editable);
+}
+
+TEST(ProjectModel, DefaultDirectoryHasNoConditionAndANonEditableOne) {
+    const Directory directory{};
+
+    EXPECT_FALSE(directory.condition.has_value());
+    EXPECT_FALSE(directory.condition_editable);
+}
+
+TEST(ProjectModel, DeclaredOptionsAreReturnedAsGivenInTheirOrder) {
+    const auto project = conditional_project();
+
+    ASSERT_EQ(project.options().size(), 2U);
+    EXPECT_EQ(project.options().at(0).name, "ENABLE_TESTS");
+    EXPECT_FALSE(project.options().at(0).default_on);
+    EXPECT_EQ(project.options().at(1), sanitizers_option());
+}
+
+TEST(ProjectModel, ProjectBuiltWithoutOptionsHasNone) {
+    EXPECT_TRUE(make_project().options().empty());
+}
+
+TEST(ProjectModel, FindOptionByName) {
+    const auto project = conditional_project();
+
+    EXPECT_EQ(project.find_option("ENABLE_SANITIZERS"), std::optional<DeclaredOption>{sanitizers_option()});
+    EXPECT_FALSE(project.find_option("ENABLE_DOCS").has_value());
+    EXPECT_FALSE(project.find_option("enable_tests").has_value());
+}
+
+TEST(ProjectModel, CopiedPendingProjectKeepsChainsDirectoryConditionsAndOptions) {
+    const PendingProject pending{.project = conditional_project(), .changed_directories = {"tests"}};
+    const auto copy = pending;
+
+    EXPECT_EQ(copy.project.find_target("app")->chains, conditional_project().find_target("app")->chains);
+    EXPECT_EQ(copy.project.find_target("app")->declared, conditional_project().find_target("app")->declared);
+    EXPECT_EQ(copy.project.directories().at(1).condition, conditional_project().directories().at(1).condition);
+    EXPECT_EQ(copy.project.options(), conditional_project().options());
+    EXPECT_TRUE(copy.changed_directories.contains("tests"));
+}
+
 TEST(ProjectModel, ProjectBuiltWithoutANameHasAnEmptyName) {
     EXPECT_EQ(make_project().name(), "");
 }
@@ -271,4 +406,47 @@ TEST(ProjectModel, PendingProjectKeepsItsQtModulesAndWarnings) {
     EXPECT_EQ(pending.qt_modules.at(0), (LinkedQtModule{.module = "Widgets", .add_to_vcpkg = true}));
     EXPECT_NE(pending.qt_modules.at(0), (LinkedQtModule{.module = "Widgets"}));
     EXPECT_EQ(pending.warnings.size(), 1U);
+}
+
+namespace {
+
+// A project with an alias, a name, AUTOMOC ON and the options of conditional_project().
+Project full_project() {
+    const auto conditional = conditional_project();
+    return Project{conditional.directories(),
+                   conditional.targets(),
+                   {{"Demo::app", "app"}},
+                   "Demo",
+                   {.moc = {.on = true, .source = ProjectAutoSource::Set}},
+                   conditional.options()};
+}
+
+}  // namespace
+
+TEST(ProjectModel, WithTargetsKeepsAliasesNameQtSwitchesAndOptions) {
+    const auto project = full_project();
+
+    const auto rebuilt = project.with_targets({Directory{.source_path = "."}}, {});
+
+    EXPECT_TRUE(rebuilt.targets().empty());
+    EXPECT_EQ(rebuilt.directories().size(), 1U);
+    EXPECT_EQ(rebuilt.aliases(), project.aliases());
+    EXPECT_EQ(rebuilt.name(), "Demo");
+    EXPECT_EQ(rebuilt.qt_auto(), project.qt_auto());
+    EXPECT_EQ(rebuilt.options(), project.options());
+}
+
+TEST(ProjectModel, WithAliasesQtAutoAndOptionsReplaceOnlyTheirPart) {
+    const auto project = full_project();
+
+    const auto aliased = project.with_aliases({{"Other::app", "app"}});
+    const auto switched = project.with_qt_auto({});
+    const auto optionless = project.with_options({});
+
+    EXPECT_EQ(aliased.aliases(), (Project::Aliases{{"Other::app", "app"}}));
+    EXPECT_EQ(aliased.with_aliases(project.aliases()), project);
+    EXPECT_FALSE(switched.qt_auto().moc.on);
+    EXPECT_EQ(switched.with_qt_auto(project.qt_auto()), project);
+    EXPECT_TRUE(optionless.options().empty());
+    EXPECT_EQ(optionless.with_options(project.options()), project);
 }

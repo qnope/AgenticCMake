@@ -15,6 +15,8 @@ target_sources(agentic_cmake_gui_tests PRIVATE
     new_preset_dialog_test.cpp
     namespace_dialog_test.cpp
     new_target_dialog_test.cpp
+    option_dialog_test.cpp
+    panel_actions_test.cpp
     output_panel_test.cpp
     presets_controller_test.cpp
     presets_panel_test.cpp
@@ -32,6 +34,7 @@ target_sources(agentic_cmake_gui_tests PRIVATE
     target_details_panel_test.cpp
     target_edit_controls_test.cpp
     target_header_test.cpp
+    value_condition_dialog_test.cpp
     theme_test.cpp
     variable_delegate_test.cpp
     visibility_delegate_test.cpp

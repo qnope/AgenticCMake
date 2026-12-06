@@ -1,5 +1,6 @@
 #include "gui/target_details_panel.h"
 
+#include <algorithm>
 #include <array>
 #include <string>
 #include <utility>
@@ -10,6 +11,7 @@
 #include <QMenu>
 
 #include "gui/link_package_dialog.h"
+#include "gui/value_condition_dialog.h"
 #include "gui/qt_switches_panel.h"
 #include "gui/visibility_delegate.h"
 #include "model/target_details_model.h"
@@ -51,6 +53,8 @@ TargetDetailsPanel::TargetDetailsPanel(QWidget* parent)
     connect(ui_.cancel, &QPushButton::clicked, this, [this] { link_->cancel(); });
     connect(ui_.name_edit, &QLineEdit::editingFinished, this, [this] { rename_from_header(); });
     connect(ui_.type_edit, &QComboBox::activated, this, [this] { change_type_from_header(); });
+    connect(ui_.tree, &QAbstractItemView::doubleClicked, this,
+            [this](const QModelIndex& index) { edit_condition(index); });
     for (auto* switches : {ui_.target_switches, ui_.project_switches}) {
         switches->on_change([this](model::QtAuto which, bool on) { return link_->set_qt_auto(which, on); },
                             [this](const std::string& message) { show_result(std::unexpected{message}); });
@@ -68,12 +72,14 @@ void TargetDetailsPanel::set_selection_model(QItemSelectionModel& selection) {
 }
 
 void TargetDetailsPanel::show_project(const model::Project& project) {
+    tools_ = nullptr;
     if (link_) {
         link_->set_project(project);
     }
 }
 
 void TargetDetailsPanel::show_tools(tool::ProjectTools& tools) {
+    tools_ = &tools;
     if (link_) {
         link_->set_tools(tools);
     }
@@ -120,7 +126,12 @@ void TargetDetailsPanel::show_details() {
     columns->setStretchLastSection(false);
     columns->setSectionResizeMode(TargetDetailsModel::ValueColumn, QHeaderView::Stretch);
     columns->setSectionResizeMode(TargetDetailsModel::VisibilityColumn, QHeaderView::ResizeToContents);
+    columns->setSectionResizeMode(TargetDetailsModel::ConditionColumn, QHeaderView::Interactive);
     ui_.tree->expandAll();
+    ui_.tree->resizeColumnToContents(TargetDetailsModel::ConditionColumn);
+    ui_.tree->setColumnWidth(TargetDetailsModel::ConditionColumn,
+                             condition_column_width(ui_.tree->viewport()->width(),
+                                                    ui_.tree->columnWidth(TargetDetailsModel::ConditionColumn)));
     connect(details, &QAbstractItemModel::rowsInserted, ui_.tree, [this] { ui_.tree->expandAll(); });
     connect(ui_.tree->selectionModel(), &QItemSelectionModel::selectionChanged, this, [this] { update_controls(); });
 }
@@ -260,6 +271,25 @@ void TargetDetailsPanel::change_type_from_header() {
         ui_.type_edit->setCurrentIndex(ui_.type_edit->findData(static_cast<int>(target->type)));
     }
     show_result(done);
+}
+
+// The dialog pushes only a new option; the condition is set here, on OK.
+void TargetDetailsPanel::edit_condition(const QModelIndex& index) {
+    const auto* details = link_ ? link_->details() : nullptr;
+    const auto target = link_ ? link_->target() : std::nullopt;
+    if (tools_ == nullptr || details == nullptr || !target || ui_.tree->model() != details) {
+        return;
+    }
+    const auto value = condition_value(*details, index, read_only_);
+    if (!value) {
+        return;
+    }
+    ValueConditionDialog dialog(*tools_, ValueSubject{.target = target->name, .category = value->category,
+                                                      .index = value->index},
+                                this);
+    if (dialog.exec() == QDialog::Accepted) {
+        show_result(tools_->set_condition(target->name, value->category, value->index, dialog.request()));
+    }
 }
 
 }  // namespace agentic_cmake::gui

@@ -4,10 +4,14 @@
 #include <array>
 #include <cctype>
 #include <filesystem>
+#include <iterator>
 #include <ranges>
 #include <set>
 #include <string_view>
 #include <utility>
+
+#include <QCoreApplication>
+#include <QString>
 
 #include "cmake/alias_call.h"
 #include "cmake/call_extent.h"
@@ -15,6 +19,7 @@
 #include "cmake/command_parser.h"
 #include "cmake/find_package_edit.h"
 #include "cmake/target_rewrite.h"
+#include "tool/condition_writer.h"
 #include "tool/project_workspace.h"
 #include "tool/qt_auto_edits.h"
 #include "tool/qt_link_edits.h"
@@ -29,27 +34,6 @@ constexpr std::string_view TopLevelFile = "CMakeLists.txt";
 constexpr std::string_view ManifestFile = "vcpkg.json";
 
 bool is_unlocked(const SettingValue& value) { return value.call.lock == CallLock::None; }
-
-cmake::CallValues call_values(const std::vector<SettingValue>& values) {
-    cmake::CallValues result;
-    for (const auto& value : values | std::views::filter(is_unlocked)) {
-        switch (value.visibility) {
-        case Visibility::None:
-            result.no_visibility.push_back(value.value);
-            break;
-        case Visibility::Public:
-            result.public_values.push_back(value.value);
-            break;
-        case Visibility::Private:
-            result.private_values.push_back(value.value);
-            break;
-        case Visibility::Interface:
-            result.interface_values.push_back(value.value);
-            break;
-        }
-    }
-    return result;
-}
 
 std::optional<cmake::AddCallType> add_call_type(TargetType type) {
     switch (type) {
@@ -77,27 +61,6 @@ std::vector<std::string> alias_calls(const Target& target) {
     if (const auto type = add_call_type(target.type)) {
         for (const auto& alias : target.declared.aliases | std::views::filter(is_unlocked)) {
             calls.push_back(cmake::alias_call(alias.value, target.name, *type));
-        }
-    }
-    return calls;
-}
-
-// The alias calls of the unlocked aliases and the `target_*` calls of the unlocked values of a target, in the
-// written order.
-std::vector<std::string> target_calls(const Target& target) {
-    const auto& declared = target.declared;
-    const std::array<std::pair<std::string_view, const std::vector<SettingValue>*>, 6> categories{{
-        {"target_sources", &declared.sources},
-        {"target_include_directories", &declared.include_directories},
-        {"target_compile_definitions", &declared.compile_definitions},
-        {"target_compile_options", &declared.compile_options},
-        {"target_compile_features", &declared.compile_features},
-        {"target_link_libraries", &declared.links},
-    }};
-    auto calls = alias_calls(target);
-    for (const auto& [command, values] : categories) {
-        if (auto call = cmake::target_call(command, target.name, call_values(*values)); !call.empty()) {
-            calls.push_back(std::move(call));
         }
     }
     return calls;
@@ -137,23 +100,6 @@ std::string add_call_text(const Target& target, std::string_view original_text, 
     return text_lines(original_text, first, cmake::call_last_line(original_text, first).value_or(first));
 }
 
-// The add_* call line and the unlocked call lines (alias calls included) of a loaded target in its definition file.
-cmake::TargetCallLines call_lines(const Target& loaded) {
-    std::set<int> lines;
-    for (const auto* values : {&loaded.declared.sources, &loaded.declared.include_directories,
-                               &loaded.declared.compile_definitions, &loaded.declared.compile_options,
-                               &loaded.declared.compile_features, &loaded.declared.links,
-                               &loaded.declared.aliases}) {
-        for (const auto& value : *values) {
-            if (is_unlocked(value) && value.call.file == loaded.definition_file && value.call.line > 0 &&
-                value.call.line != loaded.definition_line) {
-                lines.insert(value.call.line);
-            }
-        }
-    }
-    return {.add_line = loaded.definition_line, .call_lines = {lines.begin(), lines.end()}};
-}
-
 bool same_definition(const Target& left, const Target& right) {
     return !left.external && !right.external && left.definition_line > 0 &&
            left.definition_file == right.definition_file && left.definition_line == right.definition_line;
@@ -174,16 +120,17 @@ void rewrite_loaded_targets(const Project& loaded, const PendingProject& pending
         }
         const auto edited = matching_target(pending.project, target);
         if (!edited) {
-            workspace.file(target.definition_file).rewrite(call_lines(target), {});
+            workspace.file(target.definition_file).rewrite(target_call_lines(target), {}, {});
         } else if (pending.changed_targets.contains(edited->name)) {
             auto& file = workspace.file(target.definition_file);
-            const auto original_text = file.old_text().value_or("");
+            const auto old_text = file.old_text().value_or("");
             // A library written with no type keyword keeps none while the user does not change its type.
-            const auto untyped =
-                edited->type == target.type && written_without_type(original_text, target.definition_line);
-            auto calls = target_calls(*edited);
-            calls.insert(calls.begin(), add_call_text(*edited, original_text, untyped));
-            file.rewrite(call_lines(target), calls);
+            const auto untyped = edited->type == target.type && written_without_type(old_text, target.definition_line);
+            auto rewrite = target_rewrite(target, *edited, old_text);
+            auto calls = alias_calls(*edited);
+            calls.insert(calls.begin(), add_call_text(*edited, old_text, untyped));
+            rewrite.calls.insert(rewrite.calls.begin(), calls.begin(), calls.end());
+            file.rewrite(rewrite.lines, rewrite.calls, rewrite.placed);
         }
     }
 }
@@ -199,7 +146,8 @@ void append_new_targets(const Project& loaded, const PendingProject& pending, Pr
         if (target.external || !pending.changed_targets.contains(target.name) || matching_target(loaded, target)) {
             continue;
         }
-        auto calls = target_calls(target);
+        auto calls = alias_calls(target);
+        std::ranges::move(target_calls(target), std::back_inserter(calls));
         calls.insert(calls.begin(), add_call_text(target, ""));
         auto& file = workspace.file(target.definition_file);
         file.set_text(cmake::append_calls(file.text(), calls));
@@ -298,12 +246,33 @@ std::expected<void, std::string> remove_packages(const Project& loaded, const Pe
     return {};
 }
 
+// Whether `path`, relative to the source folder, names a file outside it.
+bool is_outside_source(const std::string& path) {
+    const auto normal = std::filesystem::path{path}.lexically_normal().generic_string();
+    return std::filesystem::path{path}.has_root_path() || normal == ".." || normal.starts_with("../");
+}
+
+// Nothing, or the error that names a file of `changes` outside the source folder: the writer never writes one.
+std::expected<void, std::string> check_inside_source(const std::vector<FileChange>& changes) {
+    const auto outside = std::ranges::find_if(changes, is_outside_source, &FileChange::path);
+    if (outside == changes.end()) {
+        return {};
+    }
+    return std::unexpected{QCoreApplication::translate("ProjectWriter", "%1 is not part of the project and cannot be "
+                                                                        "written")
+                               .arg(QString::fromStdString(outside->path))
+                               .toStdString()};
+}
+
 }  // namespace
 
 ProjectChanges project_changes(const Project& loaded, const PendingProject& pending, const ReadFile& read) {
     ProjectWorkspace workspace{read};
     rewrite_loaded_targets(loaded, pending, workspace);
+    rewrite_options(loaded, pending.project, workspace);
     append_new_targets(loaded, pending, workspace);
+    write_directory_conditions(loaded, pending, workspace);
+    add_new_options(pending.project, workspace);
     write_qt_auto(loaded, pending, workspace);
     if (auto written = write_qt_links(loaded, pending, workspace); !written) {
         return std::unexpected{written.error()};
@@ -317,6 +286,9 @@ ProjectChanges project_changes(const Project& loaded, const PendingProject& pend
     }
     auto changes = workspace.changes();
     if (auto checked = check_single_definitions(changes); !checked) {
+        return std::unexpected{checked.error()};
+    }
+    if (auto checked = check_inside_source(changes); !checked) {
         return std::unexpected{checked.error()};
     }
     return changes;

@@ -40,14 +40,16 @@ struct DetailsNode : NodeBase<DetailsNode> {
     CallLock lock = CallLock::None;
     // True for a declared value that the pending edits changed or added.
     bool changed = false;
+    // The text of the Condition column of a declared value (its chain branch and configuration term).
+    std::string condition;
     DetailsNode* owner = nullptr;
     std::vector<std::unique_ptr<DetailsNode>> nodes;
 };
 
 // Tree of the settings of one target: the sections Declared and Effective (only when cmake
-// computed them), their non-empty categories, and the values with the columns Value and
-// Visibility (an alias has an empty Visibility cell, never editable). An external target, or a name that
-// is no target, gives no row.
+// computed them), their non-empty categories, and the values with the columns Value, Visibility and
+// Condition (the real condition of a declared value, empty for the other rows; an alias has an empty
+// Visibility cell, never editable). An external target, or a name that is no target, gives no row.
 // The sources are split into Sources, Forms (`.ui`) and Resources (`.qrc`, then the files of
 // qt_add_resources); a form or resource source row is edited as the source it is, a qt_add_resources
 // file is not editable.
@@ -58,13 +60,18 @@ struct DetailsNode : NodeBase<DetailsNode> {
 // changes no row: it gives the edit and its text to the edit function, and the model shows the next
 // pending project it is given, in place. A locked value gives the reason of its lock as tooltip, and
 // a value the pending edits changed is bold (Qt::FontRole holds true; the model has no Qt Gui).
+// The Condition cell is never edited in place: its ConditionEditableRole tells whether the condition
+// of the value can be changed (an unlocked declared value of an editable target, not read-only).
 class TargetDetailsModel : public TreeModel<DetailsNode> {
 public:
     static constexpr int ValueColumn = 0;
     static constexpr int VisibilityColumn = 1;
+    static constexpr int ConditionColumn = 2;
     static constexpr int TargetRole = Qt::UserRole;
     // The visibilities that a Visibility cell accepts, as a QStringList.
     static constexpr int ChoicesRole = Qt::UserRole + 1;
+    // In the Condition column: true when the condition of the value can be changed.
+    static constexpr int ConditionEditableRole = Qt::UserRole;
 
     // Alias name to the name of the aliased target.
     using Aliases = std::map<std::string, std::string, std::less<>>;
@@ -89,13 +96,18 @@ public:
     bool setData(const QModelIndex& index, const QVariant& value, int role = Qt::EditRole) override;
 
 private:
+    // True for an unlocked declared value of an editable session, not read-only.
+    bool is_editable_value(const QModelIndex& index) const;
+    // True for a Value or Visibility cell of an editable value.
     bool is_editable(const QModelIndex& index) const;
+    bool is_condition_editable(const QModelIndex& index) const;
     // Gives the edit named `text` of the declared value of `row` to the edit function.
     bool forward_edit(const char* text, const DetailsNode& row, std::variant<std::string, Visibility> change);
 
     EditFunction edit_;
     std::string target_name_;
     bool interface_library_ = false;
+    bool editable_target_ = false;
     bool read_only_ = false;
 };
 

@@ -114,6 +114,20 @@ TargetTools::Result TargetTools::link_package(std::string_view target, const Lin
     });
 }
 
+TargetTools::Result TargetTools::set_condition(std::string_view target, SettingCategory category, std::size_t index,
+                                               const ConditionRequest& request) {
+    return push(QT_TRANSLATE_NOOP("TargetTools", "Set condition"), target, [&](const PendingProject& pending) {
+        return tool::set_condition(pending, target, category, index, request);
+    });
+}
+
+TargetTools::Result TargetTools::set_directory_condition(std::string_view source_path,
+                                                         const std::optional<cmake::BlockCondition>& condition) {
+    return session_->push_edit(
+        translated(QT_TRANSLATE_NOOP("TargetTools", "Set directory condition")).toStdString(),
+        [&](const PendingProject& pending) { return tool::set_directory_condition(pending, source_path, condition); });
+}
+
 TargetTools::Result TargetTools::add_namespace(std::string_view ns) {
     return session_->push_edit(translated(QT_TRANSLATE_NOOP("TargetTools", "Add namespace")).toStdString(),
                                [&](const PendingProject& pending) { return tool::add_namespace(pending, ns); });

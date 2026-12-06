@@ -3,6 +3,7 @@
 #include <expected>
 #include <filesystem>
 #include <map>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -131,6 +132,11 @@ inline std::vector<std::pair<std::string, std::expected<void, std::string>>> run
         {"rename_preset", tools.rename_preset(presets::PresetKind::Configure, "debug", "dev")},
         {"remove_preset", tools.remove_preset(presets::PresetKind::Configure, "debug")},
         {"set_preset_field", tools.set_preset_field(field)},
+        {"set_condition", tools.set_condition("app", SettingCategory::Sources, 0, {})},
+        {"set_directory_condition", tools.set_directory_condition(".", std::nullopt)},
+        {"create_option", tools.create_option({.name = "OPT", .help = ""})},
+        {"edit_option", tools.edit_option("OPT", {.name = "OPT", .help = "Help"})},
+        {"delete_option", tools.delete_option("OPT")},
     };
 }
 

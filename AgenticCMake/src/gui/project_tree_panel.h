@@ -40,7 +40,7 @@ std::string target_name(const QModelIndex& index);
 QModelIndex target_index(const QAbstractItemModel& icons, const std::string& name, const QModelIndex& parent = {});
 
 // An action of the context menu of the project tree.
-enum class TreeAction { NewTarget, DeleteTarget };
+enum class TreeAction { NewTarget, DeleteTarget, DirectoryCondition };
 
 struct TreeMenuEntry {
     TreeAction action = TreeAction::NewTarget;
@@ -50,7 +50,10 @@ struct TreeMenuEntry {
 
 // The context menu of a node of the project tree: "New target…" on a directory, "Delete target" on a target,
 // enabled when the node is editable and the project is not read-only; no entry without a node.
-std::vector<TreeMenuEntry> tree_menu_entries(const QModelIndex& index, bool read_only);
+// A directory of `project` other than the top-level one also has "Condition…", enabled when its condition is
+// editable and the project is not read-only.
+std::vector<TreeMenuEntry> tree_menu_entries(const QModelIndex& index, bool read_only,
+                                             const model::Project& project = {});
 
 // The panel of the project tree; its view shows the current index of the shared selection model.
 class ProjectTreePanel : public QWidget {
@@ -60,11 +63,12 @@ public:
 
     explicit ProjectTreePanel(QWidget* parent = nullptr);
 
-    // Shows the project, the changed targets in bold. The current node stays: the same directory, or the same
-    // target (followed through a rename, see model::followed_target); the panels are told only when the current
-    // target changes its name.
+    // Shows the project, the changed targets and directories in bold. The current node stays: the same directory,
+    // or the same target (followed through a rename, see model::followed_target); the panels are told only when the
+    // current target changes its name.
     void show_project(const model::Project& project, const std::filesystem::path& source_folder,
-                      const model::ChangedTargets& changed = {});
+                      const model::ChangedTargets& changed = {},
+                      const model::ChangedDirectories& changed_directories = {});
     // Read-only: the entries of the context menu are disabled.
     void set_read_only(bool read_only);
     void on_action(ActionCallback callback);

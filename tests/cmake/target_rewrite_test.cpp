@@ -1,3 +1,4 @@
+#include <set>
 #include <string>
 #include <vector>
 
@@ -10,6 +11,7 @@ namespace {
 using agentic_cmake::cmake::append_calls;
 using agentic_cmake::cmake::append_subdirectory;
 using agentic_cmake::cmake::rewrite_target;
+using agentic_cmake::cmake::rewritten_lines;
 using agentic_cmake::cmake::TargetCallLines;
 
 }  // namespace
@@ -25,7 +27,7 @@ TEST(TargetRewrite, RewritesATargetKeepingTheOtherLines) {
                       "    target_sources(app PRIVATE win.cpp)\n"
                       "endif()\n"
                       "add_library(core)\n";
-    const auto result = rewrite_target(text, {.add_line = 2, .call_lines = {3}},
+    const auto result = rewrite_target(text, {.add_line = 2, .call_lines = {3}, .chain_ranges = {}},
                                        {"add_executable(app)", "target_sources(app PRIVATE main.cpp)",
                                         "target_link_libraries(app\n    PRIVATE\n        core\n        m\n)"});
     EXPECT_EQ(result, "# The application.\n"
@@ -44,7 +46,7 @@ TEST(TargetRewrite, RewritesATargetKeepingTheOtherLines) {
 
 TEST(TargetRewrite, NewCallsFollowTheAddCallInCategoryOrder) {
     const auto text = "add_library(core)\n";
-    const auto result = rewrite_target(text, {.add_line = 1, .call_lines = {}},
+    const auto result = rewrite_target(text, {.add_line = 1, .call_lines = {}, .chain_ranges = {}},
                                        {"target_link_libraries(core PUBLIC fmt)",
                                         "target_compile_features(core PUBLIC cxx_std_26)",
                                         "target_compile_options(core PRIVATE -Wall)",
@@ -72,7 +74,7 @@ TEST(TargetRewrite, RemovedMultiLineCallsLeaveNoBlankLine) {
                       "        A\n"
                       ")\n"
                       "message(done)\n";
-    const auto result = rewrite_target(text, {.add_line = 2, .call_lines = {6}},
+    const auto result = rewrite_target(text, {.add_line = 2, .call_lines = {6}, .chain_ranges = {}},
                                        {"add_executable(app)", "target_sources(app PRIVATE main.cpp)"});
     EXPECT_EQ(result, "project(p)\n"
                       "add_executable(app)\n"
@@ -91,7 +93,7 @@ TEST(TargetRewrite, KeepsCommentsBlankLinesOtherTargetsAndLockedCalls) {
                       "target_sources(app PRIVATE ${SRC})\n"
                       "target_sources(app PRIVATE a.cpp)\n"
                       "\t\n";
-    const auto result = rewrite_target(text, {.add_line = 4, .call_lines = {8}},
+    const auto result = rewrite_target(text, {.add_line = 4, .call_lines = {8}, .chain_ranges = {}},
                                        {"add_executable(app)", "target_sources(app PRIVATE b.cpp)"});
     EXPECT_EQ(result, "# top\n"
                       "\n"
@@ -110,16 +112,168 @@ TEST(TargetRewrite, NoNewCallRemovesTheTarget) {
                       "    main.cpp)\n"
                       "target_link_libraries(app PRIVATE a)\n"
                       "add_library(b)\n";
-    const auto result = rewrite_target(text, {.add_line = 2, .call_lines = {4}}, {});
+    const auto result = rewrite_target(text, {.add_line = 2, .call_lines = {4}, .chain_ranges = {}}, {});
     EXPECT_EQ(result, "add_library(a)\n"
                       "add_library(b)\n");
 }
 
 TEST(TargetRewrite, KeepsAMissingFinalNewline) {
     const auto text = "add_executable(app)\nadd_library(b)";
-    const auto result = rewrite_target(text, {.add_line = 1, .call_lines = {}},
+    const auto result = rewrite_target(text, {.add_line = 1, .call_lines = {}, .chain_ranges = {}},
                                        {"add_executable(app)", "target_sources(app PRIVATE main.cpp)"});
     EXPECT_EQ(result, "add_executable(app)\ntarget_sources(app PRIVATE main.cpp)\nadd_library(b)");
+}
+
+TEST(TargetRewrite, RemovesAChainAndLeavesNoBlankLine) {
+    const auto text = "add_executable(app)\n"
+                      "set(X 1)\n"
+                      "if(MSVC)\n"
+                      "    target_compile_options(app PRIVATE /W4)\n"
+                      "endif()\n"
+                      "message(done)\n";
+    const auto result = rewrite_target(
+        text, {.add_line = 1, .call_lines = {}, .chain_ranges = {{.first_line = 3, .last_line = 5}}},
+        {"add_executable(app)"});
+    EXPECT_EQ(result, "add_executable(app)\n"
+                      "set(X 1)\n"
+                      "message(done)\n");
+}
+
+TEST(TargetRewrite, RemovedCallsAndChainsLeaveNoBlankLineAtTheEnd) {
+    const auto text = "add_executable(app)\n"
+                      "target_sources(app PRIVATE main.cpp)\n"
+                      "\n"
+                      "if(MSVC)\n"
+                      "    target_compile_options(app PRIVATE /W4)\n"
+                      "endif()\n"
+                      "\n"
+                      "target_compile_options(app PRIVATE -g3)\n";
+    const auto result = rewrite_target(
+        text, {.add_line = 1, .call_lines = {2, 8}, .chain_ranges = {{.first_line = 4, .last_line = 6}}},
+        {"add_executable(app)", "target_sources(app PRIVATE main.cpp)"});
+    EXPECT_EQ(result, "add_executable(app)\n"
+                      "target_sources(app PRIVATE main.cpp)\n");
+}
+
+TEST(TargetRewrite, NewCallsAndBlocksTakeThePlaceOfTheAddCall) {
+    const auto text = "project(p)\n"
+                      "add_executable(app)\n"
+                      "target_link_libraries(app PRIVATE core)\n"
+                      "# keep  this comment\n"
+                      "if(MSVC)\n"
+                      "    target_compile_options(app PRIVATE /W4)\n"
+                      "endif()\n"
+                      "add_library(core)\n";
+    const auto result = rewrite_target(
+        text, {.add_line = 2, .call_lines = {3}, .chain_ranges = {{.first_line = 5, .last_line = 7}}},
+        {"if(MSVC)\n    target_compile_options(app PRIVATE /W4)\nelse()\n    target_compile_options(app PRIVATE -Wall)\nendif()",
+         "if(WIN32)\n    target_sources(app PRIVATE win.cpp)\nendif()",
+         "target_link_libraries(app PRIVATE core)", "add_executable(app)"});
+    EXPECT_EQ(result, "project(p)\n"
+                      "add_executable(app)\n"
+                      "target_link_libraries(app PRIVATE core)\n"
+                      "if(MSVC)\n"
+                      "    target_compile_options(app PRIVATE /W4)\n"
+                      "else()\n"
+                      "    target_compile_options(app PRIVATE -Wall)\n"
+                      "endif()\n"
+                      "if(WIN32)\n"
+                      "    target_sources(app PRIVATE win.cpp)\n"
+                      "endif()\n"
+                      "# keep  this comment\n"
+                      "add_library(core)\n");
+}
+
+TEST(TargetRewrite, RemovesTwoChainsAroundOtherLines) {
+    const auto text = "if(WIN32)\n"
+                      "    target_sources(app PRIVATE win.cpp)\n"
+                      "endif()\n"
+                      "set(X 1)\n"
+                      "add_executable(app)\n"
+                      "  # between\n"
+                      "if(MSVC)\n"
+                      "    target_compile_options(app PRIVATE /W4)\n"
+                      "elseif(APPLE)\n"
+                      "    target_compile_options(app PRIVATE -Wall)\n"
+                      "endif()\n"
+                      "message(done)\n";
+    const auto result = rewrite_target(text,
+                                       {.add_line = 5,
+                                        .call_lines = {},
+                                        .chain_ranges = {{.first_line = 1, .last_line = 3},
+                                                         {.first_line = 7, .last_line = 11}}},
+                                       {"add_executable(app)"});
+    EXPECT_EQ(result, "set(X 1)\n"
+                      "add_executable(app)\n"
+                      "  # between\n"
+                      "message(done)\n");
+}
+
+TEST(TargetRewrite, DeletedTargetRemovesItsChains) {
+    const auto text = "add_library(a)\n"
+                      "add_executable(app)\n"
+                      "target_link_libraries(app PRIVATE a)\n"
+                      "if(MSVC)\n"
+                      "    target_compile_options(app PRIVATE /W4)\n"
+                      "endif()\n"
+                      "add_library(b)\n";
+    const auto result = rewrite_target(
+        text, {.add_line = 2, .call_lines = {3}, .chain_ranges = {{.first_line = 4, .last_line = 6}}}, {});
+    EXPECT_EQ(result, "add_library(a)\n"
+                      "add_library(b)\n");
+}
+
+TEST(TargetRewrite, RemovedChainBetweenBlankLinesLeavesOneBlankLine) {
+    const auto text = "add_executable(app)\n"
+                      "message(a)\n"
+                      "\n"
+                      "if(MSVC)\n"
+                      "    target_compile_options(app PRIVATE /W4)\n"
+                      "endif()\n"
+                      "\n"
+                      "message(b)\n";
+    const auto result = rewrite_target(
+        text, {.add_line = 1, .call_lines = {}, .chain_ranges = {{.first_line = 4, .last_line = 6}}},
+        {"add_executable(app)"});
+    EXPECT_EQ(result, "add_executable(app)\n"
+                      "message(a)\n"
+                      "\n"
+                      "message(b)\n");
+}
+
+TEST(TargetRewrite, DeletedTargetBetweenBlankLinesLeavesOneBlankLine) {
+    const auto text = "add_library(a)\n"
+                      "\n"
+                      "add_executable(app)\n"
+                      "\n"
+                      "add_library(b)\n";
+    const auto result = rewrite_target(text, {.add_line = 3, .call_lines = {}, .chain_ranges = {}}, {});
+    EXPECT_EQ(result, "add_library(a)\n"
+                      "\n"
+                      "add_library(b)\n");
+}
+
+TEST(TargetRewrite, CallUnderAPrefixCommentKeepsItsPlaceInTheCallOrder) {
+    const auto result = rewrite_target("add_executable(app)\n", {.add_line = 1, .call_lines = {}, .chain_ranges = {}},
+                                       {"# links\ntarget_link_libraries(app PRIVATE core)",
+                                        "# sources\ntarget_sources(app PRIVATE main.cpp)", "add_executable(app)"});
+    EXPECT_EQ(result, "add_executable(app)\n"
+                      "# sources\n"
+                      "target_sources(app PRIVATE main.cpp)\n"
+                      "# links\n"
+                      "target_link_libraries(app PRIVATE core)\n");
+}
+
+TEST(TargetRewrite, CollapsedBlankLinesAreAmongTheRewrittenLines) {
+    const auto text = "add_executable(app)\n"
+                      "\n"
+                      "if(MSVC)\n"
+                      "endif()\n"
+                      "\n"
+                      "add_library(b)\n";
+    const auto lines = rewritten_lines(
+        text, {.add_line = 1, .call_lines = {}, .chain_ranges = {{.first_line = 3, .last_line = 4}}}, true);
+    EXPECT_EQ(lines, (std::set<int>{1, 3, 4, 5}));
 }
 
 TEST(TargetAppend, AppendsOneBlankLineThenTheCalls) {

@@ -19,6 +19,7 @@ target_sources(agentic_cmake_tool_tests PRIVATE
 target_link_libraries(agentic_cmake_tool_tests PRIVATE AgenticCMake::tool GTest::gtest)
 agentic_cmake_apply_options(agentic_cmake_tool_tests)
 target_precompile_headers(agentic_cmake_tool_tests REUSE_FROM agentic_cmake_pch_core)
+
 # Each test runs in under 1 ms, except these, labelled "slow":
 # - ProjectEditsDisk.*: writes a source file on disk to check whether an added source exists.
 # - NewProjectDisk.*: checks and writes the folders and files of a new project on disk.
@@ -55,6 +56,35 @@ target_sources(agentic_cmake_tool_tests PRIVATE
 target_sources(agentic_cmake_tool_tests PRIVATE
     project_tools_panel_test.cpp)
 
+# Condition edits (target-conditions T9)
+target_sources(agentic_cmake_tool_tests PRIVATE
+    condition_edits_test.cpp)
+
+# Option edits (target-conditions T10)
+target_sources(agentic_cmake_tool_tests PRIVATE
+    option_edits_test.cpp
+    option_test_project.h
+    option_usage_test.cpp)
+
+# Condition and option tools (target-conditions T12)
+target_sources(agentic_cmake_tool_tests PRIVATE
+    option_tools_test.cpp
+    edit_tools_test_helpers.h)
+
+# Project writer with conditions (target-conditions T11)
+target_sources(agentic_cmake_tool_tests PRIVATE
+    project_writer_conditions_test.cpp
+    project_writer_options_test.cpp
+    project_writer_test_files.h)
+
+# Lines of the user kept by the project writer (target-conditions FIX1)
+target_sources(agentic_cmake_tool_tests PRIVATE
+    project_writer_kept_lines_test.cpp)
+
+# Layout of a rewritten target (target-conditions FIX2)
+target_sources(agentic_cmake_tool_tests PRIVATE
+    project_writer_layout_test.cpp)
+
 # Alias name check (alias-namespaces T4)
 target_sources(agentic_cmake_tool_tests PRIVATE
     alias_name_test.cpp)
@@ -70,6 +100,7 @@ target_sources(agentic_cmake_tool_tests PRIVATE
 # Alias and namespace tools (alias-namespaces T9)
 target_sources(agentic_cmake_tool_tests PRIVATE
     project_tools_alias_test.cpp)
+
 # Qt AUTOMOC / AUTOUIC / AUTORCC switches (qt-support T9)
 target_sources(agentic_cmake_tool_tests PRIVATE
     qt_auto_edits_test.cpp)

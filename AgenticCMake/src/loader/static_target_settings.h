@@ -28,11 +28,16 @@ model::TargetSettings call_settings(std::string_view command, std::span<const st
 model::TargetSettings add_settings(bool is_library, std::span<const std::string> values);
 
 // The lock of a call written with `arguments`: Written when an argument holds `${`, `$<` or `@` or is
-// FILE_SET, else Block when the call is `in_block`, else OtherFile when it is in `other_file`, else None.
+// FILE_SET (a value written `$<$<CONFIG:…>:v>` or `$<$<NOT:$<CONFIG:…>>:v>`, `v` without `${`, `$<` nor `@`,
+// does not count), else Block when the call is `in_block`, else OtherFile when it is in `other_file`, else None.
 model::CallLock call_lock(std::span<const cmake::Argument> arguments, bool in_block, bool other_file);
 
-// Gives each value of `settings` the call `call`.
+// Gives each value of `settings` the call `call`; unless the call is Written, a value written
+// `$<$<CONFIG:…>:v>` or `$<$<NOT:$<CONFIG:…>>:v>` becomes `v` with its configuration term.
 void set_call(model::TargetSettings& settings, const model::DeclaringCall& call);
+
+// Puts each value of `settings` in the branch `branch`.
+void set_branch(model::TargetSettings& settings, const model::ChainBranch& branch);
 
 // Whether the argument `argument` is written with a variable (`${`, `@`) or a generator expression (`$<`).
 bool has_variable(const cmake::Argument& argument);

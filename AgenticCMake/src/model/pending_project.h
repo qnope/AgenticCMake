@@ -53,6 +53,8 @@ struct PendingProject {
     std::vector<LinkedPackage> packages{};
     // The names of the targets that the pending edits changed.
     std::set<std::string, std::less<>> changed_targets{};
+    // The source paths of the directories whose condition the pending edits changed.
+    std::set<std::string, std::less<>> changed_directories{};
     // The sources added by the pending edits that do not exist on disk, relative to the source folder.
     std::vector<std::string> sources_to_create{};
     // The Qt modules linked by the pending edits, in the order they were linked.

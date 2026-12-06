@@ -6,6 +6,7 @@
 
 #include <QCheckBox>
 #include <QHeaderView>
+#include <QItemSelectionModel>
 #include <QLineEdit>
 #include <QPushButton>
 #include <QTableView>
@@ -59,6 +60,7 @@ VariablesPanel::VariablesPanel(QWidget* parent) : QWidget(parent) {
 void VariablesPanel::show_entries(std::vector<cmake::CacheEntry> entries) {
     model_.set_entries(std::move(entries));
     update_buttons();  // the model forgets its pending values only after its reset
+    update_option_buttons();
     fit_name_column();
 }
 
@@ -80,6 +82,7 @@ void VariablesPanel::set_read_only(bool read_only) {
     const bool visible = buttons_visible(model_);
     ui_.configure->setHidden(!visible);
     ui_.cancel->setHidden(!visible);
+    update_option_buttons();
 }
 
 void VariablesPanel::resizeEvent(QResizeEvent* event) {
@@ -119,6 +122,12 @@ void VariablesPanel::connect_buttons() {
             configure_();
         }
     });
+    connect(ui_.table->selectionModel(), &QItemSelectionModel::currentChanged, this,
+            [this] { update_option_buttons(); });
+    connect(&model_, &QAbstractItemModel::modelReset, this, [this] { update_option_buttons(); });
+    connect(ui_.new_option, &QPushButton::clicked, this, [this] { create_option(); });
+    connect(ui_.edit_option, &QPushButton::clicked, this, [this] { edit_option(); });
+    connect(ui_.delete_option, &QPushButton::clicked, this, [this] { delete_option(); });
 }
 
 void VariablesPanel::update_buttons() const {

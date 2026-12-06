@@ -35,7 +35,7 @@ struct ProjectNode : NodeBase<ProjectNode> {
     std::string value;
     // A target defined under a condition that the static reader cannot decide.
     bool conditional = false;
-    // A target that the pending edits changed.
+    // A target, or a directory whose condition, the pending edits changed.
     bool changed = false;
     // A directory of the project, or a target that the app may delete; not the external folder or its targets.
     bool editable = false;
@@ -46,10 +46,15 @@ struct ProjectNode : NodeBase<ProjectNode> {
 // The names of the targets that the pending edits changed.
 using ChangedTargets = std::set<std::string, std::less<>>;
 
+// The source paths of the directories whose condition the pending edits changed.
+using ChangedDirectories = std::set<std::string, std::less<>>;
+
 // Read-only tree of the project: directories, then their targets sorted by name, then a last folder
 // "External dependencies" with the external targets sorted by name; external directories are not shown.
+// A directory with a condition shows `<name> [<condition text>]`.
 // Each target has one child per declared alias, in the order of its aliases, whose value is the target name.
-// The changed targets and their aliases are bold: Qt::FontRole holds true (the model has no Qt Gui, the view makes the font bold).
+// The changed targets, their aliases and the directories whose condition changed are bold: Qt::FontRole holds true
+// (the model has no Qt Gui, the view makes the font bold).
 class ProjectTreeModel : public TreeModel<ProjectNode> {
 public:
     static constexpr int ValueRole = Qt::UserRole + 1;
@@ -57,7 +62,7 @@ public:
     static constexpr int EditableRole = Qt::UserRole + 10;
 
     ProjectTreeModel(const Project& project, const std::filesystem::path& source_folder,
-                     const ChangedTargets& changed = {});
+                     const ChangedTargets& changed = {}, const ChangedDirectories& changed_directories = {});
 
     [[nodiscard]] NodeKind kind(const QModelIndex& index) const;
     [[nodiscard]] std::string value(const QModelIndex& index) const;

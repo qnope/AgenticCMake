@@ -15,6 +15,7 @@
 #include "model/project.h"
 #include "presets/preset_edits.h"
 #include "tool/fwd_decls.h"
+#include "tool/option_tools.h"
 #include "tool/preset_commands.h"
 #include "tool/preset_tools.h"
 #include "tool/project_editing.h"
@@ -86,6 +87,14 @@ public:
                          bool add_to_vcpkg);
     Done set_target_auto(std::string_view target, model::QtAuto which, bool on);
     Done set_project_auto(model::QtAuto which, bool on);
+    Done set_condition(std::string_view target, SettingCategory category, std::size_t index,
+                       const ConditionRequest& request);
+    Done set_directory_condition(std::string_view source_path, const std::optional<cmake::BlockCondition>& condition);
+
+    // Option tools (OptionTools).
+    Done create_option(const cmake::OptionCall& option);
+    Done edit_option(std::string_view name, const cmake::OptionCall& option);
+    Done delete_option(std::string_view name);
 
     // Writes the pending target edits and reconfigures (apply_edits); nothing without pending edits.
     Done apply();
@@ -136,6 +145,7 @@ private:
     [[nodiscard]] Done check_loaded() const;
     // The target tools of the session, once the project is checked editable.
     [[nodiscard]] Result<TargetTools> target_tools();
+    [[nodiscard]] Result<OptionTools> option_tools();
     [[nodiscard]] Result<PresetTools*> preset_tools();
     void configure(const std::vector<cmake::CacheEntry>& changes);
     void report(const std::string& error) const;
