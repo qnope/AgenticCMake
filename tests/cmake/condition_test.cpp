@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <clocale>
 #include <initializer_list>
 #include <string>
 #include <vector>
@@ -38,6 +39,19 @@ void expect_each(std::initializer_list<const char*> conditions, Condition expect
 
 TEST(Condition, TrueConstantsAreTrue) {
     expect_each({"ON", "TRUE", "YES", "Y", "1", "42", "on", "True", "-3", "0.5"}, Condition::True);
+}
+
+// A locale with a decimal comma (that QCoreApplication sets from LANG=fr_FR) does not change how numbers read.
+TEST(Condition, DecimalNumbersDoNotDependOnTheLocale) {
+    const std::string previous = std::setlocale(LC_NUMERIC, nullptr);
+    if (std::setlocale(LC_NUMERIC, "fr_FR.UTF-8") == nullptr) GTEST_SKIP() << "no fr_FR.UTF-8 locale";
+    const Condition half = evaluate("0.5");
+    const Condition zero = evaluate("0.0");
+    const Condition less = evaluate("VERSION LESS OLD");
+    std::setlocale(LC_NUMERIC, previous.c_str());
+    EXPECT_EQ(half, Condition::True);
+    EXPECT_EQ(zero, Condition::False);
+    EXPECT_EQ(less, Condition::True);
 }
 
 TEST(Condition, FalseConstantsAreFalse) {

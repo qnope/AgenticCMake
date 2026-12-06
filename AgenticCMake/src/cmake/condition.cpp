@@ -4,8 +4,10 @@
 #include <array>
 #include <cctype>
 #include <cstdlib>
+#include <locale>
 #include <optional>
 #include <ranges>
+#include <sstream>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -93,9 +95,13 @@ std::vector<Token> tokens_of(const std::vector<Argument>& arguments, const Known
 
 std::optional<double> number_of(const std::string& text) {
     if (text.empty()) return std::nullopt;
-    char* end = nullptr;
-    const double number = std::strtod(text.c_str(), &end);
-    return *end == '\0' ? std::optional{number} : std::nullopt;
+    // The classic locale: a decimal point whatever the locale of the app (`0,5` under fr_FR with strtod).
+    std::istringstream stream{text};
+    stream.imbue(std::locale::classic());
+    double number = 0;
+    stream >> std::noskipws >> number;
+    return stream && stream.peek() == std::istringstream::traits_type::eof() ? std::optional{number}
+                                                                            : std::nullopt;
 }
 
 bool is_off(std::string_view value) {

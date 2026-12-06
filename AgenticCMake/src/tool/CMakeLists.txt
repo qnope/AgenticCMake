@@ -10,6 +10,8 @@ target_sources(agentic_cmake_tool PRIVATE
     command_stack.h
     edit_commands.cpp
     edit_commands.h
+    empty_folder.cpp
+    empty_folder.h
     fwd_decls.h
     new_project.cpp
     new_project.h
