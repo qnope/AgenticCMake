@@ -23,16 +23,19 @@ cmake::TargetCallLines target_call_lines(const Target& loaded);
 // The lines of a changed target in its definition file and the calls written in their place (B6, B20).
 struct TargetRewrite {
     cmake::TargetCallLines lines{};
-    // The calls that follow the `add_*` call.
+    // The calls that follow the `add_*` call, then the blocks of the chains added by an edit.
     std::vector<std::string> calls{};
+    // The blocks of the chains read in the file, each written back at its place.
+    std::vector<cmake::PlacedBlock> placed{};
 };
 
 // The rewrite of the target `loaded`, defined in `text` (its definition file before the changes), into
 // `edited`: the calls of target_calls, where the lines of each branch of a recognized chain other than its
 // unlocked calls and its blank lines (its locked calls and comments) are written back as they are at the top of
-// the branch; those of an `if` removed by an edit (left with no term) become unconditional; the comment lines
-// directly above a recognized chain move with it, unless nothing is left in the chain, and so does a blank line
-// above them; the comment lines directly above an unconditional call move above the new call of its command.
+// the branch; those of an `if` removed by an edit (left with no term) become unconditional; a recognized chain is
+// written back at its place, with the comment lines directly above it, unless nothing is left in the chain (then
+// they are removed with it); a chain added by an edit follows the unconditional calls; the comment lines directly
+// above an unconditional call move above the new call of its command.
 TargetRewrite target_rewrite(const Target& loaded, const Target& edited, std::string_view text);
 
 // Rewrites the changed and deleted options of the loaded project in the file of their call (B8).

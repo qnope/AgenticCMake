@@ -157,7 +157,7 @@ TEST(ProjectWriterKeptLines, KeptLinesOfAnIfLeftWithNoTermBecomeUnconditional) {
                                                        "target_link_libraries(app PRIVATE ${X_LIB})\n");
 }
 
-TEST(ProjectWriterKeptLines, CommentAboveAChainMovesWithItAndNoBlankLineIsLeftAtTheEnd) {
+TEST(ProjectWriterKeptLines, ChainStaysAtItsPlaceWithItsCommentAndNoBlankLineIsLeftAtTheEnd) {
     const std::string text = "add_executable(app)\n"
                              "target_sources(app PRIVATE main.cpp)\n"
                              "target_include_directories(app PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})\n"
@@ -188,10 +188,10 @@ TEST(ProjectWriterKeptLines, CommentAboveAChainMovesWithItAndNoBlankLineIsLeftAt
               "        -g3\n"
               "        -O0\n"
               ")\n"
+              "target_include_directories(app PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})\n"
               "\n"
               "# written by hand\n"
               "if(MSVC)\n"
               "    target_compile_definitions(app PRIVATE ON_MSVC)\n"
-              "endif()\n"
-              "target_include_directories(app PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})\n");
+              "endif()\n");
 }

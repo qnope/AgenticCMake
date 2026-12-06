@@ -139,3 +139,44 @@ TEST(ProjectWriterOptions, AcceptanceChainDirectoryConditionAndNewOption) {
                                    "    target_compile_options(app PRIVATE -Wall)\n"
                                    "endif()\n");
 }
+
+// Real test 3 (demo): ENABLE_TESTS created next to ENABLE_SANITIZERS, then both deleted, leave no two blank lines
+// in a row where the option lines were.
+TEST(ProjectWriterOptions, DeletedOptionsBetweenTwoBlankLinesLeaveOneBlankLine) {
+    const Files files{{"CMakeLists.txt", "cmake_minimum_required(VERSION 3.28)\n"
+                                         "project(demo LANGUAGES CXX)\n"
+                                         "\n"
+                                         "option(ENABLE_SANITIZERS \"Sanitizers\" OFF)\n"
+                                         "option(ENABLE_TESTS \"Tests\" ON)\n"
+                                         "\n"
+                                         "add_subdirectory(app)\n"}};
+    const Project loaded{directories(std::nullopt), {app_target()}, {},
+                         {declared("ENABLE_SANITIZERS", "Sanitizers", false, "CMakeLists.txt", 4),
+                          declared("ENABLE_TESTS", "Tests", true, "CMakeLists.txt", 5)}};
+    auto pending = edited(delete_option(pending_of(loaded), "ENABLE_TESTS"));
+    pending = edited(delete_option(pending, "ENABLE_SANITIZERS"));
+
+    const auto changes = changes_of(loaded, pending, files);
+
+    EXPECT_EQ(new_text(changes, "CMakeLists.txt"), "cmake_minimum_required(VERSION 3.28)\n"
+                                                   "project(demo LANGUAGES CXX)\n"
+                                                   "\n"
+                                                   "add_subdirectory(app)\n");
+}
+
+// Real test 3 (run3/projects/ext): an option of `../extlib/CMakeLists.txt`, a file outside the source folder, is
+// never written, even when the pending project changes it.
+TEST(ProjectWriterOptions, FileOutsideTheSourceFolderIsNeverWritten) {
+    const Files files{{"CMakeLists.txt", PlainFiles.at("CMakeLists.txt")},
+                      {"../extlib/CMakeLists.txt", "option(EXT_OPT \"an external option\" ON)\n"}};
+    const Project loaded{directories(std::nullopt), {app_target()}, {},
+                         {declared("EXT_OPT", "an external option", true, "../extlib/CMakeLists.txt", 1)}};
+    const auto pending = edited(edit_option(pending_of(loaded), "EXT_OPT", {.name = "EXT_OPT2", .help = "renamed"}));
+
+    const auto changes = project_changes(loaded, pending, [&](const std::string& path) {
+        return files.contains(path) ? std::optional{files.at(path)} : std::nullopt;
+    });
+
+    ASSERT_FALSE(changes.has_value());
+    EXPECT_NE(changes.error().find("../extlib/CMakeLists.txt"), std::string::npos) << changes.error();
+}

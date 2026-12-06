@@ -7,6 +7,9 @@
 #include <string_view>
 #include <utility>
 
+#include <QCoreApplication>
+#include <QString>
+
 #include "cmake/call_extent.h"
 #include "cmake/call_format.h"
 #include "cmake/find_package_edit.h"
@@ -87,13 +90,13 @@ void rewrite_loaded_targets(const Project& loaded, const PendingProject& pending
         }
         const auto edited = matching_target(pending.project, target);
         if (!edited) {
-            workspace.file(target.definition_file).rewrite(target_call_lines(target), {});
+            workspace.file(target.definition_file).rewrite(target_call_lines(target), {}, {});
         } else if (pending.changed_targets.contains(edited->name)) {
             auto& file = workspace.file(target.definition_file);
             const auto old_text = file.old_text().value_or("");
             auto rewrite = target_rewrite(target, *edited, old_text);
             rewrite.calls.insert(rewrite.calls.begin(), add_call_text(*edited, old_text));
-            file.rewrite(rewrite.lines, rewrite.calls);
+            file.rewrite(rewrite.lines, rewrite.calls, rewrite.placed);
         }
     }
 }
@@ -206,6 +209,24 @@ std::expected<void, std::string> remove_packages(const Project& loaded, const Pe
     return {};
 }
 
+// Whether `path`, relative to the source folder, names a file outside it.
+bool is_outside_source(const std::string& path) {
+    const auto normal = std::filesystem::path{path}.lexically_normal().generic_string();
+    return std::filesystem::path{path}.has_root_path() || normal == ".." || normal.starts_with("../");
+}
+
+// Nothing, or the error that names a file of `changes` outside the source folder: the writer never writes one.
+std::expected<void, std::string> check_inside_source(const std::vector<FileChange>& changes) {
+    const auto outside = std::ranges::find_if(changes, is_outside_source, &FileChange::path);
+    if (outside == changes.end()) {
+        return {};
+    }
+    return std::unexpected{QCoreApplication::translate("ProjectWriter", "%1 is not part of the project and cannot be "
+                                                                        "written")
+                               .arg(QString::fromStdString(outside->path))
+                               .toStdString()};
+}
+
 }  // namespace
 
 ProjectChanges project_changes(const Project& loaded, const PendingProject& pending, const ReadFile& read) {
@@ -224,6 +245,9 @@ ProjectChanges project_changes(const Project& loaded, const PendingProject& pend
     }
     auto changes = workspace.changes();
     if (auto checked = check_single_definitions(changes); !checked) {
+        return std::unexpected{checked.error()};
+    }
+    if (auto checked = check_inside_source(changes); !checked) {
         return std::unexpected{checked.error()};
     }
     return changes;

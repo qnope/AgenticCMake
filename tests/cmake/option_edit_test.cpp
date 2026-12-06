@@ -90,6 +90,18 @@ TEST(OptionEdit, RemovingACallLeavesNoBlankLine) {
                                                      "add_subdirectory(src)\n");
 }
 
+// Real test 3: the options between two blank lines, removed one after the other, leave one blank line.
+TEST(OptionEdit, RemovingTheLastCallBetweenTwoBlankLinesLeavesOneBlankLine) {
+    const auto text = "project(demo LANGUAGES CXX)\n"
+                      "\n"
+                      "option(ENABLE_TESTS \"Tests\" ON)\n"
+                      "\n"
+                      "add_subdirectory(core)\n";
+    EXPECT_EQ(replace_option(text, 3, std::nullopt), "project(demo LANGUAGES CXX)\n"
+                                                     "\n"
+                                                     "add_subdirectory(core)\n");
+}
+
 TEST(OptionEdit, AddReplaceThenRemoveGivesBackTheOriginalText) {
     const auto original = "project(demo)\n"
                           "option(A \"a\" ON)\n"

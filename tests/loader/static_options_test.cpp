@@ -67,6 +67,16 @@ TEST(StaticOptions, OptionsOfExternalDirectoriesAreLeftOut) {
     EXPECT_EQ(result.project.options()[0].name, "MINE");
 }
 
+// Real test 3 (run3/projects/ext): `add_subdirectory(../extlib extlib_bin)` reads a directory outside the source
+// folder, whose options are not the project's.
+TEST(StaticOptions, OptionsOfADirectoryOutsideTheSourceFolderAreLeftOut) {
+    const auto result = read({{"CMakeLists.txt", "option(USE_EXT \"\" ON)\nadd_subdirectory(../extlib extlib_bin)\n"},
+                              {"../extlib/CMakeLists.txt", "option(EXT_OPT \"an external option\" ON)\n"}});
+
+    ASSERT_EQ(result.project.options().size(), 1u);
+    EXPECT_EQ(result.project.options()[0].name, "USE_EXT");
+}
+
 const DeclaredOption Tests{.name = "ENABLE_TESTS", .file = "CMakeLists.txt", .line = 1, .editable = true};
 const cmake::OptionNames Declared{"ENABLE_TESTS"};
 

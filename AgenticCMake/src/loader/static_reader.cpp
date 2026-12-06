@@ -267,11 +267,12 @@ private:
             const auto relative = std::string_view{written}.substr(SourceRootPlaceholder.size());
             return normal_path(std::filesystem::path{"."} / relative.substr(relative.starts_with('/') ? 1 : 0));
         }
-        if (std::filesystem::path{written}.has_root_path()) {
+        const auto path = normal_path(std::filesystem::path{scope.directory_path} / written);
+        if (std::filesystem::path{written}.has_root_path() || path == ".." || path.starts_with("../")) {
             missing_.push_back({.path = written, .error = tr("%1 is outside the project", written)});
             return std::nullopt;
         }
-        return normal_path(std::filesystem::path{scope.directory_path} / written);
+        return path;
     }
 
     // The path written first in `call`; one that depends on an unknown value is listed as missing, raw,

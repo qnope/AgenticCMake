@@ -23,6 +23,10 @@ namespace agentic_cmake::gui {
 std::optional<ValueRef> condition_value(const model::TargetDetailsModel& details, const QModelIndex& index,
                                         bool read_only);
 
+// The width of the Condition column of the details: its contents width, at most a third of the view width (and
+// at most 120 px when the view has no width yet), so that the Value column, which stretches, keeps the most room.
+int condition_column_width(int view_width, int contents_width);
+
 // The panel of the current target: its header and the tree of its details, or "No target selected".
 // On the tools of an editable project, its name and type are editable when the target allows it, "Add" adds a value of a
 // category, "Remove" removes the selected unlocked values, "Apply" and "Cancel" act on the pending edits; a double

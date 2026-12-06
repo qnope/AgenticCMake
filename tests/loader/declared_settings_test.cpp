@@ -8,6 +8,7 @@
 #include "cmake/block_condition.h"
 #include "loader/declared_settings.h"
 #include "model/project.h"
+#include "static_reader_test_helpers.h"
 
 namespace agentic_cmake::loader {
 namespace {
@@ -128,6 +129,26 @@ TEST(DeclaredSettings, DirectoryThatCMakeDidNotReadIsTakenFromTheStaticProjectWi
     ASSERT_TRUE(u.has_value());
     EXPECT_EQ(u->directory, 2U);
     EXPECT_TRUE(u->conditional);
+}
+
+// Real test 3 (run3/projects/ext): cmake gives the directory of `add_subdirectory(../extlib extlib_bin)` once,
+// with its absolute path, external; the static reading must not add it a second time as an editable directory.
+TEST(DeclaredSettings, DirectoryOutsideTheSourceFolderIsListedOnceAsExternal) {
+    const Project loaded{{Directory{.source_path = ".", .subdirectories = {1}, .targets = {"app"}},
+                          Directory{.source_path = "/work/ext/extlib", .parent = 0, .targets = {"extlib"},
+                                    .external = true}},
+                         {Target{.name = "app"}, Target{.name = "extlib", .directory = 1, .external = true}}};
+    const auto read = static_reader_test::read(
+        {{"CMakeLists.txt", "add_executable(app main.cpp)\nadd_subdirectory(../extlib extlib_bin)\n"
+                            "target_link_libraries(app PRIVATE extlib)\n"},
+         {"../extlib/CMakeLists.txt", "option(EXT_OPT \"an external option\" ON)\nadd_library(extlib INTERFACE)\n"}});
+
+    const auto merged = with_declared_settings(loaded, read.project);
+
+    ASSERT_EQ(merged.directories().size(), 2U);
+    EXPECT_TRUE(merged.directories().at(1).external);
+    EXPECT_FALSE(merged.directories().at(1).condition_editable);
+    EXPECT_TRUE(merged.options().empty());
 }
 
 }  // namespace

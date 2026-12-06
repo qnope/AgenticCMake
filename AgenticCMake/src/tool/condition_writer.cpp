@@ -147,8 +147,9 @@ const model::ChainLines* read_lines(const Target& edited, std::size_t chain) {
     return read ? &edited.chain_lines[chain] : nullptr;
 }
 
-// Writes the block of each chain of `edited` in `rewrite`, with its kept lines and the comment above it (the
-// range of the chain then starts at the comment); a blank line above the chain or its comment stays above it.
+// Writes the block of each chain of `edited` in `rewrite`: a chain read in the file at its place, with its kept
+// lines and the comment above it (the range of the chain then starts at the comment), a chain added by an edit
+// after the unconditional calls.
 void write_chains(const Target& edited, std::string_view text, const std::set<int>& unlocked,
                   TargetRewrite& rewrite) {
     for (std::size_t chain = 0; chain < edited.chains.size(); ++chain) {
@@ -157,20 +158,20 @@ void write_chains(const Target& edited, std::string_view text, const std::set<in
         if (block.empty()) {
             continue;
         }
-        if (read) {
-            const auto comment = cmake::comment_above(text, read->first_line);
-            if (comment) {
-                block = comment->text + "\n" + block;
-                std::ranges::replace_if(
-                    rewrite.lines.chain_ranges,
-                    [&](const cmake::LineRange& range) { return range.first_line == read->first_line; },
-                    cmake::LineRange{.first_line = comment->first_line, .last_line = read->last_line});
-            }
-            if (cmake::is_blank_line(text, (comment ? comment->first_line : read->first_line) - 1)) {
-                block = "\n" + block;
-            }
+        if (!read) {
+            rewrite.calls.push_back(std::move(block));
+            continue;
         }
-        rewrite.calls.push_back(std::move(block));
+        auto first_line = read->first_line;
+        if (const auto comment = cmake::comment_above(text, read->first_line)) {
+            block = comment->text + "\n" + block;
+            first_line = comment->first_line;
+            std::ranges::replace_if(
+                rewrite.lines.chain_ranges,
+                [&](const cmake::LineRange& range) { return range.first_line == read->first_line; },
+                cmake::LineRange{.first_line = first_line, .last_line = read->last_line});
+        }
+        rewrite.placed.push_back({.line = first_line, .text = std::move(block)});
     }
 }
 

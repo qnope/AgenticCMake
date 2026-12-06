@@ -22,6 +22,12 @@ struct TargetCallLines {
     std::vector<LineRange> chain_ranges;
 };
 
+// A block (a chain) written back at its place: in front of the 1-based `line` of the text, a removed line.
+struct PlacedBlock {
+    int line = 0;
+    std::string text{};  // without final newline
+};
+
 // `text` with the `add_*` call and the unlocked calls of a target removed (each up to its
 // `call_last_line`), its chains removed (every line of each range), and `new_calls` (the text of
 // each call or chain block, without final newline) written one per line in place of the `add_*`
@@ -29,9 +35,10 @@ struct TargetCallLines {
 // `target_compile_definitions`, `target_compile_options`, `target_compile_features`,
 // `target_link_libraries`, then the chain blocks (`if(...)` ... `endif()`) in their given order.
 // Every other line is kept. No new call (a deleted target) removes the calls and the chains and
-// writes nothing in their place.
+// writes nothing in their place. Each of `placed` (the chains read in the text) is written at its
+// own line instead.
 std::string rewrite_target(std::string_view text, const TargetCallLines& lines,
-                           const std::vector<std::string>& new_calls);
+                           const std::vector<std::string>& new_calls, const std::vector<PlacedBlock>& placed = {});
 
 // The command name of the call text `call` (what comes before its `(`), after the blank and comment lines
 // above it.
@@ -39,8 +46,9 @@ std::string_view call_command(std::string_view call);
 
 // The 1-based lines of `text` that rewrite_target removes: the lines of the calls and chains of `lines`, and
 // each kept blank line that would follow another blank line once they are removed (`inserting`: whether new
-// calls take the place of the `add_*` call).
-std::set<int> rewritten_lines(std::string_view text, const TargetCallLines& lines, bool inserting);
+// calls take the place of the `add_*` call; `placed_lines`: the lines where placed blocks are written).
+std::set<int> rewritten_lines(std::string_view text, const TargetCallLines& lines, bool inserting,
+                              const std::vector<int>& placed_lines = {});
 
 // `text` followed by one blank line and `calls`, one per line; a text without final newline gets
 // one, an empty text gets the calls only.

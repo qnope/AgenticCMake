@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <array>
 #include <cstddef>
+#include <iterator>
+#include <ranges>
 #include <set>
 
 #include "cmake/call_extent.h"
@@ -103,14 +105,19 @@ std::string join_lines(const std::vector<std::string>& lines) {
 }  // namespace
 
 std::string rewrite_target(std::string_view text, const TargetCallLines& lines,
-                           const std::vector<std::string>& new_calls) {
-    const auto removed = rewritten_lines(text, lines, !new_calls.empty());
+                           const std::vector<std::string>& new_calls, const std::vector<PlacedBlock>& placed) {
+    std::vector<int> placed_lines;
+    std::ranges::transform(placed, std::back_inserter(placed_lines), &PlacedBlock::line);
+    const auto removed = rewritten_lines(text, lines, !new_calls.empty(), placed_lines);
     const auto inserted = join_lines(ordered(new_calls));
     const auto text_lines = split_lines(text);
     std::string result;
     for (int line = 1; line <= static_cast<int>(text_lines.size()); ++line) {
         if (line == lines.add_line) {
             result += inserted;
+        }
+        for (const auto& block : placed | std::views::filter([&](const PlacedBlock& at) { return at.line == line; })) {
+            result.append(block.text).append("\n");
         }
         if (!removed.contains(line)) {
             result.append(text_lines[line - 1]).append("\n");
@@ -131,13 +138,14 @@ std::string_view call_command(std::string_view call) {
     return call.substr(0, call.find('('));
 }
 
-std::set<int> rewritten_lines(std::string_view text, const TargetCallLines& lines, bool inserting) {
+std::set<int> rewritten_lines(std::string_view text, const TargetCallLines& lines, bool inserting,
+                              const std::vector<int>& placed_lines) {
     const auto removed = removed_lines(text, lines);
     const auto text_lines = split_lines(text);
     auto rewritten = removed;
     bool after_blank = false; // whether the line written last is blank
     for (int line = 1; line <= static_cast<int>(text_lines.size()); ++line) {
-        if (line == lines.add_line && inserting) {
+        if ((line == lines.add_line && inserting) || std::ranges::contains(placed_lines, line)) {
             after_blank = false;
         }
         if (removed.contains(line)) {

@@ -8,6 +8,7 @@
 
 #include "cmake/call_extent.h"
 #include "cmake/command_parser.h"
+#include "cmake/kept_lines.h"
 
 namespace agentic_cmake::cmake {
 
@@ -98,17 +99,36 @@ std::string replace_option(std::string_view text, int first_line, const std::opt
         return std::string(text);
     }
     auto lines = split_lines(text);
+    if (!option) {
+        const auto removed = removed_option_lines(text, first_line);
+        std::string kept;
+        for (int line = 1; line <= static_cast<int>(lines.size()); ++line) {
+            kept += removed.contains(line) ? "" : lines[line - 1];
+        }
+        return kept;
+    }
     const auto first = lines.begin() + first_line - 1;
     const auto last = lines.begin() + *last_line;
-    if (!option) {
-        lines.erase(first, last);
-        return join(lines);
-    }
     const auto newline = (last - 1)->ends_with('\n') ? "\n" : "";
     const auto indent = first->substr(0, first->find_first_not_of(" \t"));
     *first = indent + option_call_text(*option) + newline;
     lines.erase(first + 1, last);
     return join(lines);
+}
+
+std::set<int> removed_option_lines(std::string_view text, int first_line) {
+    const auto last_line = call_last_line(text, first_line);
+    if (!last_line) {
+        return {};
+    }
+    std::set<int> removed;
+    for (int line = first_line; line <= *last_line; ++line) {
+        removed.insert(line);
+    }
+    if (is_blank_line(text, first_line - 1) && is_blank_line(text, *last_line + 1)) {
+        removed.insert(*last_line + 1);
+    }
+    return removed;
 }
 
 }  // namespace agentic_cmake::cmake

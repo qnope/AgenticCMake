@@ -152,5 +152,22 @@ TEST(StaticReaderDirectory, CallInAnIncludedFileIsNotEditable) {
     EXPECT_FALSE(result.project.directories()[1].condition_editable);
 }
 
+// Real test 3 (run3/projects/ext): a directory outside the source folder is never one whose condition the app
+// edits, even under a recognized block.
+TEST(StaticReaderDirectory, DirectoryOutsideTheSourceFolderHasNoEditableCondition) {
+    const auto result = read({{"CMakeLists.txt", "option(USE_EXT \"\" ON)\n"
+                                                 "add_subdirectory(../extlib extlib_bin)\n"
+                                                 "if(USE_EXT)\n  add_subdirectory(../other other_bin)\nendif()\n"},
+                              {"../extlib/CMakeLists.txt", "add_library(extlib INTERFACE)\n"},
+                              {"../other/CMakeLists.txt", "add_library(other INTERFACE)\n"}});
+
+    for (const auto& directory : result.project.directories()) {
+        if (directory.source_path.starts_with("..")) {
+            EXPECT_TRUE(directory.external) << directory.source_path;
+            EXPECT_FALSE(directory.condition_editable) << directory.source_path;
+        }
+    }
+}
+
 }  // namespace
 }  // namespace agentic_cmake::loader

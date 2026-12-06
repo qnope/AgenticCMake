@@ -134,7 +134,7 @@ PendingProject with_option(const PendingProject& pending, std::string target, st
 
 }  // namespace
 
-TEST(ProjectWriterLayout, CommentAboveACallMovesWithItAndBlankLinesStayAboveTheChains) {
+TEST(ProjectWriterLayout, CommentAboveACallMovesWithItAndChainsStayAtTheirPlaceWithTheirComment) {
     const auto loaded = project_of({demo_app()});
     const auto pending =
         edited(set_condition(pending_of(loaded), "app", SettingCategory::CompileOptions, 0, in_new_block(msvc())));
@@ -156,6 +156,11 @@ TEST(ProjectWriterLayout, CommentAboveACallMovesWithItAndBlankLinesStayAboveTheC
               "        core\n"
               "        -fsanitize=address\n"
               ")\n"
+              "if(MSVC)\n"
+              "    target_compile_options(app PRIVATE /W4)\n"
+              "endif()\n"
+              "target_include_directories(app PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})\n"
+              "target_compile_definitions(app PRIVATE $<$<BOOL:${ENABLE_SANITIZERS}>:SAN_ON>)\n"
               "\n"
               "# written by hand\n"
               "if(MSVC)\n"
@@ -168,15 +173,11 @@ TEST(ProjectWriterLayout, CommentAboveACallMovesWithItAndBlankLinesStayAboveTheC
               "\n"
               "if(ENABLE_SANITIZERS AND NOT MSVC)\n"
               "    target_compile_options(app PRIVATE -fsanitize=undefined)\n"
-              "endif()\n"
-              "if(MSVC)\n"
-              "    target_compile_options(app PRIVATE /W4)\n"
-              "endif()\n"
-              "target_include_directories(app PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})\n"
-              "target_compile_definitions(app PRIVATE $<$<BOOL:${ENABLE_SANITIZERS}>:SAN_ON>)\n");
+              "endif()\n");
 }
 
-TEST(ProjectWriterLayout, MovedChainLeavesNoTwoBlankLinesInARow) {
+// Real test 3: a chain is rewritten at its place (run2 t4 moved it above message()), its blank lines kept.
+TEST(ProjectWriterLayout, ChainStaysAtItsPlaceWithTheBlankLinesAroundIt) {
     const auto loaded = project_of({t4_app()});
     const auto pending = with_option(pending_of(loaded), "app", "-DNEW");
 
@@ -191,15 +192,48 @@ TEST(ProjectWriterLayout, MovedChainLeavesNoTwoBlankLinesInARow) {
                                                        "target_compile_options(app PRIVATE -DNEW)\n"
                                                        "target_link_libraries(app PRIVATE core)\n"
                                                        "\n"
+                                                       "# a comment about the next line\n"
+                                                       "message(STATUS \"keep me\")\n"
+                                                       "\n"
                                                        "# MSVC flags\n"
                                                        "if(MSVC)\n"
                                                        "    target_compile_options(app PRIVATE /W4)\n"
                                                        "endif()\n"
                                                        "\n"
-                                                       "# a comment about the next line\n"
-                                                       "message(STATUS \"keep me\")\n"
-                                                       "\n"
                                                        "set(X 1)\n");
+}
+
+// Real test 3 (run3/projects/order): the `if(USE_X)` chain stays after the `option(USE_X ...)` it tests when an
+// unconditional value is added, so that a fresh configure still defines HAS_X.
+TEST(ProjectWriterLayout, ChainStaysAfterTheOptionItTests) {
+    const std::string text = "cmake_minimum_required(VERSION 3.28)\n"
+                             "project(order LANGUAGES CXX)\n"
+                             "add_executable(app main.cpp)\n"
+                             "option(USE_X \"Use X\" ON)\n"
+                             "if(USE_X)\n"
+                             "    target_compile_definitions(app PRIVATE HAS_X)\n"
+                             "endif()\n";
+    auto app = app_target();
+    app.definition_line = 3;
+    app.declared.sources = {written("main.cpp", 3)};
+    app.declared.compile_definitions = {written("HAS_X", 6, branch(0, 0))};
+    app.chains = {{option_condition("USE_X")}};
+    app.chain_lines = {
+        {.file = "app/CMakeLists.txt", .first_line = 5, .last_line = 7, .bodies = {{.first_line = 6, .last_line = 6}}}};
+    const auto loaded = project_of({app});
+    const auto pending = with_option(pending_of(loaded), "app", "-DNEW");
+
+    const auto changes = changes_of(loaded, pending, files_of(text));
+
+    EXPECT_EQ(new_text(changes, "app/CMakeLists.txt"), "cmake_minimum_required(VERSION 3.28)\n"
+                                                       "project(order LANGUAGES CXX)\n"
+                                                       "add_executable(app)\n"
+                                                       "target_sources(app PRIVATE main.cpp)\n"
+                                                       "target_compile_options(app PRIVATE -DNEW)\n"
+                                                       "option(USE_X \"Use X\" ON)\n"
+                                                       "if(USE_X)\n"
+                                                       "    target_compile_definitions(app PRIVATE HAS_X)\n"
+                                                       "endif()\n");
 }
 
 TEST(ProjectWriterLayout, TargetAfterACollapsedBlankLineIsRewrittenAtItsPlace) {

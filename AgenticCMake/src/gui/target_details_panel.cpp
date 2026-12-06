@@ -1,5 +1,6 @@
 #include "gui/target_details_panel.h"
 
+#include <algorithm>
 #include <array>
 #include <string>
 #include <utility>
@@ -40,6 +41,11 @@ std::optional<ValueRef> condition_value(const model::TargetDetailsModel& details
         return std::nullopt;
     }
     return ValueRef{.category = *row.category, .index = row.index};
+}
+
+int condition_column_width(int view_width, int contents_width) {
+    constexpr int ReadableWidth = 120;
+    return std::min(contents_width, std::max(view_width / 3, ReadableWidth));
 }
 
 TargetDetailsPanel::TargetDetailsPanel(QWidget* parent)
@@ -127,8 +133,12 @@ void TargetDetailsPanel::show_details() {
     columns->setStretchLastSection(false);
     columns->setSectionResizeMode(TargetDetailsModel::ValueColumn, QHeaderView::Stretch);
     columns->setSectionResizeMode(TargetDetailsModel::VisibilityColumn, QHeaderView::ResizeToContents);
-    columns->setSectionResizeMode(TargetDetailsModel::ConditionColumn, QHeaderView::ResizeToContents);
+    columns->setSectionResizeMode(TargetDetailsModel::ConditionColumn, QHeaderView::Interactive);
     ui_.tree->expandAll();
+    ui_.tree->resizeColumnToContents(TargetDetailsModel::ConditionColumn);
+    ui_.tree->setColumnWidth(TargetDetailsModel::ConditionColumn,
+                             condition_column_width(ui_.tree->viewport()->width(),
+                                                    ui_.tree->columnWidth(TargetDetailsModel::ConditionColumn)));
     connect(details, &QAbstractItemModel::rowsInserted, ui_.tree, [this] { ui_.tree->expandAll(); });
     connect(ui_.tree->selectionModel(), &QItemSelectionModel::selectionChanged, this, [this] { update_controls(); });
 }
