@@ -124,7 +124,7 @@ cmake::TargetCallLines call_lines(const Target& loaded) {
             }
         }
     }
-    return {.add_line = loaded.definition_line, .call_lines = {lines.begin(), lines.end()}};
+    return {.add_line = loaded.definition_line, .call_lines = {lines.begin(), lines.end()}, .chain_ranges = {}};
 }
 
 bool same_definition(const Target& left, const Target& right) {

@@ -18,7 +18,8 @@ constexpr std::array<std::string_view, 6> CallOrder = {
     "target_compile_options", "target_compile_features",    "target_link_libraries",
 };
 
-// The place of a call in the written order: the `add_*` call first, an unknown command last.
+// The place of a call in the written order: the `add_*` call first, an unknown command (a chain
+// block) last.
 std::size_t call_rank(std::string_view call) {
     const auto name = call.substr(0, call.find('('));
     if (name.starts_with("add_")) {
@@ -56,6 +57,19 @@ std::set<int> covered_lines(std::string_view text, const std::vector<int>& first
     return lines;
 }
 
+// The 1-based lines covered by the calls and the chains of a target.
+std::set<int> removed_lines(std::string_view text, const TargetCallLines& lines) {
+    auto first_lines = lines.call_lines;
+    first_lines.push_back(lines.add_line);
+    auto removed = covered_lines(text, first_lines);
+    for (const auto& range : lines.chain_ranges) {
+        for (int line = range.first_line; line <= range.last_line; ++line) {
+            removed.insert(line);
+        }
+    }
+    return removed;
+}
+
 std::string join_lines(const std::vector<std::string>& lines) {
     std::string text;
     for (const auto& line : lines) {
@@ -69,9 +83,7 @@ std::string join_lines(const std::vector<std::string>& lines) {
 
 std::string rewrite_target(std::string_view text, const TargetCallLines& lines,
                            const std::vector<std::string>& new_calls) {
-    auto first_lines = lines.call_lines;
-    first_lines.push_back(lines.add_line);
-    const auto removed = covered_lines(text, first_lines);
+    const auto removed = removed_lines(text, lines);
     const auto inserted = join_lines(ordered(new_calls));
     const auto text_lines = split_lines(text);
     std::string result;

@@ -41,7 +41,7 @@ void WorkingFile::set_text(std::string text) {
 }
 
 void WorkingFile::rewrite(const cmake::TargetCallLines& original, const std::vector<std::string>& calls) {
-    cmake::TargetCallLines current{.add_line = current_line(original.add_line), .call_lines = {}};
+    cmake::TargetCallLines current{.add_line = current_line(original.add_line), .call_lines = {}, .chain_ranges = {}};
     std::ranges::transform(original.call_lines, std::back_inserter(current.call_lines),
                            [&](int line) { return current_line(line); });
     auto first_lines = current.call_lines;
