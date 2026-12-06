@@ -1,6 +1,8 @@
 add_executable(agentic_cmake_vcpkg_tests)
 target_sources(agentic_cmake_vcpkg_tests PRIVATE
     main.cpp
+    manifest_features_test.cpp
+    qt_ports_test.cpp
     vcpkg_manifest_test.cpp)
 target_link_libraries(agentic_cmake_vcpkg_tests PRIVATE AgenticCMake::vcpkg GTest::gtest)
 agentic_cmake_apply_options(agentic_cmake_vcpkg_tests)
