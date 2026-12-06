@@ -239,7 +239,7 @@ private:
     TargetDetailsPanel* target_panel_;
     PresetsPanel* presets_panel_;
     PresetDetailsPanel* preset_details_panel_;
-    OutputPanel* output_panel_;
+    ConfigurationPanel* configuration_panel_;
     std::filesystem::path source_;
     std::filesystem::path build_folder_;
     model::Project project_;

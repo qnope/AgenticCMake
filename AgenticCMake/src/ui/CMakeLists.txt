@@ -5,6 +5,7 @@ qt_wrap_ui(agentic_cmake_ui_headers
     cache_variable_dialog.ui
     cmake_file_view.ui
     condition_dialog.ui
+    configuration_panel.ui
     dependency_graph_panel.ui
     link_package_dialog.ui
     main_window.ui
@@ -12,10 +13,9 @@ qt_wrap_ui(agentic_cmake_ui_headers
     new_preset_dialog.ui
     new_project_dialog.ui
     new_target_dialog.ui
-    option_dialog.ui
     open_project_dialog.ui
     open_read_only_dialog.ui
-    output_panel.ui
+    option_dialog.ui
     preset_details_panel.ui
     presets_panel.ui
     project_tree_panel.ui

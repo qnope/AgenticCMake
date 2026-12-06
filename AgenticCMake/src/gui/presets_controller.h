@@ -45,7 +45,7 @@ public:
         std::function<void()> details_shown;
     };
 
-    PresetsController(PresetsPanel& panel, PresetDetailsPanel& details, OutputPanel& output,
+    PresetsController(PresetsPanel& panel, PresetDetailsPanel& details, ConfigurationPanel& output,
                       tool::ProjectTools& tools, Hooks hooks);
 
     // A load of the project ended; `presets` are those read with it, used only when it succeeded.
@@ -67,7 +67,7 @@ private:
 
     PresetsPanel& panel_;
     PresetDetailsPanel& details_;
-    OutputPanel& output_;
+    ConfigurationPanel& output_;
     Hooks hooks_;
     PresetEditHooks edits_;
     PresetsState state_;

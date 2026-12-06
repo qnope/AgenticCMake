@@ -15,7 +15,7 @@
 #include "gui/dependency_graph_panel.h"
 #include "gui/open_project_dialog.h"
 #include "gui/open_read_only_dialog.h"
-#include "gui/output_panel.h"
+#include "gui/configuration_panel.h"
 #include "gui/preset_details_panel.h"
 #include "gui/presets_controller.h"
 #include "gui/presets_panel.h"
@@ -66,7 +66,7 @@ MainWindow::MainWindow(CMakeSourceFactory cmake_sources, QWidget* parent)
       target_panel_(new TargetDetailsPanel),
       presets_panel_(new PresetsPanel),
       preset_details_panel_(new PresetDetailsPanel),
-      output_panel_(new OutputPanel) {
+      configuration_panel_(new ConfigurationPanel) {
     ui_.setupUi(this);
     place_panels();
     connect(ui_.action_new_project, &QAction::triggered, this, [this] { ask_new_project(); });
@@ -90,7 +90,7 @@ void MainWindow::place_panels() {
     ui_.target_dock->setWidget(target_panel_);
     ui_.presets_dock->setWidget(presets_panel_);
     ui_.preset_details_dock->setWidget(preset_details_panel_);
-    ui_.output_dock->setWidget(output_panel_);
+    ui_.output_dock->setWidget(configuration_panel_);
     splitDockWidget(ui_.graph_dock, ui_.variables_dock, Qt::Vertical);
     // Target and Variables share the lower right area; Target, which follows the selection, is raised.
     tabifyDockWidget(ui_.variables_dock, ui_.target_dock);
@@ -166,7 +166,7 @@ void MainWindow::connect_panels() {
 
 void MainWindow::connect_presets() {
     presets_ = std::make_unique<PresetsController>(
-        *presets_panel_, *preset_details_panel_, *output_panel_, tools_,
+        *presets_panel_, *preset_details_panel_, *configuration_panel_, tools_,
         PresetsController::Hooks{
             .configure_with = [this](const std::string& preset) { reconfigure_with_preset(preset); },
             .show_error = [this](const QString& title,

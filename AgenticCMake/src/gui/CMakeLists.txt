@@ -16,6 +16,8 @@ target_sources(agentic_cmake_gui PRIVATE
     cmake_highlighter.h
     condition_dialog.cpp
     condition_dialog.h
+    configuration_panel.cpp
+    configuration_panel.h
     dependency_graph_panel.cpp
     dependency_graph_panel.h
     dependency_graph_scene.cpp
@@ -62,6 +64,8 @@ target_sources(agentic_cmake_gui PRIVATE
     presets_panel.h
     presets_use.cpp
     presets_use.h
+    problem_colors.cpp
+    problem_colors.h
     project_tree_panel.cpp
     project_tree_panel.h
     prompt_panel.cpp
