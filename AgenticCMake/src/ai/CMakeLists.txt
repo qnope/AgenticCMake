@@ -45,6 +45,7 @@ target_sources(agentic_cmake_ai PRIVATE option_tool_calls.cpp option_tool_calls.
 target_sources(agentic_cmake_ai PRIVATE move_tool_calls.cpp move_tool_calls.h)
 
 # T12 Edit and variable tools
+target_sources(agentic_cmake_ai PRIVATE edit_tool_calls.cpp edit_tool_calls.h)
 
 # T13 Preset tools
 
