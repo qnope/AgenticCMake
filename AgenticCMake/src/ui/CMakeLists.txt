@@ -10,6 +10,7 @@ qt_wrap_ui(agentic_cmake_ui_headers
     new_preset_dialog.ui
     new_project_dialog.ui
     new_target_dialog.ui
+    option_dialog.ui
     open_project_dialog.ui
     open_read_only_dialog.ui
     output_panel.ui

@@ -25,6 +25,8 @@ target_sources(agentic_cmake_gui PRIVATE
     link_package_dialog.h
     new_target_dialog.cpp
     new_target_dialog.h
+    option_dialog.cpp
+    option_dialog.h
     main_window.cpp
     main_window.h
     main_window_editing.cpp
