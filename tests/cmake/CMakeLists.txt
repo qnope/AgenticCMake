@@ -16,6 +16,7 @@ target_sources(agentic_cmake_cmake_tests PRIVATE
     file_api_query_test.cpp
     find_package_edit_test.cpp
     option_edit_test.cpp
+    subdirectory_condition_test.cpp
     target_rewrite_test.cpp
     variable_expansion_test.cpp)
 target_link_libraries(agentic_cmake_cmake_tests PRIVATE AgenticCMake::cmake nlohmann_json::nlohmann_json GTest::gtest)

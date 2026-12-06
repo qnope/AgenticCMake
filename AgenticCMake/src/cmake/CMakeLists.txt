@@ -30,6 +30,8 @@ target_sources(agentic_cmake_cmake PRIVATE
     find_package_edit.h
     option_edit.cpp
     option_edit.h
+    subdirectory_condition.cpp
+    subdirectory_condition.h
     fwd_decls.h
     target_rewrite.cpp
     target_rewrite.h
