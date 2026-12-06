@@ -1,6 +1,7 @@
 add_executable(agentic_cmake_gui_tests)
 target_sources(agentic_cmake_gui_tests PRIVATE
     main.cpp
+    app_icon_test.cpp
     build_folder_filter_test.cpp
     choice_list_test.cpp
     cmake_file_view_test.cpp

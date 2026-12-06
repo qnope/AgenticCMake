@@ -2,6 +2,8 @@
 add_library(agentic_cmake_gui STATIC)
 add_library(AgenticCMake::gui ALIAS agentic_cmake_gui)
 target_sources(agentic_cmake_gui PRIVATE
+    app_icon.cpp
+    app_icon.h
     build_folder_filter.cpp
     build_folder_filter.h
     choice_list.cpp
@@ -71,6 +73,7 @@ target_sources(agentic_cmake_gui PRIVATE
     visibility_delegate.h
     variables_panel.cpp
     variables_panel.h)
+agentic_cmake_add_logo_resources(agentic_cmake_gui)
 target_include_directories(agentic_cmake_gui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
 target_link_libraries(agentic_cmake_gui PUBLIC AgenticCMake::presets)
 target_link_libraries(agentic_cmake_gui
