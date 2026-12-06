@@ -115,6 +115,19 @@ std::expected<ProjectFolders, std::string> create_new_project(std::string_view n
 
 QString new_project_error_text(const std::filesystem::path& folder, const std::string& error);
 
+// Edit > Add namespace… is enabled only on a loaded project that is not read-only.
+bool add_namespace_enabled(const tool::ToolsState& state);
+
+// Asks the namespace, offering the project name; nothing when the user cancels.
+using NamespaceAsker = std::function<std::optional<std::string>(std::string_view project_name)>;
+
+// Edit > Add namespace…: asks the namespace with the name of the pending project, then adds it with the tools;
+// a cancelled question changes nothing, a refused namespace gives the message of the error box.
+tool::ProjectTools::Done ask_namespace(tool::ProjectTools& tools, const NamespaceAsker& ask);
+
+// The title of the error box of a refused namespace.
+QString add_namespace_error_title();
+
 // The main window: the CMakeLists view in the centre, the panels in docks, the selection linked between them.
 // Every edit of the project goes through its ProjectTools, whose one stack Edit > Undo and Redo follow, cleared
 // when a project is opened or created; the tree and the graph show the pending project of the tools, and their

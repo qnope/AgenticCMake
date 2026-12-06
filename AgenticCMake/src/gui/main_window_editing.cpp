@@ -9,6 +9,7 @@
 
 #include "gui/dependency_graph_panel.h"
 #include "gui/edit_actions.h"
+#include "gui/namespace_dialog.h"
 #include "gui/new_project_dialog.h"
 #include "gui/new_target_dialog.h"
 #include "gui/presets_controller.h"
@@ -43,6 +44,22 @@ QString new_project_error_text(const std::filesystem::path& folder, const std::s
     return editing_tr("Cannot create the project in %1:\n\n%2")
         .arg(QString::fromStdString(folder.string()), QString::fromStdString(error));
 }
+
+bool add_namespace_enabled(const tool::ToolsState& state) { return state.loaded && !state.read_only; }
+
+tool::ProjectTools::Done ask_namespace(tool::ProjectTools& tools, const NamespaceAsker& ask) {
+    const auto pending = tools.project();
+    if (!pending) {
+        return std::unexpected{pending.error()};
+    }
+    const auto ns = ask(pending->project.name());
+    if (!ns) {
+        return {};
+    }
+    return tools.add_namespace(*ns);
+}
+
+QString add_namespace_error_title() { return editing_tr("Cannot add the namespace"); }
 
 void MainWindow::ask_new_project() {
     NewProjectDialog dialog(this);
@@ -84,6 +101,13 @@ void MainWindow::connect_editing() {
             [this] { report(editing_tr("Cannot undo the edit"), tools_.undo()); });
     connect(ui_.action_redo, &QAction::triggered, this,
             [this] { report(editing_tr("Cannot redo the edit"), tools_.redo()); });
+    connect(ui_.action_add_namespace, &QAction::triggered, this, [this] {
+        report(add_namespace_error_title(),
+               ask_namespace(tools_, [this](std::string_view project_name) -> std::optional<std::string> {
+                   NamespaceDialog dialog(project_name, this);
+                   return dialog.exec() == QDialog::Accepted ? std::optional{dialog.ns()} : std::nullopt;
+               }));
+    });
     variables_panel_->on_edit(variable_edit(tools_));
     variables_panel_->on_configure(
         [this] { report(editing_tr("Cannot configure the project"), tools_.configure_variables()); });
@@ -99,6 +123,7 @@ void MainWindow::update_edit_actions() {
     ui_.action_undo->setEnabled(actions.undo_enabled);
     ui_.action_redo->setText(actions.redo_text);
     ui_.action_redo->setEnabled(actions.redo_enabled);
+    ui_.action_add_namespace->setEnabled(add_namespace_enabled(tools_.state()));
 }
 
 // The Target panel leaves the previous project before the tree shows the new one: nothing is selected in it.
