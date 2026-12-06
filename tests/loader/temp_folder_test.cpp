@@ -15,8 +15,9 @@ TEST(ProcessTempFolder, IsAFolderOfTheSystemTempFolderNamedAfterTheProcessId) {
     const auto folder = process_temp_folder();
     const auto pid = std::to_string(QCoreApplication::applicationPid());
 
-    EXPECT_EQ(folder.parent_path(), std::filesystem::temp_directory_path());
-    EXPECT_EQ(folder.filename().string(), "agentic_cmake_" + pid);
+    // Compared as a whole path: the system temp folder may end with a separator (macOS), so parent_path() would
+    // not give it back as it is.
+    EXPECT_EQ(folder, std::filesystem::temp_directory_path() / ("agentic_cmake_" + pid));
 }
 
 // The folders of the test processes do not pile up in the system temp folder.
