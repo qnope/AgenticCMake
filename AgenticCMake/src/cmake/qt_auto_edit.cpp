@@ -5,6 +5,7 @@
 #include <optional>
 #include <ranges>
 #include <set>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -61,7 +62,7 @@ struct PropertiesCall {
 
 std::optional<PropertiesCall> properties_call(const LocatedCall& located) {
     const auto& arguments = located.call.arguments;
-    const auto keyword = std::ranges::find(arguments, "PROPERTIES", &Argument::value);
+    const auto keyword = std::ranges::find(arguments, std::string_view{"PROPERTIES"}, &Argument::value);
     if (located.call.name != "set_target_properties" || !is_unlocked(located) || keyword == arguments.end()) {
         return std::nullopt;
     }
@@ -98,11 +99,11 @@ bool remove_from_properties_call(Lines& lines, const LocatedCall& located, std::
 void remove_from_set_property(Lines& lines, const LocatedCall& located, std::string_view target,
                               std::string_view property) {
     auto arguments = located.call.arguments;
-    const auto keyword = std::ranges::find(arguments, "PROPERTY", &Argument::value);
+    const auto keyword = std::ranges::find(arguments, std::string_view{"PROPERTY"}, &Argument::value);
     if (located.call.name != "set_property" || !is_unlocked(located) || !first_argument_is(located.call, "TARGET") ||
         keyword == arguments.end() || std::next(keyword) == arguments.end() || std::next(keyword)->value != property ||
-        std::ranges::contains(arguments, "APPEND", &Argument::value) ||
-        std::ranges::contains(arguments, "APPEND_STRING", &Argument::value)) {
+        std::ranges::contains(arguments, std::string_view{"APPEND"}, &Argument::value) ||
+        std::ranges::contains(arguments, std::string_view{"APPEND_STRING"}, &Argument::value)) {
         return;
     }
     const auto named = std::ranges::find(arguments.begin() + 1, keyword, target, &Argument::value);

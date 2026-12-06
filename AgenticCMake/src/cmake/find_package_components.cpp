@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <optional>
 #include <set>
+#include <string_view>
 
 #include "cmake/call_lines.h"
 #include "cmake/find_package_edit.h"
@@ -38,7 +39,7 @@ struct ComponentsCall {
     std::vector<Argument> after;
 
     explicit ComponentsCall(const std::vector<Argument>& arguments) {
-        const auto keyword = std::ranges::find(arguments, "COMPONENTS", &Argument::value);
+        const auto keyword = std::ranges::find(arguments, std::string_view{"COMPONENTS"}, &Argument::value);
         if (keyword == arguments.end()) {
             before = arguments;
             before.push_back(unquoted("COMPONENTS"));

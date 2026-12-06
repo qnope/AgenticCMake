@@ -86,7 +86,8 @@ void set_property(const cmake::CommandCall& call, std::span<const std::string> i
                   ReadState& state) {
     const auto keyword = std::ranges::find(items, std::string_view{"PROPERTY"});
     if (items.empty() || items.front() != "TARGET" || keyword == items.end() || std::next(keyword) == items.end() ||
-        std::ranges::contains(items, "APPEND") || std::ranges::contains(items, "APPEND_STRING")) {
+        std::ranges::contains(items, std::string_view{"APPEND"}) ||
+        std::ranges::contains(items, std::string_view{"APPEND_STRING"})) {
         return;
     }
     const auto value = std::next(keyword, 2) == items.end() ? std::string{} : *std::next(keyword, 2);
