@@ -2,9 +2,9 @@ add_executable(agentic_cmake_ai_tests)
 target_sources(agentic_cmake_ai_tests PRIVATE
     main.cpp
     mock_provider_test.cpp)
-target_link_libraries(agentic_cmake_ai_tests PRIVATE AgenticCMake::ai GTest::gtest)
+target_link_libraries(agentic_cmake_ai_tests PRIVATE AgenticCMake::ai GTest::gtest agentic_cmake_test_support)
 agentic_cmake_apply_options(agentic_cmake_ai_tests)
-target_precompile_headers(agentic_cmake_ai_tests REUSE_FROM agentic_cmake_pch_core)
+target_precompile_headers(agentic_cmake_ai_tests REUSE_FROM agentic_cmake_pch_test_core)
 agentic_cmake_add_gtest(agentic_cmake_ai_tests)
 
 # T3 OpenAI format
@@ -36,9 +36,9 @@ target_sources(agentic_cmake_ai_tests PRIVATE condition_arguments_test.cpp)
 # against the JSON schema of the tool: about 1 ms under the sanitizers, so they are labelled slow.
 add_executable(agentic_cmake_ai_target_tool_tests)
 target_sources(agentic_cmake_ai_target_tool_tests PRIVATE main.cpp target_tool_calls_test.cpp)
-target_link_libraries(agentic_cmake_ai_target_tool_tests PRIVATE AgenticCMake::ai GTest::gtest)
+target_link_libraries(agentic_cmake_ai_target_tool_tests PRIVATE AgenticCMake::ai GTest::gtest agentic_cmake_test_support)
 agentic_cmake_apply_options(agentic_cmake_ai_target_tool_tests)
-target_precompile_headers(agentic_cmake_ai_target_tool_tests REUSE_FROM agentic_cmake_pch_core)
+target_precompile_headers(agentic_cmake_ai_target_tool_tests REUSE_FROM agentic_cmake_pch_test_core)
 # - TargetToolCallsTest.EveryTargetTool*: calls each of the 15 target tools.
 agentic_cmake_add_gtest(agentic_cmake_ai_target_tool_tests SLOW "TargetToolCallsTest.EveryTargetTool*")
 
@@ -53,9 +53,9 @@ target_sources(agentic_cmake_ai_tests PRIVATE edit_tool_calls_test.cpp)
 # The tool apply writes the pending edits of a project on disk: its test is in its own executable, labelled slow.
 add_executable(agentic_cmake_ai_disk_tests)
 target_sources(agentic_cmake_ai_disk_tests PRIVATE main.cpp edit_tool_calls_disk_test.cpp)
-target_link_libraries(agentic_cmake_ai_disk_tests PRIVATE AgenticCMake::ai GTest::gtest)
+target_link_libraries(agentic_cmake_ai_disk_tests PRIVATE AgenticCMake::ai GTest::gtest agentic_cmake_test_support)
 agentic_cmake_apply_options(agentic_cmake_ai_disk_tests)
-target_precompile_headers(agentic_cmake_ai_disk_tests REUSE_FROM agentic_cmake_pch_core)
+target_precompile_headers(agentic_cmake_ai_disk_tests REUSE_FROM agentic_cmake_pch_test_core)
 # - EditToolCallsDisk.*: applies the edits of a project on disk.
 agentic_cmake_add_gtest(agentic_cmake_ai_disk_tests SLOW "EditToolCallsDisk.*")
 
@@ -68,9 +68,9 @@ target_sources(agentic_cmake_ai_tests PRIVATE agent_test.cpp)
 # test takes a few ms, so it is in its own executable, labelled slow.
 add_executable(agentic_cmake_ai_agent_tests)
 target_sources(agentic_cmake_ai_agent_tests PRIVATE main.cpp agent_slow_test.cpp)
-target_link_libraries(agentic_cmake_ai_agent_tests PRIVATE AgenticCMake::ai GTest::gtest)
+target_link_libraries(agentic_cmake_ai_agent_tests PRIVATE AgenticCMake::ai GTest::gtest agentic_cmake_test_support)
 agentic_cmake_apply_options(agentic_cmake_ai_agent_tests)
-target_precompile_headers(agentic_cmake_ai_agent_tests REUSE_FROM agentic_cmake_pch_core)
+target_precompile_headers(agentic_cmake_ai_agent_tests REUSE_FROM agentic_cmake_pch_test_core)
 # - AgentSlow.*: 50 requests for one prompt, each with the whole conversation.
 agentic_cmake_add_gtest(agentic_cmake_ai_agent_tests SLOW "AgentSlow.*")
 
@@ -94,8 +94,8 @@ target_sources(agentic_cmake_ai_tests PRIVATE system_prompt_test.cpp)
 add_executable(agentic_cmake_ai_session_tests)
 target_sources(agentic_cmake_ai_session_tests PRIVATE main.cpp prompt_session_disk_test.cpp prompt_session_fixture.h
     prompt_session_test.cpp)
-target_link_libraries(agentic_cmake_ai_session_tests PRIVATE AgenticCMake::ai GTest::gtest)
+target_link_libraries(agentic_cmake_ai_session_tests PRIVATE AgenticCMake::ai GTest::gtest agentic_cmake_test_support)
 agentic_cmake_apply_options(agentic_cmake_ai_session_tests)
-target_precompile_headers(agentic_cmake_ai_session_tests REUSE_FROM agentic_cmake_pch_core)
+target_precompile_headers(agentic_cmake_ai_session_tests REUSE_FROM agentic_cmake_pch_test_core)
 # - PromptSession*: prompts sent with the 42 tools of the catalog, and applies of a project on disk.
 agentic_cmake_add_gtest(agentic_cmake_ai_session_tests SLOW "PromptSession*")

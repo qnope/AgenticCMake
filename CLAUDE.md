@@ -57,8 +57,9 @@ that package from `vcpkg.json` (and the now-unused `find_package`).
     wherever a declaration is enough, full headers go in the `.cpp` files
   - two precompiled headers, each its own small target reused with
     `target_precompile_headers(REUSE_FROM)`: standard + Qt Core (`cmake`, `loader`,
-    `model`, `settings` and their tests), and standard + Qt Core + Qt Widgets
-    (`gui`, `app` and the gui tests)
+    `model`, `settings`, ...), and standard + Qt Core + Qt Widgets (`gui`,
+    `app`); the tests reuse two more, in `tests/pch/`, that add GoogleTest to
+    each of them
 - **CMake 4.5**
 - **Qt6** – every user-visible string goes through `tr()` for translation
 - **Qt Designer** – all UI is defined in `.ui` files; no widget layout in code

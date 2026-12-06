@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 
+#include "temp_folder.h"
 #include "tool/new_project.h"
 #include "tool/preset_commands.h"
 #include "tool/project_editing.h"
@@ -24,7 +25,7 @@ namespace fs = std::filesystem;
 // The folder of the test, named after it, emptied.
 fs::path test_folder() {
     const auto* info = ::testing::UnitTest::GetInstance()->current_test_info();
-    const auto folder = fs::temp_directory_path() / "agentic_cmake_project_tools_test" / info->name();
+    const auto folder = agentic_cmake::tests::process_temp_folder() / "project_tools_test" / info->name();
     fs::remove_all(folder);
     fs::create_directories(folder);
     return folder;

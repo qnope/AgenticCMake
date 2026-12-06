@@ -7,6 +7,7 @@
 #include <gtest/gtest.h>
 #include <nlohmann/json.hpp>
 
+#include "temp_folder.h"
 #include "cmake/file_api_query.h"
 
 namespace {
@@ -14,7 +15,7 @@ namespace {
 namespace fs = std::filesystem;
 
 fs::path fresh_build(const std::string& name) {
-    const auto dir = fs::temp_directory_path() / "agentic_cmake_query_test" / name;
+    const auto dir = agentic_cmake::tests::process_temp_folder() / "query_test" / name;
     fs::remove_all(dir);
     fs::create_directories(dir);
     return dir;

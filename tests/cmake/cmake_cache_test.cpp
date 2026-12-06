@@ -7,6 +7,7 @@
 
 #include <gtest/gtest.h>
 
+#include "temp_folder.h"
 #include "cmake/cmake_cache.h"
 
 namespace {
@@ -16,7 +17,7 @@ using agentic_cmake::cmake::read_cmake_cache;
 
 std::filesystem::path write_cache(std::string_view content) {
     const auto* info = ::testing::UnitTest::GetInstance()->current_test_info();
-    const auto dir = std::filesystem::temp_directory_path() / "agentic_cmake_cache_test" / info->name();
+    const auto dir = agentic_cmake::tests::process_temp_folder() / "cache_test" / info->name();
     std::filesystem::create_directories(dir);
     const auto path = dir / "CMakeCache.txt";
     std::ofstream(path) << content;
@@ -124,7 +125,7 @@ TEST(CMakeCache, EntryWithoutStringsHasNone) {
 }
 
 TEST(CMakeCache, MissingFileGivesErrorNamingPath) {
-    const auto path = std::filesystem::temp_directory_path() / "agentic_cmake_no_such_dir" / "CMakeCache.txt";
+    const auto path = agentic_cmake::tests::process_temp_folder() / "no_such_dir" / "CMakeCache.txt";
     const auto entries = read_cmake_cache(path);
     ASSERT_FALSE(entries.has_value());
     EXPECT_NE(entries.error().find(path.string()), std::string::npos);

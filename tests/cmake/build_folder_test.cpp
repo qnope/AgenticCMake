@@ -5,6 +5,7 @@
 
 #include <gtest/gtest.h>
 
+#include "temp_folder.h"
 #include "cmake/build_folder.h"
 
 namespace {
@@ -15,7 +16,7 @@ using agentic_cmake::cmake::default_build_folder;
 
 fs::path test_dir() {
     const auto* info = ::testing::UnitTest::GetInstance()->current_test_info();
-    const auto dir = fs::temp_directory_path() / "agentic_cmake_build_folder_test" / info->name();
+    const auto dir = agentic_cmake::tests::process_temp_folder() / "build_folder_test" / info->name();
     fs::remove_all(dir);
     fs::create_directories(dir / "source");
     return fs::canonical(dir);

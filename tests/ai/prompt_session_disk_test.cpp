@@ -6,6 +6,7 @@
 #include <string>
 
 #include "../tool/project_tools_test_helpers.h"
+#include "temp_folder.h"
 #include "ai/chat.h"
 #include "prompt_session_fixture.h"
 #include "tool/fwd_decls.h"
@@ -20,7 +21,7 @@ namespace fs = std::filesystem;
 // The folder of the test, named after it, with the sample project on disk.
 fs::path sample_folder() {
     const auto* info = ::testing::UnitTest::GetInstance()->current_test_info();
-    const auto folder = fs::temp_directory_path() / "agentic_cmake_prompt_session_test" / info->name();
+    const auto folder = agentic_cmake::tests::process_temp_folder() / "prompt_session_test" / info->name();
     fs::remove_all(folder);
     fs::create_directories(folder);
     std::ofstream{folder / "CMakeLists.txt"} << tool::project_tools_test::SampleCMakeLists;

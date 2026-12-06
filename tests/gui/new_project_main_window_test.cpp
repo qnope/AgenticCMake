@@ -7,6 +7,7 @@
 
 #include <gtest/gtest.h>
 
+#include "temp_folder.h"
 #include "cmake/configure_command.h"
 #include "gui/main_window.h"
 #include "loader/project_loader.h"
@@ -37,7 +38,7 @@ std::expected<void, std::string> failing_writer(std::string_view, const fs::path
 // An empty folder of its own for the running test.
 fs::path test_folder() {
     const auto* info = ::testing::UnitTest::GetInstance()->current_test_info();
-    const auto folder = fs::temp_directory_path() / "agentic_cmake_new_project_opening_test" / info->name();
+    const auto folder = agentic_cmake::tests::process_temp_folder() / "new_project_opening_test" / info->name();
     fs::remove_all(folder);
     fs::create_directories(folder);
     return folder;

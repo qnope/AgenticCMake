@@ -43,9 +43,9 @@ target_sources(agentic_cmake_gui_tests PRIVATE
     prompt_panel_test.cpp
     transcript_style_test.cpp
     main_window_prompt_test.cpp)
-target_link_libraries(agentic_cmake_gui_tests PRIVATE AgenticCMake::gui AgenticCMake::vcpkg GTest::gtest)
+target_link_libraries(agentic_cmake_gui_tests PRIVATE AgenticCMake::gui AgenticCMake::vcpkg GTest::gtest agentic_cmake_test_support)
 agentic_cmake_apply_options(agentic_cmake_gui_tests)
-target_precompile_headers(agentic_cmake_gui_tests REUSE_FROM agentic_cmake_pch_widgets)
+target_precompile_headers(agentic_cmake_gui_tests REUSE_FROM agentic_cmake_pch_test_widgets)
 # Headless: one QCoreApplication in main.cpp, no widget, no display needed.
 # OpenProjectDialog.* and BuildFolderFilter.* create folders on disk: about 1 ms, labelled "slow".
 # OpenReadOnlyDialogDisk.* creates a CMakeLists.txt on disk: about 1 ms, labelled "slow".

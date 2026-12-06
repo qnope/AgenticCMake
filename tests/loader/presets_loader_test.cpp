@@ -7,6 +7,7 @@
 
 #include <gtest/gtest.h>
 
+#include "temp_folder.h"
 #include "loader/file_fetcher.h"
 #include "loader/presets_loader.h"
 #include "presets/presets_file.h"
@@ -200,7 +201,7 @@ TEST(PresetsLoader, NameUsedTwiceInAKindGivesAWarningThatNamesIt) {
 
 // A fresh empty folder named after the test, so that tests running in parallel never share it.
 fs::path test_folder(const std::string& name) {
-    const auto dir = fs::temp_directory_path() / "agentic_cmake_presets_loader_test" / name;
+    const auto dir = agentic_cmake::tests::process_temp_folder() / "presets_loader_test" / name;
     fs::remove_all(dir);
     fs::create_directories(dir);
     return dir;

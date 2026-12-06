@@ -16,8 +16,12 @@ function(agentic_cmake_add_gtest target)
     set_tests_properties(${target}_slow PROPERTIES LABELS slow TIMEOUT 60)
 endfunction()
 
+# The precompiled headers of the tests come first: every test executable reuses one.
+add_subdirectory(pch)
+
 # One test executable per folder, each with its own main.cpp. Each test runs in
 # under 1 ms; the ones that cannot are labelled "slow" in the folder's CMakeLists.txt.
+add_subdirectory(support)
 add_subdirectory(cmake)
 add_subdirectory(model)
 add_subdirectory(tool)

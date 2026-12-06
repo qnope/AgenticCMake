@@ -3,6 +3,7 @@
 #include <filesystem>
 #include <fstream>
 
+#include "temp_folder.h"
 #include "gui/open_read_only_dialog.h"
 
 using namespace agentic_cmake::gui;
@@ -13,7 +14,7 @@ namespace fs = std::filesystem;
 
 fs::path test_dir() {
     const auto* info = ::testing::UnitTest::GetInstance()->current_test_info();
-    const auto dir = fs::temp_directory_path() / "agentic_cmake_open_read_only_dialog_test" / info->name();
+    const auto dir = agentic_cmake::tests::process_temp_folder() / "open_read_only_dialog_test" / info->name();
     fs::remove_all(dir);
     fs::create_directories(dir);
     std::ofstream(dir / "CMakeLists.txt") << "project(x)\n";

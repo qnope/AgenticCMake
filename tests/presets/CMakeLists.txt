@@ -12,7 +12,7 @@ target_sources(agentic_cmake_presets_tests PRIVATE
     preset_run_command_test.cpp
     presets_file_test.cpp
     presets_version_test.cpp)
-target_link_libraries(agentic_cmake_presets_tests PRIVATE AgenticCMake::presets GTest::gtest)
+target_link_libraries(agentic_cmake_presets_tests PRIVATE AgenticCMake::presets GTest::gtest agentic_cmake_test_support)
 agentic_cmake_apply_options(agentic_cmake_presets_tests)
-target_precompile_headers(agentic_cmake_presets_tests REUSE_FROM agentic_cmake_pch_core)
+target_precompile_headers(agentic_cmake_presets_tests REUSE_FROM agentic_cmake_pch_test_core)
 agentic_cmake_add_gtest(agentic_cmake_presets_tests)

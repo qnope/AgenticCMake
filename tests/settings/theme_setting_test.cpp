@@ -1,37 +1,43 @@
 #include <QSettings>
 #include <QString>
-#include <QTemporaryDir>
+#include <filesystem>
 #include <gtest/gtest.h>
 
 #include "settings/theme_setting.h"
+#include "temp_folder.h"
 
 using namespace agentic_cmake;
 
 namespace {
 
-QString settings_file(const QTemporaryDir& dir) { return dir.filePath("settings.ini"); }
+// The settings.ini of the current test, in an empty folder of its own under process_temp_folder().
+QString settings_file() {
+    const auto* info = ::testing::UnitTest::GetInstance()->current_test_info();
+    const auto dir = tests::process_temp_folder() / "theme_setting_test" / info->name();
+    std::filesystem::remove_all(dir);
+    std::filesystem::create_directories(dir);
+    return QString::fromStdString((dir / "settings.ini").string());
+}
 
 }  // namespace
 
 TEST(ThemeSetting, ReadsTheSavedPaletteId) {
-    QTemporaryDir dir;
-    QSettings settings(settings_file(dir), QSettings::IniFormat);
+    QSettings settings(settings_file(), QSettings::IniFormat);
     settings::write_theme_id(settings, "light");
     EXPECT_EQ(settings::read_theme_id(settings), "light");
 }
 
 TEST(ThemeSetting, ReadsDarkWhenNothingIsSaved) {
-    QTemporaryDir dir;
-    QSettings settings(settings_file(dir), QSettings::IniFormat);
+    QSettings settings(settings_file(), QSettings::IniFormat);
     EXPECT_EQ(settings::read_theme_id(settings), "dark");
 }
 
 TEST(ThemeSetting, SavedIdSurvivesANewSettingsObject) {
-    QTemporaryDir dir;
+    const auto file = settings_file();
     {
-        QSettings settings(settings_file(dir), QSettings::IniFormat);
+        QSettings settings(file, QSettings::IniFormat);
         settings::write_theme_id(settings, "high-contrast");
     }
-    QSettings reopened(settings_file(dir), QSettings::IniFormat);
+    QSettings reopened(file, QSettings::IniFormat);
     EXPECT_EQ(settings::read_theme_id(reopened), "high-contrast");
 }

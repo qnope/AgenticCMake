@@ -6,6 +6,7 @@
 #include <utility>
 #include <vector>
 
+#include "temp_folder.h"
 #include "tool/condition_edits.h"
 #include "tool/new_project.h"
 #include "tool/project_editing.h"
@@ -188,7 +189,7 @@ TEST_F(ProjectToolsTest, TheStackListenersAreCalledWhenTheUndoTextChanges) {
 }
 
 TEST_F(ProjectToolsTest, NewProjectWithABadNameIsRefusedWithTheMessageOfTheCheck) {
-    const auto parent = std::filesystem::temp_directory_path();
+    const auto parent = agentic_cmake::tests::process_temp_folder();
     const auto expected = check_new_project("bad name", parent);
 
     EXPECT_EQ(tools.new_project("bad name", parent), (std::unexpected{expected.error()}));

@@ -11,6 +11,7 @@
 #include <QCoreApplication>
 #include <QElapsedTimer>
 
+#include "temp_folder.h"
 #include "cmake/configure_command.h"
 #include "cmake/configure_runner.h"
 #include "gui/main_window.h"
@@ -144,7 +145,7 @@ TEST(PresetsUse, CMakeCommandIsTheOneOfTheCache) {
 namespace {
 
 std::filesystem::path fresh_folder(const std::string& name) {
-    const auto folder = std::filesystem::temp_directory_path() / "agentic_cmake_gui_tests" / name;
+    const auto folder = agentic_cmake::tests::process_temp_folder() / "gui_tests" / name;
     std::filesystem::remove_all(folder);
     std::filesystem::create_directories(folder);
     return folder;
