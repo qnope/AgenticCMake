@@ -1,6 +1,7 @@
 #include "gui/target_edit_controls.h"
 
 #include <algorithm>
+#include <format>
 #include <functional>
 #include <set>
 #include <utility>
@@ -10,6 +11,7 @@
 
 #include "model/project.h"
 #include "model/target_details_model.h"
+#include "tool/alias_name.h"
 
 namespace agentic_cmake::gui {
 
@@ -56,14 +58,38 @@ std::vector<AddEntry> add_menu_entries() {
             {CompileDefinitions, controls_tr("Compile definitions")},
             {CompileOptions, controls_tr("Compile options")},
             {CompileFeatures, controls_tr("Compile features")},
+            {Aliases, controls_tr("Alias")},
             {Links, controls_tr("Links")}};
+}
+
+bool add_entry_enabled(model::SettingCategory category, const model::Target& target) {
+    if (category != model::SettingCategory::Aliases) {
+        return true;
+    }
+    return target.editable && !target.external && target.type != model::TargetType::Utility;
+}
+
+std::string proposed_alias(const model::PendingProject& pending, std::string_view target) {
+    const auto& project_name = pending.project.name();
+    const auto base =
+        project_name.empty() ? std::format("{}_alias", target) : std::format("{}::{}", project_name, target);
+    // A name that CMake does not accept is proposed as it is: adding it gives the message of the refusal.
+    if (!tool::check_alias_segments(base)) {
+        return base;
+    }
+    auto alias = base;
+    for (int suffix = 2; !tool::check_alias_name(pending, alias); ++suffix) {
+        alias = std::format("{}_{}", base, suffix);
+    }
+    return alias;
 }
 
 std::vector<LinkCandidate> link_candidates(const model::PendingProject& pending, std::string_view target) {
     std::vector<LinkCandidate> candidates;
     for (const auto& other : pending.project.targets()) {
         if (!other.external && other.name != target) {
-            candidates.push_back({other.name, LinkKind::Target, QString::fromStdString(other.name)});
+            const auto& name = other.declared.aliases.empty() ? other.name : other.declared.aliases.front().value;
+            candidates.push_back({name, LinkKind::Target, QString::fromStdString(name)});
         }
     }
     for (const auto& name : imported_targets(pending)) {

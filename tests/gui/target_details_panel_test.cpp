@@ -225,6 +225,17 @@ TEST_F(EditableTargetLinkTest, AddingAnEmptyValueGivesItsEditableRow) {
     EXPECT_TRUE(row->flags().testFlag(Qt::ItemIsEditable));
 }
 
+TEST_F(EditableTargetLinkTest, AddingAnAliasAddsTheProposedAliasAndGivesItsEditableRow) {
+    const auto row = link_.add_alias();
+
+    ASSERT_TRUE(row.has_value());
+    ASSERT_TRUE(row->isValid());
+    EXPECT_EQ(row->data().toString(), QString("app_alias"));
+    EXPECT_EQ(row->parent().data().toString(), QString("Aliases"));
+    EXPECT_TRUE(row->flags().testFlag(Qt::ItemIsEditable));
+    EXPECT_EQ(tools_.state().undo_text, "Add alias");
+}
+
 TEST_F(EditableTargetLinkTest, RemoveRemovesTheSelectedUnlockedValuesAsOneCommand) {
     ASSERT_TRUE(link_.remove({declared("A"), declared("${DEFS}")}).has_value());
 

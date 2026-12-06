@@ -65,6 +65,8 @@ public:
     EditDone change_type(model::TargetType type);
     // Adds an empty value, and gives its row in the details to edit.
     std::expected<QModelIndex, std::string> add_empty_value(model::SettingCategory category);
+    // Adds the proposed alias of the target, and gives its row in the details to edit.
+    std::expected<QModelIndex, std::string> add_alias();
     EditDone add_link(const std::string& name);
     // `path` is relative to the directory of the target.
     EditDone add_source(const std::string& path);
@@ -83,6 +85,9 @@ private:
     void pending_changed();
     // The tools when the current target can be edited; the message of the refusal otherwise.
     [[nodiscard]] std::expected<tool::ProjectTools*, std::string> editing_tools() const;
+    // The unlocked row of the details that holds this added value; the message of the refusal when it was refused.
+    [[nodiscard]] std::expected<QModelIndex, std::string> added_row(EditDone done, model::SettingCategory category,
+                                                                    const std::string& value) const;
     // Makes an edit of a cell of the details through the tools; false when it is refused.
     bool edit_value(const model::ValueEdit& edit);
 

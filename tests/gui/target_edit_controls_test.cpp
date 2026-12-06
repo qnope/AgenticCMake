@@ -92,13 +92,15 @@ protected:
 TEST(TargetEditControls, AddMenuOffersEveryCategorySourcesFirstLinksLast) {
     const auto entries = gui::add_menu_entries();
 
-    ASSERT_EQ(entries.size(), 6U);
+    ASSERT_EQ(entries.size(), 7U);
     EXPECT_EQ(entries.front().category, SettingCategory::Sources);
     EXPECT_EQ(entries.front().text, QString("Sources…"));
     EXPECT_EQ(entries[1].category, SettingCategory::IncludeDirectories);
     EXPECT_EQ(entries[2].category, SettingCategory::CompileDefinitions);
     EXPECT_EQ(entries[3].category, SettingCategory::CompileOptions);
     EXPECT_EQ(entries[4].category, SettingCategory::CompileFeatures);
+    EXPECT_EQ(entries[5].category, SettingCategory::Aliases);
+    EXPECT_EQ(entries[5].text, QString("Alias"));
     EXPECT_EQ(entries.back().category, SettingCategory::Links);
     EXPECT_EQ(entries.back().text, QString("Links"));
 }
@@ -112,6 +114,55 @@ TEST(TargetEditControls, LinkCandidatesAreTheOtherProjectTargetsTheLinkedImporte
     EXPECT_EQ(candidates.back().kind, LinkKind::VcpkgPackage);
     EXPECT_EQ(candidates.back().text, QString("vcpkg package…"));
     EXPECT_EQ(candidates.front().text, QString("core"));
+}
+
+TEST(TargetEditControls, AliasEntryIsEnabledOnlyForAnEditableLibraryOrExecutable) {
+    const auto alias_enabled = [](const Target& target) {
+        return gui::add_entry_enabled(SettingCategory::Aliases, target);
+    };
+
+    EXPECT_TRUE(alias_enabled({.name = "app", .type = TargetType::Executable, .editable = true}));
+    EXPECT_TRUE(alias_enabled({.name = "core", .type = TargetType::StaticLibrary, .editable = true}));
+    EXPECT_TRUE(alias_enabled({.name = "iface", .type = TargetType::InterfaceLibrary, .editable = true}));
+    EXPECT_FALSE(alias_enabled({.name = "docs", .type = TargetType::Utility, .editable = true}));
+    EXPECT_FALSE(alias_enabled({.name = "fmt::fmt", .type = TargetType::StaticLibrary, .external = true}));
+    EXPECT_FALSE(alias_enabled({.name = "tool", .type = TargetType::Executable}));
+    EXPECT_TRUE(gui::add_entry_enabled(SettingCategory::CompileOptions,
+                                       {.name = "docs", .type = TargetType::Utility, .editable = true}));
+}
+
+TEST(TargetEditControls, ProposedAliasIsTheTargetInTheProjectNamespace) {
+    const auto sample = sample_pending();
+    const PendingProject named{.source_folder = "/work/proj",
+                               .project = Project{sample.project.directories(), sample.project.targets(),
+                                                  sample.project.aliases(), "Demo"}};
+
+    EXPECT_EQ(gui::proposed_alias(named, "core"), "Demo::core");
+    EXPECT_EQ(gui::proposed_alias(sample, "core"), "core_alias");
+}
+
+TEST(TargetEditControls, ProposedAliasGetsANumberSuffixWhenTaken) {
+    auto targets = sample_pending().project.targets();
+    targets[1].declared.aliases = {{.value = "Demo::core", .visibility = Visibility::None}};
+    targets[2].declared.aliases = {{.value = "Demo::core_2", .visibility = Visibility::None}};
+    const PendingProject alias_taken{.project = Project{{}, targets, {}, "Demo"}};
+    const PendingProject target_taken{.project = Project{{}, {Target{.name = "app"}, Target{.name = "app_alias"}}}};
+
+    EXPECT_EQ(gui::proposed_alias(alias_taken, "core"), "Demo::core_3");
+    EXPECT_EQ(gui::proposed_alias(target_taken, "app"), "app_alias_2");
+}
+
+TEST(TargetEditControls, LinkCandidatesNameAProjectTargetByItsFirstAlias) {
+    auto pending = sample_pending();
+    auto targets = pending.project.targets();
+    targets[1].declared.aliases = {{.value = "Demo::core", .visibility = Visibility::None},
+                                   {.value = "other::core", .visibility = Visibility::None}};
+    pending.project = Project{pending.project.directories(), targets, pending.project.aliases(), "Demo"};
+
+    const auto candidates = gui::link_candidates(pending, "app");
+
+    EXPECT_EQ(names(candidates, LinkKind::Target), (std::vector<std::string>{"Demo::core", "tool", "iface"}));
+    EXPECT_EQ(candidates.front().text, QString("Demo::core"));
 }
 
 TEST(TargetEditControls, NewValuesArePrivateExceptOnAnInterfaceLibrary) {
