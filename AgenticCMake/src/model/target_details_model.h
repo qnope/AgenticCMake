@@ -50,7 +50,8 @@ struct DetailsNode : NodeBase<DetailsNode> {
 // is no target, gives no row.
 // Qt::UserRole of a link row to a project target (or to an alias of one) is this target's name.
 // Built on a project, it is read-only. Built on a pending project, it shows it: the Value and
-// Visibility cells of an unlocked declared value are editable (unless set read-only), and setData()
+// Visibility cells of an unlocked declared value are editable (unless set read-only), their Qt::EditRole is their
+// text, and setData()
 // changes no row: it gives the edit and its text to the edit function, and the model shows the next
 // pending project it is given, in place. A locked value gives the reason of its lock as tooltip, and
 // a value the pending edits changed is bold (Qt::FontRole holds true; the model has no Qt Gui).

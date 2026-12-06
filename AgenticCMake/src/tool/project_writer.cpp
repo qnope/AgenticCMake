@@ -12,6 +12,7 @@
 #include "cmake/alias_call.h"
 #include "cmake/call_extent.h"
 #include "cmake/call_format.h"
+#include "cmake/command_parser.h"
 #include "cmake/find_package_edit.h"
 #include "cmake/target_rewrite.h"
 #include "tool/project_workspace.h"
@@ -112,12 +113,22 @@ std::string text_lines(std::string_view text, int first, int last) {
     return result;
 }
 
-// The `add_*` call of a target: written anew when its name and type are editable, else as it was written in
-// `original_text` at its definition line.
-std::string add_call_text(const Target& target, std::string_view original_text) {
+// True when the call at `line` of `text` is an `add_library` call with no type keyword after the name.
+bool written_without_type(std::string_view text, int line) {
+    static constexpr std::array<std::string_view, 5> TypeKeywords{"STATIC", "SHARED", "MODULE", "OBJECT",
+                                                                    "INTERFACE"};
+    const auto calls = cmake::parse_commands(text);
+    const auto call = std::ranges::find(calls, line, &cmake::CommandCall::line);
+    return call != calls.end() && call->name == "add_library" &&
+           (call->arguments.size() < 2 || !std::ranges::contains(TypeKeywords, call->arguments[1].value));
+}
+
+// The `add_*` call of a target: written anew when its name and type are editable (with no type keyword when
+// `untyped`), else as it was written in `original_text` at its definition line.
+std::string add_call_text(const Target& target, std::string_view original_text, bool untyped = false) {
     const auto type = add_call_type(target.type);
     if (target.editable && type) {
-        return cmake::add_call(*type, target.name);
+        return cmake::add_call(*type, target.name, !untyped);
     }
     const auto first = target.definition_line;
     return text_lines(original_text, first, cmake::call_last_line(original_text, first).value_or(first));
@@ -163,8 +174,12 @@ void rewrite_loaded_targets(const Project& loaded, const PendingProject& pending
             workspace.file(target.definition_file).rewrite(call_lines(target), {});
         } else if (pending.changed_targets.contains(edited->name)) {
             auto& file = workspace.file(target.definition_file);
+            const auto original_text = file.old_text().value_or("");
+            // A library written with no type keyword keeps none while the user does not change its type.
+            const auto untyped =
+                edited->type == target.type && written_without_type(original_text, target.definition_line);
             auto calls = target_calls(*edited);
-            calls.insert(calls.begin(), add_call_text(*edited, file.old_text().value_or("")));
+            calls.insert(calls.begin(), add_call_text(*edited, original_text, untyped));
             file.rewrite(call_lines(target), calls);
         }
     }

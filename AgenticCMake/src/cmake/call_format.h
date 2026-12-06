@@ -27,7 +27,8 @@ enum class AddCallType {
 // The text, without final newline, of the call `command(target ...)` with `values`.
 std::string target_call(std::string_view command, std::string_view target, const CallValues& values);
 
-// The text, without final newline, of the `add_*` call that creates `target` of `type`.
-std::string add_call(AddCallType type, std::string_view target);
+// The text, without final newline, of the `add_*` call that creates `target` of `type`; a library with no type
+// keyword when `type_keyword` is false, its type then coming from cmake (`BUILD_SHARED_LIBS`).
+std::string add_call(AddCallType type, std::string_view target, bool type_keyword = true);
 
 }  // namespace agentic_cmake::cmake

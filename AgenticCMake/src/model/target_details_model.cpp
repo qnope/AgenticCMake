@@ -75,8 +75,12 @@ QVariant lock_reason(const DetailsNode& node) {
     return {};
 }
 
+QVariant node_text(const DetailsNode& node) { return QString::fromStdString(node.text); }
+
+// The edit text of a Value cell is its text, so that its cell editor opens with it.
 TargetDetailsModel::Roles roles() {
-    return {{Qt::DisplayRole, [](const DetailsNode& node) { return QVariant{QString::fromStdString(node.text)}; }},
+    return {{Qt::DisplayRole, node_text},
+            {Qt::EditRole, node_text},
             {TargetDetailsModel::TargetRole, [](const DetailsNode& node) { return optional_text(node.target); }},
             {Qt::ToolTipRole, lock_reason},
             {Qt::FontRole, [](const DetailsNode& node) { return node.changed ? QVariant{true} : QVariant{}; }}};
@@ -226,7 +230,7 @@ QModelIndex TargetDetailsModel::index(int row, int column, const QModelIndex& pa
 int TargetDetailsModel::columnCount(const QModelIndex&) const { return 2; }
 
 QVariant TargetDetailsModel::data(const QModelIndex& index, int role) const {
-    if (index.isValid() && index.column() == VisibilityColumn && role == Qt::DisplayRole) {
+    if (index.isValid() && index.column() == VisibilityColumn && (role == Qt::DisplayRole || role == Qt::EditRole)) {
         return visibility_text(node(index).visibility);
     }
     if (role == ChoicesRole) {

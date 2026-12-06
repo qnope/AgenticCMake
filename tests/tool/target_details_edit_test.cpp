@@ -294,3 +294,16 @@ TEST(DetailsOfAliases, EditingTheValueCallsTheEditFunctionWithTheCategoryAliases
     EXPECT_EQ(forwarded.edits[0], (ValueEdit{.target = "core", .category = SettingCategory::Aliases, .index = 0,
                                              .change = std::string{"New::core"}}));
 }
+
+// T12 A1 and B11: the cell editor of an alias opens with its name in it.
+TEST(DetailsOfAliases, TheEditTextOfAnAliasIsItsName) {
+    const auto pending = pending_with_aliases();
+    ForwardedEdits forwarded;
+    const TargetDetailsModel model{pending, pending.project, "core", forwarded.function()};
+    EXPECT_EQ(model.data(declared_value(model, "Demo::core"), Qt::EditRole).toString(), "Demo::core");
+}
+
+TEST_F(EditableDetails, TheEditTextOfAValueIsTheValue) {
+    const auto& model = details("app");
+    EXPECT_EQ(model.data(declared_value(model, "core"), Qt::EditRole).toString(), "core");
+}

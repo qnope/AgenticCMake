@@ -546,3 +546,52 @@ TEST(ProjectWriter, AliasOfASecondTargetOfOneFileKeepsTheLinesOfTheFirst) {
                                          "add_library(b STATIC)\n"
                                          "add_library(A::b ALIAS b)\n");
 }
+
+namespace {
+
+// `src/CMakeLists.txt` of the real test T3: `core` is created by `add_library(core)`, with no type keyword.
+const Files UntypedFiles{{"src/CMakeLists.txt", "add_library(core)\n"
+                                                "target_sources(core PRIVATE a.cpp)\n"
+                                                "add_library(Old::core ALIAS core)\n"}};
+
+Project untyped_project() {
+    Target core{.name = "core", .type = TargetType::StaticLibrary, .definition_file = "src/CMakeLists.txt",
+                .definition_line = 1, .editable = true};
+    core.declared.sources = {written("a.cpp", Visibility::Private, "src/CMakeLists.txt", 2)};
+    core.declared.aliases = {alias("Old::core", {.file = "src/CMakeLists.txt", .line = 3})};
+    return Project{{Directory{.source_path = "src", .targets = {"core"}}}, {core}, {{"Old::core", "core"}}, "Demo"};
+}
+
+std::string untyped_text_of(const PendingProject& pending) {
+    const auto changes = project_changes(untyped_project(), pending, [](const std::string& path) {
+        return UntypedFiles.contains(path) ? std::optional{UntypedFiles.at(path)} : std::nullopt;
+    });
+    EXPECT_TRUE(changes.has_value()) << changes.error();
+    return changes && changes->size() == 1 ? changes->front().new_text : std::string{};
+}
+
+PendingProject untyped_pending() { return {.source_folder = NoFolder, .project = untyped_project()}; }
+
+}  // namespace
+
+// T3 A1: an add call written with no type keyword keeps none when its target is rewritten.
+TEST(ProjectWriter, AddCallWithoutTypeKeywordKeepsNoneWhenAnAliasIsRenamed) {
+    const auto pending =
+        with_target(untyped_pending(), "core", [](Target& core) { core.declared.aliases[0].value = "Demo::core"; });
+
+    EXPECT_EQ(untyped_text_of(pending), "add_library(core)\n"
+                                        "add_library(Demo::core ALIAS core)\n"
+                                        "target_sources(core PRIVATE a.cpp)\n");
+}
+
+TEST(ProjectWriter, AddCallWithoutTypeKeywordKeepsNoneWhenItsTargetIsRenamed) {
+    const auto pending = edited(rename_target(untyped_pending(), "core", "base"));
+
+    EXPECT_TRUE(untyped_text_of(pending).starts_with("add_library(base)\n"));
+}
+
+TEST(ProjectWriter, AddCallWithoutTypeKeywordGetsTheKeywordOfAChangedType) {
+    const auto pending = edited(change_type(untyped_pending(), "core", TargetType::SharedLibrary));
+
+    EXPECT_TRUE(untyped_text_of(pending).starts_with("add_library(core SHARED)\n"));
+}
