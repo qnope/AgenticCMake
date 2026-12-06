@@ -377,3 +377,19 @@ TEST(TargetStructureEditsDisk, ASourceOfANewTargetThatExistsOnDiskIsNotToCreate)
     EXPECT_EQ(target(*result, "cli").declared.sources.size(), 1U);
     EXPECT_TRUE(result->sources_to_create.empty());
 }
+
+TEST(TargetStructureEdits, StructureEditsKeepTheDeclaredOptions) {
+    auto pending = sample_pending();
+    const std::vector<DeclaredOption> options{{.name = "ENABLE_TESTS", .help = "Build the tests"}};
+    pending.project = Project{pending.project.directories(), pending.project.targets(), {}, options};
+
+    const auto renamed = rename_target(pending, "core", "engine");
+    const auto changed = change_type(pending, "core", TargetType::SharedLibrary);
+    const auto created = create_target(pending, new_target("tool"));
+    const auto deleted = delete_target(pending, "core");
+
+    for (const auto* result : {&renamed, &changed, &created, &deleted}) {
+        ASSERT_TRUE(result->has_value()) << result->error();
+        EXPECT_EQ((*result)->project.options(), options);
+    }
+}

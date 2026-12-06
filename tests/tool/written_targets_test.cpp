@@ -105,3 +105,11 @@ TEST(WrittenTargets, EditOfATargetAlreadyDefinedTwiceInItsFileIsAnError) {
     ASSERT_FALSE(changes.has_value()) << changes->front().new_text;
     EXPECT_TRUE(changes.error().contains("ui")) << changes.error();
 }
+
+TEST(WrittenTargets, KeepsTheDeclaredOptions) {
+    const auto base = created_ui_project();
+    const std::vector<DeclaredOption> options{{.name = "ENABLE_TESTS", .help = "Build the tests"}};
+    const Project project{base.directories(), base.targets(), {}, options};
+
+    EXPECT_EQ(with_written_lines(project, read_written).options(), options);
+}

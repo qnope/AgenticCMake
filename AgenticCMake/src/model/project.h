@@ -8,6 +8,7 @@
 #include <string_view>
 #include <vector>
 
+#include "cmake/block_condition.h"
 #include "model/fwd_decls.h"
 #include "model/target_settings.h"
 
@@ -33,6 +34,26 @@ struct Directory {
     std::vector<std::string> targets{};
     // True for a directory that is not part of the project (outside the source folder or inside the build folder).
     bool external = false;
+    // The condition of the `if()` block around the add_subdirectory call of the directory; none when the call
+    // is unconditional (or its condition is not editable).
+    std::optional<cmake::BlockCondition> condition{};
+    // True when the app may change the condition: the call is unconditional, or alone in an `if()` block
+    // with no `elseif` / `else` whose condition it recognizes.
+    bool condition_editable = false;
+};
+
+// An `option()` switch declared by the project, with the file (relative to the project root) and first line
+// of its call; editable when the call is outside any block, in a file of the project, and its name and
+// help are written without variable. A new option, not written yet, has an empty file.
+struct DeclaredOption {
+    std::string name{};
+    std::string help{};
+    bool default_on = false;
+    std::string file{};
+    int line = 0;
+    bool editable = false;
+
+    friend bool operator==(const DeclaredOption&, const DeclaredOption&) = default;
 };
 
 // A target of the project; directory is an index in Project::directories().
@@ -54,6 +75,9 @@ struct Target {
     TargetSettings declared{};
     // The settings computed by cmake (File API); none when cmake did not run.
     std::optional<TargetSettings> effective{};
+    // The `if` / `elseif` / `else` chains of the definition file whose values are editable, in the order of
+    // their first appearance; SettingValue::branch points into them.
+    std::vector<cmake::ChainConditions> chains{};
 };
 
 class Project {
@@ -62,18 +86,26 @@ public:
     using Aliases = std::map<std::string, std::string, std::less<>>;
 
     Project() = default;
-    Project(std::vector<Directory> directories, std::vector<Target> targets, Aliases aliases = {});
+    Project(std::vector<Directory> directories, std::vector<Target> targets, Aliases aliases = {},
+            std::vector<DeclaredOption> options = {});
 
     [[nodiscard]] const std::vector<Directory>& directories() const { return directories_; }
     [[nodiscard]] const std::vector<Target>& targets() const { return targets_; }
     [[nodiscard]] const Aliases& aliases() const { return aliases_; }
+    // The declared options, in the order of reading.
+    [[nodiscard]] const std::vector<DeclaredOption>& options() const { return options_; }
 
     [[nodiscard]] std::optional<Target> find_target(std::string_view name) const;
+    [[nodiscard]] std::optional<DeclaredOption> find_option(std::string_view name) const;
+
+    // This project, its aliases and declared options, with these directories and targets.
+    [[nodiscard]] Project with_targets(std::vector<Directory> directories, std::vector<Target> targets) const;
 
 private:
     std::vector<Directory> directories_;
     std::vector<Target> targets_;
     Aliases aliases_;
+    std::vector<DeclaredOption> options_;
 };
 
 }  // namespace agentic_cmake::model

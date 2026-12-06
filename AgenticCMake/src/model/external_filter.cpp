@@ -43,7 +43,7 @@ Project without_external_targets(const Project& project) {
             targets.back().dependencies = without_names(std::move(targets.back().dependencies), external_names);
         }
     }
-    return Project{std::move(directories), std::move(targets)};
+    return Project{std::move(directories), std::move(targets), Project::Aliases{}, project.options()};
 }
 
 }  // namespace agentic_cmake::model

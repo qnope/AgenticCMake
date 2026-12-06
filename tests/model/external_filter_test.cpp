@@ -81,3 +81,11 @@ TEST(ExternalFilter, KeepsTheDirectoriesWithoutTheExternalTargetsInTheirLists) {
     EXPECT_EQ(directories.at(2).parent, std::optional<std::size_t>{0});
     EXPECT_EQ(directories.at(2).targets, std::vector<std::string>{});
 }
+
+TEST(ExternalFilter, KeepsTheDeclaredOptions) {
+    const auto base = make_project_with_external();
+    const std::vector<DeclaredOption> options{{.name = "ENABLE_TESTS", .help = "Build the tests"}};
+    const Project project{base.directories(), base.targets(), {}, options};
+
+    EXPECT_EQ(without_external_targets(project).options(), options);
+}

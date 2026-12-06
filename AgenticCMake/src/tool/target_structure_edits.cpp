@@ -129,7 +129,7 @@ PendingProject relinked(PendingProject pending, std::string_view name, const std
         }
         pending.changed_targets.insert(target.name);
     }
-    pending.project = Project{pending.project.directories(), std::move(targets), pending.project.aliases()};
+    pending.project = pending.project.with_targets(pending.project.directories(), std::move(targets));
     return pending;
 }
 
@@ -141,7 +141,7 @@ PendingProject with_edited_target(const PendingProject& pending, std::string_vie
     auto targets = pending.project.targets();
     const auto target = std::ranges::find(targets, name, &Target::name);
     edit(targets, target, directories[target->directory].targets);
-    result.project = Project{std::move(directories), std::move(targets), pending.project.aliases()};
+    result.project = pending.project.with_targets(std::move(directories), std::move(targets));
     return result;
 }
 
@@ -259,7 +259,7 @@ EditResult create_target(const PendingProject& pending, const NewTarget& request
         .editable = true,
     });
     auto result = pending;
-    result.project = Project{std::move(directories), std::move(targets), pending.project.aliases()};
+    result.project = pending.project.with_targets(std::move(directories), std::move(targets));
     result.changed_targets.insert(request.name);
     if (request.type == TargetType::InterfaceLibrary) {
         return result;

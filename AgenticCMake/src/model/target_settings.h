@@ -1,8 +1,11 @@
 #pragma once
 
+#include <cstddef>
+#include <optional>
 #include <string>
 #include <vector>
 
+#include "cmake/block_condition.h"
 #include "model/fwd_decls.h"
 
 namespace agentic_cmake::model {
@@ -32,16 +35,31 @@ struct DeclaringCall {
     friend bool operator==(const DeclaringCall&, const DeclaringCall&) = default;
 };
 
+// The branch of a chain of a target that holds a value: chain is an index in Target::chains, branch an index
+// in that chain (0 for the `if`, then the `elseif`s, then the `else`).
+struct ChainBranch {
+    std::size_t chain = 0;
+    std::size_t branch = 0;
+
+    friend bool operator==(const ChainBranch&, const ChainBranch&) = default;
+};
+
 // One value of a target setting with its visibility, and the call that declares it (none, an empty file,
-// for an effective value).
+// for an effective value); a declared value may be in a branch of a chain of its target and have a
+// configuration term (`$<$<CONFIG:…>:value>`).
 struct SettingValue {
     std::string value{};
     Visibility visibility = Visibility::None;
     DeclaringCall call{};
+    // The branch of the chain that holds the value; none for an unconditional value.
+    std::optional<ChainBranch> branch{};
+    std::optional<cmake::ConfigurationTerm> configuration{};
 
-    // Two values are equal when they hold the same value with the same visibility, wherever they are written.
+    // Two values are equal when they hold the same value with the same visibility, branch and configuration
+    // term, wherever they are written.
     friend bool operator==(const SettingValue& left, const SettingValue& right) {
-        return left.value == right.value && left.visibility == right.visibility;
+        return left.value == right.value && left.visibility == right.visibility && left.branch == right.branch &&
+               left.configuration == right.configuration;
     }
 };
 

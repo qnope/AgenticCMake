@@ -64,7 +64,7 @@ PendingProject with_target(const PendingProject& pending, Target target) {
     auto result = pending;
     auto targets = pending.project.targets();
     std::ranges::replace_if(targets, [&](const Target& old) { return old.name == target.name; }, target);
-    result.project = Project{pending.project.directories(), std::move(targets), pending.project.aliases()};
+    result.project = pending.project.with_targets(pending.project.directories(), std::move(targets));
     result.changed_targets.insert(target.name);
     return result;
 }

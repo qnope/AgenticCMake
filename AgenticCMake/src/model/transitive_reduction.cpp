@@ -61,7 +61,7 @@ Project without_transitive_dependencies(const Project& project) {
         }
         target.dependencies = std::move(direct);
     }
-    return Project{project.directories(), std::move(targets), project.aliases()};
+    return project.with_targets(project.directories(), std::move(targets));
 }
 
 }  // namespace agentic_cmake::model

@@ -3,6 +3,7 @@
 
 #include <gtest/gtest.h>
 
+#include "cmake/block_condition.h"
 #include "loader/declared_settings.h"
 #include "model/project.h"
 
@@ -63,6 +64,32 @@ TEST(DeclaredSettings, TakesTheAliasesOfTheStaticProject) {
     const auto merged = with_declared_settings(cmake_project(), static_project());
 
     EXPECT_EQ(merged.aliases(), (Project::Aliases{{"demo::app", "app"}}));
+}
+
+TEST(DeclaredSettings, TakesTheChainsTheDirectoryConditionsAndTheOptionsOfTheStaticProject) {
+    const cmake::BlockCondition with_tests{.option = cmake::OptionTerm{.name = "ENABLE_TESTS"}};
+    const std::vector<cmake::ChainConditions> chains{{with_tests, std::nullopt}};
+    const std::vector<model::DeclaredOption> options{{.name = "ENABLE_TESTS", .help = "Build the tests"}};
+    const Project loaded{{Directory{.source_path = ".", .subdirectories = {1}, .targets = {"app"}},
+                          Directory{.source_path = "tests", .parent = 0}},
+                         {Target{.name = "app"}}};
+    Target app{.name = "app", .chains = chains};
+    const Project read{{Directory{.source_path = ".", .subdirectories = {1}, .condition_editable = true},
+                        Directory{.source_path = "tests", .parent = 0, .condition = with_tests,
+                                  .condition_editable = true}},
+                       {app},
+                       {},
+                       options};
+
+    const auto merged = with_declared_settings(loaded, read);
+
+    EXPECT_EQ(merged.find_target("app")->chains, chains);
+    EXPECT_EQ(merged.options(), options);
+    EXPECT_FALSE(merged.directories().at(0).condition.has_value());
+    EXPECT_TRUE(merged.directories().at(0).condition_editable);
+    EXPECT_EQ(merged.directories().at(1).condition, std::optional{with_tests});
+    EXPECT_TRUE(merged.directories().at(1).condition_editable);
+    EXPECT_EQ(merged.directories().at(1).targets, std::vector<std::string>{});
 }
 
 }  // namespace
