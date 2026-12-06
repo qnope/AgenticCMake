@@ -7,6 +7,7 @@
 #include <utility>
 
 #include "cmake/call_extent.h"
+#include "cmake/option_edit.h"
 #include "cmake/target_rewrite.h"
 
 namespace agentic_cmake::tool {
@@ -44,15 +45,36 @@ void WorkingFile::rewrite(const cmake::TargetCallLines& original, const std::vec
     cmake::TargetCallLines current{.add_line = current_line(original.add_line), .call_lines = {}, .chain_ranges = {}};
     std::ranges::transform(original.call_lines, std::back_inserter(current.call_lines),
                            [&](int line) { return current_line(line); });
+    std::ranges::transform(original.chain_ranges, std::back_inserter(current.chain_ranges),
+                           [&](const cmake::LineRange& range) {
+                               return cmake::LineRange{.first_line = current_line(range.first_line),
+                                                       .last_line = current_line(range.last_line)};
+                           });
     auto first_lines = current.call_lines;
     first_lines.push_back(current.add_line);
-    const auto removed = covered_lines(text_, first_lines);
+    auto removed = covered_lines(text_, first_lines);
+    for (const auto& range : current.chain_ranges) {
+        for (int line = range.first_line; line <= range.last_line; ++line) {
+            removed.insert(line);
+        }
+    }
     const auto inserted = std::ranges::fold_left(
         calls, 0, [](int count, const std::string& call) { return count + line_count(call); });
     set_text(cmake::rewrite_target(text_, current, calls));
+    move_lines(removed, current.add_line, inserted);
+}
+
+void WorkingFile::replace_option(int original, const std::optional<cmake::OptionCall>& option) {
+    const auto first = current_line(original);
+    const auto removed = covered_lines(text_, {first});
+    set_text(cmake::replace_option(text_, first, option));
+    move_lines(removed, first, option ? 1 : 0);
+}
+
+void WorkingFile::move_lines(const std::set<int>& removed, int at, int inserted) {
     for (auto& line : line_of_) {
         const auto removed_before = static_cast<int>(std::distance(removed.begin(), removed.lower_bound(line)));
-        line = removed.contains(line) ? 0 : line - removed_before + (line > current.add_line ? inserted : 0);
+        line = removed.contains(line) ? 0 : line - removed_before + (line > at ? inserted : 0);
     }
 }
 

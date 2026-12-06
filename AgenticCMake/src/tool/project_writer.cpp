@@ -1,10 +1,8 @@
 #include "tool/project_writer.h"
 
 #include <algorithm>
-#include <array>
 #include <cctype>
 #include <filesystem>
-#include <ranges>
 #include <set>
 #include <string_view>
 #include <utility>
@@ -13,6 +11,7 @@
 #include "cmake/call_format.h"
 #include "cmake/find_package_edit.h"
 #include "cmake/target_rewrite.h"
+#include "tool/condition_writer.h"
 #include "tool/project_workspace.h"
 #include "tool/written_targets.h"
 #include "vcpkg/vcpkg_manifest.h"
@@ -23,49 +22,6 @@ namespace {
 
 constexpr std::string_view TopLevelFile = "CMakeLists.txt";
 constexpr std::string_view ManifestFile = "vcpkg.json";
-
-bool is_unlocked(const SettingValue& value) { return value.call.lock == CallLock::None; }
-
-cmake::CallValues call_values(const std::vector<SettingValue>& values) {
-    cmake::CallValues result;
-    for (const auto& value : values | std::views::filter(is_unlocked)) {
-        switch (value.visibility) {
-        case Visibility::None:
-            result.no_visibility.push_back(value.value);
-            break;
-        case Visibility::Public:
-            result.public_values.push_back(value.value);
-            break;
-        case Visibility::Private:
-            result.private_values.push_back(value.value);
-            break;
-        case Visibility::Interface:
-            result.interface_values.push_back(value.value);
-            break;
-        }
-    }
-    return result;
-}
-
-// The `target_*` calls of the unlocked values of a target, in the written order.
-std::vector<std::string> target_calls(const Target& target) {
-    const auto& declared = target.declared;
-    const std::array<std::pair<std::string_view, const std::vector<SettingValue>*>, 6> categories{{
-        {"target_sources", &declared.sources},
-        {"target_include_directories", &declared.include_directories},
-        {"target_compile_definitions", &declared.compile_definitions},
-        {"target_compile_options", &declared.compile_options},
-        {"target_compile_features", &declared.compile_features},
-        {"target_link_libraries", &declared.links},
-    }};
-    std::vector<std::string> calls;
-    for (const auto& [command, values] : categories) {
-        if (auto call = cmake::target_call(command, target.name, call_values(*values)); !call.empty()) {
-            calls.push_back(std::move(call));
-        }
-    }
-    return calls;
-}
 
 std::optional<cmake::AddCallType> add_call_type(TargetType type) {
     switch (type) {
@@ -111,22 +67,6 @@ std::string add_call_text(const Target& target, std::string_view original_text) 
     return text_lines(original_text, first, cmake::call_last_line(original_text, first).value_or(first));
 }
 
-// The add_* call line and the unlocked call lines of a loaded target in its definition file.
-cmake::TargetCallLines call_lines(const Target& loaded) {
-    std::set<int> lines;
-    for (const auto* values : {&loaded.declared.sources, &loaded.declared.include_directories,
-                               &loaded.declared.compile_definitions, &loaded.declared.compile_options,
-                               &loaded.declared.compile_features, &loaded.declared.links}) {
-        for (const auto& value : *values) {
-            if (is_unlocked(value) && value.call.file == loaded.definition_file && value.call.line > 0 &&
-                value.call.line != loaded.definition_line) {
-                lines.insert(value.call.line);
-            }
-        }
-    }
-    return {.add_line = loaded.definition_line, .call_lines = {lines.begin(), lines.end()}, .chain_ranges = {}};
-}
-
 bool same_definition(const Target& left, const Target& right) {
     return !left.external && !right.external && left.definition_line > 0 &&
            left.definition_file == right.definition_file && left.definition_line == right.definition_line;
@@ -147,12 +87,12 @@ void rewrite_loaded_targets(const Project& loaded, const PendingProject& pending
         }
         const auto edited = matching_target(pending.project, target);
         if (!edited) {
-            workspace.file(target.definition_file).rewrite(call_lines(target), {});
+            workspace.file(target.definition_file).rewrite(target_call_lines(target), {});
         } else if (pending.changed_targets.contains(edited->name)) {
             auto& file = workspace.file(target.definition_file);
             auto calls = target_calls(*edited);
             calls.insert(calls.begin(), add_call_text(*edited, file.old_text().value_or("")));
-            file.rewrite(call_lines(target), calls);
+            file.rewrite(target_call_lines(target), calls);
         }
     }
 }
@@ -270,7 +210,10 @@ std::expected<void, std::string> remove_packages(const Project& loaded, const Pe
 ProjectChanges project_changes(const Project& loaded, const PendingProject& pending, const ReadFile& read) {
     ProjectWorkspace workspace{read};
     rewrite_loaded_targets(loaded, pending, workspace);
+    rewrite_options(loaded, pending.project, workspace);
     append_new_targets(loaded, pending, workspace);
+    write_directory_conditions(loaded, pending, workspace);
+    add_new_options(pending.project, workspace);
     create_sources(pending, workspace);
     if (auto added = add_packages(pending, workspace); !added) {
         return std::unexpected{added.error()};

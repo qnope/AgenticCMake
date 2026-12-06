@@ -70,6 +70,11 @@ target_sources(agentic_cmake_tool PRIVATE
     condition_edits.cpp
     condition_edits.h)
 
+# Project writer with conditions (target-conditions T11)
+target_sources(agentic_cmake_tool PRIVATE
+    condition_writer.cpp
+    condition_writer.h)
+
 # Option edits (target-conditions T10)
 target_sources(agentic_cmake_tool PRIVATE
     option_edits.cpp

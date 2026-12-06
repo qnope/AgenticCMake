@@ -64,3 +64,9 @@ target_sources(agentic_cmake_tool_tests PRIVATE
     option_edits_test.cpp
     option_test_project.h
     option_usage_test.cpp)
+
+# Project writer with conditions (target-conditions T11)
+target_sources(agentic_cmake_tool_tests PRIVATE
+    project_writer_conditions_test.cpp
+    project_writer_options_test.cpp
+    project_writer_test_files.h)
