@@ -3,6 +3,7 @@ target_sources(agentic_cmake_model_tests PRIVATE
     main.cpp
     external_filter_test.cpp
     graph_layout_test.cpp
+    option_rows_test.cpp
     package_guess_test.cpp
     project_test.cpp
     preset_details_edit_test.cpp

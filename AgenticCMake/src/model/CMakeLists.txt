@@ -7,6 +7,8 @@ target_sources(agentic_cmake_model PRIVATE
     fwd_decls.h
     graph_layout.cpp
     graph_layout.h
+    option_rows.cpp
+    option_rows.h
     package_guess.cpp
     package_guess.h
     pending_project.h
