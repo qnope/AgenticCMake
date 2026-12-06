@@ -1,0 +1,64 @@
+# Every operation that creates, changes or deletes something in the project: Qt Core at most, never Gui or
+# Widgets. It uses model, cmake, presets and vcpkg; model knows nothing about it.
+add_library(agentic_cmake_tool STATIC)
+add_library(AgenticCMake::tool ALIAS agentic_cmake_tool)
+target_sources(agentic_cmake_tool PRIVATE
+    apply_command.cpp
+    apply_command.h
+    command.h
+    command_stack.cpp
+    command_stack.h
+    edit_commands.cpp
+    edit_commands.h
+    fwd_decls.h
+    new_project.cpp
+    new_project.h
+    preset_commands.cpp
+    preset_commands.h
+    project_editing.cpp
+    project_editing.h
+    project_edits.cpp
+    project_edits.h
+    project_workspace.cpp
+    project_workspace.h
+    project_writer.cpp
+    project_writer.h
+    target_structure_edits.cpp
+    target_structure_edits.h
+    variable_commands.cpp
+    variable_commands.h
+    variable_editing.cpp
+    variable_editing.h)
+target_link_libraries(agentic_cmake_tool
+    PUBLIC Qt6::Core AgenticCMake::cmake AgenticCMake::model AgenticCMake::presets AgenticCMake::pch_core
+    PRIVATE AgenticCMake::vcpkg)
+target_include_directories(agentic_cmake_tool PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
+agentic_cmake_apply_options(agentic_cmake_tool)
+target_precompile_headers(agentic_cmake_tool REUSE_FROM agentic_cmake_pch_core)
+set_target_properties(agentic_cmake_tool PROPERTIES AUTOMOC OFF)
+
+# Variable editing (T2)
+target_sources(agentic_cmake_tool PRIVATE
+    variable_check.cpp
+    variable_check.h)
+
+# Target tools (T3)
+target_sources(agentic_cmake_tool PRIVATE
+    target_tools.cpp
+    target_tools.h)
+
+# Preset tools (T4)
+target_sources(agentic_cmake_tool PRIVATE
+    preset_tools.cpp
+    preset_tools.h)
+
+# Read tools (T5)
+target_sources(agentic_cmake_tool PRIVATE
+    read_tools.cpp
+    read_tools.h)
+
+# ProjectTools facade (T6)
+target_sources(agentic_cmake_tool PRIVATE
+    project_tools.cpp
+    project_tools.h
+    project_tools_editing.cpp)

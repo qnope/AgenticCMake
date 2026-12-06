@@ -5,13 +5,12 @@
 #include <QStyleOptionComboBox>
 
 #include <memory>
+#include <string>
 
 #include "gui/variable_delegate.h"
 #include "gui/visibility_delegate.h"
-#include "model/command_stack.h"
-#include "model/edit_commands.h"
+#include "model/pending_project.h"
 #include "model/project.h"
-#include "model/project_edits.h"
 #include "model/target_details_model.h"
 
 using namespace agentic_cmake;
@@ -34,12 +33,14 @@ model::PendingProject sample_pending() {
     return {.project = model::Project{{model::Directory{.source_path = ".", .targets = {"app"}}}, {app}}};
 }
 
+// The edit function of details on a pending project, which accepts every edit.
+bool accept_edits(const std::string&, const model::ValueEdit&) { return true; }
+
 }  // namespace
 
 TEST(VisibilityDelegate, ValueCellIsATextVisibilityCellAChoiceAndALockedValueHasNoEditor) {
-    model::CommandStack stack;
-    model::EditSession session{stack, sample_pending()};
-    const TargetDetailsModel details{session, "app"};
+    const auto pending = sample_pending();
+    const TargetDetailsModel details{pending, pending.project, "app", accept_edits};
     const auto links = details.index(0, 0, details.index(0, 0));
 
     EXPECT_EQ(gui::details_editor_kind(details.index(0, TargetDetailsModel::ValueColumn, links)), EditorKind::Text);
@@ -52,9 +53,8 @@ TEST(VisibilityDelegate, ValueCellIsATextVisibilityCellAChoiceAndALockedValueHas
 }
 
 TEST(VisibilityDelegate, ReadOnlyDetailsHaveNoEditor) {
-    model::CommandStack stack;
-    model::EditSession session{stack, sample_pending()};
-    TargetDetailsModel details{session, "app"};
+    const auto pending = sample_pending();
+    TargetDetailsModel details{pending, pending.project, "app", accept_edits};
     details.set_read_only(true);
     const auto links = details.index(0, 0, details.index(0, 0));
 
@@ -78,9 +78,8 @@ QSize combo_size(const QStyle& style, const QString& text) {
 }  // namespace
 
 TEST(VisibilityDelegate, EditableVisibilityCellIsWideEnoughForAComboBoxOfTheLongestKeyword) {
-    model::CommandStack stack;
-    model::EditSession session{stack, sample_pending()};
-    const TargetDetailsModel details{session, "app"};
+    const auto pending = sample_pending();
+    const TargetDetailsModel details{pending, pending.project, "app", accept_edits};
     const auto links = details.index(0, 0, details.index(0, 0));
     const std::unique_ptr<QStyle> style{QStyleFactory::create("Fusion")};
     const QSize cell{10, 10};
@@ -93,9 +92,8 @@ TEST(VisibilityDelegate, EditableVisibilityCellIsWideEnoughForAComboBoxOfTheLong
 }
 
 TEST(VisibilityDelegate, ValueCellAndLockedVisibilityCellKeepTheirSize) {
-    model::CommandStack stack;
-    model::EditSession session{stack, sample_pending()};
-    const TargetDetailsModel details{session, "app"};
+    const auto pending = sample_pending();
+    const TargetDetailsModel details{pending, pending.project, "app", accept_edits};
     const auto links = details.index(0, 0, details.index(0, 0));
     const std::unique_ptr<QStyle> style{QStyleFactory::create("Fusion")};
     const QSize cell{10, 10};

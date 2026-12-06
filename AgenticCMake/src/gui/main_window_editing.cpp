@@ -1,5 +1,5 @@
-// The part of MainWindow that creates and edits the project: File > New project…, the command stack, the edit
-// session, Edit > Undo and Redo, the context menu of the tree and "Apply".
+// The part of MainWindow that creates and edits the project, each edit through its ProjectTools: File > New
+// project…, Edit > Undo and Redo, the context menu of the tree, the Target panel, the variables and "Apply".
 #include "gui/main_window.h"
 
 #include <utility>
@@ -11,11 +11,10 @@
 #include "gui/edit_actions.h"
 #include "gui/new_project_dialog.h"
 #include "gui/new_target_dialog.h"
+#include "gui/presets_controller.h"
 #include "gui/project_tree_panel.h"
 #include "gui/target_details_panel.h"
 #include "gui/variables_panel.h"
-#include "model/apply_command.h"
-#include "model/target_structure_edits.h"
 
 namespace agentic_cmake::gui {
 
@@ -24,6 +23,12 @@ namespace {
 QString editing_tr(const char* text) { return QCoreApplication::translate("MainWindow", text); }
 
 }  // namespace
+
+NewProjectWriter new_project_writer(tool::ProjectTools& tools) {
+    return [&tools](std::string_view name, const std::filesystem::path& parent) -> std::expected<void, std::string> {
+        return tools.new_project(name, parent).transform([](const std::filesystem::path&) {});
+    };
+}
 
 std::expected<ProjectFolders, std::string> create_new_project(std::string_view name,
                                                               const std::filesystem::path& parent,
@@ -44,7 +49,7 @@ void MainWindow::ask_new_project() {
     if (dialog.exec() != QDialog::Accepted) {
         return;
     }
-    const auto folders = create_new_project(dialog.name(), dialog.parent_folder());
+    const auto folders = create_new_project(dialog.name(), dialog.parent_folder(), new_project_writer(tools_));
     if (!folders) {
         show_message(QMessageBox::Critical, editing_tr("Cannot create project"),
                      new_project_error_text(dialog.parent_folder() / dialog.name(), folders.error()));
@@ -53,18 +58,43 @@ void MainWindow::ask_new_project() {
     open_project(folders->source, folders->build);
 }
 
+// The reconfigure runs in the background like "Configure"; its errors are shown when it ends.
+tool::ProjectToolsCallbacks MainWindow::tools_callbacks() {
+    return {.reconfigure = [this](const std::vector<cmake::CacheEntry>& changes) -> std::expected<void, std::string> {
+                reconfigure(changes);
+                return {};
+            },
+            .presets_changed =
+                [this] {
+                    if (presets_) {
+                        presets_->presets_changed();
+                    }
+                },
+            .error = [this](const std::string& error) {
+                show_message(QMessageBox::Critical, editing_tr("Cannot edit the project"),
+                             QString::fromStdString(error));
+            }};
+}
+
 void MainWindow::connect_editing() {
-    editing_.stack().add_listener([this] { update_edit_actions(); });
-    connect(ui_.action_undo, &QAction::triggered, this, [this] { editing_.stack().undo(); });
-    connect(ui_.action_redo, &QAction::triggered, this, [this] { editing_.stack().redo(); });
-    variables_panel_->set_command_stack(editing_.stack());
-    target_panel_->on_apply([this] { apply(); });
+    tools_.add_stack_listener([this] { update_edit_actions(); });
+    tools_.add_pending_listener([this] { show_pending(); });
+    tools_.add_variables_listener([this] { variables_panel_->show_pending(pending_values(tools_)); });
+    connect(ui_.action_undo, &QAction::triggered, this,
+            [this] { report(editing_tr("Cannot undo the edit"), tools_.undo()); });
+    connect(ui_.action_redo, &QAction::triggered, this,
+            [this] { report(editing_tr("Cannot redo the edit"), tools_.redo()); });
+    variables_panel_->on_edit(variable_edit(tools_));
+    variables_panel_->on_configure(
+        [this] { report(editing_tr("Cannot configure the project"), tools_.configure_variables()); });
+    variables_panel_->on_cancel([this] { report(editing_tr("Cannot edit the project"), tools_.cancel_variables()); });
+    target_panel_->on_apply([this] { report(editing_tr("Cannot apply the edits"), tools_.apply()); });
     tree_panel_->on_action([this](TreeAction action, const std::string& value) { tree_action(action, value); });
     update_edit_actions();
 }
 
 void MainWindow::update_edit_actions() {
-    const auto actions = edit_actions(editing_.stack(), read_only_);
+    const auto actions = edit_actions(tools_.state());
     ui_.action_undo->setText(actions.undo_text);
     ui_.action_undo->setEnabled(actions.undo_enabled);
     ui_.action_redo->setText(actions.redo_text);
@@ -72,79 +102,61 @@ void MainWindow::update_edit_actions() {
 }
 
 // The Target panel leaves the previous project before the tree shows the new one: nothing is selected in it.
-void MainWindow::show_loaded(model::LoadKind kind, const std::filesystem::path& tree_folder) {
+void MainWindow::show_loaded(tool::LoadKind kind, const std::filesystem::path& tree_folder,
+                             const std::vector<cmake::CacheEntry>& entries) {
     tree_folder_ = tree_folder;
-    const bool started = editing_.loaded(kind, project_, source_, read_only_);
+    tools_.loaded({.kind = kind, .project = project_, .source_folder = source_, .read_only = read_only_,
+                   .cache_entries = entries});
     tree_panel_->set_read_only(read_only_);
     target_panel_->set_read_only(read_only_);
     update_edit_actions();
-    if (started) {
-        editing_.session()->add_listener([this] { show_pending(); });
-        target_panel_->show_session(*editing_.session());
-    } else if (editing_.session() == nullptr) {
+    if (tools_.session() == nullptr) {
         target_panel_->show_project(project_);
+    } else if (kind == tool::LoadKind::Open) {
+        target_panel_->show_tools(tools_);
     }
     show_pending();
+    show_variables(entries);
     graph_panel_->fit_graph();
 }
 
 void MainWindow::show_pending() {
-    const auto* session = editing_.session();
-    const auto& project = session != nullptr ? session->pending().project : project_;
-    const auto changed = session != nullptr ? session->pending().changed_targets : model::ChangedTargets{};
-    tree_panel_->show_project(project, tree_folder_, changed);
-    graph_panel_->show_project(project, changed);
+    const auto pending = tools_.project().value_or(model::PendingProject{.project = project_});
+    tree_panel_->show_project(pending.project, tree_folder_, pending.changed_targets);
+    graph_panel_->show_project(pending.project, pending.changed_targets);
 }
 
-// The reconfigure runs in the background like "Configure"; its errors are shown when it ends.
-void MainWindow::apply() {
-    auto* session = editing_.session();
-    if (session == nullptr || read_only_) {
-        return;
-    }
-    const auto report = [this](const std::string& error) {
-        show_message(QMessageBox::Critical, editing_tr("Cannot apply the edits"), QString::fromStdString(error));
-    };
-    const auto reconfigure_in_background = [this]() -> std::expected<void, std::string> {
-        reconfigure({});
-        return {};
-    };
-    if (auto applied = model::apply_edits(*session, reconfigure_in_background, report); !applied) {
-        report(applied.error());
+void MainWindow::show_variables(const std::vector<cmake::CacheEntry>& entries) {
+    variables_panel_->show_entries(entries);
+    variables_panel_->show_pending(pending_values(tools_));
+    variables_panel_->set_read_only(read_only_);
+}
+
+void MainWindow::report(const QString& title, const tool::ProjectTools::Done& done) {
+    if (!done) {
+        show_message(QMessageBox::Critical, title, QString::fromStdString(done.error()));
     }
 }
 
 void MainWindow::tree_action(TreeAction action, const std::string& value) {
-    auto* session = editing_.session();
-    if (session == nullptr || read_only_) {
-        return;
-    }
-    const auto done = action == TreeAction::NewTarget
-                          ? ask_new_target(*session, value)
-                          : session->push_edit(editing_tr("Delete target").toStdString(),
-                                               [&](const model::PendingProject& pending) {
-                                                   return model::delete_target(pending, value);
-                                               });
-    if (!done) {
-        show_message(QMessageBox::Critical, editing_tr("Cannot edit the project"),
-                     QString::fromStdString(done.error()));
-    }
+    report(editing_tr("Cannot edit the project"),
+           action == TreeAction::NewTarget ? ask_new_target(value) : tools_.delete_target(value));
 }
 
-std::expected<void, std::string> MainWindow::ask_new_target(model::EditSession& session,
-                                                            const std::string& directory) {
-    const auto index = model::directory_index(session.pending().project, directory);
+tool::ProjectTools::Done MainWindow::ask_new_target(const std::string& directory) {
+    const auto pending = tools_.project();
+    if (!pending) {
+        return std::unexpected{pending.error()};
+    }
+    const auto index = model::directory_index(pending->project, directory);
     if (!index) {
         return {};
     }
-    NewTargetDialog dialog(session.pending(), *index, this);
+    NewTargetDialog dialog(*pending, *index, this);
     if (dialog.exec() != QDialog::Accepted) {
         return {};
     }
-    const auto request = dialog.request();
-    return session.push_edit(editing_tr("New target").toStdString(), [&](const model::PendingProject& pending) {
-        return model::create_target(pending, request);
-    });
+    return tools_.create_target(dialog.request());
 }
 
 }  // namespace agentic_cmake::gui

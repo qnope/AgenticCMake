@@ -6,8 +6,7 @@
 #include <QDialog>
 
 #include "gui/fwd_decls.h"
-#include "model/project_edits.h"
-#include "model/target_structure_edits.h"
+#include "tool/project_tools.h"
 #include "ui_new_target_dialog.h"
 
 namespace agentic_cmake::gui {
@@ -29,10 +28,10 @@ struct NewTargetValidation {
 
 // The request the fields make, to create the target in the directory at index `directory` of the project or in a
 // new subdirectory of it.
-model::NewTarget new_target_request(const NewTargetFields& fields, std::size_t directory);
+tool::NewTarget new_target_request(const NewTargetFields& fields, std::size_t directory);
 
 // OK is enabled when create_target accepts the request; otherwise the error is its refusal.
-NewTargetValidation new_target_validation(const model::PendingProject& pending, const model::NewTarget& request);
+NewTargetValidation new_target_validation(const model::PendingProject& pending, const tool::NewTarget& request);
 
 // Asks for the name, the type and the location of a target to create in a directory of the pending project.
 class NewTargetDialog : public QDialog {
@@ -40,7 +39,7 @@ public:
     NewTargetDialog(model::PendingProject pending, std::size_t directory, QWidget* parent = nullptr);
 
     // The request of the fields, the name and the subdirectory without their surrounding spaces.
-    model::NewTarget request() const;
+    tool::NewTarget request() const;
 
 private:
     void validate();

@@ -8,10 +8,12 @@ target_sources(agentic_cmake_gui_tests PRIVATE
     condition_dialog_test.cpp
     dependency_graph_panel_test.cpp
     dependency_graph_scene_test.cpp
+    edit_actions_test.cpp
     link_package_dialog_test.cpp
     new_preset_dialog_test.cpp
     new_target_dialog_test.cpp
     output_panel_test.cpp
+    presets_controller_test.cpp
     presets_panel_test.cpp
     presets_use_test.cpp
     main_window_test.cpp

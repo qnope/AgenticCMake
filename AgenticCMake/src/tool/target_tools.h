@@ -1,0 +1,56 @@
+#pragma once
+
+#include <cstddef>
+#include <expected>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "model/pending_project.h"
+#include "model/project.h"
+#include "model/target_settings.h"
+#include "tool/edit_commands.h"
+#include "tool/fwd_decls.h"
+
+namespace agentic_cmake::tool {
+
+// A declared value of a target: its category and its index in it.
+struct ValueRef {
+    SettingCategory category;
+    std::size_t index = 0;
+
+    friend bool operator==(const ValueRef&, const ValueRef&) = default;
+};
+
+// The target edits of an edit session: each tool pushes the edit on the session, with the undo text that the
+// Target panel uses, or is refused with a message and pushes nothing. A target that is not in the pending project
+// is refused with "Unknown target <name>".
+class TargetTools {
+public:
+    using Result = std::expected<void, std::string>;
+
+    explicit TargetTools(EditSession& session);
+
+    Result create_target(const NewTarget& request);
+    Result delete_target(std::string_view target);
+    Result rename_target(std::string_view target, const std::string& new_name);
+    Result change_target_type(std::string_view target, TargetType type);
+
+    Result add_value(std::string_view target, SettingCategory category, std::string value, Visibility visibility);
+    Result remove_value(std::string_view target, SettingCategory category, std::size_t index);
+    // Removes the values as one command; refused, removing none, when one of them is out of range.
+    Result remove_values(std::string_view target, std::vector<ValueRef> values);
+    Result change_value(std::string_view target, SettingCategory category, std::size_t index, std::string value);
+    Result change_visibility(std::string_view target, SettingCategory category, std::size_t index,
+                             Visibility visibility);
+    Result add_source(std::string_view target, const std::string& path);
+    Result link_package(std::string_view target, const LinkedPackage& package, Visibility visibility);
+
+private:
+    // Pushes `edit` named by the translation of `text`; refused when `target` is not in the pending project.
+    Result push(const char* text, std::string_view target, const EditSession::Edit& edit);
+
+    EditSession* session_;
+};
+
+}  // namespace agentic_cmake::tool

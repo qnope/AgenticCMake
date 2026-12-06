@@ -140,6 +140,9 @@ EditResult apply_field_change(std::string_view text, const FieldChange& change) 
 }
 
 EditResult add_preset(std::string_view text, PresetKind kind, std::string_view name) {
+    if (is_blank(name)) {
+        return std::unexpected{std::string{"a preset needs a name"}};
+    }
     auto root = parse(text);
     if (!root) {
         return std::unexpected{std::move(root.error())};

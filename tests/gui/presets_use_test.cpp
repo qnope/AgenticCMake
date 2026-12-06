@@ -30,7 +30,7 @@ PresetsState normal_project() {
     return {.source = "/src/engine", .cmake_command = std::filesystem::path{"/opt/cmake/bin/cmake"}};
 }
 
-ProjectLoad succeeded_load(model::LoadKind kind, std::optional<std::string> preset = std::nullopt) {
+ProjectLoad succeeded_load(tool::LoadKind kind, std::optional<std::string> preset = std::nullopt) {
     return {.kind = kind, .preset = std::move(preset), .succeeded = true, .source = "/src/engine",
             .read_only = false, .cmake_command = std::filesystem::path{"/opt/cmake/bin/cmake"}};
 }
@@ -91,14 +91,14 @@ TEST(PresetsUse, ConfigureUseDoesNotMarkACommandRunning) {
 }
 
 TEST(PresetsUse, ReconfigureWithAPresetMakesItActive) {
-    const auto state = after_load(normal_project(), succeeded_load(model::LoadKind::Reconfigure, "dev"));
+    const auto state = after_load(normal_project(), succeeded_load(tool::LoadKind::Reconfigure, "dev"));
     EXPECT_EQ(state.active, "dev");
 }
 
 TEST(PresetsUse, FailedReconfigureKeepsTheActivePreset) {
     auto state = normal_project();
     state.active = "dev";
-    auto failed = succeeded_load(model::LoadKind::Reconfigure, "release");
+    auto failed = succeeded_load(tool::LoadKind::Reconfigure, "release");
     failed.succeeded = false;
     EXPECT_EQ(after_load(state, failed).active, "dev");
 }
@@ -106,17 +106,17 @@ TEST(PresetsUse, FailedReconfigureKeepsTheActivePreset) {
 TEST(PresetsUse, ConfigureWithoutPresetKeepsTheActivePreset) {
     auto state = normal_project();
     state.active = "dev";
-    EXPECT_EQ(after_load(state, succeeded_load(model::LoadKind::Reconfigure)).active, "dev");
+    EXPECT_EQ(after_load(state, succeeded_load(tool::LoadKind::Reconfigure)).active, "dev");
 }
 
 TEST(PresetsUse, ProjectOpenedWithoutPresetHasNoActivePreset) {
     auto state = normal_project();
     state.active = "dev";
-    EXPECT_EQ(after_load(state, succeeded_load(model::LoadKind::Open)).active, "");
+    EXPECT_EQ(after_load(state, succeeded_load(tool::LoadKind::Open)).active, "");
 }
 
 TEST(PresetsUse, LoadGivesTheSourceAndTheCMakeOfTheCache) {
-    auto load = succeeded_load(model::LoadKind::Open);
+    auto load = succeeded_load(tool::LoadKind::Open);
     load.source = "/src/other";
     load.cmake_command = std::filesystem::path{"/usr/bin/cmake"};
     const auto state = after_load(PresetsState{}, load);
@@ -125,7 +125,7 @@ TEST(PresetsUse, LoadGivesTheSourceAndTheCMakeOfTheCache) {
 }
 
 TEST(PresetsUse, ReadOnlyProjectShowsPresetsButDisablesUseAndEdits) {
-    auto load = succeeded_load(model::LoadKind::Open);
+    auto load = succeeded_load(tool::LoadKind::Open);
     load.read_only = true;
     const auto state = after_load(normal_project(), load);
     EXPECT_EQ(preset_buttons(VisiblePreset, presets_mode(state)), PresetButtons{});

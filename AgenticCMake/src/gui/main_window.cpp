@@ -11,7 +11,6 @@
 #include <QMetaObject>
 #include <QStatusBar>
 
-#include "loader/cmake_project_source.h"
 #include "gui/cmake_file_view.h"
 #include "gui/dependency_graph_panel.h"
 #include "gui/open_project_dialog.h"
@@ -25,6 +24,7 @@
 #include "gui/target_details_panel.h"
 #include "gui/theme.h"
 #include "gui/variables_panel.h"
+#include "loader/cmake_project_source.h"
 
 namespace agentic_cmake::gui {
 
@@ -38,13 +38,13 @@ QString window_title(const std::filesystem::path& source) {
     return window_tr("%1 - Agentic CMake").arg(QString::fromStdString(source.filename().string()));
 }
 
-QString load_error_title(model::LoadKind kind) {
-    return kind == model::LoadKind::Reconfigure ? window_tr("Cannot reconfigure the project")
+QString load_error_title(tool::LoadKind kind) {
+    return kind == tool::LoadKind::Reconfigure ? window_tr("Cannot reconfigure the project")
                                                 : window_tr("Cannot open project");
 }
 
-QString load_error_text(const std::filesystem::path& source, model::LoadKind kind, const std::string& error) {
-    const auto text = kind == model::LoadKind::Reconfigure ? window_tr("Cannot reconfigure the project in %1:\n\n%2")
+QString load_error_text(const std::filesystem::path& source, tool::LoadKind kind, const std::string& error) {
+    const auto text = kind == tool::LoadKind::Reconfigure ? window_tr("Cannot reconfigure the project in %1:\n\n%2")
                                                            : window_tr("Cannot open the project in %1:\n\n%2");
     return text.arg(QString::fromStdString(source.string()), QString::fromStdString(error));
 }
@@ -104,13 +104,13 @@ void MainWindow::place_panels() {
 
 void MainWindow::open_project(const std::filesystem::path& source, const std::optional<std::filesystem::path>& build) {
     load({.source = cmake_sources_(source, build, {}), .presets_reader = loader::local_file_reader(source),
-          .location = source, .message = window_tr("Configuring…"), .kind = model::LoadKind::Open});
+          .location = source, .message = window_tr("Configuring…"), .kind = tool::LoadKind::Open});
 }
 
 void MainWindow::open_read_only(const QString& location) {
     const auto reader = make_reader(reader_choice(location));
     load({.source = read_only_source(reader), .presets_reader = reader, .location = location.toStdString(),
-          .message = window_tr("Reading…"), .kind = model::LoadKind::Open});
+          .message = window_tr("Reading…"), .kind = tool::LoadKind::Open});
 }
 
 // The project and its presets are read in the worker: an HTTP reader runs its own event loop in its thread.
@@ -158,12 +158,11 @@ void MainWindow::connect_panels() {
             show_directory(current.data(model::ProjectTreeModel::ValueRole).toString().toStdString());
         }
     });
-    variables_panel_->on_configure([this](std::vector<cmake::CacheEntry> changes) { reconfigure(std::move(changes)); });
 }
 
 void MainWindow::connect_presets() {
     presets_ = std::make_unique<PresetsController>(
-        *presets_panel_, *preset_details_panel_, *output_panel_, editing_.stack(),
+        *presets_panel_, *preset_details_panel_, *output_panel_, tools_,
         PresetsController::Hooks{
             .configure_with = [this](const std::string& preset) { reconfigure_with_preset(preset); },
             .show_error = [this](const QString& title,
@@ -189,13 +188,13 @@ void MainWindow::reconfigure(std::vector<cmake::CacheEntry> changes) {
     auto request = reconfigure_request(source_, build_folder_, std::move(changes));
     load({.source = cmake_sources_(request.source, request.build, std::move(request.changes)),
           .presets_reader = loader::local_file_reader(request.source), .location = request.source,
-          .message = window_tr("Configuring…"), .kind = model::LoadKind::Reconfigure});
+          .message = window_tr("Configuring…"), .kind = tool::LoadKind::Reconfigure});
 }
 
 void MainWindow::reconfigure_with_preset(const std::string& preset) {
     load({.source = preset_project_source(source_, presets_->configure_presets(), preset),
           .presets_reader = loader::local_file_reader(source_), .location = source_,
-          .message = window_tr("Configuring…"), .kind = model::LoadKind::Reconfigure, .preset = preset});
+          .message = window_tr("Configuring…"), .kind = tool::LoadKind::Reconfigure, .preset = preset});
 }
 
 void MainWindow::set_loading(bool loading) {
@@ -221,9 +220,8 @@ void MainWindow::finish_loading(const LoadRequest& request, const LoadResult& re
     texts_ = result->texts;
     // The tree names its root row after the folder; a read-only project has no local folder, only a name.
     const auto location_text = QString::fromStdString(location.string());
-    show_loaded(kind, read_only_ ? std::filesystem::path{read_only_project_name(location_text)} : source_);
-    variables_panel_->show_entries(result->variables);
-    variables_panel_->set_read_only(read_only_);
+    show_loaded(kind, read_only_ ? std::filesystem::path{read_only_project_name(location_text)} : source_,
+                result->variables);
     show_file(read_only_ ? std::filesystem::path{"CMakeLists.txt"} : source_ / "CMakeLists.txt");
     presets_->loaded({.kind = kind, .preset = request.preset, .succeeded = true, .source = source_,
                       .read_only = read_only_, .cmake_command = cmake_command_of(result->variables)},
@@ -232,7 +230,7 @@ void MainWindow::finish_loading(const LoadRequest& request, const LoadResult& re
     show_missing_files(result->missing_files);
 }
 
-void MainWindow::show_error(const std::filesystem::path& source, model::LoadKind kind, const std::string& error) {
+void MainWindow::show_error(const std::filesystem::path& source, tool::LoadKind kind, const std::string& error) {
     show_message(QMessageBox::Critical, load_error_title(kind), load_error_text(source, kind, error));
 }
 

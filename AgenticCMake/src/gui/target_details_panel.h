@@ -12,12 +12,13 @@
 #include "gui/target_selection_link.h"
 #include "model/fwd_decls.h"
 #include "model/project.h"
+#include "tool/fwd_decls.h"
 #include "ui_target_details_panel.h"
 
 namespace agentic_cmake::gui {
 
 // The panel of the current target: its header and the tree of its details, or "No target selected".
-// On an edit session, its name and type are editable when the target allows it, "Add" adds a value of a
+// On the tools of an editable project, its name and type are editable when the target allows it, "Add" adds a value of a
 // category, "Remove" removes the selected unlocked values, "Apply" and "Cancel" act on the pending edits.
 class TargetDetailsPanel : public QWidget {
 public:
@@ -31,8 +32,8 @@ public:
 
     // The project whose targets are shown, read-only; nothing is selected any more.
     void show_project(const model::Project& project);
-    // The session whose pending project is shown and edited, which outlives the panel; nothing is selected.
-    void show_session(model::EditSession& session);
+    // The tools whose pending project is shown and edited, which outlive the panel; nothing is selected.
+    void show_tools(tool::ProjectTools& tools);
     // Read-only: no edit control is enabled.
     void set_read_only(bool read_only);
     // Called by "Apply".

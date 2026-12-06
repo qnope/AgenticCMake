@@ -21,8 +21,8 @@ std::string trimmed_text(const QLineEdit& field) { return field.text().trimmed()
 
 }  // namespace
 
-model::NewTarget new_target_request(const NewTargetFields& fields, std::size_t directory) {
-    model::NewTarget request{.name = fields.name,
+tool::NewTarget new_target_request(const NewTargetFields& fields, std::size_t directory) {
+    tool::NewTarget request{.name = fields.name,
                              .type = NewTargetTypes.at(static_cast<std::size_t>(fields.type_index)),
                              .directory = directory};
     if (fields.new_subdirectory) {
@@ -31,8 +31,8 @@ model::NewTarget new_target_request(const NewTargetFields& fields, std::size_t d
     return request;
 }
 
-NewTargetValidation new_target_validation(const model::PendingProject& pending, const model::NewTarget& request) {
-    const auto created = model::create_target(pending, request);
+NewTargetValidation new_target_validation(const model::PendingProject& pending, const tool::NewTarget& request) {
+    const auto created = tool::create_target(pending, request);
     if (!created) {
         return {.ok_enabled = false, .error = created.error()};
     }
@@ -56,7 +56,7 @@ NewTargetDialog::NewTargetDialog(model::PendingProject pending, std::size_t dire
     validate();
 }
 
-model::NewTarget NewTargetDialog::request() const {
+tool::NewTarget NewTargetDialog::request() const {
     return new_target_request({.name = trimmed_text(*ui_.name),
                                .type_index = ui_.type->currentIndex(),
                                .new_subdirectory = ui_.new_subdirectory->isChecked(),

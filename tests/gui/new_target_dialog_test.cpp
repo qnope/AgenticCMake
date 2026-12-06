@@ -5,8 +5,8 @@
 
 #include "gui/new_target_dialog.h"
 #include "model/project.h"
-#include "model/project_edits.h"
-#include "model/target_structure_edits.h"
+#include "tool/project_edits.h"
+#include "tool/target_structure_edits.h"
 
 using namespace agentic_cmake;
 using namespace agentic_cmake::gui;
@@ -79,7 +79,7 @@ TEST(NewTargetRequest, StaticLibraryInNewSubdirectoryToolsOfAppCreatesItInAppToo
     fields.type_index = 1;
     const auto request = new_target_request(fields, AppDirectory);
     EXPECT_EQ(request.type, model::TargetType::StaticLibrary);
-    const auto created = model::create_target(sample_pending(), request);
+    const auto created = tool::create_target(sample_pending(), request);
     ASSERT_TRUE(created.has_value()) << created.error();
     const auto& directories = created->project.directories();
     EXPECT_EQ(directories.back().source_path, "app/tools");
@@ -97,7 +97,7 @@ TEST(NewTargetValidation, UsedNameDisablesOkAndShowsTheError) {
     const auto request = new_target_request(fields_in_selected_directory("core", 1), AppDirectory);
     const auto state = new_target_validation(sample_pending(), request);
     EXPECT_FALSE(state.ok_enabled);
-    EXPECT_EQ(state.error, model::create_target(sample_pending(), request).error());
+    EXPECT_EQ(state.error, tool::create_target(sample_pending(), request).error());
     EXPECT_NE(state.error, "");
 }
 
@@ -112,12 +112,12 @@ TEST(NewTargetValidation, EmptySubdirectoryDisablesOkAndShowsTheError) {
     const auto request = new_target_request(fields_in_new_subdirectory("tool", ""), AppDirectory);
     const auto state = new_target_validation(sample_pending(), request);
     EXPECT_FALSE(state.ok_enabled);
-    EXPECT_EQ(state.error, model::create_target(sample_pending(), request).error());
+    EXPECT_EQ(state.error, tool::create_target(sample_pending(), request).error());
 }
 
 TEST(NewTargetValidation, ExistingSubdirectoryDisablesOkAndShowsTheError) {
     const auto request = new_target_request(fields_in_new_subdirectory("tool", "app"), 0);
     const auto state = new_target_validation(sample_pending(), request);
     EXPECT_FALSE(state.ok_enabled);
-    EXPECT_EQ(state.error, model::create_target(sample_pending(), request).error());
+    EXPECT_EQ(state.error, tool::create_target(sample_pending(), request).error());
 }
