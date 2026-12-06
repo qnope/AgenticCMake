@@ -15,6 +15,14 @@ namespace agentic_cmake::loader {
 // that each call gives its own target.
 void run_add(const cmake::CommandCall& call, const Values& args, const Scope& scope, ReadState& state);
 
+// add_library(name ALIAS target) or add_executable(name ALIAS target): the alias name, as expanded, is added
+// to the declared aliases of the target with its call, unless the target is not defined or is imported.
+// Does not add the alias to the aliases of the project: a call in a body that is not run declares it too.
+void declare_alias(const cmake::CommandCall& call, const Values& args, const Scope& scope, ReadState& state);
+
+// Whether `values`, the arguments of an add_library or add_executable call, define an alias.
+bool is_alias(const Values& values);
+
 // target_link_libraries(target items...): the items are kept as written, those of unknown value noted.
 // A target or an item named from an unknown value is the last target of that raw name defined in the
 // same directory, if any.

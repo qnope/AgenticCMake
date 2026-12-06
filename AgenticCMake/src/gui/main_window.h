@@ -115,6 +115,19 @@ std::expected<ProjectFolders, std::string> create_new_project(std::string_view n
 
 QString new_project_error_text(const std::filesystem::path& folder, const std::string& error);
 
+// Edit > Add namespace… is enabled only on a loaded project that is not read-only.
+bool add_namespace_enabled(const tool::ToolsState& state);
+
+// Asks the namespace, offering the project name; nothing when the user cancels.
+using NamespaceAsker = std::function<std::optional<std::string>(std::string_view project_name)>;
+
+// Edit > Add namespace…: asks the namespace with the name of the pending project, then adds it with the tools;
+// a cancelled question changes nothing, a refused namespace gives the message of the error box.
+tool::ProjectTools::Done ask_namespace(tool::ProjectTools& tools, const NamespaceAsker& ask);
+
+// The title of the error box of a refused namespace.
+QString add_namespace_error_title();
+
 // The main window: the CMakeLists view in the centre, the panels in docks, the selection linked between them.
 // Every edit of the project goes through its ProjectTools, whose one stack Edit > Undo and Redo follow, cleared
 // when a project is opened or created; the tree and the graph show the pending project of the tools, and their
@@ -165,6 +178,13 @@ private:
     [[nodiscard]] tool::ProjectToolsCallbacks tools_callbacks();
     void connect_editing();
     void update_edit_actions();
+    // The actions of the Qt menu, in the order of qt_menu_actions().
+    [[nodiscard]] std::array<QAction*, 3> qt_actions() const;
+    // The Qt menu: its project switches, checked and enabled as the tools give them.
+    void connect_qt_menu();
+    void update_qt_menu();
+    // Adds the warnings of the pending edits not shown yet to the Output panel.
+    void show_new_warnings(const std::vector<std::string>& warnings);
     // Gives the project just loaded, with its cache entries, to the tools, and shows it.
     void show_loaded(tool::LoadKind kind, const std::filesystem::path& tree_folder,
                      const std::vector<cmake::CacheEntry>& entries);
@@ -212,6 +232,8 @@ private:
     // The folder the tree names its root row after.
     std::filesystem::path tree_folder_;
     bool read_only_ = false;
+    // The warnings of the pending edits that the Output panel shows.
+    std::vector<std::string> shown_warnings_;
     tool::ProjectTools tools_{tools_callbacks()};
     // After the tools, which it edits through.
     std::unique_ptr<PresetsController> presets_;

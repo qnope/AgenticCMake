@@ -53,6 +53,8 @@ PendingProject sample_pending() {
                                       .condition_editable = true}},
                            {app, zlib},
                            {},
+                           {},
+                           {},
                            {DeclaredOption{.name = "ENABLE_TESTS", .file = "CMakeLists.txt", .editable = true}}},
     };
 }

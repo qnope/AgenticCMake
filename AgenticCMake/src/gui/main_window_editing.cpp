@@ -1,7 +1,10 @@
 // The part of MainWindow that creates and edits the project, each edit through its ProjectTools: File > New
-// project…, Edit > Undo and Redo, the context menu of the tree, the Target panel, the variables and "Apply".
+// project…, Edit > Undo and Redo, the Qt menu, the context menu of the tree, the Target panel, the variables and
+// "Apply".
 #include "gui/main_window.h"
 
+#include <array>
+#include <ranges>
 #include <utility>
 
 #include <QAction>
@@ -9,8 +12,10 @@
 
 #include "gui/dependency_graph_panel.h"
 #include "gui/edit_actions.h"
+#include "gui/namespace_dialog.h"
 #include "gui/new_project_dialog.h"
 #include "gui/new_target_dialog.h"
+#include "gui/output_panel.h"
 #include "gui/presets_controller.h"
 #include "gui/project_tree_panel.h"
 #include "gui/target_details_panel.h"
@@ -44,6 +49,22 @@ QString new_project_error_text(const std::filesystem::path& folder, const std::s
     return editing_tr("Cannot create the project in %1:\n\n%2")
         .arg(QString::fromStdString(folder.string()), QString::fromStdString(error));
 }
+
+bool add_namespace_enabled(const tool::ToolsState& state) { return state.loaded && !state.read_only; }
+
+tool::ProjectTools::Done ask_namespace(tool::ProjectTools& tools, const NamespaceAsker& ask) {
+    const auto pending = tools.project();
+    if (!pending) {
+        return std::unexpected{pending.error()};
+    }
+    const auto ns = ask(pending->project.name());
+    if (!ns) {
+        return {};
+    }
+    return tools.add_namespace(*ns);
+}
+
+QString add_namespace_error_title() { return editing_tr("Cannot add the namespace"); }
 
 void MainWindow::ask_new_project() {
     NewProjectDialog dialog(this);
@@ -85,6 +106,13 @@ void MainWindow::connect_editing() {
             [this] { report(editing_tr("Cannot undo the edit"), tools_.undo()); });
     connect(ui_.action_redo, &QAction::triggered, this,
             [this] { report(editing_tr("Cannot redo the edit"), tools_.redo()); });
+    connect(ui_.action_add_namespace, &QAction::triggered, this, [this] {
+        report(add_namespace_error_title(),
+               ask_namespace(tools_, [this](std::string_view project_name) -> std::optional<std::string> {
+                   NamespaceDialog dialog(project_name, this);
+                   return dialog.exec() == QDialog::Accepted ? std::optional{dialog.ns()} : std::nullopt;
+               }));
+    });
     variables_panel_->on_edit(variable_edit(tools_));
     variables_panel_->show_tools(tools_);
     variables_panel_->on_configure(
@@ -92,7 +120,39 @@ void MainWindow::connect_editing() {
     variables_panel_->on_cancel([this] { report(editing_tr("Cannot edit the project"), tools_.cancel_variables()); });
     target_panel_->on_apply([this] { report(editing_tr("Cannot apply the edits"), tools_.apply()); });
     tree_panel_->on_action([this](TreeAction action, const std::string& value) { tree_action(action, value); });
+    connect_qt_menu();
     update_edit_actions();
+}
+
+std::array<QAction*, 3> MainWindow::qt_actions() const {
+    return {ui_.action_automoc, ui_.action_autouic, ui_.action_autorcc};
+}
+
+void MainWindow::connect_qt_menu() {
+    for (const auto& [action, entry] : std::views::zip(qt_actions(), qt_menu_actions(tools_))) {
+        connect(action, &QAction::triggered, this, [this, which = entry.which](bool on) {
+            if (const auto message = trigger_qt_action(tools_, which, on)) {
+                show_message(QMessageBox::Critical, editing_tr("Cannot edit the project"), *message);
+            }
+            update_qt_menu();
+        });
+    }
+    update_qt_menu();
+}
+
+void MainWindow::update_qt_menu() {
+    for (const auto& [action, entry] : std::views::zip(qt_actions(), qt_menu_actions(tools_))) {
+        action->setChecked(entry.checked);
+        action->setEnabled(entry.enabled);
+    }
+}
+
+void MainWindow::show_new_warnings(const std::vector<std::string>& warnings) {
+    if (const auto text = new_warnings_text(shown_warnings_, warnings); !text.isEmpty()) {
+        output_panel_->add_warnings(text);
+        ui_.output_dock->raise();
+    }
+    shown_warnings_ = warnings;
 }
 
 void MainWindow::update_edit_actions() {
@@ -101,6 +161,7 @@ void MainWindow::update_edit_actions() {
     ui_.action_undo->setEnabled(actions.undo_enabled);
     ui_.action_redo->setText(actions.redo_text);
     ui_.action_redo->setEnabled(actions.redo_enabled);
+    ui_.action_add_namespace->setEnabled(add_namespace_enabled(tools_.state()));
 }
 
 // The Target panel leaves the previous project before the tree shows the new one: nothing is selected in it.
@@ -128,6 +189,8 @@ void MainWindow::show_pending() {
     tree_panel_->show_project(pending.project, tree_folder_, pending.changed_targets, pending.changed_directories);
     variables_panel_->show_options(pending.project.options());
     graph_panel_->show_project(pending.project, pending.changed_targets);
+    update_qt_menu();
+    show_new_warnings(pending.warnings);
 }
 
 void MainWindow::show_variables(const std::vector<cmake::CacheEntry>& entries) {

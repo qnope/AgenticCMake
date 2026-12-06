@@ -2,6 +2,7 @@
 #include <filesystem>
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -274,4 +275,78 @@ TEST(ReadOnlyOpen, DirectoryShowsTheTextRead) {
     EXPECT_EQ(gui::read_only_directory_location("libs/math"), (FileLocation{"libs/math/CMakeLists.txt", 1, 1}));
     EXPECT_EQ(gui::read_only_text(texts, "libs/math/CMakeLists.txt"), texts.at("libs/math/CMakeLists.txt"));
     EXPECT_EQ(gui::read_only_text(texts, "other/CMakeLists.txt"), "");
+}
+
+namespace {
+
+// Tools on the project `Demo`: the editable library `core`, and the executable `app` that links it; read-only or not.
+struct NamespaceTools {
+    explicit NamespaceTools(bool read_only = false) {
+        auto app = editable("app", model::TargetType::Executable);
+        app.dependencies = {"core"};
+        app.declared.links = {{.value = "core", .visibility = model::Visibility::Private,
+                               .call = {.file = "CMakeLists.txt", .line = 3}}};
+        tools.loaded({.kind = tool::LoadKind::Open,
+                      .project = model::Project{{model::Directory{.source_path = ".", .targets = {"core", "app"}}},
+                                                {editable("core", model::TargetType::StaticLibrary), app},
+                                                {},
+                                                "Demo"},
+                      .source_folder = "/dev/Demo", .read_only = read_only});
+    }
+
+    static model::Target editable(std::string name, model::TargetType type) {
+        return {.name = std::move(name), .type = type, .directory = 0, .definition_file = "CMakeLists.txt",
+                .definition_line = 1, .editable = true};
+    }
+
+    tool::ProjectTools tools{{}};
+};
+
+}  // namespace
+
+TEST(AddNamespaceEntry, DisabledWithNoProjectAndInReadOnlyModeEnabledOnAnEditableProject) {
+    const tool::ProjectTools no_project{{}};
+    EXPECT_FALSE(gui::add_namespace_enabled(no_project.state()));
+    EXPECT_FALSE(gui::add_namespace_enabled(NamespaceTools(true).tools.state()));
+    EXPECT_TRUE(gui::add_namespace_enabled(NamespaceTools().tools.state()));
+}
+
+TEST(AddNamespaceEntry, AcceptedDialogAddsTheNamespaceAndTheTreeShowsTheAliases) {
+    NamespaceTools edit;
+    std::string asked_with;
+    const auto done = gui::ask_namespace(edit.tools, [&asked_with](std::string_view project_name) {
+        asked_with = project_name;
+        return std::optional<std::string>{"Demo"};
+    });
+
+    ASSERT_TRUE(done.has_value()) << done.error();
+    EXPECT_EQ(asked_with, "Demo");
+    EXPECT_EQ(edit.tools.state().undo_text, "Add namespace");
+    const auto pending = edit.tools.project().value();
+    const model::ProjectTreeModel tree{pending.project, "/dev/Demo", pending.changed_targets};
+    const auto core = tree.find_target("core");
+    ASSERT_EQ(tree.rowCount(core), 1);
+    EXPECT_EQ(tree.data(tree.index(0, 0, core), Qt::DisplayRole).toString(), QString("Demo::core"));
+    EXPECT_TRUE(tree.data(tree.index(0, 0, core), Qt::FontRole).toBool());
+}
+
+TEST(AddNamespaceEntry, CancelledDialogChangesNothing) {
+    NamespaceTools edit;
+    const auto before = edit.tools.state();
+    EXPECT_TRUE(gui::ask_namespace(edit.tools, [](std::string_view) { return std::optional<std::string>{}; }));
+    EXPECT_EQ(edit.tools.state(), before);
+}
+
+TEST(AddNamespaceEntry, RefusedNamespaceGivesTheMessageOfTheErrorBoxAndChangesNothing) {
+    NamespaceTools edit;
+    const auto ask = [](std::string_view) { return std::optional<std::string>{"Demo"}; };
+    ASSERT_TRUE(gui::ask_namespace(edit.tools, ask));
+    const auto before = edit.tools.state();
+
+    const auto refused = gui::ask_namespace(edit.tools, ask);
+
+    ASSERT_FALSE(refused.has_value());
+    EXPECT_EQ(refused.error(), "Every library is already in the namespace Demo");
+    EXPECT_EQ(gui::add_namespace_error_title(), QString("Cannot add the namespace"));
+    EXPECT_EQ(edit.tools.state(), before);
 }

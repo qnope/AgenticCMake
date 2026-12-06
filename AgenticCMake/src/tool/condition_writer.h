@@ -16,8 +16,8 @@ namespace agentic_cmake::tool {
 // no block.
 std::vector<std::string> target_calls(const Target& target);
 
-// The lines of a loaded target in its definition file: its `add_*` call, its unlocked unconditional calls and
-// its recognized chains.
+// The lines of a loaded target in its definition file: its `add_*` call, its unlocked unconditional calls (alias
+// calls included) and its recognized chains.
 cmake::TargetCallLines target_call_lines(const Target& loaded);
 
 // The lines of a changed target in its definition file and the calls written in their place (B6, B20).

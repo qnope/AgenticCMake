@@ -257,7 +257,7 @@ TEST(ProjectEditsDisk, ASourceInAnotherFolderOfTheProjectIsKept) {
 TEST(ProjectEdits, AnEditKeepsTheDeclaredOptions) {
     auto pending = sample_pending();
     const std::vector<DeclaredOption> options{{.name = "ENABLE_TESTS", .help = "Build the tests"}};
-    pending.project = Project{pending.project.directories(), pending.project.targets(), {}, options};
+    pending.project = pending.project.with_options(options);
 
     const auto result = add_value(pending, "app", SettingCategory::CompileOptions, "-Wall", Visibility::Public);
 

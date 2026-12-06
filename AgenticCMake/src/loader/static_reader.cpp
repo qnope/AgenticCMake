@@ -76,7 +76,7 @@ public:
                                     std::inserter(scoped_names_, scoped_names_.end()));
         auto entries = state_.entries;
         const auto built = build_project(std::move(state_));
-        return StaticProject{.project = model::Project{built.directories(), built.targets(), built.aliases(), options_},
+        return StaticProject{.project = built.with_options(options_),
                              .variables = std::move(entries),
                              .texts = std::move(texts_),
                              .missing_files = std::move(missing_)};
@@ -126,18 +126,25 @@ private:
         }
     }
 
-    // Adds the values of the `target_*` calls of a foreach(), while(), function() or macro() body, which is
-    // not run, as locked declared settings; any other call of the body does nothing.
+    // Adds the values of the `target_*` calls and the aliases of a foreach(), while(), function() or macro()
+    // body, which is not run, as locked declared settings; any other call of the body does nothing.
     void read_block_settings(const Calls& calls, std::size_t begin, std::size_t end, const Scope& scope) {
         auto body = scope;
         body.in_block = true;
         for (auto index = begin; index < end; ++index) {
-            if (!is_settings_command(calls[index].name)) {
+            const auto& call = calls[index];
+            const auto adds = call.name == "add_library" || call.name == "add_executable";
+            if (!is_settings_command(call.name) && !adds) {
                 continue;
             }
-            const auto values = expand_values(calls[index].arguments, body, state_.set_names);
-            if (!values.items.empty()) {
-                run_settings(calls[index], values, body, state_);
+            const auto values = expand_values(call.arguments, body, state_.set_names);
+            if (values.items.empty()) {
+                continue;
+            }
+            if (!adds) {
+                run_settings(call, values, body, state_);
+            } else if (is_alias(values)) {
+                declare_alias(call, values, body, state_);
             }
         }
     }

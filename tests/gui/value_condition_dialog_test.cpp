@@ -58,6 +58,8 @@ model::PendingProject sample_pending() {
              model::Directory{.source_path = "docs", .parent = 0, .condition_editable = true}},
             {app},
             {},
+            {},
+            {},
             {model::DeclaredOption{.name = "ENABLE_TESTS", .file = "CMakeLists.txt", .line = 2, .editable = true}}},
     };
 }

@@ -4,12 +4,16 @@ add_library(AgenticCMake::cmake ALIAS agentic_cmake_cmake)
 target_sources(agentic_cmake_cmake PRIVATE
     block_condition.cpp
     block_condition.h
+    alias_call.cpp
+    alias_call.h
     build_folder.cpp
     build_folder.h
     call_extent.cpp
     call_extent.h
     call_format.cpp
     call_format.h
+    call_lines.cpp
+    call_lines.h
     command_parser.cpp
     command_parser.h
     condition.cpp
@@ -34,7 +38,11 @@ target_sources(agentic_cmake_cmake PRIVATE
     option_edit.h
     subdirectory_condition.cpp
     subdirectory_condition.h
+    find_package_components.cpp
+    find_package_components.h
     fwd_decls.h
+    qt_auto_edit.cpp
+    qt_auto_edit.h
     target_rewrite.cpp
     target_rewrite.h
     variable_expansion.cpp

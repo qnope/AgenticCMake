@@ -2,11 +2,13 @@
 # runs for a target of its own directory, so the headers belong to this interface
 # target, which gui/ links: the public headers of gui/ include them.
 qt_wrap_ui(agentic_cmake_ui_headers
+    cache_variable_dialog.ui
     cmake_file_view.ui
     condition_dialog.ui
     dependency_graph_panel.ui
     link_package_dialog.ui
     main_window.ui
+    namespace_dialog.ui
     new_preset_dialog.ui
     new_project_dialog.ui
     new_target_dialog.ui
@@ -17,6 +19,7 @@ qt_wrap_ui(agentic_cmake_ui_headers
     preset_details_panel.ui
     presets_panel.ui
     project_tree_panel.ui
+    qt_switches.ui
     target_details_panel.ui
     value_condition_dialog.ui
     variables_panel.ui)

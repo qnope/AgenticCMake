@@ -1,7 +1,9 @@
 add_executable(agentic_cmake_gui_tests)
 target_sources(agentic_cmake_gui_tests PRIVATE
     main.cpp
+    app_icon_test.cpp
     build_folder_filter_test.cpp
+    cache_variable_dialog_test.cpp
     choice_list_test.cpp
     cmake_file_view_test.cpp
     cmake_highlighter_test.cpp
@@ -11,6 +13,7 @@ target_sources(agentic_cmake_gui_tests PRIVATE
     edit_actions_test.cpp
     link_package_dialog_test.cpp
     new_preset_dialog_test.cpp
+    namespace_dialog_test.cpp
     new_target_dialog_test.cpp
     option_dialog_test.cpp
     panel_actions_test.cpp
@@ -25,6 +28,9 @@ target_sources(agentic_cmake_gui_tests PRIVATE
     open_read_only_dialog_test.cpp
     palette_test.cpp
     project_tree_panel_test.cpp
+    qt_modules_model_test.cpp
+    qt_switches_link_test.cpp
+    qt_switches_panel_test.cpp
     target_details_panel_test.cpp
     target_edit_controls_test.cpp
     target_header_test.cpp
@@ -33,7 +39,7 @@ target_sources(agentic_cmake_gui_tests PRIVATE
     variable_delegate_test.cpp
     visibility_delegate_test.cpp
     variables_panel_test.cpp)
-target_link_libraries(agentic_cmake_gui_tests PRIVATE AgenticCMake::gui GTest::gtest)
+target_link_libraries(agentic_cmake_gui_tests PRIVATE AgenticCMake::gui AgenticCMake::vcpkg GTest::gtest)
 agentic_cmake_apply_options(agentic_cmake_gui_tests)
 target_precompile_headers(agentic_cmake_gui_tests REUSE_FROM agentic_cmake_pch_widgets)
 # Headless: one QCoreApplication in main.cpp, no widget, no display needed.

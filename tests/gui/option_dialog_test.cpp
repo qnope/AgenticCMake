@@ -25,7 +25,7 @@ model::DeclaredOption locked() {
 model::PendingProject sample_pending(std::vector<model::DeclaredOption> options) {
     return model::PendingProject{
         .source_folder = "/nonexistent/agentic_cmake_option_dialog_test",
-        .project = model::Project{{model::Directory{.source_path = "."}}, {}, {}, std::move(options)},
+        .project = model::Project{{model::Directory{.source_path = "."}}, {}, {}, {}, {}, std::move(options)},
     };
 }
 

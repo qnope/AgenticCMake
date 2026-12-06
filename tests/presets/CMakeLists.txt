@@ -1,6 +1,7 @@
 add_executable(agentic_cmake_presets_tests)
 target_sources(agentic_cmake_presets_tests PRIVATE
     main.cpp
+    cache_variable_edit_test.cpp
     preset_condition_test.cpp
     preset_delete_test.cpp
     preset_edits_test.cpp

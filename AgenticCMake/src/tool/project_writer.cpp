@@ -1,8 +1,11 @@
 #include "tool/project_writer.h"
 
 #include <algorithm>
+#include <array>
 #include <cctype>
 #include <filesystem>
+#include <iterator>
+#include <ranges>
 #include <set>
 #include <string_view>
 #include <utility>
@@ -10,12 +13,16 @@
 #include <QCoreApplication>
 #include <QString>
 
+#include "cmake/alias_call.h"
 #include "cmake/call_extent.h"
 #include "cmake/call_format.h"
+#include "cmake/command_parser.h"
 #include "cmake/find_package_edit.h"
 #include "cmake/target_rewrite.h"
 #include "tool/condition_writer.h"
 #include "tool/project_workspace.h"
+#include "tool/qt_auto_edits.h"
+#include "tool/qt_link_edits.h"
 #include "tool/written_targets.h"
 #include "vcpkg/vcpkg_manifest.h"
 
@@ -25,6 +32,8 @@ namespace {
 
 constexpr std::string_view TopLevelFile = "CMakeLists.txt";
 constexpr std::string_view ManifestFile = "vcpkg.json";
+
+bool is_unlocked(const SettingValue& value) { return value.call.lock == CallLock::None; }
 
 std::optional<cmake::AddCallType> add_call_type(TargetType type) {
     switch (type) {
@@ -46,6 +55,17 @@ std::optional<cmake::AddCallType> add_call_type(TargetType type) {
     return std::nullopt;
 }
 
+// The alias calls of the unlocked aliases of a target, in the order of its aliases.
+std::vector<std::string> alias_calls(const Target& target) {
+    std::vector<std::string> calls;
+    if (const auto type = add_call_type(target.type)) {
+        for (const auto& alias : target.declared.aliases | std::views::filter(is_unlocked)) {
+            calls.push_back(cmake::alias_call(alias.value, target.name, *type));
+        }
+    }
+    return calls;
+}
+
 // The lines `first` to `last` of `text`, without final newline.
 std::string text_lines(std::string_view text, int first, int last) {
     std::string result;
@@ -59,12 +79,22 @@ std::string text_lines(std::string_view text, int first, int last) {
     return result;
 }
 
-// The `add_*` call of a target: written anew when its name and type are editable, else as it was written in
-// `original_text` at its definition line.
-std::string add_call_text(const Target& target, std::string_view original_text) {
+// True when the call at `line` of `text` is an `add_library` call with no type keyword after the name.
+bool written_without_type(std::string_view text, int line) {
+    static constexpr std::array<std::string_view, 5> TypeKeywords{"STATIC", "SHARED", "MODULE", "OBJECT",
+                                                                    "INTERFACE"};
+    const auto calls = cmake::parse_commands(text);
+    const auto call = std::ranges::find(calls, line, &cmake::CommandCall::line);
+    return call != calls.end() && call->name == "add_library" &&
+           (call->arguments.size() < 2 || !std::ranges::contains(TypeKeywords, call->arguments[1].value));
+}
+
+// The `add_*` call of a target: written anew when its name and type are editable (with no type keyword when
+// `untyped`), else as it was written in `original_text` at its definition line.
+std::string add_call_text(const Target& target, std::string_view original_text, bool untyped = false) {
     const auto type = add_call_type(target.type);
     if (target.editable && type) {
-        return cmake::add_call(*type, target.name);
+        return cmake::add_call(*type, target.name, !untyped);
     }
     const auto first = target.definition_line;
     return text_lines(original_text, first, cmake::call_last_line(original_text, first).value_or(first));
@@ -94,8 +124,12 @@ void rewrite_loaded_targets(const Project& loaded, const PendingProject& pending
         } else if (pending.changed_targets.contains(edited->name)) {
             auto& file = workspace.file(target.definition_file);
             const auto old_text = file.old_text().value_or("");
+            // A library written with no type keyword keeps none while the user does not change its type.
+            const auto untyped = edited->type == target.type && written_without_type(old_text, target.definition_line);
             auto rewrite = target_rewrite(target, *edited, old_text);
-            rewrite.calls.insert(rewrite.calls.begin(), add_call_text(*edited, old_text));
+            auto calls = alias_calls(*edited);
+            calls.insert(calls.begin(), add_call_text(*edited, old_text, untyped));
+            rewrite.calls.insert(rewrite.calls.begin(), calls.begin(), calls.end());
             file.rewrite(rewrite.lines, rewrite.calls, rewrite.placed);
         }
     }
@@ -112,7 +146,8 @@ void append_new_targets(const Project& loaded, const PendingProject& pending, Pr
         if (target.external || !pending.changed_targets.contains(target.name) || matching_target(loaded, target)) {
             continue;
         }
-        auto calls = target_calls(target);
+        auto calls = alias_calls(target);
+        std::ranges::move(target_calls(target), std::back_inserter(calls));
         calls.insert(calls.begin(), add_call_text(target, ""));
         auto& file = workspace.file(target.definition_file);
         file.set_text(cmake::append_calls(file.text(), calls));
@@ -167,12 +202,14 @@ std::expected<void, std::string> add_packages(const PendingProject& pending, Pro
     return {};
 }
 
-// The package names (`<name>` of `<name>::...`) linked in the project, aliases of its targets left out.
+// The package names (`<name>` of `<name>::...`) linked in the project, aliases of its targets and the Qt package
+// (written by write_qt_links) left out.
 std::set<std::string, std::less<>> linked_packages(const Project& project) {
     std::set<std::string, std::less<>> names;
     any_link(project, [&](std::string_view link) {
         const auto separator = link.find("::");
-        if (separator != std::string_view::npos && !project.aliases().contains(link)) {
+        if (separator != std::string_view::npos && !project.aliases().contains(link) &&
+            link.substr(0, separator) != QtPackage) {
             names.insert(std::string{link.substr(0, separator)});
         }
         return false;
@@ -236,6 +273,10 @@ ProjectChanges project_changes(const Project& loaded, const PendingProject& pend
     append_new_targets(loaded, pending, workspace);
     write_directory_conditions(loaded, pending, workspace);
     add_new_options(pending.project, workspace);
+    write_qt_auto(loaded, pending, workspace);
+    if (auto written = write_qt_links(loaded, pending, workspace); !written) {
+        return std::unexpected{written.error()};
+    }
     create_sources(pending, workspace);
     if (auto added = add_packages(pending, workspace); !added) {
         return std::unexpected{added.error()};

@@ -9,6 +9,7 @@
 #include "tool/command_stack.h"
 #include "tool/condition_edits.h"
 #include "tool/edit_commands.h"
+#include "tool/namespace_edit.h"
 #include "tool/project_edits.h"
 #include "tool/target_structure_edits.h"
 #include "tool/target_tools.h"
@@ -203,6 +204,54 @@ TEST_F(TargetToolsTest, LinkPackageRecordsThePackageAndAddsTheLink) {
     EXPECT_EQ(session.pending().packages, (std::vector<LinkedPackage>{fmt}));
     EXPECT_EQ(session.pending().project.find_target("app")->declared.links,
               (std::vector<SettingValue>{{.value = "fmt::fmt", .visibility = Visibility::Private}}));
+}
+
+// The pending project of sample_pending() once `core` has the alias `Demo::core`.
+EditResult with_core_alias() {
+    return add_value(sample_pending(), "core", SettingCategory::Aliases, "Demo::core", Visibility::None);
+}
+
+TEST_F(TargetToolsTest, AddValueToTheAliasesPushesTheAliasNamedAddAlias) {
+    expect_pushed(tools.add_value("core", SettingCategory::Aliases, "Demo::core", Visibility::None), "Add alias",
+                  with_core_alias());
+    EXPECT_EQ(session.pending().project.aliases(), (Project::Aliases{{"Demo::core", "core"}}));
+}
+
+TEST_F(TargetToolsTest, ChangeValueOfAnAliasPushesTheNewNameNamedRenameAlias) {
+    ASSERT_TRUE(tools.add_value("core", SettingCategory::Aliases, "Demo::core", Visibility::None).has_value());
+
+    expect_pushed(tools.change_value("core", SettingCategory::Aliases, 0, "Demo::base"), "Rename alias",
+                  with_core_alias().and_then([](const PendingProject& pending) {
+                      return change_value(pending, "core", SettingCategory::Aliases, 0, "Demo::base");
+                  }));
+    EXPECT_EQ(session.pending().project.aliases(), (Project::Aliases{{"Demo::base", "core"}}));
+}
+
+TEST_F(TargetToolsTest, RemoveValueOfAnAliasPushesTheRemovalNamedRemoveAlias) {
+    ASSERT_TRUE(tools.add_value("core", SettingCategory::Aliases, "Demo::core", Visibility::None).has_value());
+
+    expect_pushed(tools.remove_value("core", SettingCategory::Aliases, 0), "Remove alias",
+                  with_core_alias().and_then([](const PendingProject& pending) {
+                      return remove_value(pending, "core", SettingCategory::Aliases, 0);
+                  }));
+    EXPECT_TRUE(session.pending().project.aliases().empty());
+}
+
+TEST_F(TargetToolsTest, ARefusedAliasIsRefusedWithTheMessageOfTheEditAndPushesNothing) {
+    const auto message =
+        add_value(sample_pending(), "core", SettingCategory::Aliases, "app", Visibility::None).error();
+
+    expect_refused(tools.add_value("core", SettingCategory::Aliases, "app", Visibility::None), message);
+    EXPECT_EQ(message, "app is already a target or an alias");
+}
+
+TEST_F(TargetToolsTest, AddNamespacePushesTheNamespaceNamedAddNamespace) {
+    expect_pushed(tools.add_namespace("Demo"), "Add namespace", add_namespace(sample_pending(), "Demo"));
+    EXPECT_EQ(session.pending().project.aliases(), (Project::Aliases{{"Demo::core", "core"}}));
+}
+
+TEST_F(TargetToolsTest, ARefusedNamespaceIsRefusedWithTheMessageOfTheEditAndPushesNothing) {
+    expect_refused(tools.add_namespace("bad name"), add_namespace(sample_pending(), "bad name").error());
 }
 
 // A1: four edits through the tools, and four undos give back the loaded project.

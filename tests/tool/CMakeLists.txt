@@ -19,6 +19,7 @@ target_sources(agentic_cmake_tool_tests PRIVATE
 target_link_libraries(agentic_cmake_tool_tests PRIVATE AgenticCMake::tool GTest::gtest)
 agentic_cmake_apply_options(agentic_cmake_tool_tests)
 target_precompile_headers(agentic_cmake_tool_tests REUSE_FROM agentic_cmake_pch_core)
+
 # Each test runs in under 1 ms, except these, labelled "slow":
 # - ProjectEditsDisk.*: writes a source file on disk to check whether an added source exists.
 # - NewProjectDisk.*: checks and writes the folders and files of a new project on disk.
@@ -83,3 +84,27 @@ target_sources(agentic_cmake_tool_tests PRIVATE
 # Layout of a rewritten target (target-conditions FIX2)
 target_sources(agentic_cmake_tool_tests PRIVATE
     project_writer_layout_test.cpp)
+
+# Alias name check (alias-namespaces T4)
+target_sources(agentic_cmake_tool_tests PRIVATE
+    alias_name_test.cpp)
+
+# Alias edits (alias-namespaces T5)
+target_sources(agentic_cmake_tool_tests PRIVATE
+    alias_edits_test.cpp)
+
+# Namespace edit (alias-namespaces T7)
+target_sources(agentic_cmake_tool_tests PRIVATE
+    namespace_edit_test.cpp)
+
+# Alias and namespace tools (alias-namespaces T9)
+target_sources(agentic_cmake_tool_tests PRIVATE
+    project_tools_alias_test.cpp)
+
+# Qt AUTOMOC / AUTOUIC / AUTORCC switches (qt-support T9)
+target_sources(agentic_cmake_tool_tests PRIVATE
+    qt_auto_edits_test.cpp)
+
+# Qt modules linked to a target (qt-support T10)
+target_sources(agentic_cmake_tool_tests PRIVATE
+    qt_link_edits_test.cpp)

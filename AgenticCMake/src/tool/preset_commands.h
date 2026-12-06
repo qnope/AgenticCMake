@@ -7,6 +7,7 @@
 #include <string>
 #include <string_view>
 
+#include "presets/cache_variable_edit.h"
 #include "presets/preset_edits.h"
 #include "tool/command.h"
 #include "tool/fwd_decls.h"
@@ -43,6 +44,10 @@ public:
     Result add(presets::PresetKind kind, std::string_view name);
     Result rename(presets::PresetKind kind, std::string_view old_name, std::string_view new_name);
     Result remove(presets::PresetKind kind, std::string_view name);
+    // "Add cache variable NAME" when the change has no old name, "Edit cache variable NAME" when the old name is
+    // the new one, else "Rename cache variable OLD to NEW".
+    Result set_cache_variable(const presets::CacheVariableChange& change);
+    Result remove_cache_variable(std::string_view preset, std::string_view name);
 
 private:
     using Edit = std::function<std::expected<std::string, std::string>(std::string_view text)>;

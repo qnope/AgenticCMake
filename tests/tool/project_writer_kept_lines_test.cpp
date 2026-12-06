@@ -29,7 +29,7 @@ SettingValue locked(std::string value, int line, std::optional<ChainBranch> bran
 }
 
 Project project_of(Target app) {
-    return Project{directories(std::nullopt), {std::move(app)}, {},
+    return Project{directories(std::nullopt), {std::move(app)}, {}, {}, {},
                    {declared("WITH_X", "X", false, "CMakeLists.txt", 3)}};
 }
 

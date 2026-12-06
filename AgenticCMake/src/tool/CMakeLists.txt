@@ -86,3 +86,28 @@ target_sources(agentic_cmake_tool PRIVATE
 target_sources(agentic_cmake_tool PRIVATE
     option_tools.cpp
     option_tools.h)
+
+# Alias name check (alias-namespaces T4)
+target_sources(agentic_cmake_tool PRIVATE
+    alias_name.cpp
+    alias_name.h)
+
+# Alias edits (alias-namespaces T5)
+target_sources(agentic_cmake_tool PRIVATE
+    alias_edits.cpp
+    alias_edits.h)
+
+# Namespace edit (alias-namespaces T7)
+target_sources(agentic_cmake_tool PRIVATE
+    namespace_edit.cpp
+    namespace_edit.h)
+
+# Qt AUTOMOC / AUTOUIC / AUTORCC switches (qt-support T9)
+target_sources(agentic_cmake_tool PRIVATE
+    qt_auto_edits.cpp
+    qt_auto_edits.h)
+
+# Qt modules linked to a target (qt-support T10)
+target_sources(agentic_cmake_tool PRIVATE
+    qt_link_edits.cpp
+    qt_link_edits.h)

@@ -91,6 +91,21 @@ public:
     }
 };
 
+// A Qt target: a compile option, the sources main.cpp, main_window.ui, app.qrc, the resource a.png.
+TargetSettings qt_settings() {
+    return TargetSettings{
+        .compile_options = {{"-Wall", Visibility::Private}},
+        .sources = {{"main.cpp", Visibility::Private}, {"main_window.ui", Visibility::Private},
+                    {"app.qrc", Visibility::Private}},
+        .resources = {{"a.png", Visibility::None}},
+    };
+}
+
+// The value texts of the category `category` of the section `section`.
+std::vector<QString> values_of(const TargetDetailsModel& model, int section, int category) {
+    return child_texts(model, model.index(category, 0, model.index(section, 0)));
+}
+
 }  // namespace
 
 TEST(TargetDetailsModel, DeclaredAndEffectiveAreTheTopRowsInThisOrder) {
@@ -356,4 +371,83 @@ TEST(TargetDetailsModel, ANewPendingProjectUpdatesTheConditionColumnInPlace) {
     model.set_pending(pending, loaded);
     EXPECT_EQ(declared_option_condition(model, "-O2"), before);
     EXPECT_EQ(text(model, before), "NOT MSVC");
+}
+
+TEST(TargetDetailsModel, ATargetWithAliasesHasTheCategoryAliasesWithOneRowPerAlias) {
+    auto app = app_target(std::nullopt);
+    app.declared = TargetSettings{.aliases = {{"Demo::app", Visibility::None}, {"Old::app", Visibility::None}}};
+    const TargetDetailsModel model{project_with(std::move(app)), "app"};
+    const auto declared = model.index(0, 0);
+    EXPECT_EQ(child_texts(model, declared), std::vector<QString>{"Aliases"});
+    const auto aliases = model.index(0, 0, declared);
+    EXPECT_EQ(child_texts(model, aliases), (std::vector<QString>{"Demo::app", "Old::app"}));
+    EXPECT_TRUE(cell(model, 0, VisibilityColumn, aliases).isEmpty());
+}
+
+TEST(TargetDetailsModel, FormsAndResourcesFollowSourcesInTheDeclaredSection) {
+    const TargetDetailsModel model{project_with(Target{.name = "app", .declared = qt_settings()}), "app"};
+    const std::vector<QString> categories{"Compile options", "Sources", "Forms", "Resources"};
+    EXPECT_EQ(child_texts(model, model.index(0, 0)), categories);
+    EXPECT_EQ(values_of(model, 0, 1), std::vector<QString>{"main.cpp"});
+    EXPECT_EQ(values_of(model, 0, 2), std::vector<QString>{"main_window.ui"});
+    EXPECT_EQ(values_of(model, 0, 3), (std::vector<QString>{"app.qrc", "a.png"}));
+}
+
+TEST(TargetDetailsModel, NoFormGivesNoFormsRowAndNoResourceNoResourcesRow) {
+    auto settings = qt_settings();
+    settings.sources.erase(settings.sources.begin() + 1);
+    const TargetDetailsModel no_form{project_with(Target{.name = "app", .declared = settings}), "app"};
+    EXPECT_EQ(child_texts(no_form, no_form.index(0, 0)),
+              (std::vector<QString>{"Compile options", "Sources", "Resources"}));
+    settings = qt_settings();
+    settings.sources.pop_back();
+    settings.resources.clear();
+    const TargetDetailsModel no_resource{project_with(Target{.name = "app", .declared = settings}), "app"};
+    EXPECT_EQ(child_texts(no_resource, no_resource.index(0, 0)),
+              (std::vector<QString>{"Compile options", "Sources", "Forms"}));
+}
+
+TEST(TargetDetailsModel, TheEffectiveSectionSplitsItsSourcesTheSameWay) {
+    const TargetDetailsModel model{project_with(Target{.name = "app", .effective = qt_settings()}), "app"};
+    const std::vector<QString> categories{"Compile options", "Sources", "Forms", "Resources"};
+    EXPECT_EQ(cell(model, 0, ValueColumn, {}), "Effective");
+    EXPECT_EQ(child_texts(model, model.index(0, 0)), categories);
+    EXPECT_EQ(values_of(model, 0, 2), std::vector<QString>{"main_window.ui"});
+    EXPECT_EQ(values_of(model, 0, 3), (std::vector<QString>{"app.qrc", "a.png"}));
+}
+
+TEST(TargetDetailsModel, AFormIsEditedAsTheSourceItIs) {
+    auto loaded_settings = qt_settings();
+    loaded_settings.sources[1].value = "old.ui";
+    const auto loaded = project_with(Target{.name = "app", .declared = loaded_settings});
+    const PendingProject pending{.project = project_with(Target{.name = "app", .declared = qt_settings()}),
+                                 .changed_targets = {"app"}};
+    std::vector<ValueEdit> edits;
+    TargetDetailsModel model{pending, loaded, "app", [&](const std::string&, const ValueEdit& edit) {
+                                 edits.push_back(edit);
+                                 return true;
+                             }};
+    const auto form = model.index(0, ValueColumn, model.index(2, 0, model.index(0, 0)));
+    EXPECT_TRUE(model.flags(form).testFlag(Qt::ItemIsEditable));
+    EXPECT_TRUE(model.data(form, Qt::FontRole).toBool());
+    EXPECT_FALSE(model.data(model.index(0, 0, model.index(1, 0, model.index(0, 0))), Qt::FontRole).toBool());
+    EXPECT_TRUE(model.setData(form, "form.ui"));
+    EXPECT_TRUE(model.setData(form.siblingAtColumn(VisibilityColumn), "PUBLIC"));
+    const std::vector<ValueEdit> expected{
+        {.target = "app", .category = SettingCategory::Sources, .index = 1, .change = std::string{"form.ui"}},
+        {.target = "app", .category = SettingCategory::Sources, .index = 1, .change = Visibility::Public}};
+    EXPECT_EQ(edits, expected);
+}
+
+TEST(TargetDetailsModel, AResourceFileIsNotEditableButAResourceSourceIs) {
+    const auto project = project_with(Target{.name = "app", .declared = qt_settings()});
+    TargetDetailsModel model{PendingProject{.project = project}, project, "app",
+                             [](const std::string&, const ValueEdit&) { return true; }};
+    const auto resources = model.index(3, 0, model.index(0, 0));
+    const auto qrc = model.index(0, ValueColumn, resources);
+    const auto png = model.index(1, ValueColumn, resources);
+    EXPECT_TRUE(model.flags(qrc).testFlag(Qt::ItemIsEditable));
+    EXPECT_FALSE(model.flags(png).testFlag(Qt::ItemIsEditable));
+    EXPECT_FALSE(model.flags(png.siblingAtColumn(VisibilityColumn)).testFlag(Qt::ItemIsEditable));
+    EXPECT_FALSE(model.setData(png, "b.png"));
 }

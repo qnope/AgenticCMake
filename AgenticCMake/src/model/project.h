@@ -10,6 +10,7 @@
 
 #include "cmake/block_condition.h"
 #include "model/fwd_decls.h"
+#include "model/qt_auto.h"
 #include "model/target_settings.h"
 
 namespace agentic_cmake::model {
@@ -40,6 +41,8 @@ struct Directory {
     // True when the app may change the condition: the call is unconditional, or alone in an `if()` block
     // with no `elseif` / `else` whose condition it recognizes.
     bool condition_editable = false;
+
+    friend bool operator==(const Directory&, const Directory&) = default;
 };
 
 // An `option()` switch declared by the project, with the file (relative to the project root) and first line
@@ -103,6 +106,10 @@ struct Target {
     // The lines of each chain read by the static reader, at the same index as in `chains`; a chain added by
     // an edit, not written yet, has none (its index is past the end).
     std::vector<ChainLines> chain_lines{};
+    // The AUTOMOC, AUTOUIC and AUTORCC states, read by the static reader.
+    TargetQtAuto qt_auto{};
+
+    friend bool operator==(const Target&, const Target&) = default;
 };
 
 class Project {
@@ -112,25 +119,36 @@ public:
 
     Project() = default;
     Project(std::vector<Directory> directories, std::vector<Target> targets, Aliases aliases = {},
-            std::vector<DeclaredOption> options = {});
+            std::string name = {}, ProjectQtAuto qt_auto = {}, std::vector<DeclaredOption> options = {});
 
     [[nodiscard]] const std::vector<Directory>& directories() const { return directories_; }
     [[nodiscard]] const std::vector<Target>& targets() const { return targets_; }
     [[nodiscard]] const Aliases& aliases() const { return aliases_; }
+    // The name of the project() call of the top-level CMakeLists.txt; empty without one.
+    [[nodiscard]] const std::string& name() const { return name_; }
+    [[nodiscard]] const ProjectQtAuto& qt_auto() const { return qt_auto_; }
     // The declared options, in the order of reading.
     [[nodiscard]] const std::vector<DeclaredOption>& options() const { return options_; }
 
     [[nodiscard]] std::optional<Target> find_target(std::string_view name) const;
     [[nodiscard]] std::optional<DeclaredOption> find_option(std::string_view name) const;
 
-    // This project, its aliases and declared options, with these directories and targets.
+    // This project, with these directories and targets; everything else (aliases, name, Qt switches, declared
+    // options) is kept. The other with_* keep everything but what they replace.
     [[nodiscard]] Project with_targets(std::vector<Directory> directories, std::vector<Target> targets) const;
+    [[nodiscard]] Project with_aliases(Aliases aliases) const;
+    [[nodiscard]] Project with_qt_auto(ProjectQtAuto qt_auto) const;
+    [[nodiscard]] Project with_options(std::vector<DeclaredOption> options) const;
 
 private:
     std::vector<Directory> directories_;
     std::vector<Target> targets_;
     Aliases aliases_;
+    std::string name_;
+    ProjectQtAuto qt_auto_;
     std::vector<DeclaredOption> options_;
+
+    friend bool operator==(const Project&, const Project&) = default;
 };
 
 }  // namespace agentic_cmake::model

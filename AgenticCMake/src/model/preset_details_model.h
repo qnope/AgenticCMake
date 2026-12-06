@@ -17,20 +17,22 @@
 
 namespace agentic_cmake::model {
 
-// The details of one preset, with the columns Field and Value: the rows of preset_details_rows().
-// An inherited value is grey (Qt::ForegroundRole holds true on both cells: the model has no Qt Gui, the
+// The details of one preset, with the columns Field, Value and Type: the rows of preset_details_rows(); the
+// Type column shows the type of a cache variable and is empty on the other rows.
+// An inherited value is grey (Qt::ForegroundRole holds true on all its cells: the model has no Qt Gui, the
 // view greys it) and its tooltip names the preset it comes from. hidden, cleanFirst and
 // output.outputOnFailure are checkboxes (Qt::CheckStateRole); the lists are text separated by ';'; the
 // Value cell of configurePreset gives the configure presets as choices (ChoicesRole).
 // Setting a Value cell (Qt::EditRole, or Qt::CheckStateRole for a checkbox) changes nothing in the model:
 // it asks the field change to the request function, which writes the file; an empty text removes the own
-// value, so an inherited one shows again. name, condition, the sections and the workflow steps are not
-// editable here.
+// value, so an inherited one shows again. name, condition, the sections, the cache variables and the workflow
+// steps are not editable here: the cache variables are edited through the actions of cache_variable_menu().
 // A preset of an included file, or a model set read-only, has no editable or checkable cell.
 class PresetDetailsModel : public TreeModel<PresetDetailsNode> {
 public:
     static constexpr int FieldColumn = 0;
     static constexpr int ValueColumn = 1;
+    static constexpr int TypeColumn = 2;
     // The names of the configure presets, as a QStringList.
     static constexpr int ChoicesRole = Qt::UserRole;
 
@@ -45,6 +47,9 @@ public:
 
     // The path of the file of a preset from an included file, empty for a preset of CMakePresets.json.
     [[nodiscard]] QString included_file() const;
+
+    // The context menu of the row at `index`, as model::cache_variable_menu() gives it for this preset.
+    [[nodiscard]] std::vector<CacheVariableMenuItem> cache_variable_menu(const QModelIndex& index) const;
 
     QModelIndex index(int row, int column, const QModelIndex& parent = {}) const override;
     int columnCount(const QModelIndex& parent = {}) const override;

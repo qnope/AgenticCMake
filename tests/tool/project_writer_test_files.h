@@ -103,7 +103,7 @@ inline Project plain_project() {
     auto app = app_target();
     app.declared.sources = {written("main.cpp", 2)};
     app.declared.compile_options = {written("/W4", 3), written("-Wall", 3)};
-    return Project{directories(std::nullopt), {app}, {},
+    return Project{directories(std::nullopt), {app}, {}, {}, {},
                    {declared("ENABLE_LOG", "Logging", false, "CMakeLists.txt", 3)}};
 }
 
@@ -114,7 +114,7 @@ inline Project chain_project() {
     app.declared.compile_options = {written("/W4", 4, ChainBranch{.chain = 0, .branch = 0}), written("-Wall", 6)};
     app.chains = {{msvc()}};
     app.chain_lines = {{.file = "app/CMakeLists.txt", .first_line = 3, .last_line = 5}};
-    return Project{directories(option_condition("ENABLE_LOG")), {app}, {},
+    return Project{directories(option_condition("ENABLE_LOG")), {app}, {}, {}, {},
                    {declared("ENABLE_LOG", "Logging", false, "CMakeLists.txt", 3),
                     declared("ENABLE_X", "X", true, "app/CMakeLists.txt", 7)}};
 }

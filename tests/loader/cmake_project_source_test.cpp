@@ -167,4 +167,41 @@ TEST(CMakeProjectSource, DirectoryUnderAFalseConditionKeepsItsEditableConditionA
     EXPECT_EQ(loaded->texts.at("tests/CMakeLists.txt"), "add_executable(app_tests t.cpp)\n");
 }
 
+// A temporary project without language, so that cmake needs no compiler nor Qt: it turns AUTOMOC ON for the
+// project with set(), writes AUTOUIC OFF on its target and gives it a resource with qt_add_resources, which
+// the project defines itself as a function that does nothing.
+fs::path write_qt_project(const std::string& name) {
+    const auto dir = fs::temp_directory_path() / "agentic_cmake_cmake_project_source_test" / name;
+    fs::remove_all(dir);
+    fs::create_directories(dir);
+    std::ofstream{dir / "CMakeLists.txt"} << "cmake_minimum_required(VERSION 3.20)\n"
+                                             "project(demo NONE)\n"
+                                             "function(qt_add_resources)\n"
+                                             "endfunction()\n"
+                                             "set(CMAKE_AUTOMOC ON)\n"
+                                             "add_library(core INTERFACE)\n"
+                                             "set_target_properties(core PROPERTIES AUTOUIC OFF)\n"
+                                             "qt_add_resources(core \"icons\" PREFIX \"/\" FILES a.png)\n";
+    return dir;
+}
+
+TEST(CMakeProjectSource, QtProjectHasTheQtAutoStatesAndResourcesOfTheStaticReader) {
+    using agentic_cmake::model::AutoOrigin;
+    using agentic_cmake::model::ProjectAutoSource;
+    using agentic_cmake::model::SettingValue;
+    const auto source = write_qt_project("qt");
+
+    const auto loaded = CMakeProjectSource{source, std::nullopt, {}}.load();
+
+    ASSERT_TRUE(loaded.has_value()) << loaded.error();
+    EXPECT_TRUE(loaded->project.qt_auto().moc.on);
+    EXPECT_EQ(loaded->project.qt_auto().moc.source, ProjectAutoSource::Set);
+    const auto core = loaded->project.find_target("core");
+    ASSERT_TRUE(core.has_value());
+    EXPECT_TRUE(core->qt_auto.moc.on);
+    EXPECT_FALSE(core->qt_auto.uic.on);
+    EXPECT_EQ(core->qt_auto.uic.origin, AutoOrigin::Written);
+    EXPECT_EQ(core->declared.resources, (std::vector<SettingValue>{{.value = "a.png"}}));
+}
+
 }  // namespace

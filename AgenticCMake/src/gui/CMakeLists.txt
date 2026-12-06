@@ -2,8 +2,12 @@
 add_library(agentic_cmake_gui STATIC)
 add_library(AgenticCMake::gui ALIAS agentic_cmake_gui)
 target_sources(agentic_cmake_gui PRIVATE
+    app_icon.cpp
+    app_icon.h
     build_folder_filter.cpp
     build_folder_filter.h
+    cache_variable_dialog.cpp
+    cache_variable_dialog.h
     choice_list.cpp
     choice_list.h
     cmake_file_view.cpp
@@ -23,6 +27,8 @@ target_sources(agentic_cmake_gui PRIVATE
     graph_view.h
     link_package_dialog.cpp
     link_package_dialog.h
+    namespace_dialog.cpp
+    namespace_dialog.h
     new_target_dialog.cpp
     new_target_dialog.h
     option_dialog.cpp
@@ -55,8 +61,13 @@ target_sources(agentic_cmake_gui PRIVATE
     presets_use.h
     project_tree_panel.cpp
     project_tree_panel.h
+    qt_modules_model.cpp
+    qt_modules_model.h
+    qt_switches_panel.cpp
+    qt_switches_panel.h
     read_only_open.cpp
     read_only_open.h
+    target_details_condition.cpp
     target_details_panel.cpp
     target_details_panel.h
     target_edit_controls.cpp
@@ -77,8 +88,10 @@ target_sources(agentic_cmake_gui PRIVATE
     variables_panel.cpp
     variables_panel.h
     variables_panel_options.cpp)
+agentic_cmake_add_logo_resources(agentic_cmake_gui)
 target_include_directories(agentic_cmake_gui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
 target_link_libraries(agentic_cmake_gui PUBLIC AgenticCMake::presets)
+target_link_libraries(agentic_cmake_gui PRIVATE AgenticCMake::vcpkg)
 target_link_libraries(agentic_cmake_gui
     PUBLIC AgenticCMake::loader AgenticCMake::tool AgenticCMake::settings AgenticCMake::ui AgenticCMake::pch_widgets
     Qt6::Widgets)

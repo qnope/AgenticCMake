@@ -33,7 +33,7 @@ SettingValue declared_value(std::string value) {
     return {.value = std::move(value), .visibility = Visibility::Public, .call = {.file = "CMakeLists.txt", .line = 2}};
 }
 
-// `app` links `core`; `core` declares the definition `CORE` and, as cmake computed it, also `CORE_EXTRA`.
+// The project `MyEngine`: `app` links `core`; `core` declares the definition `CORE` and, as cmake computed it, also `CORE_EXTRA`.
 Project sample_project() {
     Target app{.name = "app",
                .type = TargetType::Executable,
@@ -50,7 +50,7 @@ Project sample_project() {
     TargetSettings effective;
     effective.compile_definitions = {SettingValue{.value = "CORE"}, SettingValue{.value = "CORE_EXTRA"}};
     core.effective = effective;
-    return Project{{Directory{.source_path = ".", .targets = {"app", "core"}}}, {app, core}};
+    return Project{{Directory{.source_path = ".", .targets = {"app", "core"}}}, {app, core}, {}, "MyEngine"};
 }
 
 std::vector<CacheEntry> loaded_entries() {
@@ -119,6 +119,21 @@ TEST_F(ReadToolsTest, ProjectGivesThePendingProjectWithTheChangedTarget) {
     EXPECT_EQ(names(pending.project), (std::vector<std::string>{"app", "base"}));
     EXPECT_EQ(pending.changed_targets, (std::set<std::string, std::less<>>{"base"}));
     EXPECT_EQ(pending.project.directories().size(), 1U);
+}
+
+TEST_F(ReadToolsTest, ProjectGivesTheProjectNameAndTargetTheAliasesOfTheTarget) {
+    load();
+    ASSERT_TRUE(TargetTools{*editing.session()}
+                    .add_value("core", SettingCategory::Aliases, "MyEngine::core", Visibility::None)
+                    .has_value());
+
+    const auto pending = read_project(*editing.session());
+    const auto core = read_target(pending, "core");
+
+    EXPECT_EQ(pending.project.name(), "MyEngine");
+    EXPECT_EQ(pending.project.aliases(), (Project::Aliases{{"MyEngine::core", "core"}}));
+    ASSERT_TRUE(core.has_value());
+    EXPECT_EQ(values(core->declared.aliases), (std::vector<std::string>{"MyEngine::core"}));
 }
 
 TEST_F(ReadToolsTest, TargetOfAnUnknownNameIsRefused) {

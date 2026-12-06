@@ -23,6 +23,7 @@ enum class SettingCategory {
     CompileOptions,
     CompileFeatures,
     Links,
+    Aliases,
 };
 
 // A vcpkg package linked to a target: its port in vcpkg.json, its find_package name and its imported target.
@@ -32,6 +33,15 @@ struct LinkedPackage {
     std::string imported_target{};
 
     friend bool operator==(const LinkedPackage&, const LinkedPackage&) = default;
+};
+
+// A Qt module linked by the pending edits (`Widgets` for `Qt6::Widgets`), and whether its vcpkg port goes in
+// vcpkg.json.
+struct LinkedQtModule {
+    std::string module{};
+    bool add_to_vcpkg = false;
+
+    friend bool operator==(const LinkedQtModule&, const LinkedQtModule&) = default;
 };
 
 // The project as the edits not yet applied make it.
@@ -47,6 +57,10 @@ struct PendingProject {
     std::set<std::string, std::less<>> changed_directories{};
     // The sources added by the pending edits that do not exist on disk, relative to the source folder.
     std::vector<std::string> sources_to_create{};
+    // The Qt modules linked by the pending edits, in the order they were linked.
+    std::vector<LinkedQtModule> qt_modules{};
+    // The warnings of the pending edits (`AUTOUIC was OFF on app: it is now ON`), in the order they were given.
+    std::vector<std::string> warnings{};
 };
 
 // The edit of the declared value at `index` of a category of a target: its new text or its new visibility.

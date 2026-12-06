@@ -8,6 +8,7 @@
 #include "cmake/block_condition.h"
 #include "model/pending_project.h"
 #include "model/project.h"
+#include "model/qt_auto.h"
 
 using namespace agentic_cmake::model;
 using agentic_cmake::cmake::BlockCondition;
@@ -209,6 +210,8 @@ Project conditional_project() {
                    .condition_editable = true}},
         {app},
         {},
+        {},
+        {},
         {DeclaredOption{.name = "ENABLE_TESTS", .help = "Build the tests", .file = "CMakeLists.txt", .line = 4,
                         .editable = true},
          sanitizers_option()}};
@@ -299,4 +302,151 @@ TEST(ProjectModel, CopiedPendingProjectKeepsChainsDirectoryConditionsAndOptions)
     EXPECT_EQ(copy.project.directories().at(1).condition, conditional_project().directories().at(1).condition);
     EXPECT_EQ(copy.project.options(), conditional_project().options());
     EXPECT_TRUE(copy.changed_directories.contains("tests"));
+}
+
+TEST(ProjectModel, ProjectBuiltWithoutANameHasAnEmptyName) {
+    EXPECT_EQ(make_project().name(), "");
+}
+
+TEST(ProjectModel, NameIsReturnedAsGiven) {
+    const Project project{make_project().directories(), make_project().targets(), {}, "Demo"};
+
+    EXPECT_EQ(project.name(), "Demo");
+}
+
+TEST(ProjectModel, DefaultTargetHasTheThreeAutoSwitchesOffAndInherited) {
+    const Target target{};
+
+    for (const auto which : {QtAuto::Moc, QtAuto::Uic, QtAuto::Rcc}) {
+        EXPECT_FALSE(target.qt_auto.at(which).on);
+        EXPECT_EQ(target.qt_auto.at(which).origin, AutoOrigin::Inherited);
+        EXPECT_EQ(target.qt_auto.at(which).call, DeclaringCall{});
+    }
+}
+
+TEST(ProjectModel, TargetWithAnotherAutomocValueDiffersFromTheDefault) {
+    const Target target{.name = "app"};
+    Target changed = target;
+    changed.qt_auto.moc.on = true;
+
+    EXPECT_EQ(target, Target{.name = "app"});
+    EXPECT_EQ(changed, changed);
+    EXPECT_NE(changed, target);
+}
+
+TEST(ProjectModel, TargetWithAWrittenAutomocDiffersFromTheInheritedOne) {
+    const Target target{.name = "app"};
+    Target written = target;
+    written.qt_auto.at(QtAuto::Moc) = {.on = false,
+                                      .origin = AutoOrigin::Written,
+                                      .call = {.file = "CMakeLists.txt", .line = 3}};
+
+    EXPECT_EQ(written.qt_auto.moc.origin, AutoOrigin::Written);
+    EXPECT_EQ(written.qt_auto.moc.call.line, 3);
+    EXPECT_NE(written, target);
+}
+
+TEST(ProjectModel, TargetWithAnotherAutouicOrAutorccDiffersFromTheDefault) {
+    Target uic{};
+    uic.qt_auto.uic.on = true;
+    Target rcc{};
+    rcc.qt_auto.rcc.origin = AutoOrigin::Written;
+
+    EXPECT_NE(uic, Target{});
+    EXPECT_NE(rcc, Target{});
+}
+
+TEST(ProjectModel, DefaultProjectHasTheThreeProjectSwitchesOff) {
+    const Project project{};
+
+    for (const auto which : {QtAuto::Moc, QtAuto::Uic, QtAuto::Rcc}) {
+        EXPECT_FALSE(project.qt_auto().at(which).on);
+        EXPECT_EQ(project.qt_auto().at(which).source, ProjectAutoSource::None);
+    }
+}
+
+TEST(ProjectModel, ProjectBuiltWithAutouicFromStandardSetupGivesItBack) {
+    const ProjectQtAuto qt_auto{.uic = {.on = true, .source = ProjectAutoSource::StandardProjectSetup}};
+    const Project project{make_project().directories(), make_project().targets(), {}, {}, qt_auto};
+
+    EXPECT_TRUE(project.qt_auto().uic.on);
+    EXPECT_EQ(project.qt_auto().at(QtAuto::Uic).source, ProjectAutoSource::StandardProjectSetup);
+    EXPECT_FALSE(project.qt_auto().moc.on);
+    EXPECT_FALSE(project.qt_auto().rcc.on);
+    EXPECT_EQ(project.targets().size(), 2U);
+}
+
+TEST(ProjectModel, ProjectsDifferOnceOneProjectSwitchChanges) {
+    const ProjectQtAuto set_moc{.moc = {.on = true, .source = ProjectAutoSource::Set}};
+    const Project project{make_project().directories(), make_project().targets(), {}, {}, set_moc};
+    const Project copy = project;
+    const Project from_setup{make_project().directories(), make_project().targets(), {}, {},
+                             {.moc = {.on = true, .source = ProjectAutoSource::StandardProjectSetup}}};
+
+    EXPECT_EQ(copy, project);
+    EXPECT_NE(make_project(), project);
+    EXPECT_NE(from_setup, project);
+}
+
+TEST(ProjectModel, TargetSettingsWithAResourceDifferFromTheSameWithout) {
+    const TargetSettings without{.sources = {{.value = "main.cpp"}}};
+    TargetSettings with = without;
+    with.resources = {{.value = "a.png"}};
+
+    EXPECT_EQ(with.resources.at(0).value, "a.png");
+    EXPECT_EQ(with, with);
+    EXPECT_NE(with, without);
+}
+
+TEST(ProjectModel, PendingProjectKeepsItsQtModulesAndWarnings) {
+    PendingProject pending{};
+    pending.qt_modules.push_back({.module = "Widgets", .add_to_vcpkg = true});
+    pending.warnings.emplace_back("AUTOUIC was OFF on app: it is now ON");
+
+    EXPECT_EQ(pending.qt_modules.at(0), (LinkedQtModule{.module = "Widgets", .add_to_vcpkg = true}));
+    EXPECT_NE(pending.qt_modules.at(0), (LinkedQtModule{.module = "Widgets"}));
+    EXPECT_EQ(pending.warnings.size(), 1U);
+}
+
+namespace {
+
+// A project with an alias, a name, AUTOMOC ON and the options of conditional_project().
+Project full_project() {
+    const auto conditional = conditional_project();
+    return Project{conditional.directories(),
+                   conditional.targets(),
+                   {{"Demo::app", "app"}},
+                   "Demo",
+                   {.moc = {.on = true, .source = ProjectAutoSource::Set}},
+                   conditional.options()};
+}
+
+}  // namespace
+
+TEST(ProjectModel, WithTargetsKeepsAliasesNameQtSwitchesAndOptions) {
+    const auto project = full_project();
+
+    const auto rebuilt = project.with_targets({Directory{.source_path = "."}}, {});
+
+    EXPECT_TRUE(rebuilt.targets().empty());
+    EXPECT_EQ(rebuilt.directories().size(), 1U);
+    EXPECT_EQ(rebuilt.aliases(), project.aliases());
+    EXPECT_EQ(rebuilt.name(), "Demo");
+    EXPECT_EQ(rebuilt.qt_auto(), project.qt_auto());
+    EXPECT_EQ(rebuilt.options(), project.options());
+}
+
+TEST(ProjectModel, WithAliasesQtAutoAndOptionsReplaceOnlyTheirPart) {
+    const auto project = full_project();
+
+    const auto aliased = project.with_aliases({{"Other::app", "app"}});
+    const auto switched = project.with_qt_auto({});
+    const auto optionless = project.with_options({});
+
+    EXPECT_EQ(aliased.aliases(), (Project::Aliases{{"Other::app", "app"}}));
+    EXPECT_EQ(aliased.with_aliases(project.aliases()), project);
+    EXPECT_FALSE(switched.qt_auto().moc.on);
+    EXPECT_EQ(switched.with_qt_auto(project.qt_auto()), project);
+    EXPECT_TRUE(optionless.options().empty());
+    EXPECT_EQ(optionless.with_options(project.options()), project);
 }

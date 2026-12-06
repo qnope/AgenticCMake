@@ -13,6 +13,7 @@
 
 #include "cmake/block_condition.h"
 #include "model/project.h"
+#include "model/qt_file_kind.h"
 #include "model/target_details_merge.h"
 
 namespace agentic_cmake::model {
@@ -76,21 +77,30 @@ QVariant lock_reason(const DetailsNode& node) {
     return {};
 }
 
+QVariant node_text(const DetailsNode& node) { return QString::fromStdString(node.text); }
+
+// The edit text of a Value cell is its text, so that its cell editor opens with it.
 TargetDetailsModel::Roles roles() {
-    return {{Qt::DisplayRole, [](const DetailsNode& node) { return QVariant{QString::fromStdString(node.text)}; }},
+    return {{Qt::DisplayRole, node_text},
+            {Qt::EditRole, node_text},
             {TargetDetailsModel::TargetRole, [](const DetailsNode& node) { return optional_text(node.target); }},
             {Qt::ToolTipRole, lock_reason},
             {Qt::FontRole, [](const DetailsNode& node) { return node.changed ? QVariant{true} : QVariant{}; }}};
 }
 
+// A category of values: its title, the values it shows and, for a split of the sources, the Qt kind of
+// the sources it keeps. The values of `extra` follow; they have no category and are not editable.
 struct Category {
     const char* title;
     std::vector<SettingValue> TargetSettings::* values;
     SettingCategory id;
     bool links = false;
+    std::optional<QtFileKind> kind{};
+    std::vector<SettingValue> TargetSettings::* extra = nullptr;
 };
 
-constexpr std::array<Category, 6> Categories{{
+constexpr std::array<Category, 9> Categories{{
+    {QT_TRANSLATE_NOOP("TargetDetailsModel", "Aliases"), &TargetSettings::aliases, SettingCategory::Aliases},
     {QT_TRANSLATE_NOOP("TargetDetailsModel", "Links"), &TargetSettings::links, SettingCategory::Links, true},
     {QT_TRANSLATE_NOOP("TargetDetailsModel", "Compile features"), &TargetSettings::compile_features,
      SettingCategory::CompileFeatures},
@@ -100,8 +110,37 @@ constexpr std::array<Category, 6> Categories{{
      SettingCategory::IncludeDirectories},
     {QT_TRANSLATE_NOOP("TargetDetailsModel", "Compile options"), &TargetSettings::compile_options,
      SettingCategory::CompileOptions},
-    {QT_TRANSLATE_NOOP("TargetDetailsModel", "Sources"), &TargetSettings::sources, SettingCategory::Sources},
+    {QT_TRANSLATE_NOOP("TargetDetailsModel", "Sources"), &TargetSettings::sources, SettingCategory::Sources, false,
+     QtFileKind::Other},
+    {QT_TRANSLATE_NOOP("TargetDetailsModel", "Forms"), &TargetSettings::sources, SettingCategory::Sources, false,
+     QtFileKind::Form},
+    {QT_TRANSLATE_NOOP("TargetDetailsModel", "Resources"), &TargetSettings::sources, SettingCategory::Sources, false,
+     QtFileKind::Resource, &TargetSettings::resources},
 }};
+
+// A value row of a category: the value, the settings member that holds it and its index there.
+struct CategoryValue {
+    const SettingValue& value;
+    std::vector<SettingValue> TargetSettings::* values;
+    std::size_t index;
+};
+
+std::vector<CategoryValue> values_of(const TargetSettings& settings, const Category& category) {
+    std::vector<CategoryValue> rows;
+    const auto append = [&](std::vector<SettingValue> TargetSettings::* member, std::optional<QtFileKind> kind) {
+        const auto& values = settings.*member;
+        for (std::size_t index = 0; index < values.size(); ++index) {
+            if (!kind || qt_file_kind(values[index].value) == *kind) {
+                rows.push_back({values[index], member, index});
+            }
+        }
+    };
+    append(category.values, category.kind);
+    if (category.extra) {
+        append(category.extra, std::nullopt);
+    }
+    return rows;
+}
 
 // What the rows are built from.
 struct RowSource {
@@ -122,7 +161,7 @@ std::string linked_target(const Project& project, const TargetDetailsModel::Alia
 
 bool has_values(const TargetSettings& settings) {
     return std::ranges::any_of(Categories,
-                               [&](const Category& category) { return !(settings.*category.values).empty(); });
+                               [&](const Category& category) { return !values_of(settings, category).empty(); });
 }
 
 // The Condition column text of a declared value of a target with these chains.
@@ -133,17 +172,26 @@ std::string condition_text(const std::vector<cmake::ChainConditions>& chains, co
     return cmake::condition_column_text({}, std::nullopt, value.configuration);
 }
 
-void mark_declared(DetailsNode& node, const Category& category, std::size_t index, const Target& target,
-                   const RowSource& source) {
-    const auto& value = (target.declared.*category.values)[index];
-    node.category = category.id;
-    node.index = index;
+// Adds the row of a value; `declared` names the target whose declared values the row shows.
+void add_value(DetailsNode& category_node, const Category& category, const CategoryValue& row,
+               const RowSource& source, const Target* declared) {
+    const auto& value = row.value;
+    auto& node = category_node.add(value.value, value.visibility,
+                                   category.links ? linked_target(source.project, source.aliases, value.value) : "");
+    if (!declared) {
+        return;
+    }
+    if (row.values == category.values) {
+        node.category = category.id;
+        node.index = row.index;
+    }
     node.lock = value.call.lock;
-    node.changed = source.original && !std::ranges::contains((*source.original).*category.values, value);
-    node.condition = condition_text(target.chains, value);
+    node.changed = source.original && !std::ranges::contains((*source.original).*row.values, value);
+    node.condition = condition_text(declared->chains, value);
 }
 
-// A section with no value gives no row; `declared` names the target whose declared values it shows.
+// A section with no value gives no row, a category with no value neither; `declared` names the target whose
+// declared values it shows.
 void add_section(DetailsNode& root, const char* title, const TargetSettings& settings, const RowSource& source,
                  const Target* declared) {
     if (!has_values(settings)) {
@@ -151,19 +199,13 @@ void add_section(DetailsNode& root, const char* title, const TargetSettings& set
     }
     auto& section = root.add(translated_string(title));
     for (const auto& category : Categories) {
-        const auto& values = settings.*category.values;
-        if (values.empty()) {
+        const auto rows = values_of(settings, category);
+        if (rows.empty()) {
             continue;
         }
         auto& category_node = section.add(translated_string(category.title));
-        for (std::size_t index = 0; index < values.size(); ++index) {
-            const auto& value = values[index];
-            auto& node = category_node.add(value.value, value.visibility,
-                                           category.links ? linked_target(source.project, source.aliases, value.value)
-                                                          : "");
-            if (declared) {
-                mark_declared(node, category, index, *declared, source);
-            }
+        for (const auto& row : rows) {
+            add_value(category_node, category, row, source, declared);
         }
     }
 }
@@ -248,7 +290,7 @@ QModelIndex TargetDetailsModel::index(int row, int column, const QModelIndex& pa
 int TargetDetailsModel::columnCount(const QModelIndex&) const { return 3; }
 
 QVariant TargetDetailsModel::data(const QModelIndex& index, int role) const {
-    if (index.isValid() && index.column() == VisibilityColumn && role == Qt::DisplayRole) {
+    if (index.isValid() && index.column() == VisibilityColumn && (role == Qt::DisplayRole || role == Qt::EditRole)) {
         return visibility_text(node(index).visibility);
     }
     if (index.isValid() && index.column() == ConditionColumn) {
@@ -304,7 +346,10 @@ bool TargetDetailsModel::is_editable_value(const QModelIndex& index) const {
         return false;
     }
     const auto& row = node(index);
-    return row.category.has_value() && row.lock == CallLock::None;
+    // An alias has no visibility to edit.
+    const bool has_visibility = row.category != SettingCategory::Aliases;
+    return row.category.has_value() && row.lock == CallLock::None &&
+           (index.column() == ValueColumn || has_visibility);
 }
 
 bool TargetDetailsModel::is_editable(const QModelIndex& index) const {

@@ -1,11 +1,14 @@
 add_executable(agentic_cmake_model_tests)
 target_sources(agentic_cmake_model_tests PRIVATE
     main.cpp
+    cache_variable_choices_test.cpp
     external_filter_test.cpp
     graph_layout_test.cpp
     option_rows_test.cpp
     package_guess_test.cpp
     project_test.cpp
+    qt_file_kind_test.cpp
+    qt_switch_state_test.cpp
     preset_details_edit_test.cpp
     preset_details_model_test.cpp
     preset_details_test_helpers.h

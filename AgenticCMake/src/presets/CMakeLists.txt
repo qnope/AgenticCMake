@@ -5,6 +5,8 @@ find_package(nlohmann_json CONFIG REQUIRED)
 add_library(agentic_cmake_presets STATIC)
 add_library(AgenticCMake::presets ALIAS agentic_cmake_presets)
 target_sources(agentic_cmake_presets PRIVATE
+    cache_variable_edit.cpp
+    cache_variable_edit.h
     fwd_decls.h
     preset_condition.cpp
     preset_condition.h

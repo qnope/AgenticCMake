@@ -59,6 +59,8 @@ PendingProject sample_pending() {
                                 Directory{.source_path = "lib", .parent = 0}},
                                {app},
                                {},
+                               {},
+                               {},
                                {enable_tests()}}};
 }
 
@@ -210,7 +212,7 @@ TEST(OptionLockedUses, TheLockedUsesOfEachDeclaredOptionAreReadFromTheTexts) {
                                                      "message(STATUS \"${ENABLE_TESTS}\")\n"}};
     auto option = enable_tests();
     option.line = 2;
-    const Project project{{Directory{.source_path = "."}}, {}, {}, {option}};
+    const Project project{{Directory{.source_path = "."}}, {}, {}, {}, {}, {option}};
 
     const auto uses = gui::option_locked_uses(texts, project);
 

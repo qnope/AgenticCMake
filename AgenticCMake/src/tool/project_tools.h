@@ -82,6 +82,11 @@ public:
                            Visibility visibility);
     Done add_source(std::string_view target, const std::string& path);
     Done link_package(std::string_view target, const LinkedPackage& package, Visibility visibility);
+    Done add_namespace(std::string_view ns);
+    Done link_qt_modules(std::string_view target, const std::vector<std::string>& modules, Visibility visibility,
+                         bool add_to_vcpkg);
+    Done set_target_auto(std::string_view target, model::QtAuto which, bool on);
+    Done set_project_auto(model::QtAuto which, bool on);
     Done set_condition(std::string_view target, SettingCategory category, std::size_t index,
                        const ConditionRequest& request);
     Done set_directory_condition(std::string_view source_path, const std::optional<cmake::BlockCondition>& condition);
@@ -111,6 +116,8 @@ public:
     Done rename_preset(presets::PresetKind kind, std::string_view old_name, std::string_view new_name);
     Done remove_preset(presets::PresetKind kind, std::string_view name);
     Done set_preset_field(const presets::FieldChange& change);
+    Done set_preset_cache_variable(const presets::CacheVariableChange& change);
+    Done remove_preset_cache_variable(std::string_view preset, std::string_view name);
 
     // Writes the new project `name` in `<parent>/<name>` and gives this folder; allowed in any state.
     Result<std::filesystem::path> new_project(std::string_view name, const std::filesystem::path& parent);

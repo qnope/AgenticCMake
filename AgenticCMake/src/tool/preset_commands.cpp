@@ -71,6 +71,18 @@ std::string field_name(const std::vector<std::string>& path) {
     return path | std::views::join_with('.') | std::ranges::to<std::string>();
 }
 
+// The name of the command of `change`: an add, an edit or a rename.
+std::string cache_variable_command(const presets::CacheVariableChange& change) {
+    const std::string& name = change.variable.name;
+    if (change.old_name.empty()) {
+        return tr(QT_TRANSLATE_NOOP("PresetCommands", "Add cache variable %1"), name);
+    }
+    if (change.old_name == name) {
+        return tr(QT_TRANSLATE_NOOP("PresetCommands", "Edit cache variable %1"), name);
+    }
+    return tr(QT_TRANSLATE_NOOP("PresetCommands", "Rename cache variable %1 to %2"), change.old_name, name);
+}
+
 }  // namespace
 
 PresetsStorage disk_presets_storage(fs::path file) {
@@ -100,6 +112,18 @@ PresetEditor::Result PresetEditor::rename(presets::PresetKind kind, std::string_
 PresetEditor::Result PresetEditor::remove(presets::PresetKind kind, std::string_view name) {
     return push_edit(tr(QT_TRANSLATE_NOOP("PresetCommands", "Delete preset %1"), name),
                      [kind, name](std::string_view text) { return presets::delete_preset(text, kind, name); });
+}
+
+PresetEditor::Result PresetEditor::set_cache_variable(const presets::CacheVariableChange& change) {
+    return push_edit(cache_variable_command(change),
+                     [&change](std::string_view text) { return presets::set_cache_variable(text, change); });
+}
+
+PresetEditor::Result PresetEditor::remove_cache_variable(std::string_view preset, std::string_view name) {
+    return push_edit(tr(QT_TRANSLATE_NOOP("PresetCommands", "Remove cache variable %1"), name),
+                     [preset, name](std::string_view text) {
+                         return presets::remove_cache_variable(text, preset, name);
+                     });
 }
 
 PresetEditor::Result PresetEditor::push_edit(std::string command_text, const Edit& edit) {

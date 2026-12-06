@@ -13,8 +13,11 @@ target_sources(agentic_cmake_loader_tests PRIVATE
     project_loader_test.cpp
     presets_loader_test.cpp
     remote_url_test.cpp
+    static_aliases_test.cpp
     static_commands_test.cpp
     static_conditions_test.cpp
+    static_qt_auto_test.cpp
+    static_qt_commands_test.cpp
     static_reader_scope_test.cpp
     static_options_test.cpp
     static_reader_directory_test.cpp

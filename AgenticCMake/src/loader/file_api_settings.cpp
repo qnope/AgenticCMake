@@ -69,8 +69,11 @@ model::TargetSettings read_effective_settings(const json& reply_target,
     for (const auto& group : reply_target.value("compileGroups", json::array())) {
         add_compile_group(settings, group);
     }
+    // The build generates some sources (mocs_compilation.cpp, ui_*.h, qrc_*.cpp): they are not the project's.
     for (const auto& source : reply_target.value("sources", json::array())) {
-        add_once(settings.sources, source.at("path").get<std::string>());
+        if (!source.value("isGenerated", false)) {
+            add_once(settings.sources, source.at("path").get<std::string>());
+        }
     }
     return settings;
 }

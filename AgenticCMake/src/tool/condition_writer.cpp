@@ -93,12 +93,12 @@ std::string chain_block(const Target& target, std::size_t chain, const std::vect
     return cmake::condition_block_text(target.chains[chain], calls);
 }
 
-// Calls `visit` with each declared value of `target`.
+// Calls `visit` with each declared value of `target`, its aliases included.
 template <class Visit>
 void for_each_value(const Target& target, Visit visit) {
     for (const auto* values : {&target.declared.sources, &target.declared.include_directories,
                                &target.declared.compile_definitions, &target.declared.compile_options,
-                               &target.declared.compile_features, &target.declared.links}) {
+                               &target.declared.compile_features, &target.declared.links, &target.declared.aliases}) {
         std::ranges::for_each(*values, visit);
     }
 }

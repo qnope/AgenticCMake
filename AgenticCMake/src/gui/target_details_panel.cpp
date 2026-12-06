@@ -12,6 +12,7 @@
 
 #include "gui/link_package_dialog.h"
 #include "gui/value_condition_dialog.h"
+#include "gui/qt_switches_panel.h"
 #include "gui/visibility_delegate.h"
 #include "model/target_details_model.h"
 #include "tool/project_tools.h"
@@ -29,24 +30,6 @@ constexpr std::array<TargetType, 6> EditableTypes{TargetType::Executable,    Tar
                                                   TargetType::ObjectLibrary, TargetType::InterfaceLibrary};
 
 }  // namespace
-
-std::optional<ValueRef> condition_value(const model::TargetDetailsModel& details, const QModelIndex& index,
-                                        bool read_only) {
-    if (read_only || !index.isValid() || index.column() != TargetDetailsModel::ConditionColumn ||
-        !index.data(TargetDetailsModel::ConditionEditableRole).toBool()) {
-        return std::nullopt;
-    }
-    const auto& row = details.node(index);
-    if (!row.category) {
-        return std::nullopt;
-    }
-    return ValueRef{.category = *row.category, .index = row.index};
-}
-
-int condition_column_width(int view_width, int contents_width) {
-    constexpr int ReadableWidth = 120;
-    return std::min(contents_width, std::max(view_width / 3, ReadableWidth));
-}
 
 TargetDetailsPanel::TargetDetailsPanel(QWidget* parent)
     : QWidget(parent), add_menu_(new QMenu(this)), links_menu_(new QMenu(this)) {
@@ -72,6 +55,10 @@ TargetDetailsPanel::TargetDetailsPanel(QWidget* parent)
     connect(ui_.type_edit, &QComboBox::activated, this, [this] { change_type_from_header(); });
     connect(ui_.tree, &QAbstractItemView::doubleClicked, this,
             [this](const QModelIndex& index) { edit_condition(index); });
+    for (auto* switches : {ui_.target_switches, ui_.project_switches}) {
+        switches->on_change([this](model::QtAuto which, bool on) { return link_->set_qt_auto(which, on); },
+                            [this](const std::string& message) { show_result(std::unexpected{message}); });
+    }
     update_controls();
 }
 
@@ -114,8 +101,14 @@ void TargetDetailsPanel::show_current() {
     if (header) {
         show_header(*header, link_->controls(has_removable_selection()));
     }
+    const auto switches = link_->qt_switches();
+    if (switches) {
+        ui_.target_switches->show_states(*switches);
+        ui_.project_switches->show_states(*switches);
+    }
     update_controls();
-    ui_.pages->setCurrentWidget(header ? ui_.target_page : ui_.empty_page);
+    ui_.pages->setCurrentWidget(header ? ui_.target_page : switches ? ui_.project_page : ui_.empty_page);
+    ui_.controls->setVisible(switches.has_value());
 }
 
 // A new model is expanded, and stays expanded when the pending edits add rows to it.
@@ -166,6 +159,8 @@ void TargetDetailsPanel::update_controls() {
     ui_.name_edit->setEnabled(controls.name);
     ui_.type_edit->setEnabled(controls.type);
     ui_.add->setEnabled(controls.add);
+    const auto target = link_ ? link_->target() : std::nullopt;
+    alias_action_->setEnabled(target && add_entry_enabled(model::SettingCategory::Aliases, *target));
     ui_.remove->setEnabled(controls.remove);
     ui_.apply->setEnabled(controls.apply);
     ui_.cancel->setEnabled(controls.cancel);
@@ -191,6 +186,8 @@ void TargetDetailsPanel::fill_add_menu() {
             add_menu_->addMenu(links_menu_);
         } else if (entry.category == model::SettingCategory::Sources) {
             add_menu_->addAction(entry.text, this, [this] { add_source(); });
+        } else if (entry.category == model::SettingCategory::Aliases) {
+            alias_action_ = add_menu_->addAction(entry.text, this, [this] { add_alias(); });
         } else {
             add_menu_->addAction(entry.text, this, [this, category = entry.category] { add_value(category); });
         }
@@ -208,7 +205,7 @@ void TargetDetailsPanel::fill_links_menu() {
     for (const auto& candidate : candidates) {
         if (candidate.kind == LinkKind::VcpkgPackage) {
             links_menu_->addSeparator();
-            links_menu_->addAction(candidate.text, this, [this] { link_vcpkg_package(); });
+            links_menu_->addAction(candidate.text, this, [this] { link_package(); });
         } else {
             links_menu_->addAction(candidate.text, this,
                                    [this, name = candidate.name] { show_result(link_->add_link(name)); });
@@ -216,8 +213,11 @@ void TargetDetailsPanel::fill_links_menu() {
     }
 }
 
-void TargetDetailsPanel::add_value(model::SettingCategory category) {
-    const auto row = link_->add_empty_value(category);
+void TargetDetailsPanel::add_value(model::SettingCategory category) { edit_added(link_->add_empty_value(category)); }
+
+void TargetDetailsPanel::add_alias() { edit_added(link_->add_alias()); }
+
+void TargetDetailsPanel::edit_added(const std::expected<QModelIndex, std::string>& row) {
     show_result(row ? std::expected<void, std::string>{} : std::unexpected{row.error()});
     if (row && row->isValid()) {
         ui_.tree->setCurrentIndex(*row);
@@ -240,15 +240,11 @@ void TargetDetailsPanel::add_source() {
     }
 }
 
-void TargetDetailsPanel::link_vcpkg_package() {
+void TargetDetailsPanel::link_package() {
     LinkPackageDialog dialog(this);
-    if (dialog.exec() != QDialog::Accepted) {
-        return;
+    if (dialog.exec() == QDialog::Accepted) {
+        show_result(link_->link(dialog.fields()));
     }
-    const auto fields = dialog.fields();
-    show_result(link_->link_package({.port = fields.port,
-                                     .find_package_name = fields.find_package_name,
-                                     .imported_target = fields.imported_target}));
 }
 
 void TargetDetailsPanel::rename_from_header() {

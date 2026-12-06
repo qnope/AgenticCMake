@@ -52,6 +52,17 @@ std::string directory_label(const Directory& directory, std::string name) {
     return name + " [" + cmake::block_condition_text(*directory.condition) + "]";
 }
 
+// Adds one child per declared alias of the target of this node, bold when the target is.
+void add_aliases(ProjectNode& target_node, const TreeSource& source) {
+    const auto target = source.project.find_target(target_node.value);
+    if (!target) {
+        return;
+    }
+    for (const auto& alias : target->declared.aliases) {
+        target_node.add(NodeKind::Alias, alias.value, target_node.value).changed = target_node.changed;
+    }
+}
+
 void add_targets_sorted(ProjectNode& node, const TreeSource& source, std::vector<std::string> targets) {
     std::ranges::sort(targets);
     for (auto& target : targets) {
@@ -60,6 +71,7 @@ void add_targets_sorted(ProjectNode& node, const TreeSource& source, std::vector
         added.changed = source.changed.contains(target);
         added.editable = has_flag(source.project, target, &Target::editable) &&
                          !has_flag(source.project, target, &Target::external);
+        add_aliases(added, source);
     }
 }
 

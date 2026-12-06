@@ -10,6 +10,7 @@
 #include "cmake/block_condition.h"
 #include "model/pending_project.h"
 #include "model/project.h"
+#include "model/qt_auto.h"
 #include "model/target_settings.h"
 #include "tool/condition_edits.h"
 #include "tool/edit_commands.h"
@@ -26,7 +27,7 @@ struct ValueRef {
 };
 
 // The target edits of an edit session: each tool pushes the edit on the session, with the undo text that the
-// Target panel uses, or is refused with a message and pushes nothing. A target that is not in the pending project
+// Target panel uses (for the category Aliases: "Add alias", "Rename alias" and "Remove alias"), or is refused with a message and pushes nothing. A target that is not in the pending project
 // is refused with "Unknown target <name>".
 class TargetTools {
 public:
@@ -48,6 +49,14 @@ public:
                              Visibility visibility);
     Result add_source(std::string_view target, const std::string& path);
     Result link_package(std::string_view target, const LinkedPackage& package, Visibility visibility);
+    // Puts every library of the project in the namespace `ns` (tool::add_namespace), named "Add namespace".
+    Result add_namespace(std::string_view ns);
+    // Links the Qt modules `Qt6::<module>` to a target, as one edit (qt_link_edits.h).
+    Result link_qt_modules(std::string_view target, const std::vector<std::string>& modules, Visibility visibility,
+                           bool add_to_vcpkg);
+    // Turns the AUTOMOC, AUTOUIC or AUTORCC switch of a target, or of the project, ON or OFF (qt_auto_edits.h).
+    Result set_target_auto(std::string_view target, model::QtAuto which, bool on);
+    Result set_project_auto(model::QtAuto which, bool on);
 
     // Moves a declared value to the block of `request` (condition_edits.h), named "Set condition".
     Result set_condition(std::string_view target, SettingCategory category, std::size_t index,
@@ -60,6 +69,8 @@ public:
 private:
     // Pushes `edit` named by the translation of `text`; refused when `target` is not in the pending project.
     Result push(const char* text, std::string_view target, const EditSession::Edit& edit);
+    // Removes the values as one command named by the translation of `text`.
+    Result remove_values(const char* text, std::string_view target, std::vector<ValueRef> values);
 
     EditSession* session_;
 };

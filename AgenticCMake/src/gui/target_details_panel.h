@@ -61,8 +61,11 @@ private:
     void fill_add_menu();
     void fill_links_menu();
     void add_value(model::SettingCategory category);
+    void add_alias();
+    // Opens the cell editor of an added row, or shows why the value was not added.
+    void edit_added(const std::expected<QModelIndex, std::string>& row);
     void add_source();
-    void link_vcpkg_package();
+    void link_package();
     void rename_from_header();
     void change_type_from_header();
     void edit_condition(const QModelIndex& index);
@@ -72,6 +75,7 @@ private:
     QMenu* add_menu_ = nullptr;
     QMenu* links_menu_ = nullptr;
     tool::ProjectTools* tools_ = nullptr;
+    QAction* alias_action_ = nullptr;
     bool read_only_ = false;
     ApplyCallback apply_;
 };

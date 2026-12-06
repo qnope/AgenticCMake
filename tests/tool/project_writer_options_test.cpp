@@ -150,7 +150,7 @@ TEST(ProjectWriterOptions, DeletedOptionsBetweenTwoBlankLinesLeaveOneBlankLine) 
                                          "option(ENABLE_TESTS \"Tests\" ON)\n"
                                          "\n"
                                          "add_subdirectory(app)\n"}};
-    const Project loaded{directories(std::nullopt), {app_target()}, {},
+    const Project loaded{directories(std::nullopt), {app_target()}, {}, {}, {},
                          {declared("ENABLE_SANITIZERS", "Sanitizers", false, "CMakeLists.txt", 4),
                           declared("ENABLE_TESTS", "Tests", true, "CMakeLists.txt", 5)}};
     auto pending = edited(delete_option(pending_of(loaded), "ENABLE_TESTS"));
@@ -169,7 +169,7 @@ TEST(ProjectWriterOptions, DeletedOptionsBetweenTwoBlankLinesLeaveOneBlankLine) 
 TEST(ProjectWriterOptions, FileOutsideTheSourceFolderIsNeverWritten) {
     const Files files{{"CMakeLists.txt", PlainFiles.at("CMakeLists.txt")},
                       {"../extlib/CMakeLists.txt", "option(EXT_OPT \"an external option\" ON)\n"}};
-    const Project loaded{directories(std::nullopt), {app_target()}, {},
+    const Project loaded{directories(std::nullopt), {app_target()}, {}, {}, {},
                          {declared("EXT_OPT", "an external option", true, "../extlib/CMakeLists.txt", 1)}};
     const auto pending = edited(edit_option(pending_of(loaded), "EXT_OPT", {.name = "EXT_OPT2", .help = "renamed"}));
 

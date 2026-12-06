@@ -115,8 +115,7 @@ PendingProject with_conditions_changed(PendingProject pending, TargetChange chan
 }
 
 PendingProject with_options(PendingProject pending, std::vector<model::DeclaredOption> options) {
-    const auto& project = pending.project;
-    pending.project = Project{project.directories(), project.targets(), project.aliases(), std::move(options)};
+    pending.project = pending.project.with_options(std::move(options));
     return pending;
 }
 

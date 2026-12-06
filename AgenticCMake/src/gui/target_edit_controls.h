@@ -21,8 +21,16 @@ struct AddEntry {
     QString text;
 };
 
-// The entries of the "Add" menu: Sources first (a file dialog), Links last (a submenu of link candidates).
+// The entries of the "Add" menu: Sources first (a file dialog), then the declared values, Alias (a proposed alias),
+// Links last (a submenu of link candidates).
 std::vector<AddEntry> add_menu_entries();
+
+// Whether the entry of this category is enabled on the target: Alias only on an editable library or executable.
+bool add_entry_enabled(model::SettingCategory category, const model::Target& target);
+
+// The alias that Add > Alias proposes: `<project name>::<target>`, `<target>_alias` when the project has no name,
+// with a suffix `_2`, `_3`... when the name is already a target or an alias.
+std::string proposed_alias(const model::PendingProject& pending, std::string_view target);
 
 enum class LinkKind { Target, Imported, VcpkgPackage };
 
@@ -33,7 +41,7 @@ struct LinkCandidate {
     QString text;
 };
 
-// The other targets of the project, then the imported targets (`<namespace>::<name>`) that the project already
+// The other targets of the project, each named by its first alias when it has one, then the imported targets (`<namespace>::<name>`) that the project already
 // links, then "vcpkg package…".
 std::vector<LinkCandidate> link_candidates(const model::PendingProject& pending, std::string_view target);
 

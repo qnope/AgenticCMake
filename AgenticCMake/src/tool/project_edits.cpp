@@ -8,6 +8,9 @@
 #include <utility>
 #include <variant>
 
+#include "tool/alias_edits.h"
+#include "tool/qt_auto_edits.h"
+
 namespace agentic_cmake::tool {
 
 namespace {
@@ -35,6 +38,8 @@ std::vector<SettingValue>& values_of(TargetSettings& settings, SettingCategory c
         return settings.compile_features;
     case SettingCategory::Links:
         return settings.links;
+    case SettingCategory::Aliases:
+        return settings.aliases;
     }
     std::unreachable();
 }
@@ -119,6 +124,9 @@ std::optional<std::filesystem::path> path_in_project(const PendingProject& pendi
 
 EditResult add_value(const PendingProject& pending, std::string_view name, SettingCategory category,
                      std::string value, Visibility visibility) {
+    if (category == SettingCategory::Aliases) {
+        return add_alias(pending, name, std::move(value));
+    }
     auto target = editable_target(pending, name);
     if (!target) {
         return std::unexpected{target.error()};
@@ -135,6 +143,9 @@ EditResult add_value(const PendingProject& pending, std::string_view name, Setti
 
 EditResult remove_value(const PendingProject& pending, std::string_view name, SettingCategory category,
                         std::size_t index) {
+    if (category == SettingCategory::Aliases) {
+        return remove_alias(pending, name, index);
+    }
     return edit_value(pending, name, category, index,
                       [](const Target&, std::vector<SettingValue>& values, std::size_t at) {
                           values.erase(values.begin() + static_cast<std::ptrdiff_t>(at));
@@ -144,6 +155,9 @@ EditResult remove_value(const PendingProject& pending, std::string_view name, Se
 
 EditResult change_value(const PendingProject& pending, std::string_view name, SettingCategory category,
                         std::size_t index, std::string value) {
+    if (category == SettingCategory::Aliases) {
+        return rename_alias(pending, name, index, std::move(value));
+    }
     return edit_value(pending, name, category, index,
                       [&](const Target&, std::vector<SettingValue>& values, std::size_t at) {
                           values[at].value = std::move(value);
@@ -153,6 +167,9 @@ EditResult change_value(const PendingProject& pending, std::string_view name, Se
 
 EditResult change_visibility(const PendingProject& pending, std::string_view name, SettingCategory category,
                              std::size_t index, Visibility visibility) {
+    if (category == SettingCategory::Aliases) {
+        return change_alias_visibility();
+    }
     return edit_value(pending, name, category, index,
                       [&](const Target& target, std::vector<SettingValue>& values, std::size_t at) {
                           values[at].visibility = visibility;
@@ -180,7 +197,7 @@ EditResult add_source(const PendingProject& pending, std::string_view name, cons
             result->sources_to_create.push_back(std::move(to_create));
         }
     }
-    return result;
+    return turn_on_auto_for_source(*result, name, path);
 }
 
 EditResult link_package(const PendingProject& pending, std::string_view name, const LinkedPackage& package,

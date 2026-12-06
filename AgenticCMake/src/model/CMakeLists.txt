@@ -2,6 +2,8 @@
 add_library(agentic_cmake_model STATIC)
 add_library(AgenticCMake::model ALIAS agentic_cmake_model)
 target_sources(agentic_cmake_model PRIVATE
+    cache_variable_choices.cpp
+    cache_variable_choices.h
     external_filter.cpp
     external_filter.h
     fwd_decls.h
@@ -22,6 +24,11 @@ target_sources(agentic_cmake_model PRIVATE
     presets_list_model.h
     project_tree_model.cpp
     project_tree_model.h
+    qt_auto.h
+    qt_file_kind.cpp
+    qt_file_kind.h
+    qt_switch_state.cpp
+    qt_switch_state.h
     table_model.h
     target_details_merge.cpp
     target_details_merge.h

@@ -97,6 +97,25 @@ ProjectTools::Done ProjectTools::delete_option(std::string_view name) {
     return option_tools().and_then([&](OptionTools tools) { return tools.delete_option(name); });
 }
 
+ProjectTools::Done ProjectTools::add_namespace(std::string_view ns) {
+    return target_tools().and_then([&](TargetTools tools) { return tools.add_namespace(ns); });
+}
+
+ProjectTools::Done ProjectTools::link_qt_modules(std::string_view target, const std::vector<std::string>& modules,
+                                                 Visibility visibility, bool add_to_vcpkg) {
+    return target_tools().and_then([&](TargetTools tools) {
+        return tools.link_qt_modules(target, modules, visibility, add_to_vcpkg);
+    });
+}
+
+ProjectTools::Done ProjectTools::set_target_auto(std::string_view target, model::QtAuto which, bool on) {
+    return target_tools().and_then([&](TargetTools tools) { return tools.set_target_auto(target, which, on); });
+}
+
+ProjectTools::Done ProjectTools::set_project_auto(model::QtAuto which, bool on) {
+    return target_tools().and_then([&](TargetTools tools) { return tools.set_project_auto(which, on); });
+}
+
 ProjectTools::Done ProjectTools::add_preset(presets::PresetKind kind, std::string_view name) {
     return preset_tools().and_then([&](PresetTools* tools) { return tools->add_preset(kind, name); });
 }
@@ -112,6 +131,15 @@ ProjectTools::Done ProjectTools::remove_preset(presets::PresetKind kind, std::st
 
 ProjectTools::Done ProjectTools::set_preset_field(const presets::FieldChange& change) {
     return preset_tools().and_then([&](PresetTools* tools) { return tools->set_preset_field(change); });
+}
+
+ProjectTools::Done ProjectTools::set_preset_cache_variable(const presets::CacheVariableChange& change) {
+    return preset_tools().and_then([&](PresetTools* tools) { return tools->set_preset_cache_variable(change); });
+}
+
+ProjectTools::Done ProjectTools::remove_preset_cache_variable(std::string_view preset, std::string_view name) {
+    return preset_tools().and_then(
+        [&](PresetTools* tools) { return tools->remove_preset_cache_variable(preset, name); });
 }
 
 }  // namespace agentic_cmake::tool

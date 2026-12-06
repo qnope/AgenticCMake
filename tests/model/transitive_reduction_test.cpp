@@ -128,7 +128,7 @@ TEST(TransitiveReduction, KeepsTheOtherFieldsOfTheTargets) {
 TEST(TransitiveReduction, KeepsTheDeclaredOptions) {
     const auto links = make_project({{"app", {"core"}}, {"core", {}}});
     const std::vector<DeclaredOption> options{{.name = "ENABLE_TESTS", .help = "Build the tests"}};
-    const Project project{links.directories(), links.targets(), {}, options};
+    const Project project{links.directories(), links.targets(), {}, {}, {}, options};
 
     EXPECT_EQ(without_transitive_dependencies(project).options(), options);
 }

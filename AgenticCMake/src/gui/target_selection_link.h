@@ -19,6 +19,7 @@
 #include "model/fwd_decls.h"
 #include "model/pending_project.h"
 #include "model/project.h"
+#include "model/qt_switch_state.h"
 #include "tool/fwd_decls.h"
 
 namespace agentic_cmake::gui {
@@ -56,6 +57,9 @@ public:
     // The session of the tools; null when the project is read-only.
     [[nodiscard]] const tool::EditSession* session() const;
     [[nodiscard]] EditControls controls(bool removable_selection) const;
+    // The AUTO* switches of the current target, or of the project on the root directory; none on another node.
+    // Disabled when the project is read-only.
+    [[nodiscard]] std::optional<model::QtSwitchStates> qt_switches() const;
 
     // The user activated this row of the details: a link to a project target makes it the current index.
     void activate(const QModelIndex& details_index);
@@ -65,10 +69,16 @@ public:
     EditDone change_type(model::TargetType type);
     // Adds an empty value, and gives its row in the details to edit.
     std::expected<QModelIndex, std::string> add_empty_value(model::SettingCategory category);
+    // Adds the proposed alias of the target, and gives its row in the details to edit.
+    std::expected<QModelIndex, std::string> add_alias();
     EditDone add_link(const std::string& name);
     // `path` is relative to the directory of the target.
     EditDone add_source(const std::string& path);
     EditDone link_package(const model::LinkedPackage& package);
+    // Links what the link package dialog gives: its vcpkg package, or its Qt modules.
+    EditDone link(const LinkPackageFields& fields);
+    // Turns an AUTO* switch of the current target, or of the project on the root directory.
+    EditDone set_qt_auto(model::QtAuto which, bool on);
     // Removes the unlocked values among these rows of the details, as one command.
     EditDone remove(const QList<QModelIndex>& rows);
     // Undoes the edits pushed since the last Apply.
@@ -83,6 +93,9 @@ private:
     void pending_changed();
     // The tools when the current target can be edited; the message of the refusal otherwise.
     [[nodiscard]] std::expected<tool::ProjectTools*, std::string> editing_tools() const;
+    // The unlocked row of the details that holds this added value; the message of the refusal when it was refused.
+    [[nodiscard]] std::expected<QModelIndex, std::string> added_row(EditDone done, model::SettingCategory category,
+                                                                    const std::string& value) const;
     // Makes an edit of a cell of the details through the tools; false when it is refused.
     bool edit_value(const model::ValueEdit& edit);
 
@@ -94,6 +107,8 @@ private:
     const tool::ProjectTools* listened_ = nullptr;
     bool read_only_ = false;
     std::string target_name_;
+    // The current node is the root directory of the project.
+    bool root_directory_ = false;
     std::optional<TargetHeader> header_;
     std::unique_ptr<model::TargetDetailsModel> details_;
     // Lets the listener of the tools know whether the link still lives and still shows these tools.

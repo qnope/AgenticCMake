@@ -71,11 +71,13 @@ model::Project with_declared_settings(const model::Project& loaded, const model:
             target.chains = declared->chains;
             target.chain_lines = declared->chain_lines;
             target.editable = declared->editable;
+            target.qt_auto = declared->qt_auto;
         }
     }
     auto directories = with_read_conditions(loaded, read);
     add_unread_directories(read, directories, targets);
-    return model::Project{std::move(directories), std::move(targets), read.aliases(), read.options()};
+    return model::Project{std::move(directories), std::move(targets), read.aliases(), read.name(), read.qt_auto(),
+                          read.options()};
 }
 
 }  // namespace agentic_cmake::loader

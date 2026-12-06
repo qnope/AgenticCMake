@@ -109,7 +109,7 @@ TEST(WrittenTargets, EditOfATargetAlreadyDefinedTwiceInItsFileIsAnError) {
 TEST(WrittenTargets, KeepsTheDeclaredOptions) {
     const auto base = created_ui_project();
     const std::vector<DeclaredOption> options{{.name = "ENABLE_TESTS", .help = "Build the tests"}};
-    const Project project{base.directories(), base.targets(), {}, options};
+    const Project project{base.directories(), base.targets(), {}, {}, {}, options};
 
     EXPECT_EQ(with_written_lines(project, read_written).options(), options);
 }

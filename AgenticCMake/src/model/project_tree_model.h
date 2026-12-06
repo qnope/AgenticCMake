@@ -17,9 +17,9 @@
 
 namespace agentic_cmake::model {
 
-enum class NodeKind { Directory, Target };
+enum class NodeKind { Directory, Target, Alias };
 
-// A node of the project tree: a directory or a target.
+// A node of the project tree: a directory, a target, or an alias of its parent target.
 struct ProjectNode : NodeBase<ProjectNode> {
     ProjectNode(NodeKind node_kind, std::string node_label, std::string node_value, ProjectNode* parent_node);
 
@@ -31,7 +31,7 @@ struct ProjectNode : NodeBase<ProjectNode> {
 
     NodeKind kind = NodeKind::Directory;
     std::string label;
-    // The source path of a directory, or the name of a target.
+    // The source path of a directory, the name of a target, or the name of the target of an alias.
     std::string value;
     // A target defined under a condition that the static reader cannot decide.
     bool conditional = false;
@@ -52,8 +52,9 @@ using ChangedDirectories = std::set<std::string, std::less<>>;
 // Read-only tree of the project: directories, then their targets sorted by name, then a last folder
 // "External dependencies" with the external targets sorted by name; external directories are not shown.
 // A directory with a condition shows `<name> [<condition text>]`.
-// The changed targets and the directories whose condition changed are bold: Qt::FontRole holds true (the model has
-// no Qt Gui, the view makes the font bold).
+// Each target has one child per declared alias, in the order of its aliases, whose value is the target name.
+// The changed targets, their aliases and the directories whose condition changed are bold: Qt::FontRole holds true
+// (the model has no Qt Gui, the view makes the font bold).
 class ProjectTreeModel : public TreeModel<ProjectNode> {
 public:
     static constexpr int ValueRole = Qt::UserRole + 1;

@@ -65,7 +65,7 @@ QVariant ProjectTreeIcons::data(const QModelIndex& index, int role) const {
     const auto& tree = static_cast<const ProjectTreeModel&>(*sourceModel());
     const auto kind = tree.kind(mapToSource(index));
     if (role == TargetRole) {
-        return kind == NodeKind::Target ? QIdentityProxyModel::data(index, ProjectTreeModel::ValueRole) : QString{};
+        return kind != NodeKind::Directory ? QIdentityProxyModel::data(index, ProjectTreeModel::ValueRole) : QString{};
     }
     return QApplication::style()->standardIcon(icon_of(kind));
 }

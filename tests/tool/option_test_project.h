@@ -65,7 +65,7 @@ inline model::PendingProject sample_pending() {
         {.name = "ENABLE_SAN", .help = "Sanitizers", .file = "CMakeLists.txt", .line = 5, .editable = true},
         {.name = "LOCKED", .help = "Locked", .default_on = true, .file = "CMakeLists.txt", .line = 6},
     };
-    return model::PendingProject{.project = model::Project{std::move(directories), {app, core}, {}, options}};
+    return model::PendingProject{.project = model::Project{std::move(directories), {app, core}, {}, {}, {}, options}};
 }
 
 inline const model::Target& target_of(const model::PendingProject& pending, std::string_view name) {

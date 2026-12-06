@@ -33,6 +33,8 @@ Project project_of(std::vector<Target> targets) {
                     Directory{.source_path = "app", .parent = 0, .targets = names, .condition_editable = true}},
                    std::move(targets),
                    {},
+                   {},
+                   {},
                    {declared("ENABLE_SANITIZERS", "Sanitizers", false, "CMakeLists.txt", 3)}};
 }
 

@@ -25,4 +25,12 @@ PresetTools::Result PresetTools::set_preset_field(const presets::FieldChange& ch
     return editor_.set_field(change);
 }
 
+PresetTools::Result PresetTools::set_preset_cache_variable(const presets::CacheVariableChange& change) {
+    return editor_.set_cache_variable(change);
+}
+
+PresetTools::Result PresetTools::remove_preset_cache_variable(std::string_view preset, std::string_view name) {
+    return editor_.remove_cache_variable(preset, name);
+}
+
 }  // namespace agentic_cmake::tool
