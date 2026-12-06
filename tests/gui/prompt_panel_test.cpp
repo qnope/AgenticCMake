@@ -43,6 +43,13 @@ TEST(PromptSendKey, CtrlReturnSends) {
     EXPECT_TRUE(is_send_key(Qt::Key_Enter, Qt::ControlModifier | Qt::KeypadModifier));
 }
 
+// B105, FIX1: on macOS, Qt::MetaModifier is the physical Control key, which the placeholder names.
+TEST(PromptSendKey, PhysicalControlReturnOfAMacSends) {
+    EXPECT_TRUE(is_send_key(Qt::Key_Return, Qt::MetaModifier));
+    EXPECT_TRUE(is_send_key(Qt::Key_Enter, Qt::MetaModifier | Qt::KeypadModifier));
+    EXPECT_FALSE(is_send_key(Qt::Key_Return, Qt::MetaModifier | Qt::ShiftModifier));
+}
+
 // B105
 TEST(PromptSendKey, ReturnAloneOrOtherKeysDoNotSend) {
     EXPECT_FALSE(is_send_key(Qt::Key_Return, Qt::NoModifier));

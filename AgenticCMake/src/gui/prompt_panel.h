@@ -20,7 +20,9 @@ struct PromptButtons {
 // Send needs no prompt running and an input with a character other than white space; Stop needs a prompt running.
 PromptButtons prompt_buttons(bool running, const QString& input);
 
-// Ctrl+Return (or Ctrl+Enter of the keypad) in the input sends it.
+// Ctrl+Return (or Ctrl+Enter of the keypad) in the input sends it. On macOS, Qt names the Command key
+// Qt::ControlModifier and the Control key Qt::MetaModifier: both send, so that the key named by the
+// placeholder, Ctrl, sends on every platform.
 bool is_send_key(int key, Qt::KeyboardModifiers modifiers);
 
 // What the panel does with its input after an action.

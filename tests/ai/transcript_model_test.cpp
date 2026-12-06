@@ -78,3 +78,23 @@ TEST(TranscriptModel, IsResetToNoRowWhenTheTranscriptIsCleared) {
     EXPECT_EQ(resets, 1);
     EXPECT_EQ(model.rowCount(), 0);
 }
+
+// FIX1: the view styles a refused result as an error.
+TEST(TranscriptModel, GivesWhetherAToolResultWasRefusedByItsOwnRole) {
+    Transcript transcript;
+    transcript.add({.kind = EntryKind::ToolResult, .text = "OK"});
+    transcript.add({.kind = EntryKind::ToolResult, .text = "Unknown target", .refused = true});
+    const TranscriptModel model{transcript};
+
+    EXPECT_FALSE(model.data(model.index(0), TranscriptModel::RefusedRole).toBool());
+    EXPECT_TRUE(model.data(model.index(1), TranscriptModel::RefusedRole).toBool());
+}
+
+// FIX1: a long result is shortened in the list; its tooltip holds the whole display text.
+TEST(TranscriptModel, TooltipIsTheWholeDisplayText) {
+    Transcript transcript = prompt_reply_and_tool_call();
+    const TranscriptModel model{transcript};
+
+    EXPECT_EQ(model.data(model.index(2), Qt::ToolTipRole).toString().toStdString(),
+              R"(add_source({"target":"app"}))");
+}

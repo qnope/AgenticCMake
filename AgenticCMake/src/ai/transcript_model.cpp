@@ -38,9 +38,12 @@ QVariant TranscriptModel::data(const QModelIndex& index, int role) const {
     const TranscriptEntry& entry = transcript_.entries()[static_cast<std::size_t>(index.row())];
     switch (role) {
     case Qt::DisplayRole:
+    case Qt::ToolTipRole:
         return QString::fromStdString(display_text(entry));
     case KindRole:
         return QVariant::fromValue(entry.kind);
+    case RefusedRole:
+        return entry.refused;
     default:
         return {};
     }

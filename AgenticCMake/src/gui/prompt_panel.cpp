@@ -9,6 +9,7 @@
 
 #include "ai/prompt_session.h"
 #include "ai/transcript_model.h"
+#include "gui/transcript_style.h"
 
 namespace agentic_cmake::gui {
 
@@ -17,7 +18,7 @@ PromptButtons prompt_buttons(bool running, const QString& input) {
 }
 
 bool is_send_key(int key, Qt::KeyboardModifiers modifiers) {
-    return (key == Qt::Key_Return || key == Qt::Key_Enter) && modifiers.testFlag(Qt::ControlModifier) &&
+    return (key == Qt::Key_Return || key == Qt::Key_Enter) && (modifiers.testFlag(Qt::ControlModifier) || modifiers.testFlag(Qt::MetaModifier)) &&
            !modifiers.testFlag(Qt::ShiftModifier) && !modifiers.testFlag(Qt::AltModifier);
 }
 
@@ -41,6 +42,7 @@ InputAfter start_new_conversation(ai::PromptSession& session) {
 PromptPanel::PromptPanel(ai::PromptSession& session, QWidget* parent) : QWidget(parent), session_{session} {
     ui_.setupUi(this);
     ui_.transcript->setModel(&session_.transcript_model());
+    ui_.transcript->setItemDelegate(new TranscriptDelegate(ui_.transcript));
     connect(&session_.transcript_model(), &QAbstractItemModel::rowsInserted, ui_.transcript,
             &QListView::scrollToBottom);
     ui_.input->installEventFilter(this);

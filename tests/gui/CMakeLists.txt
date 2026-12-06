@@ -41,6 +41,7 @@ target_sources(agentic_cmake_gui_tests PRIVATE
     visibility_delegate_test.cpp
     variables_panel_test.cpp
     prompt_panel_test.cpp
+    transcript_style_test.cpp
     main_window_prompt_test.cpp)
 target_link_libraries(agentic_cmake_gui_tests PRIVATE AgenticCMake::gui AgenticCMake::vcpkg GTest::gtest)
 agentic_cmake_apply_options(agentic_cmake_gui_tests)
