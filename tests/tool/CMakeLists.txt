@@ -61,3 +61,7 @@ target_sources(agentic_cmake_tool_tests PRIVATE
 # Alias edits (alias-namespaces T5)
 target_sources(agentic_cmake_tool_tests PRIVATE
     alias_edits_test.cpp)
+
+# Namespace edit (alias-namespaces T7)
+target_sources(agentic_cmake_tool_tests PRIVATE
+    namespace_edit_test.cpp)
