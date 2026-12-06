@@ -37,6 +37,8 @@ target_sources(agentic_cmake_ai PRIVATE transcript.cpp transcript.h)
 target_sources(agentic_cmake_ai PRIVATE condition_arguments.cpp condition_arguments.h)
 
 # T9 Target tools
+target_sources(agentic_cmake_ai PRIVATE target_tool_calls.cpp target_tool_calls.h target_tool_helpers.h
+    target_value_tool_calls.cpp)
 
 # T10 Option tools
 target_sources(agentic_cmake_ai PRIVATE option_tool_calls.cpp option_tool_calls.h)

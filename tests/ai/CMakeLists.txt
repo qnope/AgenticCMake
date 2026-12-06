@@ -25,6 +25,15 @@ target_sources(agentic_cmake_ai_tests PRIVATE transcript_test.cpp)
 target_sources(agentic_cmake_ai_tests PRIVATE condition_arguments_test.cpp)
 
 # T9 Target tools
+# The two "Every target tool ..." tests call all 15 target tools, each parsing its arguments and checking them
+# against the JSON schema of the tool: about 1 ms under the sanitizers, so they are labelled slow.
+add_executable(agentic_cmake_ai_target_tool_tests)
+target_sources(agentic_cmake_ai_target_tool_tests PRIVATE main.cpp target_tool_calls_test.cpp)
+target_link_libraries(agentic_cmake_ai_target_tool_tests PRIVATE AgenticCMake::ai GTest::gtest)
+agentic_cmake_apply_options(agentic_cmake_ai_target_tool_tests)
+target_precompile_headers(agentic_cmake_ai_target_tool_tests REUSE_FROM agentic_cmake_pch_core)
+# - TargetToolCallsTest.EveryTargetTool*: calls each of the 15 target tools.
+agentic_cmake_add_gtest(agentic_cmake_ai_target_tool_tests SLOW "TargetToolCallsTest.EveryTargetTool*")
 
 # T10 Option tools
 target_sources(agentic_cmake_ai_tests PRIVATE option_tool_calls_test.cpp)
