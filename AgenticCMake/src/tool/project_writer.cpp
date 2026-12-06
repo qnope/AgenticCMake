@@ -9,6 +9,7 @@
 #include <string_view>
 #include <utility>
 
+#include "cmake/alias_call.h"
 #include "cmake/call_extent.h"
 #include "cmake/call_format.h"
 #include "cmake/find_package_edit.h"
@@ -46,26 +47,6 @@ cmake::CallValues call_values(const std::vector<SettingValue>& values) {
     return result;
 }
 
-// The `target_*` calls of the unlocked values of a target, in the written order.
-std::vector<std::string> target_calls(const Target& target) {
-    const auto& declared = target.declared;
-    const std::array<std::pair<std::string_view, const std::vector<SettingValue>*>, 6> categories{{
-        {"target_sources", &declared.sources},
-        {"target_include_directories", &declared.include_directories},
-        {"target_compile_definitions", &declared.compile_definitions},
-        {"target_compile_options", &declared.compile_options},
-        {"target_compile_features", &declared.compile_features},
-        {"target_link_libraries", &declared.links},
-    }};
-    std::vector<std::string> calls;
-    for (const auto& [command, values] : categories) {
-        if (auto call = cmake::target_call(command, target.name, call_values(*values)); !call.empty()) {
-            calls.push_back(std::move(call));
-        }
-    }
-    return calls;
-}
-
 std::optional<cmake::AddCallType> add_call_type(TargetType type) {
     switch (type) {
     case TargetType::Executable:
@@ -84,6 +65,38 @@ std::optional<cmake::AddCallType> add_call_type(TargetType type) {
         return std::nullopt;
     }
     return std::nullopt;
+}
+
+// The alias calls of the unlocked aliases of a target, in the order of its aliases.
+std::vector<std::string> alias_calls(const Target& target) {
+    std::vector<std::string> calls;
+    if (const auto type = add_call_type(target.type)) {
+        for (const auto& alias : target.declared.aliases | std::views::filter(is_unlocked)) {
+            calls.push_back(cmake::alias_call(alias.value, target.name, *type));
+        }
+    }
+    return calls;
+}
+
+// The alias calls of the unlocked aliases and the `target_*` calls of the unlocked values of a target, in the
+// written order.
+std::vector<std::string> target_calls(const Target& target) {
+    const auto& declared = target.declared;
+    const std::array<std::pair<std::string_view, const std::vector<SettingValue>*>, 6> categories{{
+        {"target_sources", &declared.sources},
+        {"target_include_directories", &declared.include_directories},
+        {"target_compile_definitions", &declared.compile_definitions},
+        {"target_compile_options", &declared.compile_options},
+        {"target_compile_features", &declared.compile_features},
+        {"target_link_libraries", &declared.links},
+    }};
+    auto calls = alias_calls(target);
+    for (const auto& [command, values] : categories) {
+        if (auto call = cmake::target_call(command, target.name, call_values(*values)); !call.empty()) {
+            calls.push_back(std::move(call));
+        }
+    }
+    return calls;
 }
 
 // The lines `first` to `last` of `text`, without final newline.
@@ -110,12 +123,13 @@ std::string add_call_text(const Target& target, std::string_view original_text) 
     return text_lines(original_text, first, cmake::call_last_line(original_text, first).value_or(first));
 }
 
-// The add_* call line and the unlocked call lines of a loaded target in its definition file.
+// The add_* call line and the unlocked call lines (alias calls included) of a loaded target in its definition file.
 cmake::TargetCallLines call_lines(const Target& loaded) {
     std::set<int> lines;
     for (const auto* values : {&loaded.declared.sources, &loaded.declared.include_directories,
                                &loaded.declared.compile_definitions, &loaded.declared.compile_options,
-                               &loaded.declared.compile_features, &loaded.declared.links}) {
+                               &loaded.declared.compile_features, &loaded.declared.links,
+                               &loaded.declared.aliases}) {
         for (const auto& value : *values) {
             if (is_unlocked(value) && value.call.file == loaded.definition_file && value.call.line > 0 &&
                 value.call.line != loaded.definition_line) {

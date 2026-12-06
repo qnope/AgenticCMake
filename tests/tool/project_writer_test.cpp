@@ -364,3 +364,185 @@ TEST(ProjectWriter, AcceptanceLinkCreateAndAddSource) {
     EXPECT_EQ(change_of(changes, "tools/tool.cpp").new_text, "");
     EXPECT_TRUE(change_of(changes, "vcpkg.json").new_text.contains("\"fmt\""));
 }
+
+namespace {
+
+const Files AliasFiles{
+    {"CMakeLists.txt", "add_library(core STATIC)\n"
+                       "add_library(Demo::core ALIAS core)\n"
+                       "target_sources(core PRIVATE core.cpp)\n"
+                       "\n"
+                       "add_subdirectory(app)\n"},
+    {"app/CMakeLists.txt", "add_executable(app)\n"
+                           "target_link_libraries(app PRIVATE Demo::core)\n"
+                           "add_library(Demo::legacy ALIAS core)\n"},
+};
+
+SettingValue alias(std::string name, DeclaringCall call = {}) {
+    return {.value = std::move(name), .visibility = Visibility::None, .call = std::move(call)};
+}
+
+// The project of AliasFiles: `core` has the unlocked alias `Demo::core` and the alias `Demo::legacy` locked in
+// `app/`, `app` links `Demo::core`.
+Project alias_project() {
+    Target core{.name = "core", .type = TargetType::StaticLibrary, .definition_file = "CMakeLists.txt",
+                .definition_line = 1, .editable = true};
+    core.declared.sources = {written("core.cpp", Visibility::Private, "CMakeLists.txt", 3)};
+    core.declared.aliases = {
+        alias("Demo::core", {.file = "CMakeLists.txt", .line = 2}),
+        alias("Demo::legacy", {.file = "app/CMakeLists.txt", .line = 3, .lock = CallLock::OtherFile})};
+    Target app{.name = "app", .type = TargetType::Executable, .directory = 1, .dependencies = {"core"},
+               .definition_file = "app/CMakeLists.txt", .definition_line = 1, .editable = true};
+    app.declared.links = {written("Demo::core", Visibility::Private, "app/CMakeLists.txt", 2)};
+    return Project{{Directory{.source_path = ".", .subdirectories = {1}, .targets = {"core"}},
+                    Directory{.source_path = "app", .parent = 0, .targets = {"app"}}},
+                   {core, app},
+                   {{"Demo::core", "core"}, {"Demo::legacy", "core"}},
+                   "Demo"};
+}
+
+// `pending` with the target `name` changed by `edit` and marked as changed.
+template <class Edit>
+PendingProject with_target(PendingProject pending, std::string_view name, Edit edit) {
+    auto targets = pending.project.targets();
+    edit(*std::ranges::find(targets, name, &Target::name));
+    pending.project = Project{pending.project.directories(), std::move(targets), pending.project.aliases(),
+                              pending.project.name()};
+    pending.changed_targets.emplace(name);
+    return pending;
+}
+
+std::vector<FileChange> alias_changes_of(const PendingProject& pending) {
+    const auto changes = project_changes(alias_project(), pending, [](const std::string& path) {
+        return AliasFiles.contains(path) ? std::optional{AliasFiles.at(path)} : std::nullopt;
+    });
+    EXPECT_TRUE(changes.has_value()) << changes.error();
+    return changes.value_or(std::vector<FileChange>{});
+}
+
+PendingProject alias_pending() { return {.source_folder = NoFolder, .project = alias_project()}; }
+
+}  // namespace
+
+// A1: the alias Demo::core added to core is written right after add_library(core ...), in that file only.
+TEST(ProjectWriter, NewAliasIsWrittenAfterTheAddCallOfItsTarget) {
+    const auto pending = with_target(sample_pending(), "core",
+                                     [](Target& core) { core.declared.aliases.push_back(alias("Demo::core")); });
+
+    const auto changes = changes_of(pending);
+
+    ASSERT_EQ(paths(changes), std::vector<std::string>{"CMakeLists.txt"});
+    EXPECT_EQ(changes[0].new_text, "cmake_minimum_required(VERSION 4.5)\n"
+                                   "project(demo LANGUAGES CXX)\n"
+                                   "find_package(Foo_Bar CONFIG REQUIRED)\n"
+                                   "\n"
+                                   "add_library(core STATIC)\n"
+                                   "add_library(Demo::core ALIAS core)\n"
+                                   "target_sources(core PRIVATE core.cpp)\n"
+                                   "target_link_libraries(core PUBLIC Foo_Bar::Foo_Bar)\n"
+                                   "\n"
+                                   "add_subdirectory(app)\n");
+}
+
+TEST(ProjectWriter, NewAliasOfANewTargetIsWrittenAfterItsAddCall) {
+    auto pending = edited(create_target(sample_pending(), {.name = "cli", .directory = 1}));
+    pending = with_target(pending, "cli", [](Target& cli) { cli.declared.aliases.push_back(alias("Demo::cli")); });
+
+    const auto changes = changes_of(pending);
+
+    EXPECT_EQ(change_of(changes, "app/CMakeLists.txt").new_text,
+              SampleFiles.at("app/CMakeLists.txt") +
+                  "\nadd_executable(cli)\nadd_executable(Demo::cli ALIAS cli)\ntarget_sources(cli PRIVATE cli.cpp)\n");
+}
+
+TEST(ProjectWriter, RenamedAliasIsRenamedInTheFile) {
+    const auto pending =
+        with_target(alias_pending(), "core", [](Target& core) { core.declared.aliases[0].value = "Demo::base"; });
+
+    const auto changes = alias_changes_of(pending);
+
+    ASSERT_EQ(paths(changes), std::vector<std::string>{"CMakeLists.txt"});
+    EXPECT_EQ(changes[0].new_text, "add_library(core STATIC)\n"
+                                   "add_library(Demo::base ALIAS core)\n"
+                                   "target_sources(core PRIVATE core.cpp)\n"
+                                   "\n"
+                                   "add_subdirectory(app)\n");
+}
+
+TEST(ProjectWriter, RemovedAliasIsRemovedFromTheFile) {
+    const auto pending = with_target(alias_pending(), "core", [](Target& core) {
+        core.declared.aliases.erase(core.declared.aliases.begin());
+    });
+
+    const auto changes = alias_changes_of(pending);
+
+    ASSERT_EQ(paths(changes), std::vector<std::string>{"CMakeLists.txt"});
+    EXPECT_EQ(changes[0].new_text, "add_library(core STATIC)\n"
+                                   "target_sources(core PRIVATE core.cpp)\n"
+                                   "\n"
+                                   "add_subdirectory(app)\n");
+}
+
+TEST(ProjectWriter, TargetWhoseLinkChangedToAnAliasIsRewritten) {
+    auto pending = with_target(sample_pending(), "core",
+                               [](Target& core) { core.declared.aliases.push_back(alias("Demo::core")); });
+    pending = with_target(pending, "app", [](Target& app) { app.declared.links[0].value = "Demo::core"; });
+
+    const auto changes = changes_of(pending);
+
+    ASSERT_EQ(paths(changes), (std::vector<std::string>{"CMakeLists.txt", "app/CMakeLists.txt"}));
+    EXPECT_EQ(change_of(changes, "app/CMakeLists.txt").new_text, "add_executable(app)\n"
+                                                                 "target_sources(app PRIVATE main.cpp)\n"
+                                                                 "target_link_libraries(app PRIVATE Demo::core)\n");
+    EXPECT_TRUE(change_of(changes, "CMakeLists.txt").new_text.contains("add_library(Demo::core ALIAS core)\n"));
+}
+
+TEST(ProjectWriter, LockedAliasInAnotherFileIsKeptAndItsFileDoesNotChange) {
+    const auto pending = with_target(alias_pending(), "core",
+                                     [](Target& core) { core.declared.aliases.push_back(alias("Demo::extra")); });
+
+    const auto changes = alias_changes_of(pending);
+
+    ASSERT_EQ(paths(changes), std::vector<std::string>{"CMakeLists.txt"});
+    EXPECT_EQ(changes[0].new_text, "add_library(core STATIC)\n"
+                                   "add_library(Demo::core ALIAS core)\n"
+                                   "add_library(Demo::extra ALIAS core)\n"
+                                   "target_sources(core PRIVATE core.cpp)\n"
+                                   "\n"
+                                   "add_subdirectory(app)\n");
+}
+
+TEST(ProjectWriter, TargetWithAliasesRewrittenWithNoChangeGivesNoChange) {
+    const auto pending = with_target(alias_pending(), "core", [](Target&) {});
+
+    EXPECT_EQ(alias_changes_of(pending), std::vector<FileChange>{});
+}
+
+TEST(ProjectWriter, AliasOfASecondTargetOfOneFileKeepsTheLinesOfTheFirst) {
+    const Files files{{"CMakeLists.txt", "add_library(a STATIC)\n"
+                                         "add_library(A::a ALIAS a)\n"
+                                         "add_library(b STATIC)\n"
+                                         "target_sources(a PRIVATE a.cpp)\n"}};
+    Target a{.name = "a", .type = TargetType::StaticLibrary, .definition_file = "CMakeLists.txt",
+             .definition_line = 1, .editable = true};
+    a.declared.sources = {written("a.cpp", Visibility::Private, "CMakeLists.txt", 4)};
+    a.declared.aliases = {alias("A::a", {.file = "CMakeLists.txt", .line = 2})};
+    Target b{.name = "b", .type = TargetType::StaticLibrary, .definition_file = "CMakeLists.txt",
+             .definition_line = 3, .editable = true};
+    const Project loaded{{Directory{.source_path = ".", .targets = {"a", "b"}}}, {a, b}, {{"A::a", "a"}}};
+    auto pending = with_target({.source_folder = NoFolder, .project = loaded}, "a",
+                               [](Target& target) { target.declared.aliases[0].value = "A::first"; });
+    pending = with_target(pending, "b", [](Target& target) { target.declared.aliases.push_back(alias("A::b")); });
+
+    const auto changes = project_changes(loaded, pending, [&](const std::string& path) {
+        return files.contains(path) ? std::optional{files.at(path)} : std::nullopt;
+    });
+
+    ASSERT_TRUE(changes.has_value()) << changes.error();
+    ASSERT_EQ(paths(*changes), std::vector<std::string>{"CMakeLists.txt"});
+    EXPECT_EQ(changes->front().new_text, "add_library(a STATIC)\n"
+                                         "add_library(A::first ALIAS a)\n"
+                                         "target_sources(a PRIVATE a.cpp)\n"
+                                         "add_library(b STATIC)\n"
+                                         "add_library(A::b ALIAS b)\n");
+}
