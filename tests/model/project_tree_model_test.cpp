@@ -7,6 +7,7 @@
 #include <QString>
 #include <gtest/gtest.h>
 
+#include "cmake/block_condition.h"
 #include "model/project.h"
 #include "model/project_tree_model.h"
 
@@ -284,6 +285,37 @@ TEST(ProjectTreeModel, ExternalFolderAndExternalTargetsAreNotEditable) {
     EXPECT_EQ(text(model, external), "External dependencies");
     EXPECT_FALSE(model.data(external, ProjectTreeModel::EditableRole).toBool());
     EXPECT_FALSE(model.data(model.find_target("zlib"), ProjectTreeModel::EditableRole).toBool());
+}
+
+namespace {
+
+// The top directory with the subdirectories `tests` (condition `ENABLE_TESTS`) and `lib` (no condition).
+Project project_with_conditional_tests() {
+    return Project{{Directory{.source_path = ".", .subdirectories = {1, 2}},
+                    Directory{.source_path = "tests",
+                              .parent = 0,
+                              .condition = agentic_cmake::cmake::BlockCondition{
+                                  .option = agentic_cmake::cmake::OptionTerm{.name = "ENABLE_TESTS"}}},
+                    Directory{.source_path = "lib", .parent = 0}},
+                   {}};
+}
+
+}  // namespace
+
+TEST(ProjectTreeModel, DirectoryWithAConditionShowsItAfterItsName) {
+    const ProjectTreeModel model{project_with_conditional_tests(), "/dev/MyEngine"};
+    const auto root = model.index(0, 0);
+    EXPECT_EQ(text(model, model.index(0, 0, root)), "tests [ENABLE_TESTS]");
+    EXPECT_EQ(model.value(model.index(0, 0, root)), "tests");
+    EXPECT_EQ(text(model, model.index(1, 0, root)), "lib");
+}
+
+TEST(ProjectTreeModel, DirectoryWhoseConditionIsAPendingChangeIsBold) {
+    const ProjectTreeModel model{project_with_conditional_tests(), "/dev/MyEngine", {}, {"tests"}};
+    const auto root = model.index(0, 0);
+    EXPECT_TRUE(model.data(model.index(0, 0, root), Qt::FontRole).toBool());
+    EXPECT_FALSE(model.data(model.index(1, 0, root), Qt::FontRole).toBool());
+    EXPECT_FALSE(model.data(root, Qt::FontRole).toBool());
 }
 
 TEST(ProjectTreeFollow, CurrentTargetStaysWhenItIsStillThere) {

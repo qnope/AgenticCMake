@@ -7,6 +7,7 @@
 #include <QString>
 #include <QVariant>
 
+#include "cmake/block_condition.h"
 #include "model/project.h"
 
 namespace agentic_cmake::model {
@@ -40,7 +41,16 @@ bool has_flag(const Project& project, const std::string& name, bool Target::* fl
 struct TreeSource {
     const Project& project;
     const ChangedTargets& changed;
+    const ChangedDirectories& changed_directories;
 };
+
+// The label of a directory: its name, then its condition in brackets, if any.
+std::string directory_label(const Directory& directory, std::string name) {
+    if (!directory.condition) {
+        return name;
+    }
+    return name + " [" + cmake::block_condition_text(*directory.condition) + "]";
+}
 
 void add_targets_sorted(ProjectNode& node, const TreeSource& source, std::vector<std::string> targets) {
     std::ranges::sort(targets);
@@ -58,8 +68,9 @@ ProjectNode& add_directory(ProjectNode& parent, const TreeSource& source, std::s
                            std::string label) {
     const auto& project = source.project;
     const auto& directory = project.directories()[directory_id];
-    auto& node = parent.add(NodeKind::Directory, std::move(label), directory.source_path);
+    auto& node = parent.add(NodeKind::Directory, directory_label(directory, std::move(label)), directory.source_path);
     node.editable = true;
+    node.changed = source.changed_directories.contains(directory.source_path);
     for (const auto subdirectory : directory.subdirectories) {
         const auto& sub = project.directories()[subdirectory];
         if (!sub.external) {
@@ -114,8 +125,10 @@ ProjectNode& ProjectNode::add(NodeKind node_kind, std::string node_label, std::s
 }
 
 ProjectTreeModel::ProjectTreeModel(const Project& project, const std::filesystem::path& source_folder,
-                                   const ChangedTargets& changed)
-    : TreeModel(root_of({.project = project, .changed = changed}, source_folder), roles()) {}
+                                   const ChangedTargets& changed, const ChangedDirectories& changed_directories)
+    : TreeModel(root_of({.project = project, .changed = changed, .changed_directories = changed_directories},
+                        source_folder),
+                roles()) {}
 
 NodeKind ProjectTreeModel::kind(const QModelIndex& index) const { return node(index).kind; }
 
