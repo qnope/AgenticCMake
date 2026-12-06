@@ -14,7 +14,8 @@ target_sources(agentic_cmake_tool_tests PRIVATE
     target_details_test_helpers.h
     target_structure_edits_test.cpp
     variable_commands_test.cpp
-    variable_editing_test.cpp)
+    variable_editing_test.cpp
+    written_targets_test.cpp)
 target_link_libraries(agentic_cmake_tool_tests PRIVATE AgenticCMake::tool GTest::gtest)
 agentic_cmake_apply_options(agentic_cmake_tool_tests)
 target_precompile_headers(agentic_cmake_tool_tests REUSE_FROM agentic_cmake_pch_core)

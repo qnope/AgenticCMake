@@ -85,6 +85,40 @@ TEST_F(ProjectToolsDisk, NewProjectIsAllowedWithNoProjectAndOnceLoadedReadOnlyEv
     EXPECT_EQ(text_of(folder / "demo" / "CMakeLists.txt"), new_project_files("demo")[0].text);
 }
 
+// fix-change-type-duplicates-target: a target created and applied, then edited before the project is reloaded,
+// is edited where it was written instead of being appended a second time.
+TEST_F(ProjectToolsDisk, TypeOfATargetAppliedBeforeTheReloadIsChangedInPlace) {
+    std::ofstream{folder / "CMakeLists.txt"} << SampleCMakeLists;
+    std::ofstream{folder / "main.cpp"} << "int main() {}\n";
+    tools.loaded({.project = sample_project(), .source_folder = folder});
+    ASSERT_TRUE(tools.create_target({.name = "ui", .type = TargetType::SharedLibrary, .subdirectory = "ui"})
+                    .has_value());
+    ASSERT_TRUE(tools.apply().has_value());
+
+    ASSERT_TRUE(tools.change_target_type("ui", TargetType::InterfaceLibrary).has_value());
+    ASSERT_TRUE(tools.apply().has_value());
+
+    EXPECT_EQ(text_of(folder / "ui" / "CMakeLists.txt"), "add_library(ui INTERFACE)\n");
+}
+
+TEST_F(ProjectToolsDisk, TargetAppliedBeforeTheReloadIsRenamedAndDeletedWhereItWasWritten) {
+    std::ofstream{folder / "CMakeLists.txt"} << SampleCMakeLists;
+    std::ofstream{folder / "main.cpp"} << "int main() {}\n";
+    tools.loaded({.project = sample_project(), .source_folder = folder});
+    ASSERT_TRUE(tools.create_target({.name = "ui", .type = TargetType::StaticLibrary}).has_value());
+    ASSERT_TRUE(tools.apply().has_value());
+
+    ASSERT_TRUE(tools.rename_target("ui", "widgets").has_value());
+    ASSERT_TRUE(tools.apply().has_value());
+    const auto renamed = text_of(folder / "CMakeLists.txt");
+    ASSERT_TRUE(tools.delete_target("widgets").has_value());
+    ASSERT_TRUE(tools.apply().has_value());
+
+    EXPECT_EQ(renamed, SampleCMakeLists + "\nadd_library(widgets STATIC)\ntarget_sources(widgets PRIVATE ui.cpp)\n");
+    EXPECT_EQ(text_of(folder / "CMakeLists.txt").find("widgets"), std::string::npos);
+    EXPECT_EQ(text_of(folder / "CMakeLists.txt").find("(ui"), std::string::npos);
+}
+
 TEST_F(ProjectToolsDisk, NewProjectInAFolderThatIsNotEmptyIsRefusedWithTheMessageOfTheCheck) {
     std::ofstream{folder / "demo"} << "a file";
     const auto expected = check_new_project("demo", folder);
