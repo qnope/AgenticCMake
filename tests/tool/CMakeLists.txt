@@ -24,7 +24,7 @@ target_sources(agentic_cmake_tool_tests PRIVATE
     written_targets_test.cpp)
 target_link_libraries(agentic_cmake_tool_tests PRIVATE AgenticCMake::tool GTest::gtest)
 agentic_cmake_apply_options(agentic_cmake_tool_tests)
-target_precompile_headers(agentic_cmake_tool_tests REUSE_FROM agentic_cmake_pch_core)
+target_precompile_headers(agentic_cmake_tool_tests REUSE_FROM agentic_cmake_pch_test_core)
 
 # Each test runs in under 1 ms, except these, labelled "slow":
 # - ProjectEditsDisk.*: writes a source file on disk to check whether an added source exists.

@@ -1,6 +1,6 @@
 #pragma once
 
-// The precompiled header of cmake/, model/, settings/ and their tests:
+// The precompiled header of cmake/, model/, settings/ (and, with GoogleTest, their tests):
 // the standard headers and the Qt Core headers they use. No Qt Widgets here.
 #include <algorithm>
 #include <array>

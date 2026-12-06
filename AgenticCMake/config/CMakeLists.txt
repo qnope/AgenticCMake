@@ -28,12 +28,17 @@ if(AGENTIC_CMAKE_SANITIZERS)
         $<${agentic_cmake_gnu_like}:${agentic_cmake_sanitize_flags}>)
 endif()
 
-# Applies the options to a target: links them PRIVATE and, with the sanitizers,
-# drops the MSVC runtime checks (/RTC1), which /fsanitize=address does not allow.
-# MSVC_RUNTIME_CHECKS (policy CMP0184) is a target property: it cannot come
-# through the INTERFACE target, hence this function.
+# Applies the options to a target: links them PRIVATE, turns off the scan for
+# C++ modules and, with the sanitizers, drops the MSVC runtime checks (/RTC1),
+# which /fsanitize=address does not allow. These are target properties: they
+# cannot come through the INTERFACE target, hence this function.
+# The repo uses no C++ modules. With C++20 and later, CMake scans every source
+# for modules and adds -fmodules-ts to it with GCC, but not to the precompiled
+# header: GCC then rejects the precompiled header (silently) and parses it again
+# as text in every source.
 function(agentic_cmake_apply_options target)
     target_link_libraries(${target} PRIVATE AgenticCMake::options)
+    set_target_properties(${target} PROPERTIES CXX_SCAN_FOR_MODULES OFF)
     if(AGENTIC_CMAKE_SANITIZERS)
         set_target_properties(${target} PROPERTIES MSVC_RUNTIME_CHECKS "")
     endif()
