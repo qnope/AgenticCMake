@@ -4,6 +4,8 @@
 #include <string>
 
 #include "model/project.h"
+#include "tool/project_edits.h"
+#include "tool/project_writer.h"
 #include "tool/written_targets.h"
 
 using namespace agentic_cmake::model;
@@ -69,4 +71,37 @@ TEST(WrittenTargets, TargetNotWrittenInItsFileKeepsNoLine) {
 
     EXPECT_EQ(project.find_target("ui")->definition_line, 0);
     EXPECT_EQ(project.find_target("ui")->declared.sources[0].call.line, 0);
+}
+
+// fix-change-type-duplicates-target, real test: `ui` already defined in both branches of an if/else, loaded at its
+// second call (line 7) as the File API gives it, gets a source: the file would keep two add_library(ui) calls.
+TEST(WrittenTargets, EditOfATargetAlreadyDefinedTwiceInItsFileIsAnError) {
+    const std::string text = "cmake_minimum_required(VERSION 4.0)\n"
+                             "project(demo LANGUAGES CXX)\n"
+                             "option(UI_SHARED \"\" OFF)\n"
+                             "if(UI_SHARED)\n"
+                             "  add_library(ui SHARED)\n"
+                             "else()\n"
+                             "  add_library(ui STATIC)\n"
+                             "endif()\n"
+                             "target_sources(ui PRIVATE ui.cpp)\n";
+    Target ui{.name = "ui",
+              .type = TargetType::StaticLibrary,
+              .definition_file = "CMakeLists.txt",
+              .definition_line = 7,
+              .editable = true};
+    ui.declared.sources = {
+        {.value = "ui.cpp", .visibility = Visibility::Private, .call = {.file = "CMakeLists.txt", .line = 9}}};
+    const Project loaded{{Directory{.source_path = ".", .targets = {"ui"}}}, {ui}};
+    const auto pending = add_source({.source_folder = "/nonexistent/agentic_cmake_written_targets_test",
+                                     .project = loaded},
+                                    "ui", "more.cpp");
+    ASSERT_TRUE(pending.has_value()) << pending.error();
+
+    const auto changes = project_changes(loaded, *pending, [&](const std::string& path) {
+        return path == "CMakeLists.txt" ? std::optional{text} : std::nullopt;
+    });
+
+    ASSERT_FALSE(changes.has_value()) << changes->front().new_text;
+    EXPECT_TRUE(changes.error().contains("ui")) << changes.error();
 }

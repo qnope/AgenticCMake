@@ -116,10 +116,8 @@ std::expected<void, std::string> check_single_definitions(const std::vector<File
     for (const auto& change : changes | std::views::filter([](const FileChange& change) {
                                   return is_cmake_file(change.path);
                               })) {
-        const auto old_counts = definition_counts(change.old_text.value_or(""));
         for (const auto& [target, count] : definition_counts(change.new_text)) {
-            const auto old_count = old_counts.contains(target) ? old_counts.find(target)->second : 0;
-            if (count > 1 && count > old_count) {
+            if (count > 1) {
                 return std::unexpected{defined_twice(target, change.path)};
             }
         }

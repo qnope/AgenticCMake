@@ -15,8 +15,9 @@ namespace agentic_cmake::tool {
 // whose call is not found keeps no line.
 Project with_written_lines(const Project& project, const ReadFile& read);
 
-// Nothing, or the error that names a target whose `add_*` calls in a CMake file of `changes` become more than
-// one: the writer never defines a target twice.
+// Nothing, or the error that names a target with more than one `add_*` call in the new text of a CMake file of
+// `changes`: the writer never writes a file that defines a target twice, even one that already did (such a file
+// is left as it is, whichever of its targets is edited).
 std::expected<void, std::string> check_single_definitions(const std::vector<FileChange>& changes);
 
 }  // namespace agentic_cmake::tool
