@@ -25,6 +25,8 @@ target_sources(agentic_cmake_tool PRIVATE
     project_workspace.h
     project_writer.cpp
     project_writer.h
+    relocated_path.cpp
+    relocated_path.h
     target_structure_edits.cpp
     target_structure_edits.h
     variable_commands.cpp
