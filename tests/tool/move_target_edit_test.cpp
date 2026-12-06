@@ -97,7 +97,9 @@ PendingProject with_target(const PendingProject& pending, Target target) {
 
 // The project where `change` changed the target `core`.
 PendingProject with_core(const PendingProject& pending, const std::function<void(Target&)>& change) {
-    return edited(pending, [&](auto&, auto& targets) { change(*std::ranges::find(targets, "core", &Target::name)); });
+    return edited(pending, [&](auto&, auto& targets) {
+        change(*std::ranges::find(targets, std::string{"core"}, &Target::name));
+    });
 }
 
 // The project where libs/core also holds the library `extra`, so that it stays when `core` leaves it.
@@ -131,7 +133,7 @@ EditResult move_core(const PendingProject& pending, std::string_view folder, Dis
 }
 
 const Target& core_of(const EditResult& result) {
-    return *std::ranges::find(result->project.targets(), "core", &Target::name);
+    return *std::ranges::find(result->project.targets(), std::string{"core"}, &Target::name);
 }
 
 std::string folder_of(const EditResult& result, const Target& target) {
@@ -160,8 +162,9 @@ TEST(MoveTargetEdit, TheTargetIsInTheNewFolderMarkedChangedWithItsOtherValuesKep
     ASSERT_TRUE(result.has_value()) << result.error();
     const auto& core = core_of(result);
     EXPECT_EQ(folder_of(result, core), "app");
-    const auto app_folder = std::ranges::find(result->project.directories(), "app", &Directory::source_path);
-    EXPECT_TRUE(std::ranges::contains(app_folder->targets, "core"));
+    const auto app_folder =
+        std::ranges::find(result->project.directories(), std::string{"app"}, &Directory::source_path);
+    EXPECT_TRUE(std::ranges::contains(app_folder->targets, std::string{"core"}));
     EXPECT_TRUE(result->changed_targets.contains("core"));
     EXPECT_EQ(values_of(core.declared.aliases), (std::vector<std::string>{"Lib::core"}));
     EXPECT_EQ(result->project.aliases().at("Lib::core"), "core");
@@ -223,7 +226,7 @@ TEST(MoveTargetEdit, TheOldFolderLeftWithACommentCMakeListsIsRemoved) {
 
     ASSERT_TRUE(result.has_value()) << result.error();
     EXPECT_FALSE(has_folder(result, "libs/core"));
-    const auto libs = std::ranges::find(result->project.directories(), "libs", &Directory::source_path);
+    const auto libs = std::ranges::find(result->project.directories(), std::string{"libs"}, &Directory::source_path);
     EXPECT_TRUE(libs->subdirectories.empty());
     EXPECT_EQ(folder_of(result, core_of(result)), "app");
 }
@@ -336,7 +339,8 @@ TEST(MoveTargetEdit, AFileThatExistsOnDiskAtTheNewPlaceIsRefused) {
 
 TEST(MoveTargetEdit, AFileListedInTheProjectAtTheNewPlaceIsRefused) {
     const auto pending = edited(core_project(), [](auto&, auto& targets) {
-        std::ranges::find(targets, "app", &Target::name)->declared.sources.push_back(value("src/core.cpp", 2));
+        auto& app = *std::ranges::find(targets, std::string{"app"}, &Target::name);
+        app.declared.sources.push_back(value("src/core.cpp", 2));
     });
 
     const auto result = move_core(pending, "app");
