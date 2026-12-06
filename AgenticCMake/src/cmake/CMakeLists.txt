@@ -27,6 +27,8 @@ target_sources(agentic_cmake_cmake PRIVATE
     find_package_edit.cpp
     find_package_edit.h
     fwd_decls.h
+    qt_auto_edit.cpp
+    qt_auto_edit.h
     target_rewrite.cpp
     target_rewrite.h
     variable_expansion.cpp

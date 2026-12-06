@@ -79,3 +79,7 @@ target_sources(agentic_cmake_tool PRIVATE
 target_sources(agentic_cmake_tool PRIVATE
     namespace_edit.cpp
     namespace_edit.h)
+# Qt AUTOMOC / AUTOUIC / AUTORCC switches (qt-support T9)
+target_sources(agentic_cmake_tool PRIVATE
+    qt_auto_edits.cpp
+    qt_auto_edits.h)

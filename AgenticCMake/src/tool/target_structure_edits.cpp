@@ -135,7 +135,7 @@ Check check_no_locked_alias_link(const PendingProject& pending, const Target& ta
 // The project with these directories, targets and aliases, and the name of `project`.
 Project rebuilt(const Project& project, std::vector<Directory> directories, std::vector<Target> targets,
                 Project::Aliases aliases) {
-    return Project{std::move(directories), std::move(targets), std::move(aliases), project.name()};
+    return Project{std::move(directories), std::move(targets), std::move(aliases), project.name(), project.qt_auto()};
 }
 
 // The pending project where every dependency on `name` is renamed to `replacement`, or removed when there is

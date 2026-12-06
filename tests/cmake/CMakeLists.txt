@@ -24,3 +24,7 @@ target_precompile_headers(agentic_cmake_cmake_tests REUSE_FROM agentic_cmake_pch
 # - FileApiQuery.*: writes the File API query files on disk (1-6 ms).
 set(agentic_cmake_slow_cmake_tests "ConfigureRunner.*:FileApiQuery.*")
 agentic_cmake_add_gtest(agentic_cmake_cmake_tests SLOW "${agentic_cmake_slow_cmake_tests}")
+
+# AUTO* text edits (qt-support T9)
+target_sources(agentic_cmake_cmake_tests PRIVATE
+    qt_auto_edit_test.cpp)

@@ -16,6 +16,7 @@
 #include "cmake/find_package_edit.h"
 #include "cmake/target_rewrite.h"
 #include "tool/project_workspace.h"
+#include "tool/qt_auto_edits.h"
 #include "tool/written_targets.h"
 #include "vcpkg/vcpkg_manifest.h"
 
@@ -300,6 +301,7 @@ ProjectChanges project_changes(const Project& loaded, const PendingProject& pend
     ProjectWorkspace workspace{read};
     rewrite_loaded_targets(loaded, pending, workspace);
     append_new_targets(loaded, pending, workspace);
+    write_qt_auto(loaded, pending, workspace);
     create_sources(pending, workspace);
     if (auto added = add_packages(pending, workspace); !added) {
         return std::unexpected{added.error()};

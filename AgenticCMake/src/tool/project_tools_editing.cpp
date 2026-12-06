@@ -73,6 +73,14 @@ ProjectTools::Done ProjectTools::add_namespace(std::string_view ns) {
     return target_tools().and_then([&](TargetTools tools) { return tools.add_namespace(ns); });
 }
 
+ProjectTools::Done ProjectTools::set_target_auto(std::string_view target, model::QtAuto which, bool on) {
+    return target_tools().and_then([&](TargetTools tools) { return tools.set_target_auto(target, which, on); });
+}
+
+ProjectTools::Done ProjectTools::set_project_auto(model::QtAuto which, bool on) {
+    return target_tools().and_then([&](TargetTools tools) { return tools.set_project_auto(which, on); });
+}
+
 ProjectTools::Done ProjectTools::add_preset(presets::PresetKind kind, std::string_view name) {
     return preset_tools().and_then([&](PresetTools* tools) { return tools->add_preset(kind, name); });
 }
