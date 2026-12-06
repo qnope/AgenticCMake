@@ -64,6 +64,15 @@ target_sources(agentic_cmake_tool PRIVATE
     preset_tools.cpp
     preset_tools.h)
 
+# Writing the moves (drag-move-and-inherits T7)
+target_sources(agentic_cmake_tool PRIVATE
+    move_writes.cpp
+    move_writes.h
+    moved_paths.cpp
+    moved_paths.h
+    package_writes.cpp
+    package_writes.h)
+
 # Read tools (T5)
 target_sources(agentic_cmake_tool PRIVATE
     read_tools.cpp

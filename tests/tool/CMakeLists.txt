@@ -2,6 +2,9 @@ add_executable(agentic_cmake_tool_tests)
 target_sources(agentic_cmake_tool_tests PRIVATE
     main.cpp
     apply_command_test.cpp
+    apply_command_disk.h
+    apply_moves_disk_test.cpp
+    project_writer_moves_test.cpp
     command_stack_test.cpp
     edit_commands_test.cpp
     empty_folder_test.cpp

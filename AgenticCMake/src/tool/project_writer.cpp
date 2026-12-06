@@ -2,7 +2,6 @@
 
 #include <algorithm>
 #include <array>
-#include <cctype>
 #include <filesystem>
 #include <iterator>
 #include <ranges>
@@ -17,21 +16,21 @@
 #include "cmake/call_extent.h"
 #include "cmake/call_format.h"
 #include "cmake/command_parser.h"
-#include "cmake/find_package_edit.h"
 #include "cmake/target_rewrite.h"
 #include "tool/condition_writer.h"
+#include "tool/move_writes.h"
+#include "tool/moved_paths.h"
+#include "tool/package_writes.h"
 #include "tool/project_workspace.h"
 #include "tool/qt_auto_edits.h"
 #include "tool/qt_link_edits.h"
 #include "tool/written_targets.h"
-#include "vcpkg/vcpkg_manifest.h"
 
 namespace agentic_cmake::tool {
 
 namespace {
 
 constexpr std::string_view TopLevelFile = "CMakeLists.txt";
-constexpr std::string_view ManifestFile = "vcpkg.json";
 
 bool is_unlocked(const SettingValue& value) { return value.call.lock == CallLock::None; }
 
@@ -100,50 +99,92 @@ std::string add_call_text(const Target& target, std::string_view original_text, 
     return text_lines(original_text, first, cmake::call_last_line(original_text, first).value_or(first));
 }
 
-bool same_definition(const Target& left, const Target& right) {
-    return !left.external && !right.external && left.definition_line > 0 &&
-           left.definition_file == right.definition_file && left.definition_line == right.definition_line;
+// True when `edited` of the pending project is the target `loaded` of the loaded project: defined on the same line of
+// the same file, as written or as moved by the pending disk `moves`.
+bool same_definition(const Target& loaded, const Target& edited, const std::vector<DiskMove>& moves) {
+    return !loaded.external && !edited.external && loaded.definition_line > 0 &&
+           loaded.definition_line == edited.definition_line &&
+           (edited.definition_file == loaded.definition_file ||
+            edited.definition_file == moved_path(loaded.definition_file, moves));
 }
 
-std::optional<Target> matching_target(const Project& project, const Target& target) {
-    const auto found = std::ranges::find_if(project.targets(), [&](const Target& other) {
-        return same_definition(other, target);
+std::optional<Target> edited_target(const PendingProject& pending, const Target& loaded) {
+    const auto& targets = pending.project.targets();
+    const auto found = std::ranges::find_if(
+        targets, [&](const Target& edited) { return same_definition(loaded, edited, pending.disk_moves); });
+    return found == targets.end() ? std::nullopt : std::optional{*found};
+}
+
+bool has_loaded_target(const Project& loaded, const PendingProject& pending, const Target& edited) {
+    return std::ranges::any_of(loaded.targets(), [&](const Target& target) {
+        return same_definition(target, edited, pending.disk_moves);
     });
-    return found == project.targets().end() ? std::nullopt : std::optional{*found};
-}
-
-// Rewrites the changed targets of the loaded project and removes the deleted ones.
-void rewrite_loaded_targets(const Project& loaded, const PendingProject& pending, ProjectWorkspace& workspace) {
-    for (const auto& target : loaded.targets()) {
-        if (target.external || target.definition_line <= 0) {
-            continue;
-        }
-        const auto edited = matching_target(pending.project, target);
-        if (!edited) {
-            workspace.file(target.definition_file).rewrite(target_call_lines(target), {}, {});
-        } else if (pending.changed_targets.contains(edited->name)) {
-            auto& file = workspace.file(target.definition_file);
-            const auto old_text = file.old_text().value_or("");
-            // A library written with no type keyword keeps none while the user does not change its type.
-            const auto untyped = edited->type == target.type && written_without_type(old_text, target.definition_line);
-            auto rewrite = target_rewrite(target, *edited, old_text);
-            auto calls = alias_calls(*edited);
-            calls.insert(calls.begin(), add_call_text(*edited, old_text, untyped));
-            rewrite.calls.insert(rewrite.calls.begin(), calls.begin(), calls.end());
-            file.rewrite(rewrite.lines, rewrite.calls, rewrite.placed);
-        }
-    }
 }
 
 std::string directory_file(const Directory& directory) {
     return (std::filesystem::path{directory.source_path} / TopLevelFile).lexically_normal().generic_string();
 }
 
+// True when the pending edits moved `edited` to another folder than the one of `target` (as moved by the disk
+// moves).
+bool moved_to_other_folder(const Project& loaded, const Target& target, const PendingProject& pending,
+                           const Target& edited) {
+    const auto& old_folder = loaded.directories().at(target.directory).source_path;
+    return pending.project.directories().at(edited.directory).source_path !=
+           moved_path(old_folder, pending.disk_moves);
+}
+
+// The calls of `edited` written anew at the end of another file: its `add_*` call (as `loaded` was written in
+// `original_text` when it is not editable), its alias calls, then the calls of target_calls.
+std::vector<std::string> definition_calls(const Target& loaded, const Target& edited, std::string_view original_text) {
+    // A library written with no type keyword keeps none while the user does not change its type.
+    const auto untyped = edited.type == loaded.type && written_without_type(original_text, loaded.definition_line);
+    auto calls = alias_calls(edited);
+    calls.insert(calls.begin(), add_call_text(edited, original_text, untyped));
+    std::ranges::move(target_calls(edited), std::back_inserter(calls));
+    return calls;
+}
+
+// Rewrites a changed target in place in `file`, its recognized chains at their place.
+void rewrite_in_place(const Target& loaded, const Target& edited, WorkingFile& file) {
+    const auto original_text = file.old_text().value_or("");
+    // A library written with no type keyword keeps none while the user does not change its type.
+    const auto untyped = edited.type == loaded.type && written_without_type(original_text, loaded.definition_line);
+    auto rewrite = target_rewrite(loaded, edited, original_text);
+    auto calls = alias_calls(edited);
+    calls.insert(calls.begin(), add_call_text(edited, original_text, untyped));
+    rewrite.calls.insert(rewrite.calls.begin(), calls.begin(), calls.end());
+    file.rewrite(rewrite.lines, rewrite.calls, rewrite.placed);
+}
+
+// Rewrites the changed targets of the loaded project in their files (as moved by the disk moves), removes the
+// deleted ones, and moves the calls of a target moved to another folder to the end of the file of that folder.
+void rewrite_loaded_targets(const Project& loaded, const PendingProject& pending, ProjectWorkspace& workspace) {
+    for (const auto& target : loaded.targets()) {
+        if (target.external || target.definition_line <= 0) {
+            continue;
+        }
+        const auto edited = edited_target(pending, target);
+        auto& file = workspace.file(moved_path(target.definition_file, pending.disk_moves));
+        if (!edited) {
+            file.rewrite(target_call_lines(target), {}, {});
+        } else if (moved_to_other_folder(loaded, target, pending, *edited)) {
+            const auto original_text = file.old_text().value_or("");
+            file.rewrite(target_call_lines(target), {}, {});
+            auto& new_file = workspace.file(directory_file(pending.project.directories().at(edited->directory)));
+            new_file.set_text(cmake::append_calls(new_file.text(), definition_calls(target, *edited, original_text)));
+        } else if (pending.changed_targets.contains(edited->name)) {
+            rewrite_in_place(target, *edited, file);
+        }
+    }
+}
+
 // Appends the new targets to their directory files, and each new directory to its parent file.
 void append_new_targets(const Project& loaded, const PendingProject& pending, ProjectWorkspace& workspace) {
     const auto& directories = pending.project.directories();
     for (const auto& target : pending.project.targets()) {
-        if (target.external || !pending.changed_targets.contains(target.name) || matching_target(loaded, target)) {
+        if (target.external || !pending.changed_targets.contains(target.name) ||
+            has_loaded_target(loaded, pending, target)) {
             continue;
         }
         auto calls = alias_calls(target);
@@ -170,80 +211,13 @@ void create_sources(const PendingProject& pending, ProjectWorkspace& workspace) 
     }
 }
 
-// True when a target of the project links a value for which `links` is true.
-template <class Predicate>
-bool any_link(const Project& project, Predicate links) {
-    return std::ranges::any_of(project.targets(), [&](const Target& target) {
-        return std::ranges::any_of(target.declared.links,
-                                   [&](const SettingValue& link) { return links(link.value); });
+// The changes without those of the files of the removed folders, which Apply deletes.
+std::vector<FileChange> without_removed_folders(std::vector<FileChange> changes,
+                                                const std::vector<std::string>& removed) {
+    std::erase_if(changes, [&](const FileChange& change) {
+        return std::ranges::contains(removed, std::filesystem::path{change.path}.parent_path().generic_string());
     });
-}
-
-std::expected<void, std::string> edit_manifest(WorkingFile& manifest, const vcpkg::ManifestResult& result) {
-    if (!result) {
-        return std::unexpected{result.error()};
-    }
-    manifest.set_text(*result);
-    return {};
-}
-
-std::expected<void, std::string> add_packages(const PendingProject& pending, ProjectWorkspace& workspace) {
-    for (const auto& package : pending.packages) {
-        if (!any_link(pending.project, [&](std::string_view link) { return link == package.imported_target; })) {
-            continue;
-        }
-        auto& top = workspace.file(std::string{TopLevelFile});
-        top.set_text(cmake::add_find_package(top.text(), package.find_package_name));
-        auto& manifest = workspace.file(std::string{ManifestFile});
-        if (auto edited = edit_manifest(manifest, vcpkg::add_port(manifest.text(), package.port)); !edited) {
-            return edited;
-        }
-    }
-    return {};
-}
-
-// The package names (`<name>` of `<name>::...`) linked in the project, aliases of its targets and the Qt package
-// (written by write_qt_links) left out.
-std::set<std::string, std::less<>> linked_packages(const Project& project) {
-    std::set<std::string, std::less<>> names;
-    any_link(project, [&](std::string_view link) {
-        const auto separator = link.find("::");
-        if (separator != std::string_view::npos && !project.aliases().contains(link) &&
-            link.substr(0, separator) != QtPackage) {
-            names.insert(std::string{link.substr(0, separator)});
-        }
-        return false;
-    });
-    return names;
-}
-
-// The vcpkg port of a find_package name: in lower case, `_` replaced by `-`.
-std::string port_of(std::string_view find_package_name) {
-    std::string port;
-    std::ranges::transform(find_package_name, std::back_inserter(port), [](char character) {
-        return character == '_' ? '-' : static_cast<char>(std::tolower(static_cast<unsigned char>(character)));
-    });
-    return port;
-}
-
-std::expected<void, std::string> remove_packages(const Project& loaded, const PendingProject& pending,
-                                                 ProjectWorkspace& workspace) {
-    const auto still_linked = linked_packages(pending.project);
-    for (const auto& name : linked_packages(loaded)) {
-        if (still_linked.contains(name)) {
-            continue;
-        }
-        auto& top = workspace.file(std::string{TopLevelFile});
-        top.set_text(cmake::remove_find_package(top.text(), name));
-        auto& manifest = workspace.file(std::string{ManifestFile});
-        if (!manifest.old_text()) {
-            continue;
-        }
-        if (auto edited = edit_manifest(manifest, vcpkg::remove_port(manifest.text(), port_of(name))); !edited) {
-            return edited;
-        }
-    }
-    return {};
+    return changes;
 }
 
 // Whether `path`, relative to the source folder, names a file outside it.
@@ -267,24 +241,24 @@ std::expected<void, std::string> check_inside_source(const std::vector<FileChang
 }  // namespace
 
 ProjectChanges project_changes(const Project& loaded, const PendingProject& pending, const ReadFile& read) {
-    ProjectWorkspace workspace{read};
+    // The files are taken at their paths once the disk moves are applied, read where they are before.
+    ProjectWorkspace workspace{
+        [&](const std::string& path) { return read(original_path(path, pending.disk_moves)); }};
     rewrite_loaded_targets(loaded, pending, workspace);
     rewrite_options(loaded, pending.project, workspace);
     append_new_targets(loaded, pending, workspace);
     write_directory_conditions(loaded, pending, workspace);
     add_new_options(pending.project, workspace);
+    write_subdirectory_moves(loaded, pending, workspace);
     write_qt_auto(loaded, pending, workspace);
     if (auto written = write_qt_links(loaded, pending, workspace); !written) {
         return std::unexpected{written.error()};
     }
     create_sources(pending, workspace);
-    if (auto added = add_packages(pending, workspace); !added) {
-        return std::unexpected{added.error()};
+    if (auto written = write_packages(loaded, pending, workspace); !written) {
+        return std::unexpected{written.error()};
     }
-    if (auto removed = remove_packages(loaded, pending, workspace); !removed) {
-        return std::unexpected{removed.error()};
-    }
-    auto changes = workspace.changes();
+    auto changes = without_removed_folders(workspace.changes(), removed_folders(loaded, pending));
     if (auto checked = check_single_definitions(changes); !checked) {
         return std::unexpected{checked.error()};
     }
