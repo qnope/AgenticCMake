@@ -3,6 +3,8 @@ add_library(agentic_cmake_settings STATIC)
 add_library(AgenticCMake::settings ALIAS agentic_cmake_settings)
 target_sources(agentic_cmake_settings PRIVATE
     fwd_decls.h
+    provider_config.cpp
+    provider_config.h
     theme_setting.cpp
     theme_setting.h)
 target_link_libraries(agentic_cmake_settings PUBLIC Qt6::Core AgenticCMake::pch_core)
