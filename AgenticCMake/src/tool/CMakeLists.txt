@@ -38,7 +38,9 @@ target_precompile_headers(agentic_cmake_tool REUSE_FROM agentic_cmake_pch_core)
 set_target_properties(agentic_cmake_tool PROPERTIES AUTOMOC OFF)
 
 # Variable editing (T2)
-target_sources(agentic_cmake_tool PRIVATE)
+target_sources(agentic_cmake_tool PRIVATE
+    variable_check.cpp
+    variable_check.h)
 
 # Target tools (T3)
 target_sources(agentic_cmake_tool PRIVATE)

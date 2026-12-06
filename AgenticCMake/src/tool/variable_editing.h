@@ -33,8 +33,8 @@ public:
     // The entries whose value is pending, with this value, in the order of the cache.
     [[nodiscard]] std::vector<cmake::CacheEntry> changes() const;
 
-    // Pushes the command "Set <name>" that makes the value pending; the value it already has pushes nothing.
-    // Refused for an unknown name.
+    // Pushes the command "Set <name>" that makes the value pending, as check_variable_value() gives it.
+    // Refused, pushing nothing, for an unknown name and for a value that check_variable_value() refuses.
     std::expected<void, std::string> set_variable(const std::string& name, const std::string& value);
     // Pushes the command "Configure" of the pending values, which runs them; nothing without pending value.
     void configure_variables();

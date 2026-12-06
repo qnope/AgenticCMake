@@ -9,6 +9,7 @@
 #include <QString>
 
 #include "tool/command_stack.h"
+#include "tool/variable_check.h"
 #include "tool/variable_commands.h"
 
 namespace agentic_cmake::tool {
@@ -57,9 +58,11 @@ std::expected<void, std::string> VariableEditing::set_variable(const std::string
                                    .arg(QString::fromStdString(name))
                                    .toStdString()};
     }
-    if (entry->value != value) {
-        stack_.push(std::make_unique<SetVariableCommand>(*this, name, entry->value, value));
+    auto checked = check_variable_value(*entry, value);
+    if (!checked) {
+        return std::unexpected{std::move(checked.error())};
     }
+    stack_.push(std::make_unique<SetVariableCommand>(*this, name, entry->value, std::move(*checked)));
     return {};
 }
 

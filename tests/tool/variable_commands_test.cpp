@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <expected>
 #include <string>
 #include <vector>
 
@@ -80,8 +81,8 @@ TEST_F(VariableCommandsTest, UndoOfTheSecondEditKeepsTheFirstPending) {
     EXPECT_TRUE(is_bold("A"));
 }
 
-TEST_F(VariableCommandsTest, SettingTheSameValuePushesNothing) {
-    ASSERT_TRUE(editing.set_variable("B", "old").has_value());
+TEST_F(VariableCommandsTest, SettingTheSameValueIsRefusedAndPushesNothing) {
+    EXPECT_EQ(editing.set_variable("B", "old"), std::unexpected{std::string{"No change"}});
 
     EXPECT_FALSE(stack.can_undo());
     EXPECT_FALSE(editing.has_changes());

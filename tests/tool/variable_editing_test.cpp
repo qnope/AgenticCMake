@@ -1,3 +1,4 @@
+#include <expected>
 #include <string>
 #include <utility>
 #include <vector>
@@ -147,4 +148,65 @@ TEST_F(VariableEditingTest, SettingBackTheLoadedValueRemovesThePendingValue) {
     ASSERT_TRUE(editing.set_variable("CMAKE_BUILD_TYPE", "Debug").has_value());
 
     EXPECT_EQ(name_values(editing.changes()), (NameValues{{"OPT", "ON"}}));
+}
+
+namespace {
+
+// A VariableEditing on OPT=OFF (BOOL), CACHE_INT=x (INTERNAL) and NAME=a (STRING).
+class VariableEditingCheckTest : public ::testing::Test {
+protected:
+    VariableEditingCheckTest() {
+        editing.set_entries({CacheEntry{.name = "OPT", .type = "BOOL", .value = "OFF"},
+                             CacheEntry{.name = "CACHE_INT", .type = "INTERNAL", .value = "x"},
+                             CacheEntry{.name = "NAME", .type = "STRING", .value = "a"}});
+    }
+
+    // Checks that setting the value is refused with a message, with nothing pending and nothing pushed.
+    void expect_refused(const std::string& name, const std::string& value) {
+        const auto result = editing.set_variable(name, value);
+        ASSERT_FALSE(result.has_value()) << name << "=" << value;
+        EXPECT_FALSE(result.error().empty());
+        EXPECT_FALSE(editing.has_changes());
+        EXPECT_FALSE(stack.can_undo());
+    }
+
+    CommandStack stack;
+    VariableEditing editing{stack, [](const std::vector<CacheEntry>&) {}};
+};
+
+}  // namespace
+
+// A1 of the task.
+TEST_F(VariableEditingCheckTest, TrueOnABoolMakesOnPending) {
+    ASSERT_TRUE(editing.set_variable("OPT", "true").has_value());
+
+    EXPECT_EQ(name_values(editing.changes()), (NameValues{{"OPT", "ON"}}));
+    EXPECT_EQ(stack.undo_text(), "Set OPT");
+}
+
+TEST_F(VariableEditingCheckTest, UnknownNameIsRefusedWithAMessageNamingIt) {
+    const auto result = editing.set_variable("MISSING", "1");
+
+    ASSERT_FALSE(result.has_value());
+    EXPECT_NE(result.error().find("MISSING"), std::string::npos) << result.error();
+    EXPECT_FALSE(stack.can_undo());
+}
+
+TEST_F(VariableEditingCheckTest, RefusedValuesPushNothing) {
+    expect_refused("OPT", "maybe");
+    expect_refused("CACHE_INT", "y");
+    expect_refused("MISSING", "1");
+    expect_refused("NAME", "a");
+    expect_refused("OPT", "off");
+}
+
+TEST_F(VariableEditingCheckTest, ARefusedValueLeavesTheUndoStackAsItWas) {
+    ASSERT_TRUE(editing.set_variable("NAME", "b").has_value());
+
+    EXPECT_FALSE(editing.set_variable("OPT", "maybe").has_value());
+
+    EXPECT_EQ(stack.undo_text(), "Set NAME");
+    EXPECT_EQ(name_values(editing.changes()), (NameValues{{"NAME", "b"}}));
+    stack.undo();
+    EXPECT_FALSE(stack.can_undo());
 }

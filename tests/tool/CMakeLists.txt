@@ -28,7 +28,8 @@ set(agentic_cmake_slow_tool_tests "ProjectEditsDisk.*:NewProjectDisk.*:TargetStr
 agentic_cmake_add_gtest(agentic_cmake_tool_tests SLOW "${agentic_cmake_slow_tool_tests}")
 
 # Variable editing (T2)
-target_sources(agentic_cmake_tool_tests PRIVATE)
+target_sources(agentic_cmake_tool_tests PRIVATE
+    variable_check_test.cpp)
 
 # Target tools (T3)
 target_sources(agentic_cmake_tool_tests PRIVATE)
