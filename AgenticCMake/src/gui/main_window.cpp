@@ -224,6 +224,9 @@ void MainWindow::finish_loading(const LoadRequest& request, const LoadResult& re
         if (outcome.error_box) {
             show_error(location, kind, result.error().message);
         }
+        if (kind == tool::LoadKind::Reconfigure) {
+            tools_.reconfigure_failed();
+        }
         end_load(prompt_session_, kind, result);
         return;
     }
@@ -235,14 +238,17 @@ void MainWindow::finish_loading(const LoadRequest& request, const LoadResult& re
     // The tree names its root row after the folder; a read-only project has no local folder, only a name.
     entries_ = shown_entries(kind, result, entries_);
     const auto location_text = QString::fromStdString(location.string());
-    show_loaded(kind, read_only_ ? std::filesystem::path{read_only_project_name(location_text)} : source_, entries_);
+    show_loaded(kind, read_only_ ? std::filesystem::path{read_only_project_name(location_text)} : source_, entries_,
+                result->configure_failed);
     show_file(read_only_ ? std::filesystem::path{"CMakeLists.txt"} : source_ / "CMakeLists.txt");
     preset_details_panel_->set_cache(result->variables);
     presets_->loaded({.kind = kind, .preset = request.preset, .succeeded = true, .source = source_,
                       .read_only = read_only_, .cmake_command = cmake_command_of(result->variables)},
                      std::move(presets));
     setWindowTitle(read_only_ ? read_only_title(location_text) : window_title(source_, presets_->active()));
-    show_missing_files(result->missing_files);
+    if (outcome.missing_files_box) {
+        show_missing_files(result->missing_files);
+    }
     set_loading(false);
     end_load(prompt_session_, kind, result);
 }

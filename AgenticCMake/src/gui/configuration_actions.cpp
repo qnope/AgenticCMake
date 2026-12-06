@@ -1,5 +1,6 @@
 #include "gui/configuration_actions.h"
 
+#include <algorithm>
 #include <iterator>
 #include <utility>
 
@@ -17,6 +18,13 @@ QString actions_tr(const char* text) { return QCoreApplication::translate("Confi
 cmake::CMakeMessage error_without_location(std::string text) {
     return {.severity = cmake::CMakeSeverity::Error, .file = std::nullopt, .line = std::nullopt,
             .text = std::move(text)};
+}
+
+cmake::CMakeMessage missing_file_warning(const loader::MissingFile& missing) {
+    return {.severity = cmake::CMakeSeverity::Warning, .file = std::nullopt, .line = std::nullopt,
+            .text = actions_tr("Cannot read %1: %2")
+                        .arg(QString::fromStdString(missing.path), QString::fromStdString(missing.error))
+                        .toStdString()};
 }
 
 }  // namespace
@@ -43,8 +51,13 @@ std::optional<cmake::CMakeMessage> clean_configuration(const std::filesystem::pa
 LoadOutcome load_outcome(const LoadResult& result) {
     if (result) {
         const bool failed = result->configure_failed;
-        return {.shows_project = true, .problems = cmake::parse_cmake_messages(result->output),
-                .raise_problems = failed, .status = failed ? actions_tr("Configuration failed") : QString{}};
+        auto problems = cmake::parse_cmake_messages(result->output);
+        if (failed) {
+            std::ranges::transform(result->missing_files, std::back_inserter(problems), missing_file_warning);
+        }
+        return {.shows_project = true, .problems = std::move(problems), .raise_problems = failed,
+                .status = failed ? actions_tr("Configuration failed") : QString{},
+                .missing_files_box = !failed && !result->missing_files.empty()};
     }
     const auto& error = result.error();
     if (error.output.empty()) {

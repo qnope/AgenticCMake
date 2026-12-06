@@ -43,6 +43,9 @@ public:
     // Undoes the edits pushed since the last Configure (they stay on the redo side), then drops the values
     // still pending.
     void cancel();
+    // The reconfigure of the last Configure failed: its values are pending again over the values before them.
+    // Nothing once the entries of a later load were set.
+    void configure_failed();
     // Called each time the entries or their pending values change.
     void add_listener(Listener listener);
 
@@ -58,6 +61,7 @@ public:
 private:
     [[nodiscard]] bool is_changed(const cmake::CacheEntry& entry) const;
     void remember_loaded_values();
+    void forget_configured();
     // Sets the value of each entry named in `values`.
     void set_values(const std::vector<cmake::CacheEntry>& values);
     void notify() const;
@@ -72,6 +76,9 @@ private:
     // True after an undone Configure, until the reload of its reconfigure: the edits before it stay counted.
     bool keep_pending_edits_ = false;
     std::vector<Listener> listeners_;
+    // The values of the last Configure and the values before them, until the entries of the next load are set.
+    std::vector<cmake::CacheEntry> configured_;
+    std::vector<cmake::CacheEntry> configured_before_;
 };
 
 }  // namespace agentic_cmake::tool

@@ -212,9 +212,10 @@ private:
     void update_qt_menu();
     // Adds the warnings of the pending edits not shown yet to the Log tab.
     void show_new_warnings(const std::vector<std::string>& warnings);
-    // Gives the project just loaded, with its cache entries, to the tools, and shows it.
+    // Gives the project just loaded, with its cache entries and whether its configure failed, to the tools, and
+    // shows it.
     void show_loaded(tool::LoadKind kind, const std::filesystem::path& tree_folder,
-                     const std::vector<cmake::CacheEntry>& entries);
+                     const std::vector<cmake::CacheEntry>& entries, bool configure_failed);
     // Shows the pending project of the tools, or the loaded one without session, in the tree and the graph.
     void show_pending();
     // Shows the cache entries just loaded, with the values still pending.

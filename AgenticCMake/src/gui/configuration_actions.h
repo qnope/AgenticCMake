@@ -45,17 +45,21 @@ std::optional<cmake::CMakeMessage> clean_configuration(const std::filesystem::pa
 
 // What the window shows once a load ended: whether the project of the result replaces the one shown, the
 // problems of the panel "Configuration and output", whether the panel is raised on its Problems tab, the
-// message of the status bar (empty for none), and whether a box tells the error.
+// message of the status bar (empty for none), whether a box tells the error, and whether a box lists the files
+// that could not be read.
 struct LoadOutcome {
     bool shows_project = false;
     std::vector<cmake::CMakeMessage> problems{};
     bool raise_problems = false;
     QString status{};
     bool error_box = false;
+    bool missing_files_box = false;
 };
 
-// A loaded project shows the messages of its cmake output, raised when its configure failed; a load error shows
-// its error then the messages of the cmake output, raised; a load error where cmake did not run is told in a box.
+// A loaded project shows the messages of its cmake output, raised when its configure failed, then each file that
+// could not be read as a Warning without location; its configure succeeded, these files are listed in a box instead.
+// A load error shows its error then the messages of the cmake output, raised; a load error where cmake did not run
+// is told in a box.
 LoadOutcome load_outcome(const LoadResult& result);
 
 // The pending variable changes stay when the load fails or when its configure failed.

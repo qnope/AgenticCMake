@@ -183,10 +183,10 @@ void MainWindow::update_edit_actions() {
 
 // The Target panel leaves the previous project before the tree shows the new one: nothing is selected in it.
 void MainWindow::show_loaded(tool::LoadKind kind, const std::filesystem::path& tree_folder,
-                             const std::vector<cmake::CacheEntry>& entries) {
+                             const std::vector<cmake::CacheEntry>& entries, bool configure_failed) {
     tree_folder_ = tree_folder;
     tools_.loaded({.kind = kind, .project = project_, .source_folder = source_, .read_only = read_only_,
-                   .cache_entries = entries});
+                   .cache_entries = entries, .configure_failed = configure_failed});
     tree_panel_->set_read_only(read_only_);
     target_panel_->set_read_only(read_only_);
     variables_panel_->show_locked_uses(option_locked_uses(texts_, project_));

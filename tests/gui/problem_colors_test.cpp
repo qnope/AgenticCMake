@@ -107,6 +107,21 @@ TEST(LogLineSeverities, WarningAndDeprecationBlocksGetTheirSeverity) {
     EXPECT_EQ(severities, expected);
 }
 
+TEST(LogLineSeverities, DeprecatedAuthorAndDevErrorBlocksOfCMake45GetTheirSeverity) {
+    const auto severities = log_line_severities(
+        "CMake Warning (deprecated) at CMakeLists.txt:1 (cmake_minimum_required):\n"
+        "  old\n"
+        "CMake Warning (author) at CMakeLists.txt:4 (message):\n"
+        "  author\n"
+        "CMake Error (dev) at CMakeLists.txt:6 (project):\n"
+        "  dev error\n"
+        "-- Done\n");
+    using enum CMakeSeverity;
+    const std::vector<std::optional<CMakeSeverity>> expected{Deprecation, Deprecation, Warning, Warning,
+                                                             Error,       Error,       std::nullopt};
+    EXPECT_EQ(severities, expected);
+}
+
 TEST(LogLineSeverities, MessageWithoutLocationIsColoredOnItsLine) {
     const auto severities = log_line_severities("CMake Error: The source directory \"/x\" does not exist.\nok\n");
     const std::vector<std::optional<CMakeSeverity>> expected{CMakeSeverity::Error, std::nullopt};

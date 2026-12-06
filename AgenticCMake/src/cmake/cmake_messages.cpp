@@ -17,13 +17,15 @@ struct SeverityPrefix {
     CMakeSeverity severity;
 };
 
-// Longest first, so that "CMake Warning (dev)" is not read as "CMake Warning".
+// A header starts with one of these, then may give a kind in parentheses, as in `CMake Warning (dev)`.
 constexpr std::array SeverityPrefixes{
     SeverityPrefix{"CMake Deprecation Warning", CMakeSeverity::Deprecation},
-    SeverityPrefix{"CMake Warning (dev)", CMakeSeverity::Warning},
     SeverityPrefix{"CMake Warning", CMakeSeverity::Warning},
     SeverityPrefix{"CMake Error", CMakeSeverity::Error},
 };
+
+// The kind that makes a `CMake Warning` a deprecation, as cmake 4.5 prints it.
+constexpr std::string_view DeprecatedKind = "deprecated";
 
 std::vector<std::string_view> split_lines(std::string_view output) {
     std::vector<std::string_view> lines;
@@ -75,7 +77,13 @@ std::optional<CMakeMessage> read_header(std::string_view line) {
     }
     CMakeMessage message;
     message.severity = found->severity;
-    const auto rest = line.substr(found->prefix.size());
+    auto rest = line.substr(found->prefix.size());
+    if (const auto close = rest.find(')'); rest.starts_with(" (") && close != std::string_view::npos) {
+        if (found->severity == CMakeSeverity::Warning && rest.substr(2, close - 2) == DeprecatedKind) {
+            message.severity = CMakeSeverity::Deprecation;
+        }
+        rest.remove_prefix(close + 1);
+    }
     if (rest.starts_with(" at ") && read_location(rest.substr(4), message)) {
         return message;
     }

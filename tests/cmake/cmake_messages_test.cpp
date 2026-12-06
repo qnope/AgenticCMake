@@ -66,6 +66,15 @@ TEST(CMakeMessages, WarningDevWarningAndDeprecationSeverities) {
     expect_severity_at_f3("CMake Deprecation Warning at f:3 (cmake_minimum_required):", CMakeSeverity::Deprecation);
 }
 
+TEST(CMakeMessages, AnyWordInParenthesesAfterWarningIsAWarningExceptDeprecated) {
+    expect_severity_at_f3("CMake Warning (author) at f:3 (message):", CMakeSeverity::Warning);
+    expect_severity_at_f3("CMake Warning (deprecated) at f:3 (cmake_minimum_required):", CMakeSeverity::Deprecation);
+}
+
+TEST(CMakeMessages, AnyWordInParenthesesAfterErrorIsAnError) {
+    expect_severity_at_f3("CMake Error (dev) at f:3 (project):", CMakeSeverity::Error);
+}
+
 TEST(CMakeMessages, ErrorWithoutLocationHasNoFileNoLine) {
     const auto messages = parse_cmake_messages("CMake Error: The source directory \"/x\" does not exist.\n");
     ASSERT_EQ(messages.size(), 1U);

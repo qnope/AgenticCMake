@@ -156,6 +156,80 @@ TEST(LoadOutcome, AFailedReconfigureKeepsThePendingVariableChanges) {
     EXPECT_EQ(pending[0].value, "ON");
 }
 
+TEST(LoadOutcome, AFailedConfigureListsTheMissingFilesAsWarningsWithoutBox) {
+    auto failed = failed_configure();
+    failed->missing_files = {{.path = "../outside/extra.cmake", .error = "is outside the project"}};
+    const auto outcome = gui::load_outcome(failed);
+    EXPECT_FALSE(outcome.missing_files_box);
+    ASSERT_EQ(outcome.problems.size(), 2u);
+    EXPECT_EQ(outcome.problems[0], cmake::parse_cmake_messages(FailedOutput)[0]);
+    EXPECT_EQ(outcome.problems[1].severity, cmake::CMakeSeverity::Warning);
+    EXPECT_FALSE(outcome.problems[1].line.has_value());
+    EXPECT_TRUE(outcome.problems[1].text.contains("../outside/extra.cmake"));
+    EXPECT_TRUE(outcome.problems[1].text.contains("is outside the project"));
+}
+
+TEST(LoadOutcome, ASuccessfulLoadShowsItsMissingFilesInABox) {
+    const gui::LoadResult loaded{loader::SourcedProject{
+        .project = demo_project(), .missing_files = {{.path = "extra.cmake", .error = "not found"}}}};
+    const auto outcome = gui::load_outcome(loaded);
+    EXPECT_TRUE(outcome.missing_files_box);
+    EXPECT_TRUE(outcome.problems.empty());
+    EXPECT_FALSE(gui::load_outcome(gui::LoadResult{loader::SourcedProject{}}).missing_files_box);
+}
+
+namespace {
+
+const std::vector<cmake::CacheEntry> ReleaseCache{{.name = "CMAKE_BUILD_TYPE", .type = "STRING", .value = "Release"}};
+
+// Tools on the project `demo` whose CMAKE_BUILD_TYPE Release was set to MinSizeRel, then configured.
+void configure_min_size_rel(tool::ProjectTools& tools) {
+    tools.loaded({.kind = tool::LoadKind::Open, .project = demo_project(), .source_folder = "/dev/demo",
+                  .cache_entries = ReleaseCache});
+    ASSERT_TRUE(tools.set_variable("CMAKE_BUILD_TYPE", "MinSizeRel").has_value());
+    ASSERT_TRUE(tools.configure_variables().has_value());
+}
+
+void reload(tool::ProjectTools& tools, const gui::LoadResult& result) {
+    tools.loaded({.kind = tool::LoadKind::Reconfigure, .project = demo_project(), .source_folder = "/dev/demo",
+                  .cache_entries = gui::shown_entries(tool::LoadKind::Reconfigure, result, ReleaseCache),
+                  .configure_failed = gui::keeps_pending_changes(result)});
+}
+
+void expect_min_size_rel_pending(const tool::ProjectTools& tools) {
+    const auto pending = gui::pending_values(tools);
+    ASSERT_EQ(pending.size(), 1u);
+    EXPECT_EQ(pending[0].name, "CMAKE_BUILD_TYPE");
+    EXPECT_EQ(pending[0].value, "MinSizeRel");
+}
+
+}  // namespace
+
+TEST(LoadOutcome, AFailedReconfigureOfConfiguredVariablesKeepsThemPending) {
+    tool::ProjectTools tools{{}};
+    configure_min_size_rel(tools);
+    reload(tools, failed_configure());
+    expect_min_size_rel_pending(tools);
+}
+
+TEST(LoadOutcome, AReconfigureThatCannotLoadKeepsTheConfiguredVariablesPending) {
+    tool::ProjectTools tools{{}};
+    configure_min_size_rel(tools);
+    tools.reconfigure_failed();
+    expect_min_size_rel_pending(tools);
+}
+
+TEST(LoadOutcome, ASuccessfulReconfigureForgetsTheConfiguredVariables) {
+    tool::ProjectTools tools{{}};
+    configure_min_size_rel(tools);
+    const std::vector<cmake::CacheEntry> configured{
+        {.name = "CMAKE_BUILD_TYPE", .type = "STRING", .value = "MinSizeRel"}};
+    reload(tools, gui::LoadResult{loader::SourcedProject{.project = demo_project(), .variables = configured}});
+    EXPECT_TRUE(gui::pending_values(tools).empty());
+    tools.reconfigure_failed();
+    EXPECT_TRUE(gui::pending_values(tools).empty());
+}
+
 TEST(LoadOutcome, AnOpenOrASuccessShowsTheVariablesOfTheResult) {
     const std::vector<cmake::CacheEntry> previous{{.name = "OLD", .type = "BOOL", .value = "OFF"}};
     const std::vector<cmake::CacheEntry> read{{.name = "WITH_MATH", .type = "BOOL", .value = "ON"}};
