@@ -62,6 +62,18 @@ std::vector<model::Target> library_targets(const std::vector<model::Target>& tar
     return libraries;
 }
 
+// The File API lists an imported target once per directory that imports it, with the same name.
+std::vector<model::Target> unique_external_targets(std::vector<model::Target> targets) {
+    std::vector<model::Target> unique;
+    std::set<std::string> external_names;
+    for (auto& target : targets) {
+        if (!target.external || external_names.insert(target.name).second) {
+            unique.push_back(std::move(target));
+        }
+    }
+    return unique;
+}
+
 }  // namespace
 
 std::vector<model::Directory> mark_external_directories(std::vector<model::Directory> directories,
@@ -82,6 +94,7 @@ std::vector<model::Target> resolve_external_targets(std::vector<model::Target> t
             target.dependencies.clear();
         }
     }
+    targets = unique_external_targets(std::move(targets));
     std::ranges::move(library_targets(targets), std::back_inserter(targets));
     const auto links = project_links(targets);
     std::erase_if(targets, [&](const model::Target& target) { return target.external && !links.contains(target.name); });
