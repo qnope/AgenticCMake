@@ -48,7 +48,9 @@ target_sources(agentic_cmake_tool PRIVATE
     target_tools.h)
 
 # Preset tools (T4)
-target_sources(agentic_cmake_tool PRIVATE)
+target_sources(agentic_cmake_tool PRIVATE
+    preset_tools.cpp
+    preset_tools.h)
 
 # Read tools (T5)
 target_sources(agentic_cmake_tool PRIVATE)
