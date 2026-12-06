@@ -196,7 +196,7 @@ TEST(CacheVariableForm, AddOnTheCacheVariablesRowGivesAnEmptyFormWithTheLoadedCa
     const auto form = gui::cache_variable_form(rows.section(), LoadedCache);
     EXPECT_EQ(form.fields(), (gui::CacheVariableFields{}));
     EXPECT_TRUE(form.name_editable());
-    EXPECT_TRUE(std::ranges::contains(form.name_suggestions(), "MY_OPTION"));
+    EXPECT_TRUE(std::ranges::contains(form.name_suggestions(), std::string{"MY_OPTION"}));
 }
 
 TEST(CacheVariableForm, EditOfAnOwnVariableGivesItsFieldsAndAnEditableName) {
@@ -204,7 +204,7 @@ TEST(CacheVariableForm, EditOfAnOwnVariableGivesItsFieldsAndAnEditableName) {
     const auto form = gui::cache_variable_form(rows.variable(0), LoadedCache);
     EXPECT_EQ(form.fields(), (gui::CacheVariableFields{"X", "", "TRUE"}));
     EXPECT_TRUE(form.name_editable());
-    EXPECT_TRUE(std::ranges::contains(form.name_suggestions(), "MY_OPTION"));
+    EXPECT_TRUE(std::ranges::contains(form.name_suggestions(), std::string{"MY_OPTION"}));
 }
 
 TEST(CacheVariableForm, EditOfAnInheritedVariableGivesItsFieldsAndAFixedName) {
