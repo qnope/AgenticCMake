@@ -1,0 +1,42 @@
+add_executable(agentic_cmake_ai_tests)
+target_sources(agentic_cmake_ai_tests PRIVATE
+    main.cpp
+    mock_provider_test.cpp)
+target_link_libraries(agentic_cmake_ai_tests PRIVATE AgenticCMake::ai GTest::gtest)
+agentic_cmake_apply_options(agentic_cmake_ai_tests)
+target_precompile_headers(agentic_cmake_ai_tests REUSE_FROM agentic_cmake_pch_core)
+agentic_cmake_add_gtest(agentic_cmake_ai_tests)
+
+# T3 OpenAI format
+
+# T4 Tool arguments
+
+# T5 Tool runner
+
+# T6 Transcript
+
+# T7 OpenAI provider
+
+# T8 Condition arguments
+
+# T9 Target tools
+
+# T10 Option tools
+
+# T11 Move tools
+
+# T12 Edit and variable tools
+
+# T13 Preset tools
+
+# T14 Agent loop
+
+# T15 Transcript model
+
+# T16 Condition tools
+
+# T17 Read tools
+
+# T18 Tool catalog
+
+# T19 Prompt session

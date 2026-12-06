@@ -1,0 +1,54 @@
+# The prompt panel logic: the chat types, the providers of a large language model and the tools
+# the model calls. Qt Core and Qt Network, never Gui or Widgets. It uses tool and settings.
+find_package(nlohmann_json CONFIG REQUIRED)
+
+add_library(agentic_cmake_ai STATIC)
+add_library(AgenticCMake::ai ALIAS agentic_cmake_ai)
+target_sources(agentic_cmake_ai PRIVATE
+    chat.h
+    fwd_decls.h
+    large_language_model_provider.h
+    mock_provider.cpp
+    mock_provider.h)
+# The chat types carry the JSON schema of the tool definitions, so the users of this target see nlohmann too.
+target_link_libraries(agentic_cmake_ai
+    PUBLIC Qt6::Core Qt6::Network AgenticCMake::tool AgenticCMake::settings AgenticCMake::pch_core
+        nlohmann_json::nlohmann_json)
+target_include_directories(agentic_cmake_ai PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
+agentic_cmake_apply_options(agentic_cmake_ai)
+target_precompile_headers(agentic_cmake_ai REUSE_FROM agentic_cmake_pch_core)
+set_target_properties(agentic_cmake_ai PROPERTIES AUTOMOC OFF)
+
+# T3 OpenAI format
+
+# T4 Tool arguments
+
+# T5 Tool runner
+
+# T6 Transcript
+
+# T7 OpenAI provider
+
+# T8 Condition arguments
+
+# T9 Target tools
+
+# T10 Option tools
+
+# T11 Move tools
+
+# T12 Edit and variable tools
+
+# T13 Preset tools
+
+# T14 Agent loop
+
+# T15 Transcript model
+
+# T16 Condition tools
+
+# T17 Read tools
+
+# T18 Tool catalog
+
+# T19 Prompt session
