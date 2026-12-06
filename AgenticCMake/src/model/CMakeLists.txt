@@ -11,6 +11,8 @@ target_sources(agentic_cmake_model PRIVATE
     fwd_decls.h
     graph_layout.cpp
     graph_layout.h
+    inherits_choices.cpp
+    inherits_choices.h
     option_rows.cpp
     option_rows.h
     package_guess.cpp

@@ -5,6 +5,7 @@ target_sources(agentic_cmake_model_tests PRIVATE
     disk_moves_test.cpp
     external_filter_test.cpp
     graph_layout_test.cpp
+    inherits_choices_test.cpp
     option_rows_test.cpp
     package_guess_test.cpp
     project_test.cpp
