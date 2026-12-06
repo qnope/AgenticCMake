@@ -50,6 +50,7 @@ target_sources(agentic_cmake_ai PRIVATE edit_tool_calls.cpp edit_tool_calls.h)
 # T13 Preset tools
 
 # T14 Agent loop
+target_sources(agentic_cmake_ai PRIVATE agent.cpp agent.h)
 
 # T15 Transcript model
 target_sources(agentic_cmake_ai PRIVATE transcript_model.cpp transcript_model.h)

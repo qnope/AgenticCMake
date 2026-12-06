@@ -46,6 +46,16 @@ agentic_cmake_add_gtest(agentic_cmake_ai_disk_tests SLOW "EditToolCallsDisk.*")
 # T13 Preset tools
 
 # T14 Agent loop
+target_sources(agentic_cmake_ai_tests PRIVATE agent_test.cpp)
+# The agent copies the whole conversation into each of its 50 requests: under the sanitizers this
+# test takes a few ms, so it is in its own executable, labelled slow.
+add_executable(agentic_cmake_ai_agent_tests)
+target_sources(agentic_cmake_ai_agent_tests PRIVATE main.cpp agent_slow_test.cpp)
+target_link_libraries(agentic_cmake_ai_agent_tests PRIVATE AgenticCMake::ai GTest::gtest)
+agentic_cmake_apply_options(agentic_cmake_ai_agent_tests)
+target_precompile_headers(agentic_cmake_ai_agent_tests REUSE_FROM agentic_cmake_pch_core)
+# - AgentSlow.*: 50 requests for one prompt, each with the whole conversation.
+agentic_cmake_add_gtest(agentic_cmake_ai_agent_tests SLOW "AgentSlow.*")
 
 # T15 Transcript model
 target_sources(agentic_cmake_ai_tests PRIVATE transcript_model_test.cpp)
