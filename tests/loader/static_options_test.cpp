@@ -123,5 +123,30 @@ TEST(StaticOptions, AcceptanceProjectGivesTheOptionTheDirectoryConditionAndOneLo
     EXPECT_EQ(locked_option_uses({{.path = "CMakeLists.txt", .text = root}}, option, {"ENABLE_TESTS"}), uses);
 }
 
+// B12 / B19: cmake reads `src/CMakeLists.txt` at the add_subdirectory line 7 of the top-level file, before
+// its line 13; the files come in the order of their paths, as the Variables panel gives them.
+TEST(StaticOptions, LockedUsesAreInTheOrderCMakeReadsThemASubdirectoryAtItsAddSubdirectoryLine) {
+    const std::vector<ListFile> files{
+        {.path = "CMakeLists.txt",
+         .text = "option(ENABLE_TESTS \"\" OFF)\n"
+                 "project(demo)\n"
+                 "\n\n\n"
+                 "add_subdirectory(core)\n"
+                 "add_subdirectory(src)\n"
+                 "\n\n\n\n\n"
+                 "message(${ENABLE_TESTS})\n"},
+        {.path = "core/CMakeLists.txt", .text = "add_library(core c.cpp)\n"},
+        {.path = "src/CMakeLists.txt",
+         .text = "add_subdirectory(inner)\n\n\n\n\n\nmessage(${ENABLE_TESTS})\n"},
+        {.path = "src/inner/CMakeLists.txt", .text = "message(${ENABLE_TESTS})\n"},
+        {.path = "unreached/CMakeLists.txt", .text = "message(${ENABLE_TESTS})\n"}};
+
+    const std::vector<OptionUse> expected{{.file = "src/inner/CMakeLists.txt", .line = 1},
+                                          {.file = "src/CMakeLists.txt", .line = 7},
+                                          {.file = "CMakeLists.txt", .line = 13},
+                                          {.file = "unreached/CMakeLists.txt", .line = 1}};
+    EXPECT_EQ(locked_option_uses(files, Tests, Declared), expected);
+}
+
 }  // namespace
 }  // namespace agentic_cmake::loader

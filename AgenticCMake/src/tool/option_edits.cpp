@@ -74,8 +74,15 @@ Target target_without_option(Target target, std::string_view name) {
         if (cut.always_true) cut_values(target.declared, index, cut);
         if (cut.always_true == 0) {
             target.chains.erase(target.chains.begin() + static_cast<std::ptrdiff_t>(index));
+            if (index < target.chain_lines.size()) {
+                target.chain_lines.erase(target.chain_lines.begin() + static_cast<std::ptrdiff_t>(index));
+            }
         } else {
             target.chains[index] = std::move(cut.chain);
+            if (cut.always_true && index < target.chain_lines.size()) {
+                auto& bodies = target.chain_lines[index].bodies;
+                bodies.resize(std::min(bodies.size(), *cut.always_true + 1));
+            }
         }
     }
     return target;

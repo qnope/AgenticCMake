@@ -24,7 +24,11 @@ constexpr auto Context = "ConditionEdits";
 
 using Checked = std::expected<void, std::string>;
 
-std::unexpected<std::string> refused(const char* text, std::string_view argument = {}) {
+std::unexpected<std::string> refused(const char* text) {
+    return std::unexpected{QCoreApplication::translate(Context, text).toStdString()};
+}
+
+std::unexpected<std::string> refused(const char* text, std::string_view argument) {
     return std::unexpected{QCoreApplication::translate(Context, text)
                                .arg(QString::fromUtf8(argument.data(), static_cast<qsizetype>(argument.size())))
                                .toStdString()};
@@ -68,6 +72,12 @@ void insert_branch(Target& target, std::size_t chain, std::size_t position,
                    std::optional<cmake::BlockCondition> condition) {
     auto& branches = target.chains[chain];
     branches.insert(branches.begin() + static_cast<std::ptrdiff_t>(position), std::move(condition));
+    if (chain < target.chain_lines.size()) {
+        auto& bodies = target.chain_lines[chain].bodies;
+        if (position <= bodies.size()) {
+            bodies.insert(bodies.begin() + static_cast<std::ptrdiff_t>(position), model::BodyLines{});
+        }
+    }
     for (auto* values : all_values(target.declared)) {
         for (auto& value : *values) {
             if (value.branch && value.branch->chain == chain && value.branch->branch >= position) {

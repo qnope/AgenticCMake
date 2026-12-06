@@ -1,5 +1,8 @@
 #include <gtest/gtest.h>
 
+#include <QString>
+#include <QtLogging>
+
 #include <algorithm>
 #include <optional>
 #include <string>
@@ -244,4 +247,41 @@ TEST(DirectoryConditionEdits, RefusedForAnUndeclaredOptionAnEmptyListOrNoTerm) {
     EXPECT_FALSE(set_directory_condition(pending, "tests", BlockCondition{.compiler = CompilerTerm{}}));
     EXPECT_FALSE(set_directory_condition(pending, "tests", BlockCondition{.platform = PlatformTerm{}}));
     EXPECT_FALSE(set_directory_condition(pending, "tests", BlockCondition{}));
+}
+
+namespace {
+
+// The Qt warnings printed while `run` runs.
+template <class Run>
+std::vector<std::string> qt_warnings_of(Run run) {
+    static std::vector<std::string> warnings;
+    warnings.clear();
+    const auto previous = qInstallMessageHandler([](QtMsgType, const QMessageLogContext&, const QString& message) {
+        warnings.push_back(message.toStdString());
+    });
+    run();
+    qInstallMessageHandler(previous);
+    return warnings;
+}
+
+}  // namespace
+
+TEST(ConditionEdits, ARefusalWithoutArgumentPrintsNoQtWarning) {
+    const auto warnings = qt_warnings_of([] {
+        const auto pending = sample_pending();
+        EXPECT_EQ(set_condition(pending, "app", SettingCategory::CompileOptions, 0,
+                                {.block = NewBlock{{.compiler = CompilerTerm{}}}})
+                      .error(),
+                  "The compiler term lists no compiler");
+        EXPECT_EQ(set_condition(pending, "app", SettingCategory::CompileOptions, 0, {.block = NewBlock{}}).error(),
+                  "The condition has no term");
+        EXPECT_EQ(set_condition(pending, "app", SettingCategory::CompileOptions, 0,
+                                {.block = NoBlock{}, .configuration = ConfigurationTerm{}})
+                      .error(),
+                  "The configuration term lists no configuration");
+        EXPECT_EQ(set_directory_condition(pending, ".", msvc()).error(),
+                  "The top-level directory cannot have a condition");
+    });
+
+    EXPECT_EQ(warnings, std::vector<std::string>{});
 }

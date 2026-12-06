@@ -56,12 +56,24 @@ struct DeclaredOption {
     friend bool operator==(const DeclaredOption&, const DeclaredOption&) = default;
 };
 
+// The lines of the body of a branch of a recognized chain: from the line after its head (`if`, `elseif` or
+// `else`) to the line before the next head or the `endif`, both included; first_line is past last_line for an
+// empty body, and both are 0 for a branch added by an edit.
+struct BodyLines {
+    int first_line = 0;
+    int last_line = 0;
+
+    friend bool operator==(const BodyLines&, const BodyLines&) = default;
+};
+
 // The lines of a recognized chain in its file (relative to the project root): from its `if` to the last
-// line of its `endif`, both included.
+// line of its `endif`, both included, and the body of each branch, at the same index as the branches of the
+// chain.
 struct ChainLines {
     std::string file{};
     int first_line = 0;
     int last_line = 0;
+    std::vector<BodyLines> bodies{};
 
     friend bool operator==(const ChainLines&, const ChainLines&) = default;
 };

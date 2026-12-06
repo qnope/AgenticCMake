@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <filesystem>
+#include <iterator>
 #include <optional>
 #include <ranges>
 #include <set>
@@ -10,8 +11,10 @@
 #include <utility>
 
 #include "cmake/block_condition.h"
+#include "cmake/call_extent.h"
 #include "cmake/call_format.h"
 #include "cmake/condition_blocks.h"
+#include "cmake/kept_lines.h"
 #include "cmake/option_edit.h"
 #include "cmake/subdirectory_condition.h"
 #include "cmake/target_rewrite.h"
@@ -74,13 +77,94 @@ std::vector<std::string> branch_calls(const Target& target, const std::optional<
     return calls;
 }
 
-// The block of the chain `chain` of a target; empty when no value is left in it.
-std::string chain_block(const Target& target, std::size_t chain) {
+// The block of the chain `chain` of a target, each branch with its `kept` text (the lines written back as they
+// are) first; empty when nothing is left in it.
+std::string chain_block(const Target& target, std::size_t chain, const std::vector<std::string>& kept = {}) {
     cmake::BranchCalls calls;
     for (std::size_t branch = 0; branch < target.chains[chain].size(); ++branch) {
-        calls.push_back(branch_calls(target, model::ChainBranch{.chain = chain, .branch = branch}));
+        auto& branch_texts = calls.emplace_back();
+        if (branch < kept.size() && !kept[branch].empty()) {
+            branch_texts.push_back(kept[branch]);
+        }
+        std::ranges::move(branch_calls(target, model::ChainBranch{.chain = chain, .branch = branch}),
+                          std::back_inserter(branch_texts));
     }
     return cmake::condition_block_text(target.chains[chain], calls);
+}
+
+// Calls `visit` with each declared value of `target`.
+template <class Visit>
+void for_each_value(const Target& target, Visit visit) {
+    for (const auto* values : {&target.declared.sources, &target.declared.include_directories,
+                               &target.declared.compile_definitions, &target.declared.compile_options,
+                               &target.declared.compile_features, &target.declared.links}) {
+        std::ranges::for_each(*values, visit);
+    }
+}
+
+// Whether `value`, a value of `loaded`, is written by an unlocked call of its definition file.
+bool in_unlocked_call(const Target& loaded, const SettingValue& value) {
+    return is_unlocked(value) && value.call.file == loaded.definition_file && value.call.line > 0;
+}
+
+// The 1-based lines of `text` covered by the unlocked calls of `loaded` in its definition file.
+std::set<int> unlocked_call_lines(const Target& loaded, std::string_view text) {
+    std::set<int> lines;
+    for_each_value(loaded, [&](const SettingValue& value) {
+        if (in_unlocked_call(loaded, value)) {
+            for (int line = value.call.line; line <= cmake::call_last_line(text, value.call.line).value_or(0);
+                 ++line) {
+                lines.insert(line);
+            }
+        }
+    });
+    return lines;
+}
+
+// The kept text of each branch of `chain`, read in `text`: see cmake::kept_lines.
+std::vector<std::string> kept_texts(const model::ChainLines& chain, std::string_view text,
+                                    const std::set<int>& unlocked) {
+    std::vector<std::string> kept;
+    for (const auto& body : chain.bodies) {
+        kept.push_back(cmake::kept_lines(text, {.first_line = body.first_line, .last_line = body.last_line},
+                                         unlocked));
+    }
+    return kept;
+}
+
+// Whether a chain of `edited` comes from the chain `chain` read in the file: a chain removed by an edit (an `if`
+// left with no term) does not.
+bool has_chain(const Target& edited, const model::ChainLines& chain) {
+    return std::ranges::any_of(edited.chain_lines, [&](const model::ChainLines& other) {
+        return other.file == chain.file && other.first_line == chain.first_line;
+    });
+}
+
+// The lines read for the chain `chain` of `edited` in its definition file; none for a chain added by an edit.
+const model::ChainLines* read_lines(const Target& edited, std::size_t chain) {
+    const bool read = chain < edited.chain_lines.size() && edited.chain_lines[chain].file == edited.definition_file;
+    return read ? &edited.chain_lines[chain] : nullptr;
+}
+
+// Writes the block of each chain of `edited` in `rewrite`, with its kept lines and the comment above it (the
+// range of the chain then starts at the comment).
+void write_chains(const Target& edited, std::string_view text, const std::set<int>& unlocked,
+                  TargetRewrite& rewrite) {
+    for (std::size_t chain = 0; chain < edited.chains.size(); ++chain) {
+        const auto* read = read_lines(edited, chain);
+        auto block = chain_block(edited, chain, read ? kept_texts(*read, text, unlocked) : std::vector<std::string>{});
+        const auto comment = read && !block.empty() ? cmake::comment_above(text, read->first_line) : std::nullopt;
+        if (comment) {
+            block = comment->text + "\n" + block;
+            std::ranges::replace_if(
+                rewrite.lines.chain_ranges,
+                [&](const cmake::LineRange& range) { return range.first_line == read->first_line; },
+                cmake::LineRange{.first_line = comment->first_line, .last_line = read->last_line});
+        }
+        if (!block.empty()) {
+            rewrite.calls.push_back(std::move(block));
+        }
+    }
 }
 
 bool same_call(const model::DeclaredOption& left, const model::DeclaredOption& right) {
@@ -107,18 +191,27 @@ std::vector<std::string> target_calls(const Target& target) {
     return calls;
 }
 
-cmake::TargetCallLines target_call_lines(const Target& loaded) {
-    std::set<int> lines;
-    for (const auto* values : {&loaded.declared.sources, &loaded.declared.include_directories,
-                               &loaded.declared.compile_definitions, &loaded.declared.compile_options,
-                               &loaded.declared.compile_features, &loaded.declared.links}) {
-        for (const auto& value : *values) {
-            if (is_unlocked(value) && !value.branch && value.call.file == loaded.definition_file &&
-                value.call.line > 0 && value.call.line != loaded.definition_line) {
-                lines.insert(value.call.line);
+TargetRewrite target_rewrite(const Target& loaded, const Target& edited, std::string_view text) {
+    const auto unlocked = unlocked_call_lines(loaded, text);
+    TargetRewrite rewrite{.lines = target_call_lines(loaded), .calls = branch_calls(edited, std::nullopt)};
+    write_chains(edited, text, unlocked, rewrite);
+    for (const auto& chain : loaded.chain_lines) {
+        if (chain.file == loaded.definition_file && !chain.bodies.empty() && !has_chain(edited, chain)) {
+            if (auto kept = kept_texts(chain, text, unlocked).front(); !kept.empty()) {
+                rewrite.calls.push_back(std::move(kept));
             }
         }
     }
+    return rewrite;
+}
+
+cmake::TargetCallLines target_call_lines(const Target& loaded) {
+    std::set<int> lines;
+    for_each_value(loaded, [&](const SettingValue& value) {
+        if (in_unlocked_call(loaded, value) && !value.branch && value.call.line != loaded.definition_line) {
+            lines.insert(value.call.line);
+        }
+    });
     cmake::TargetCallLines result{.add_line = loaded.definition_line, .call_lines = {lines.begin(), lines.end()},
                                   .chain_ranges = {}};
     for (const auto& chain : loaded.chain_lines | std::views::filter([&](const model::ChainLines& chain) {

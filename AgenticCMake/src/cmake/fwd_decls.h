@@ -7,6 +7,7 @@ struct Argument;
 struct BlockCondition;
 struct CacheEntry;
 struct ConfigureCommand;
+struct LineRange;
 struct OptionCall;
 
 }  // namespace agentic_cmake::cmake

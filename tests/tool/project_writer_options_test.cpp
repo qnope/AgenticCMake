@@ -82,6 +82,19 @@ TEST(ProjectWriterOptions, DeletedOptionIsRemovedFromTheFileOfItsCall) {
                                    "target_compile_options(app PRIVATE -Wall)\n");
 }
 
+// B18 / T18 A1: the term of a directory condition removed by deleting its option unwraps its call.
+TEST(ProjectWriterOptions, DeletedOptionOfADirectoryConditionUnwrapsItsCall) {
+    const auto pending = edited(delete_option(pending_of(chain_project()), "ENABLE_LOG"));
+
+    const auto changes = changes_of(chain_project(), pending, ChainFiles);
+
+    EXPECT_EQ(new_text(changes, "CMakeLists.txt"), "cmake_minimum_required(VERSION 4.5)\n"
+                                                   "project(demo LANGUAGES CXX)\n"
+                                                   "\n"
+                                                   "add_subdirectory(app)\n"
+                                                   "add_subdirectory(tests)\n");
+}
+
 TEST(ProjectWriterOptions, TargetAndOptionChangesOfOneFileGiveOneChange) {
     const auto start = pending_of(chain_project());
     auto pending = edited(set_condition(start, "app", SettingCategory::CompileOptions, 0, {}));

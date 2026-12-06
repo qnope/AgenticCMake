@@ -3,6 +3,10 @@
 #include <algorithm>
 #include <array>
 #include <cctype>
+#include <filesystem>
+#include <optional>
+#include <string>
+#include <vector>
 
 namespace agentic_cmake::loader {
 namespace {
@@ -40,6 +44,62 @@ bool names_option(const cmake::CommandCall& call, std::string_view name) {
     });
 }
 
+// The `CMakeLists.txt` of the subdirectory that `call`, an add_subdirectory() of `file`, reads; none for
+// another call or a path written with a variable.
+std::optional<std::string> subdirectory_file(const cmake::CommandCall& call, const ListFile& file) {
+    if (call.name != "add_subdirectory" || call.arguments.empty() || has_variable(call.arguments.front())) {
+        return std::nullopt;
+    }
+    const auto directory = std::filesystem::path{file.path}.parent_path() / call.arguments.front().value;
+    return (directory / "CMakeLists.txt").lexically_normal().generic_string();
+}
+
+// The locked uses of an option, read in the order of cmake: the calls of a file in order, the file of a
+// subdirectory at its add_subdirectory() call.
+class LockedUseReader {
+public:
+    LockedUseReader(std::span<const ListFile> files, const model::DeclaredOption& option,
+                    const cmake::OptionNames& declared_options)
+        : files_{files}, option_{option}, declared_options_{declared_options} {}
+
+    // The uses of the files read from the top-level `CMakeLists.txt`, then of the files it does not reach.
+    std::vector<OptionUse> uses() {
+        const auto top = std::ranges::find(files_, std::string{"CMakeLists.txt"}, &ListFile::path);
+        if (top != files_.end()) {
+            read(*top);
+        }
+        for (const auto& file : files_) {
+            read(file);
+        }
+        return std::move(uses_);
+    }
+
+private:
+    void read(const ListFile& file) {
+        if (std::ranges::contains(read_, &file)) {
+            return;
+        }
+        read_.push_back(&file);
+        for (const auto& call : cmake::parse_commands(file.text)) {
+            if (!is_option_call(call, file.path, option_) && !is_recognized_condition(call, declared_options_) &&
+                names_option(call, option_.name)) {
+                uses_.push_back({.file = file.path, .line = call.line});
+            }
+            const auto path = subdirectory_file(call, file);
+            const auto found = path ? std::ranges::find(files_, *path, &ListFile::path) : files_.end();
+            if (found != files_.end()) {
+                read(*found);
+            }
+        }
+    }
+
+    std::span<const ListFile> files_;
+    const model::DeclaredOption& option_;
+    const cmake::OptionNames& declared_options_;
+    std::vector<const ListFile*> read_;
+    std::vector<OptionUse> uses_;
+};
+
 }  // namespace
 
 std::optional<model::DeclaredOption> declared_option(const cmake::CommandCall& call, const Values& values,
@@ -68,16 +128,7 @@ std::optional<cmake::BlockCondition> subdirectory_block_condition(const Calls& c
 
 std::vector<OptionUse> locked_option_uses(std::span<const ListFile> files, const model::DeclaredOption& option,
                                           const cmake::OptionNames& declared_options) {
-    std::vector<OptionUse> uses;
-    for (const auto& file : files) {
-        for (const auto& call : cmake::parse_commands(file.text)) {
-            if (!is_option_call(call, file.path, option) && !is_recognized_condition(call, declared_options) &&
-                names_option(call, option.name)) {
-                uses.push_back({.file = file.path, .line = call.line});
-            }
-        }
-    }
-    return uses;
+    return LockedUseReader{files, option, declared_options}.uses();
 }
 
 }  // namespace agentic_cmake::loader

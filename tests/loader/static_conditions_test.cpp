@@ -76,7 +76,28 @@ TEST(StaticConditions, RecognizedChainRecordsTheFileAndLinesOfItsIfToItsEndif) {
                             "app");
 
     EXPECT_EQ(app.chain_lines,
-              (std::vector<ChainLines>{{.file = "app/CMakeLists.txt", .first_line = 3, .last_line = 6}}));
+              (std::vector<ChainLines>{{.file = "app/CMakeLists.txt",
+                                        .first_line = 3,
+                                        .last_line = 6,
+                                        .bodies = {{.first_line = 4, .last_line = 4}}}}));
+}
+
+TEST(StaticConditions, RecognizedChainRecordsTheBodyLinesOfEachBranchAfterItsHead) {
+    const auto app = app_of("add_executable(app)\n"
+                            "if((MSVC OR\n"
+                            "   CMAKE_CXX_COMPILER_ID STREQUAL \"GNU\"))\n"
+                            "  # a comment\n"
+                            "  target_compile_definitions(app PRIVATE ${W})\n"
+                            "elseif(WIN32)\n"
+                            "else()\n"
+                            "  target_compile_definitions(app PRIVATE O)\n"
+                            "\n"
+                            "endif()\n");
+
+    ASSERT_EQ(app.chain_lines.size(), 1U);
+    EXPECT_EQ(app.chain_lines[0].bodies, (std::vector<model::BodyLines>{{.first_line = 4, .last_line = 5},
+                                                                        {.first_line = 7, .last_line = 6},
+                                                                        {.first_line = 8, .last_line = 9}}));
 }
 
 TEST(StaticConditions, EachChainIsRecordedInTheOrderOfItsAppearance) {

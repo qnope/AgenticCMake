@@ -63,9 +63,17 @@ std::optional<RecognizedChain> recognized_chain(const Calls& calls, const IfBran
 
 model::ChainLines chain_lines(const Calls& calls, const IfBranches& branches, std::string file, std::string_view text) {
     const auto endif_line = calls.at(branches.endif).line;
+    std::vector<model::BodyLines> bodies;
+    for (std::size_t branch = 0; branch < branches.heads.size(); ++branch) {
+        const auto head_line = calls.at(branches.heads[branch]).line;
+        const auto next = branch + 1 < branches.heads.size() ? branches.heads[branch + 1] : branches.endif;
+        bodies.push_back({.first_line = cmake::call_last_line(text, head_line).value_or(head_line) + 1,
+                          .last_line = calls.at(next).line - 1});
+    }
     return {.file = std::move(file),
             .first_line = calls.at(branches.heads.front()).line,
-            .last_line = cmake::call_last_line(text, endif_line).value_or(endif_line)};
+            .last_line = cmake::call_last_line(text, endif_line).value_or(endif_line),
+            .bodies = std::move(bodies)};
 }
 
 }  // namespace agentic_cmake::loader

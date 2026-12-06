@@ -70,6 +70,27 @@ std::set<int> removed_lines(std::string_view text, const TargetCallLines& lines)
     return removed;
 }
 
+bool is_blank(std::string_view line) { return line.find_first_not_of(" \t\r") == std::string_view::npos; }
+
+// The number of blank lines at the end of `lines`.
+std::size_t trailing_blank_count(const std::vector<std::string_view>& lines) {
+    const auto last = std::ranges::find_if_not(lines.rbegin(), lines.rend(), is_blank);
+    return static_cast<std::size_t>(last - lines.rbegin());
+}
+
+// `result` without the blank lines at its end that `text` does not have at its end, so that a removed call
+// leaves no blank line at the end of the file.
+std::string without_new_trailing_blank_lines(const std::string& result, std::string_view text) {
+    auto lines = split_lines(result);
+    const auto kept = std::min(trailing_blank_count(lines), trailing_blank_count(split_lines(text)));
+    lines.resize(lines.size() - trailing_blank_count(lines) + kept);
+    std::string trimmed;
+    for (const auto line : lines) {
+        trimmed.append(line).append("\n");
+    }
+    return trimmed;
+}
+
 std::string join_lines(const std::vector<std::string>& lines) {
     std::string text;
     for (const auto& line : lines) {
@@ -95,6 +116,7 @@ std::string rewrite_target(std::string_view text, const TargetCallLines& lines,
             result.append(text_lines[line - 1]).append("\n");
         }
     }
+    result = without_new_trailing_blank_lines(result, text);
     if (!text.ends_with('\n') && result.ends_with('\n')) {
         result.pop_back();
     }

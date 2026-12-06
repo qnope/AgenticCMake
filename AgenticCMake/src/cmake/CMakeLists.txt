@@ -28,6 +28,8 @@ target_sources(agentic_cmake_cmake PRIVATE
     file_api_query.h
     find_package_edit.cpp
     find_package_edit.h
+    kept_lines.cpp
+    kept_lines.h
     option_edit.cpp
     option_edit.h
     subdirectory_condition.cpp

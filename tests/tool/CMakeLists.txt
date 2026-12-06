@@ -75,3 +75,7 @@ target_sources(agentic_cmake_tool_tests PRIVATE
     project_writer_conditions_test.cpp
     project_writer_options_test.cpp
     project_writer_test_files.h)
+
+# Lines of the user kept by the project writer (target-conditions FIX1)
+target_sources(agentic_cmake_tool_tests PRIVATE
+    project_writer_kept_lines_test.cpp)

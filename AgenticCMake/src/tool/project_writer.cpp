@@ -90,9 +90,10 @@ void rewrite_loaded_targets(const Project& loaded, const PendingProject& pending
             workspace.file(target.definition_file).rewrite(target_call_lines(target), {});
         } else if (pending.changed_targets.contains(edited->name)) {
             auto& file = workspace.file(target.definition_file);
-            auto calls = target_calls(*edited);
-            calls.insert(calls.begin(), add_call_text(*edited, file.old_text().value_or("")));
-            file.rewrite(target_call_lines(target), calls);
+            const auto old_text = file.old_text().value_or("");
+            auto rewrite = target_rewrite(target, *edited, old_text);
+            rewrite.calls.insert(rewrite.calls.begin(), add_call_text(*edited, old_text));
+            file.rewrite(rewrite.lines, rewrite.calls);
         }
     }
 }

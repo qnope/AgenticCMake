@@ -137,6 +137,22 @@ TEST(TargetRewrite, RemovesAChainAndLeavesNoBlankLine) {
                       "message(done)\n");
 }
 
+TEST(TargetRewrite, RemovedCallsAndChainsLeaveNoBlankLineAtTheEnd) {
+    const auto text = "add_executable(app)\n"
+                      "target_sources(app PRIVATE main.cpp)\n"
+                      "\n"
+                      "if(MSVC)\n"
+                      "    target_compile_options(app PRIVATE /W4)\n"
+                      "endif()\n"
+                      "\n"
+                      "target_compile_options(app PRIVATE -g3)\n";
+    const auto result = rewrite_target(
+        text, {.add_line = 1, .call_lines = {2, 8}, .chain_ranges = {{.first_line = 4, .last_line = 6}}},
+        {"add_executable(app)", "target_sources(app PRIVATE main.cpp)"});
+    EXPECT_EQ(result, "add_executable(app)\n"
+                      "target_sources(app PRIVATE main.cpp)\n");
+}
+
 TEST(TargetRewrite, NewCallsAndBlocksTakeThePlaceOfTheAddCall) {
     const auto text = "project(p)\n"
                       "add_executable(app)\n"

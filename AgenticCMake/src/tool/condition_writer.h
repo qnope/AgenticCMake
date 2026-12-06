@@ -1,13 +1,12 @@
 #pragma once
 
 #include <string>
+#include <string_view>
 #include <vector>
 
-#include "tool/fwd_decls.h"
+#include "cmake/target_rewrite.h"
 
-namespace agentic_cmake::cmake {
-struct TargetCallLines;
-}
+#include "tool/fwd_decls.h"
 
 namespace agentic_cmake::tool {
 
@@ -20,6 +19,20 @@ std::vector<std::string> target_calls(const Target& target);
 // The lines of a loaded target in its definition file: its `add_*` call, its unlocked unconditional calls and
 // its recognized chains.
 cmake::TargetCallLines target_call_lines(const Target& loaded);
+
+// The lines of a changed target in its definition file and the calls written in their place (B6, B20).
+struct TargetRewrite {
+    cmake::TargetCallLines lines{};
+    // The calls that follow the `add_*` call.
+    std::vector<std::string> calls{};
+};
+
+// The rewrite of the target `loaded`, defined in `text` (its definition file before the changes), into
+// `edited`: the calls of target_calls, where the lines of each branch of a recognized chain other than its
+// unlocked calls and its blank lines (its locked calls and comments) are written back as they are at the top of
+// the branch; those of an `if` removed by an edit (left with no term) become unconditional; the comment lines
+// directly above a recognized chain move with it, unless nothing is left in the chain.
+TargetRewrite target_rewrite(const Target& loaded, const Target& edited, std::string_view text);
 
 // Rewrites the changed and deleted options of the loaded project in the file of their call (B8).
 void rewrite_options(const Project& loaded, const Project& pending, ProjectWorkspace& workspace);
