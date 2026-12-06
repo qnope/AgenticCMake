@@ -79,7 +79,8 @@ MainWindow::MainWindow(CMakeSourceFactory cmake_sources, QWidget* parent)
     connect_presets();
 }
 
-MainWindow::~MainWindow() = default;
+// The prompt panel goes before the members: its session is one of them.
+MainWindow::~MainWindow() { delete ui_.prompt_dock->widget(); }
 
 void MainWindow::place_panels() {
     ui_.central_layout->addWidget(file_view_);
@@ -98,6 +99,7 @@ void MainWindow::place_panels() {
     splitDockWidget(ui_.tree_dock, ui_.presets_dock, Qt::Vertical);
     // The details of the selected preset show below the list, both visible at once.
     splitDockWidget(ui_.presets_dock, ui_.preset_details_dock, Qt::Vertical);
+    place_prompt_panel();
     resizeDocks({ui_.tree_dock, ui_.graph_dock}, {TreeDockWidth, RightDocksWidth}, Qt::Horizontal);
     resizeDocks({ui_.graph_dock, ui_.variables_dock}, {GraphDockHeight, VariablesDockHeight}, Qt::Vertical);
 }
@@ -120,13 +122,15 @@ void MainWindow::load(LoadRequest request) {
     }
     set_loading(true);
     statusBar()->showMessage(request.message);
-    worker_ = std::jthread([this, request = std::move(request)] {
-        auto result = std::make_shared<LoadResult>(request.source->load());
-        auto presets = std::make_shared<loader::LoadedPresets>(
-            result->has_value() ? loader::load_presets(request.presets_reader) : loader::LoadedPresets{});
-        QMetaObject::invokeMethod(
-            this, [this, request, result, presets] { finish_loading(request, *result, std::move(*presets)); },
-            Qt::QueuedConnection);
+    start_load(prompt_session_, [&] {
+        worker_ = std::jthread([this, request = std::move(request)] {
+            auto result = std::make_shared<LoadResult>(request.source->load());
+            auto presets = std::make_shared<loader::LoadedPresets>(
+                result->has_value() ? loader::load_presets(request.presets_reader) : loader::LoadedPresets{});
+            QMetaObject::invokeMethod(
+                this, [this, request, result, presets] { finish_loading(request, *result, std::move(*presets)); },
+                Qt::QueuedConnection);
+        });
     });
 }
 
@@ -211,6 +215,7 @@ void MainWindow::finish_loading(const LoadRequest& request, const LoadResult& re
     set_loading(false);
     if (keeps_pending_changes(result)) {
         show_error(location, kind, result.error());
+        end_load(prompt_session_, kind, result);
         return;
     }
     read_only_ = result->read_only;
@@ -229,6 +234,7 @@ void MainWindow::finish_loading(const LoadRequest& request, const LoadResult& re
                      std::move(presets));
     setWindowTitle(read_only_ ? read_only_title(location_text) : window_title(source_, presets_->active()));
     show_missing_files(result->missing_files);
+    end_load(prompt_session_, kind, result);
 }
 
 void MainWindow::show_error(const std::filesystem::path& source, tool::LoadKind kind, const std::string& error) {

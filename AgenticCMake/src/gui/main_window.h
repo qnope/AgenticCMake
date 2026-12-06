@@ -15,6 +15,8 @@
 #include <QMessageBox>
 #include <QString>
 
+#include "ai/prompt_session.h"
+#include "ai/tool_catalog.h"
 #include "cmake/cmake_cache.h"
 #include "gui/fwd_decls.h"
 #include "gui/palette.h"
@@ -75,6 +77,17 @@ struct LoadRequest {
     tool::LoadKind kind = tool::LoadKind::Open;
     std::optional<std::string> preset = std::nullopt;
 };
+
+// The factory of the prompt session: an OpenAiProvider with the configuration read from the environment.
+ai::PromptSession::ProviderFactory prompt_provider_factory();
+
+// Tells the prompt session that a load of the project starts, then starts it: a tool call that starts a load gives
+// its result only when the load ended.
+void start_load(ai::PromptSession& session, const std::function<void()>& start);
+
+// Tells the prompt session that a load of the project ended: its kind, and its error when it failed. On success it
+// is called after the tools got the project.
+void end_load(ai::PromptSession& session, tool::LoadKind kind, const LoadResult& result);
 
 // The source that configures a project from its source folder and an optional build folder, with the changes.
 using CMakeSourceFactory = std::function<std::unique_ptr<loader::ProjectSource>(
@@ -174,6 +187,8 @@ private:
     void connect_theme_menu();
     void connect_panels();
     void connect_presets();
+    // main_window_prompt.cpp: puts the prompt panel in its dock, tabbed with Output.
+    void place_prompt_panel();
     // main_window_editing.cpp: the tools, their panels and the edit actions.
     [[nodiscard]] tool::ProjectToolsCallbacks tools_callbacks();
     void connect_editing();
@@ -237,6 +252,9 @@ private:
     tool::ProjectTools tools_{tools_callbacks()};
     // After the tools, which it edits through.
     std::unique_ptr<PresetsController> presets_;
+    // After the tools, which its tool calls edit through; it outlives the prompt panel, deleted by ~MainWindow.
+    ai::ToolCatalog catalog_;
+    ai::PromptSession prompt_session_{tools_, catalog_, prompt_provider_factory()};
     std::jthread worker_;
 };
 
