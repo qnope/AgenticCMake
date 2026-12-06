@@ -34,6 +34,7 @@ target_sources(agentic_cmake_ai PRIVATE transcript.cpp transcript.h)
 # T7 OpenAI provider
 
 # T8 Condition arguments
+target_sources(agentic_cmake_ai PRIVATE condition_arguments.cpp condition_arguments.h)
 
 # T9 Target tools
 

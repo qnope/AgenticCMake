@@ -22,6 +22,7 @@ target_sources(agentic_cmake_ai_tests PRIVATE transcript_test.cpp)
 # T7 OpenAI provider
 
 # T8 Condition arguments
+target_sources(agentic_cmake_ai_tests PRIVATE condition_arguments_test.cpp)
 
 # T9 Target tools
 

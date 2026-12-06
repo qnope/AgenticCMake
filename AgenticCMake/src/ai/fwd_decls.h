@@ -41,6 +41,11 @@ class Transcript;
 // T7 OpenAI provider
 
 // T8 Condition arguments
+}  // namespace agentic_cmake::ai
+namespace agentic_cmake::cmake {
+struct ConfigurationTerm;
+}  // namespace agentic_cmake::cmake
+namespace agentic_cmake::ai {
 
 // T9 Target tools
 
