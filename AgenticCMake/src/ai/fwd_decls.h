@@ -27,6 +27,7 @@ class MockProvider;
 // T4 Tool arguments
 
 // T5 Tool runner
+class ToolRunner;
 
 // T6 Transcript
 

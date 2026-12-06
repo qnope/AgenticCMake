@@ -24,6 +24,7 @@ set_target_properties(agentic_cmake_ai PROPERTIES AUTOMOC OFF)
 # T4 Tool arguments
 
 # T5 Tool runner
+target_sources(agentic_cmake_ai PRIVATE tool_runner.cpp tool_runner.h)
 
 # T6 Transcript
 

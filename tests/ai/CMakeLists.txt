@@ -12,6 +12,7 @@ agentic_cmake_add_gtest(agentic_cmake_ai_tests)
 # T4 Tool arguments
 
 # T5 Tool runner
+target_sources(agentic_cmake_ai_tests PRIVATE tool_runner_test.cpp)
 
 # T6 Transcript
 
