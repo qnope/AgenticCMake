@@ -2,6 +2,7 @@
 # runs for a target of its own directory, so the headers belong to this interface
 # target, which gui/ links: the public headers of gui/ include them.
 qt_wrap_ui(agentic_cmake_ui_headers
+    cache_variable_dialog.ui
     cmake_file_view.ui
     condition_dialog.ui
     dependency_graph_panel.ui

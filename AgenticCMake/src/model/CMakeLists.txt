@@ -2,6 +2,8 @@
 add_library(agentic_cmake_model STATIC)
 add_library(AgenticCMake::model ALIAS agentic_cmake_model)
 target_sources(agentic_cmake_model PRIVATE
+    cache_variable_choices.cpp
+    cache_variable_choices.h
     external_filter.cpp
     external_filter.h
     fwd_decls.h
