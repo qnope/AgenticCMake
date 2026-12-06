@@ -115,12 +115,27 @@ std::string resolve_alias(const ReadState& state, const std::string& name) {
 
 }  // namespace
 
+bool is_alias(const Values& values) {
+    return values.items.size() > 2 && values.items[1] == "ALIAS";
+}
+
+void declare_alias(const cmake::CommandCall& call, const Values& args, const Scope& scope, ReadState& state) {
+    const auto name = target_name_in(args.items[2], args.unknown[2], scope, state);
+    const auto target = std::ranges::find(state.targets, name, &model::Target::name);
+    if (target != state.targets.end() && !target->external) {
+        target->declared.aliases.push_back(
+            {.value = args.items[0],
+             .call = declaring_call(call, scope, scope.list_file != target->definition_file)});
+    }
+}
+
 void run_add(const cmake::CommandCall& call, const Values& args, const Scope& scope, ReadState& state) {
     const auto& items = args.items;
-    if (items.size() > 2 && items[1] == "ALIAS") {
+    if (is_alias(args)) {
         if (args.unknown[2]) {
             state.unknown_link_items.insert(items[2]);
         }
+        declare_alias(call, args, scope, state);
         state.aliases.insert_or_assign(items[0], items[2]);
         return;
     }
@@ -187,7 +202,8 @@ model::Project build_project(ReadState state) {
     for (auto& target : targets) {
         target.conditional = target.conditional || (target.external && state.unknown_link_items.contains(target.name));
     }
-    return model::Project{std::move(state.directories), std::move(targets), std::move(state.aliases)};
+    return model::Project{std::move(state.directories), std::move(targets), std::move(state.aliases),
+                          std::move(state.project_name)};
 }
 
 }  // namespace agentic_cmake::loader

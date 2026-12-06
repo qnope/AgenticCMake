@@ -35,6 +35,8 @@ std::vector<SettingValue>& values_of(TargetSettings& settings, SettingCategory c
         return settings.compile_features;
     case SettingCategory::Links:
         return settings.links;
+    case SettingCategory::Aliases:
+        return settings.aliases;
     }
     std::unreachable();
 }

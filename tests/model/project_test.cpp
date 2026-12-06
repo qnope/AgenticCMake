@@ -166,3 +166,13 @@ TEST(ProjectModel, AliasesAreReturnedAsGiven) {
     EXPECT_EQ(project.aliases().at("demo::core"), "core");
     EXPECT_EQ(project.targets().size(), 2U);
 }
+
+TEST(ProjectModel, ProjectBuiltWithoutANameHasAnEmptyName) {
+    EXPECT_EQ(make_project().name(), "");
+}
+
+TEST(ProjectModel, NameIsReturnedAsGiven) {
+    const Project project{make_project().directories(), make_project().targets(), {}, "Demo"};
+
+    EXPECT_EQ(project.name(), "Demo");
+}

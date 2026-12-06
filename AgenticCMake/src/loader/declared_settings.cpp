@@ -13,7 +13,7 @@ model::Project with_declared_settings(const model::Project& loaded, const model:
             target.editable = declared->editable;
         }
     }
-    return model::Project{loaded.directories(), std::move(targets), read.aliases()};
+    return model::Project{loaded.directories(), std::move(targets), read.aliases(), read.name()};
 }
 
 }  // namespace agentic_cmake::loader

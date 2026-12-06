@@ -53,6 +53,8 @@ struct TargetSettings {
     std::vector<SettingValue> include_directories{};
     std::vector<SettingValue> compile_options{};
     std::vector<SettingValue> sources{};
+    // The names of the ALIAS targets of the target, each declared by its add_library or add_executable call.
+    std::vector<SettingValue> aliases{};
 
     friend bool operator==(const TargetSettings&, const TargetSettings&) = default;
 };

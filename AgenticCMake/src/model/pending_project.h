@@ -23,6 +23,7 @@ enum class SettingCategory {
     CompileOptions,
     CompileFeatures,
     Links,
+    Aliases,
 };
 
 // A vcpkg package linked to a target: its port in vcpkg.json, its find_package name and its imported target.

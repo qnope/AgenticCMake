@@ -165,6 +165,9 @@ void run_project(const Arguments& args, Scope& scope, ReadState& state) {
     assign_normal(scope, "PROJECT_SOURCE_DIR", source_dir);
     assign_normal(scope, name + "_SOURCE_DIR", source_dir);
     scope.variables.try_emplace("CMAKE_PROJECT_NAME", name);
+    if (scope.list_file == "CMakeLists.txt" && state.project_name.empty()) {
+        state.project_name = name;
+    }
     state.scoped_names.insert({"PROJECT_NAME", "PROJECT_SOURCE_DIR", name + "_SOURCE_DIR", "CMAKE_PROJECT_NAME"});
 }
 
