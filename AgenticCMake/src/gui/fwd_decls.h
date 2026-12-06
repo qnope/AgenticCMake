@@ -3,6 +3,7 @@
 // The types of gui/ and the Qt classes it uses, declared without their definitions.
 class QAbstractItemModel;
 class QAbstractItemView;
+class QCheckBox;
 class QComboBox;
 class QGraphicsItem;
 class QGraphicsRectItem;
@@ -50,6 +51,8 @@ struct EditControls;
 struct EditActions;
 struct TreeMenuEntry;
 struct OutputLog;
+struct QtSwitchRow;
+struct QtMenuAction;
 struct NewPresetContext;
 struct NewPresetValidation;
 struct PresetSelection;
@@ -89,6 +92,7 @@ class NewTargetDialog;
 class OpenProjectDialog;
 class ProjectTreePanel;
 class QtModulesModel;
+class QtSwitchesPanel;
 class TargetDetailsPanel;
 class TargetSelectionLink;
 class VariableDelegate;

@@ -5,6 +5,7 @@
 #include <QCoreApplication>
 #include <QPlainTextEdit>
 #include <QScrollBar>
+#include <QTextCursor>
 
 namespace agentic_cmake::gui {
 
@@ -65,6 +66,13 @@ void OutputPanel::append(std::string chunk) {
 void OutputPanel::finish(int exit_code) {
     log_ = finish_output(std::move(log_), exit_code);
     show_log();
+}
+
+void OutputPanel::add_warnings(const QString& text) {
+    auto* scroll = ui_.text->verticalScrollBar();
+    ui_.text->moveCursor(QTextCursor::End);
+    ui_.text->insertPlainText(text);
+    scroll->setValue(scroll->maximum());
 }
 
 void OutputPanel::show_log() {

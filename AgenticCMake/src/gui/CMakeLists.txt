@@ -61,6 +61,8 @@ target_sources(agentic_cmake_gui PRIVATE
     project_tree_panel.h
     qt_modules_model.cpp
     qt_modules_model.h
+    qt_switches_panel.cpp
+    qt_switches_panel.h
     read_only_open.cpp
     read_only_open.h
     target_details_panel.cpp

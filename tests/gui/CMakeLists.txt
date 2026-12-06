@@ -27,6 +27,8 @@ target_sources(agentic_cmake_gui_tests PRIVATE
     palette_test.cpp
     project_tree_panel_test.cpp
     qt_modules_model_test.cpp
+    qt_switches_link_test.cpp
+    qt_switches_panel_test.cpp
     target_details_panel_test.cpp
     target_edit_controls_test.cpp
     target_header_test.cpp

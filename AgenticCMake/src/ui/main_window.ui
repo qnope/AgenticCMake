@@ -50,9 +50,18 @@
     </widget>
     <addaction name="menu_theme"/>
    </widget>
+   <widget class="QMenu" name="menu_qt">
+    <property name="title">
+     <string>&amp;Qt</string>
+    </property>
+    <addaction name="action_automoc"/>
+    <addaction name="action_autouic"/>
+    <addaction name="action_autorcc"/>
+   </widget>
    <addaction name="menu_file"/>
    <addaction name="menu_edit"/>
    <addaction name="menu_view"/>
+   <addaction name="menu_qt"/>
   </widget>
   <widget class="QStatusBar" name="status_bar"/>
   <widget class="QDockWidget" name="tree_dock">
@@ -173,6 +182,36 @@
    <property name="checkable"><bool>true</bool></property>
    <property name="text">
     <string>High contrast</string>
+   </property>
+  </action>
+  <action name="action_automoc">
+   <property name="checkable"><bool>true</bool></property>
+   <property name="enabled"><bool>false</bool></property>
+   <property name="text">
+    <string>AUTOMOC</string>
+   </property>
+   <property name="toolTip">
+    <string>Turn AUTOMOC on or off for the whole project</string>
+   </property>
+  </action>
+  <action name="action_autouic">
+   <property name="checkable"><bool>true</bool></property>
+   <property name="enabled"><bool>false</bool></property>
+   <property name="text">
+    <string>AUTOUIC</string>
+   </property>
+   <property name="toolTip">
+    <string>Turn AUTOUIC on or off for the whole project</string>
+   </property>
+  </action>
+  <action name="action_autorcc">
+   <property name="checkable"><bool>true</bool></property>
+   <property name="enabled"><bool>false</bool></property>
+   <property name="text">
+    <string>AUTORCC</string>
+   </property>
+   <property name="toolTip">
+    <string>Turn AUTORCC on or off for the whole project</string>
    </property>
   </action>
  </widget>
