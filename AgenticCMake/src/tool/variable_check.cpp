@@ -35,10 +35,16 @@ std::optional<std::string> normalized_bool(const std::string& value) {
     return std::nullopt;
 }
 
-std::string translated(const char* text, const std::string& name, const std::string& value = {}) {
-    return QCoreApplication::translate("VariableCheck", text)
-        .arg(QString::fromStdString(name), QString::fromStdString(value))
-        .toStdString();
+QString translated(const char* text) { return QCoreApplication::translate("VariableCheck", text); }
+
+// `text` has one %1, replaced by `name`.
+std::string translated(const char* text, const std::string& name) {
+    return translated(text).arg(QString::fromStdString(name)).toStdString();
+}
+
+// `text` has a %1 and a %2, replaced by `name` and `value`.
+std::string translated(const char* text, const std::string& name, const std::string& value) {
+    return translated(text).arg(QString::fromStdString(name), QString::fromStdString(value)).toStdString();
 }
 
 std::expected<std::string, std::string> normalized_value(const cmake::CacheEntry& entry, const std::string& value) {
@@ -60,7 +66,7 @@ std::expected<std::string, std::string> check_variable_value(const cmake::CacheE
                                                              const std::string& value) {
     auto checked = normalized_value(entry, value);
     if (checked && *checked == entry.value) {
-        return std::unexpected{QCoreApplication::translate("VariableCheck", "No change").toStdString()};
+        return std::unexpected{translated("No change").toStdString()};
     }
     return checked;
 }

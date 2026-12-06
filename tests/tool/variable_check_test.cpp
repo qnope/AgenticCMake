@@ -1,6 +1,9 @@
 #include <string>
+#include <vector>
 
 #include <gtest/gtest.h>
+
+#include <QtGlobal>
 
 #include "cmake/cmake_cache.h"
 #include "tool/variable_check.h"
@@ -13,6 +16,24 @@ namespace {
 const CacheEntry BoolEntry{.name = "OPT", .type = "BOOL", .value = "OFF"};
 const CacheEntry InternalEntry{.name = "CACHE_INT", .type = "INTERNAL", .value = "x"};
 const CacheEntry StringEntry{.name = "NAME", .type = "STRING", .value = "a"};
+
+std::vector<std::string> captured_warnings;
+
+void capture_warning(QtMsgType type, const QMessageLogContext&, const QString& message) {
+    if (type != QtDebugMsg && type != QtInfoMsg) {
+        captured_warnings.push_back(message.toStdString());
+    }
+}
+
+// The Qt warnings printed while `action` runs.
+template <typename Action>
+std::vector<std::string> warnings_of(Action action) {
+    captured_warnings.clear();
+    const auto previous = qInstallMessageHandler(capture_warning);
+    action();
+    qInstallMessageHandler(previous);
+    return captured_warnings;
+}
 
 }  // namespace
 
@@ -53,4 +74,14 @@ TEST(VariableCheck, TheValueTheEntryAlreadyHasIsRefusedWithNoChange) {
     EXPECT_EQ(check_variable_value(StringEntry, "a"), std::unexpected{std::string{"No change"}});
     EXPECT_EQ(check_variable_value(on_entry, "on"), std::unexpected{std::string{"No change"}});
     EXPECT_EQ(check_variable_value(BoolEntry, "0"), std::unexpected{std::string{"No change"}});
+}
+
+TEST(VariableCheck, TheRefusalsPrintNoQtWarning) {
+    const auto warnings = warnings_of([] {
+        EXPECT_FALSE(check_variable_value(InternalEntry, "y").has_value());
+        EXPECT_FALSE(check_variable_value(BoolEntry, "maybe").has_value());
+        EXPECT_FALSE(check_variable_value(StringEntry, "a").has_value());
+    });
+
+    EXPECT_TRUE(warnings.empty()) << warnings.front();
 }

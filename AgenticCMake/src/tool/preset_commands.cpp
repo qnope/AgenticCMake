@@ -19,14 +19,17 @@ namespace {
 
 namespace fs = std::filesystem;
 
-// The translation of `text` (marked with QT_TRANSLATE_NOOP in the context "PresetCommands"), with its %1 and
-// %2 replaced by `first` and `second`.
-std::string tr(const char* text, std::string_view first, std::string_view second = {}) {
-    auto translated = QCoreApplication::translate("PresetCommands", text).arg(QString::fromUtf8(first));
-    if (!second.empty()) {
-        translated = translated.arg(QString::fromUtf8(second));
-    }
-    return translated.toStdString();
+// The translation of `text` (marked with QT_TRANSLATE_NOOP in the context "PresetCommands"), with its one %1
+// replaced by `first`.
+std::string tr(const char* text, std::string_view first) {
+    return QCoreApplication::translate("PresetCommands", text).arg(QString::fromUtf8(first)).toStdString();
+}
+
+// The translation of `text`, with its %1 and %2 replaced by `first` and `second`.
+std::string tr(const char* text, std::string_view first, std::string_view second) {
+    return QCoreApplication::translate("PresetCommands", text)
+        .arg(QString::fromUtf8(first), QString::fromUtf8(second))
+        .toStdString();
 }
 
 std::expected<PresetsText, std::string> read_file(const fs::path& file) {

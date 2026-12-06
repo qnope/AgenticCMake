@@ -13,7 +13,7 @@ namespace {
 // Every message is translated in the context "ProjectEdits"; its literals are marked with QT_TRANSLATE_NOOP.
 constexpr auto Context = "ProjectEdits";
 
-std::unexpected<std::string> refused(const char* text, std::string_view argument = {}) {
+std::unexpected<std::string> refused(const char* text, std::string_view argument) {
     return std::unexpected{QCoreApplication::translate(Context, text)
                                .arg(QString::fromUtf8(argument.data(), static_cast<qsizetype>(argument.size())))
                                .toStdString()};
