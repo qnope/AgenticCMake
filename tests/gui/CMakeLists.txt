@@ -40,7 +40,8 @@ target_sources(agentic_cmake_gui_tests PRIVATE
     variable_delegate_test.cpp
     visibility_delegate_test.cpp
     variables_panel_test.cpp
-    prompt_panel_test.cpp)
+    prompt_panel_test.cpp
+    main_window_prompt_test.cpp)
 target_link_libraries(agentic_cmake_gui_tests PRIVATE AgenticCMake::gui AgenticCMake::vcpkg GTest::gtest)
 agentic_cmake_apply_options(agentic_cmake_gui_tests)
 target_precompile_headers(agentic_cmake_gui_tests REUSE_FROM agentic_cmake_pch_widgets)
@@ -52,6 +53,9 @@ target_precompile_headers(agentic_cmake_gui_tests REUSE_FROM agentic_cmake_pch_w
 # PresetsUseDisk.* runs the real cmake: configures a project with a preset, runs a command with QProcess.
 # PromptPanelActions.* builds a prompt session, which copies the JSON schemas of the 42 tools of the catalog:
 # 1 to 8 ms under the sanitizers, labelled "slow".
+# PromptProviderFactory.* talks to a local QTcpServer over TCP: a few ms, labelled "slow".
+# PromptLoadWiring.* builds a prompt session on the 42 tools of the catalog: 1 to 8 ms under the sanitizers,
+# labelled "slow".
 # ThemeChoice.* writes a QSettings file in a temporary folder: about 1 ms, labelled "slow".
-set(agentic_cmake_slow_gui_tests "OpenProjectDialog.*:OpenReadOnlyDialogDisk.*:BuildFolderFilter.*:ThemeChoice.*:NewProjectDialogDisk.*:NewProjectOpeningDisk.*:PresetsUseDisk.*:PromptPanelActions.*")
+set(agentic_cmake_slow_gui_tests "OpenProjectDialog.*:OpenReadOnlyDialogDisk.*:BuildFolderFilter.*:ThemeChoice.*:NewProjectDialogDisk.*:NewProjectOpeningDisk.*:PresetsUseDisk.*:PromptPanelActions.*:PromptProviderFactory.*:PromptLoadWiring.*")
 agentic_cmake_add_gtest(agentic_cmake_gui_tests SLOW "${agentic_cmake_slow_gui_tests}")

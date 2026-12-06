@@ -38,6 +38,7 @@ target_sources(agentic_cmake_gui PRIVATE
     main_window.cpp
     main_window.h
     main_window_editing.cpp
+    main_window_prompt.cpp
     main_window_theme.cpp
     new_preset_dialog.cpp
     new_preset_dialog.h

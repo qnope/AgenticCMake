@@ -113,6 +113,13 @@
    <attribute name="dockWidgetArea"><number>8</number></attribute>
    <widget class="QWidget" name="output_dock_contents"/>
   </widget>
+  <widget class="QDockWidget" name="prompt_dock">
+   <property name="windowTitle">
+    <string>Prompt</string>
+   </property>
+   <attribute name="dockWidgetArea"><number>8</number></attribute>
+   <widget class="QWidget" name="prompt_dock_contents"/>
+  </widget>
   <action name="action_new_project">
    <property name="text">
     <string>&amp;New project…</string>
