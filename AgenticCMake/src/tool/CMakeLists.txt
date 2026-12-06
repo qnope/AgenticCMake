@@ -13,14 +13,20 @@ target_sources(agentic_cmake_tool PRIVATE
     empty_folder.cpp
     empty_folder.h
     fwd_decls.h
+    move_target_edit.cpp
+    move_target_edit.h
     new_project.cpp
     new_project.h
+    pending_folder_reader.cpp
+    pending_folder_reader.h
     preset_commands.cpp
     preset_commands.h
     project_editing.cpp
     project_editing.h
     project_edits.cpp
     project_edits.h
+    project_paths.cpp
+    project_paths.h
     project_workspace.cpp
     project_workspace.h
     project_writer.cpp
