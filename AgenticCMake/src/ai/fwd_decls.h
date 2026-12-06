@@ -55,6 +55,7 @@ class Transcript;
 // T14 Agent loop
 
 // T15 Transcript model
+class TranscriptModel;
 
 // T16 Condition tools
 

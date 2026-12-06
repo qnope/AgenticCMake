@@ -48,6 +48,7 @@ target_sources(agentic_cmake_ai PRIVATE transcript.cpp transcript.h)
 # T14 Agent loop
 
 # T15 Transcript model
+target_sources(agentic_cmake_ai PRIVATE transcript_model.cpp transcript_model.h)
 
 # T16 Condition tools
 
