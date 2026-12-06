@@ -15,6 +15,7 @@ target_sources(agentic_cmake_loader_tests PRIVATE
     remote_url_test.cpp
     static_aliases_test.cpp
     static_commands_test.cpp
+    static_qt_auto_test.cpp
     static_reader_scope_test.cpp
     static_reader_test.cpp
     static_locked_calls_test.cpp

@@ -7,6 +7,7 @@
 #include <span>
 #include <string_view>
 
+#include "loader/static_qt_auto.h"
 #include "loader/static_target_settings.h"
 #include "loader/static_targets.h"
 
@@ -171,9 +172,8 @@ void run_project(const Arguments& args, Scope& scope, ReadState& state) {
     state.scoped_names.insert({"PROJECT_NAME", "PROJECT_SOURCE_DIR", name + "_SOURCE_DIR", "CMAKE_PROJECT_NAME"});
 }
 
-}  // namespace
-
-void run_command(const cmake::CommandCall& call, Scope& scope, ReadState& state) {
+// Runs the commands of run_command but those of the AUTO* switches.
+void run_other_command(const cmake::CommandCall& call, Scope& scope, ReadState& state) {
     using ValueRunner = std::function<void(const Values&)>;
     const std::map<std::string_view, ValueRunner> value_runners{
         {"set", [&](const Values& args) { run_set(args, scope, state); }},
@@ -209,6 +209,17 @@ void run_command(const cmake::CommandCall& call, Scope& scope, ReadState& state)
     if (runner != runners.end() && !args.empty()) {
         runner->second(args);
     }
+}
+
+}  // namespace
+
+void run_command(const cmake::CommandCall& call, Scope& scope, ReadState& state) {
+    if (is_qt_auto_command(call.name)) {
+        run_qt_auto_command(call, scope, state);
+        return;
+    }
+    run_other_command(call, scope, state);
+    record_project_auto(call, scope, state);
 }
 
 }  // namespace agentic_cmake::loader
