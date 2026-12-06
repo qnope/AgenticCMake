@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>ValueConditionDialog</class>
+ <widget class="QDialog" name="ValueConditionDialog">
+  <property name="geometry">
+   <rect><x>0</x><y>0</y><width>560</width><height>260</height></rect>
+  </property>
+  <property name="windowTitle">
+   <string>Condition</string>
+  </property>
+  <layout class="QVBoxLayout" name="layout">
+   <item>
+    <layout class="QGridLayout" name="fields">
+     <item row="0" column="0">
+      <widget class="QLabel" name="block_label">
+       <property name="text"><string>Block:</string></property>
+       <property name="buddy"><cstring>block</cstring></property>
+      </widget>
+     </item>
+     <item row="0" column="1">
+      <widget class="QComboBox" name="block"/>
+     </item>
+     <item row="1" column="0">
+      <widget class="QLabel" name="branch_label">
+       <property name="text"><string>Branch:</string></property>
+       <property name="buddy"><cstring>branch</cstring></property>
+      </widget>
+     </item>
+     <item row="1" column="1">
+      <widget class="QComboBox" name="branch"/>
+     </item>
+     <item row="2" column="0">
+      <widget class="QCheckBox" name="option_enabled">
+       <property name="text"><string>Option:</string></property>
+      </widget>
+     </item>
+     <item row="2" column="1">
+      <widget class="QWidget" name="option_row" native="true">
+       <layout class="QHBoxLayout" name="option_layout">
+        <property name="leftMargin"><number>0</number></property>
+        <property name="topMargin"><number>0</number></property>
+        <property name="rightMargin"><number>0</number></property>
+        <property name="bottomMargin"><number>0</number></property>
+       <item>
+        <widget class="QCheckBox" name="option_negated">
+         <property name="text"><string>NOT</string></property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QComboBox" name="option">
+         <property name="sizePolicy">
+          <sizepolicy hsizetype="Expanding" vsizetype="Fixed"><horstretch>1</horstretch><verstretch>0</verstretch></sizepolicy>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="new_option">
+         <property name="text"><string>New option…</string></property>
+        </widget>
+       </item>
+       </layout>
+      </widget>
+     </item>
+     <item row="3" column="0">
+      <widget class="QCheckBox" name="compiler_enabled">
+       <property name="text"><string>Compiler:</string></property>
+      </widget>
+     </item>
+     <item row="3" column="1">
+      <widget class="QWidget" name="compiler_row" native="true">
+       <layout class="QHBoxLayout" name="compiler_layout">
+        <property name="leftMargin"><number>0</number></property>
+        <property name="topMargin"><number>0</number></property>
+        <property name="rightMargin"><number>0</number></property>
+        <property name="bottomMargin"><number>0</number></property>
+       <item>
+        <widget class="QCheckBox" name="compiler_negated">
+         <property name="text"><string>NOT</string></property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QCheckBox" name="compiler_msvc">
+         <property name="text"><string>MSVC</string></property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QCheckBox" name="compiler_gnu">
+         <property name="text"><string>GNU</string></property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QCheckBox" name="compiler_clang">
+         <property name="text"><string>Clang</string></property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QCheckBox" name="compiler_apple_clang">
+         <property name="text"><string>AppleClang</string></property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QCheckBox" name="compiler_intel_llvm">
+         <property name="text"><string>IntelLLVM</string></property>
+        </widget>
+       </item>
+       </layout>
+      </widget>
+     </item>
+     <item row="4" column="0">
+      <widget class="QCheckBox" name="platform_enabled">
+       <property name="text"><string>Platform:</string></property>
+      </widget>
+     </item>
+     <item row="4" column="1">
+      <widget class="QWidget" name="platform_row" native="true">
+       <layout class="QHBoxLayout" name="platform_layout">
+        <property name="leftMargin"><number>0</number></property>
+        <property name="topMargin"><number>0</number></property>
+        <property name="rightMargin"><number>0</number></property>
+        <property name="bottomMargin"><number>0</number></property>
+       <item>
+        <widget class="QCheckBox" name="platform_negated">
+         <property name="text"><string>NOT</string></property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QCheckBox" name="platform_windows">
+         <property name="text"><string>Windows</string></property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QCheckBox" name="platform_macos">
+         <property name="text"><string>macOS</string></property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QCheckBox" name="platform_linux">
+         <property name="text"><string>Linux</string></property>
+        </widget>
+       </item>
+       </layout>
+      </widget>
+     </item>
+     <item row="5" column="0">
+      <widget class="QCheckBox" name="configuration_enabled">
+       <property name="text"><string>Configuration:</string></property>
+      </widget>
+     </item>
+     <item row="5" column="1">
+      <widget class="QWidget" name="configuration_row" native="true">
+       <layout class="QHBoxLayout" name="configuration_layout">
+        <property name="leftMargin"><number>0</number></property>
+        <property name="topMargin"><number>0</number></property>
+        <property name="rightMargin"><number>0</number></property>
+        <property name="bottomMargin"><number>0</number></property>
+       <item>
+        <widget class="QCheckBox" name="configuration_negated">
+         <property name="text"><string>NOT</string></property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QCheckBox" name="configuration_debug">
+         <property name="text"><string>Debug</string></property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QCheckBox" name="configuration_release">
+         <property name="text"><string>Release</string></property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QCheckBox" name="configuration_rel_with_deb_info">
+         <property name="text"><string>RelWithDebInfo</string></property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QCheckBox" name="configuration_min_size_rel">
+         <property name="text"><string>MinSizeRel</string></property>
+        </widget>
+       </item>
+       </layout>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QLabel" name="error">
+     <property name="wordWrap"><bool>true</bool></property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QDialogButtonBox" name="buttons">
+     <property name="standardButtons">
+      <set>QDialogButtonBox::Cancel|QDialogButtonBox::Ok</set>
+     </property>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
