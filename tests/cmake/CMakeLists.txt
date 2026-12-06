@@ -3,6 +3,7 @@ find_package(nlohmann_json CONFIG REQUIRED)
 add_executable(agentic_cmake_cmake_tests)
 target_sources(agentic_cmake_cmake_tests PRIVATE
     main.cpp
+    alias_call_test.cpp
     build_folder_test.cpp
     call_extent_test.cpp
     call_format_test.cpp
