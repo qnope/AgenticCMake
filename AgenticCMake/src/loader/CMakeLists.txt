@@ -29,6 +29,8 @@ target_sources(agentic_cmake_loader PRIVATE
     static_commands.h
     static_qt_auto.cpp
     static_qt_auto.h
+    static_qt_commands.cpp
+    static_qt_commands.h
     static_reader.cpp
     static_reader.h
     static_scopes.cpp

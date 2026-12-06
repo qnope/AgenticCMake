@@ -8,6 +8,7 @@
 #include <string_view>
 
 #include "loader/static_qt_auto.h"
+#include "loader/static_qt_commands.h"
 #include "loader/static_target_settings.h"
 #include "loader/static_targets.h"
 
@@ -216,6 +217,10 @@ void run_other_command(const cmake::CommandCall& call, Scope& scope, ReadState& 
 void run_command(const cmake::CommandCall& call, Scope& scope, ReadState& state) {
     if (is_qt_auto_command(call.name)) {
         run_qt_auto_command(call, scope, state);
+        return;
+    }
+    if (is_qt_command(call.name)) {
+        run_qt_command(call, scope, state);
         return;
     }
     run_other_command(call, scope, state);
