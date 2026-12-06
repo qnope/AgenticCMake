@@ -65,6 +65,11 @@ target_sources(agentic_cmake_tool PRIVATE
     project_tools.h
     project_tools_editing.cpp)
 
+# Condition edits (target-conditions T9)
+target_sources(agentic_cmake_tool PRIVATE
+    condition_edits.cpp
+    condition_edits.h)
+
 # Option edits (target-conditions T10)
 target_sources(agentic_cmake_tool PRIVATE
     option_edits.cpp

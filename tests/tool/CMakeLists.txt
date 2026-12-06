@@ -55,6 +55,10 @@ target_sources(agentic_cmake_tool_tests PRIVATE
 target_sources(agentic_cmake_tool_tests PRIVATE
     project_tools_panel_test.cpp)
 
+# Condition edits (target-conditions T9)
+target_sources(agentic_cmake_tool_tests PRIVATE
+    condition_edits_test.cpp)
+
 # Option edits (target-conditions T10)
 target_sources(agentic_cmake_tool_tests PRIVATE
     option_edits_test.cpp
