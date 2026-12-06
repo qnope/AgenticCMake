@@ -74,6 +74,7 @@ target_sources(agentic_cmake_ai_tests PRIVATE transcript_model_test.cpp)
 target_sources(agentic_cmake_ai_tests PRIVATE condition_tool_calls_test.cpp)
 
 # T17 Read tools
+target_sources(agentic_cmake_ai_tests PRIVATE read_tool_calls_fixture.cpp read_tool_calls_fixture.h read_tool_calls_test.cpp)
 
 # T18 Tool catalog
 

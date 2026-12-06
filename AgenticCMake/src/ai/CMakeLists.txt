@@ -62,6 +62,7 @@ target_sources(agentic_cmake_ai PRIVATE transcript_model.cpp transcript_model.h)
 target_sources(agentic_cmake_ai PRIVATE condition_tool_calls.cpp condition_tool_calls.h)
 
 # T17 Read tools
+target_sources(agentic_cmake_ai PRIVATE read_tool_calls.cpp read_tool_calls.h)
 
 # T18 Tool catalog
 
