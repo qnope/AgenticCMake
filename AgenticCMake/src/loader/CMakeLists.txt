@@ -27,6 +27,8 @@ target_sources(agentic_cmake_loader PRIVATE
     remote_url.h
     static_commands.cpp
     static_commands.h
+    static_conditions.cpp
+    static_conditions.h
     static_options.cpp
     static_options.h
     static_reader.cpp

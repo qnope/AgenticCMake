@@ -14,6 +14,7 @@ target_sources(agentic_cmake_loader_tests PRIVATE
     presets_loader_test.cpp
     remote_url_test.cpp
     static_commands_test.cpp
+    static_conditions_test.cpp
     static_reader_scope_test.cpp
     static_options_test.cpp
     static_reader_directory_test.cpp

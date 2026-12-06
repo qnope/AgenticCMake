@@ -4,6 +4,7 @@
 #include <array>
 #include <cstddef>
 #include <map>
+#include <optional>
 #include <ranges>
 #include <string>
 #include <vector>
@@ -88,6 +89,17 @@ std::vector<SettingValue> visible_values(std::span<const std::string> values) {
     return result;
 }
 
+// The value and configuration term of `text` written `$<$<CONFIG:…>:v>` or `$<$<NOT:$<CONFIG:…>>:v>`, where
+// `v` holds no variable nor other generator expression; nothing for any other text.
+std::optional<cmake::ConfiguredValue> configured_value(std::string_view text) {
+    auto configured = cmake::read_configured_value(text);
+    const auto& value = configured.value;
+    if (!configured.configuration || value.contains("$<") || value.contains("${") || value.contains('@')) {
+        return std::nullopt;
+    }
+    return configured;
+}
+
 }  // namespace
 
 bool is_settings_command(std::string_view command) {
@@ -124,8 +136,9 @@ bool has_variable(const cmake::Argument& argument) {
 }
 
 model::CallLock call_lock(std::span<const cmake::Argument> arguments, bool in_block, bool other_file) {
-    const auto written = std::ranges::any_of(
-        arguments, [](const cmake::Argument& argument) { return has_variable(argument) || argument.value == "FILE_SET"; });
+    const auto written = std::ranges::any_of(arguments, [](const cmake::Argument& argument) {
+        return argument.value == "FILE_SET" || (has_variable(argument) && !configured_value(argument.value));
+    });
     return written      ? model::CallLock::Written
            : in_block   ? model::CallLock::Block
            : other_file ? model::CallLock::OtherFile
@@ -136,6 +149,19 @@ void set_call(TargetSettings& settings, const model::DeclaringCall& call) {
     for (const auto category : Categories | std::views::values) {
         for (auto& value : settings.*category) {
             value.call = call;
+            const auto configured = call.lock == model::CallLock::Written ? std::nullopt : configured_value(value.value);
+            if (configured) {
+                value.value = configured->value;
+                value.configuration = configured->configuration;
+            }
+        }
+    }
+}
+
+void set_branch(TargetSettings& settings, const model::ChainBranch& branch) {
+    for (const auto category : Categories | std::views::values) {
+        for (auto& value : settings.*category) {
+            value.branch = branch;
         }
     }
 }

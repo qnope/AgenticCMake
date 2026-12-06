@@ -29,6 +29,7 @@ model::Project with_declared_settings(const model::Project& loaded, const model:
         if (const auto declared = read.find_target(target.name)) {
             target.declared = declared->declared;
             target.chains = declared->chains;
+            target.chain_lines = declared->chain_lines;
             target.editable = declared->editable;
         }
     }

@@ -56,6 +56,16 @@ struct DeclaredOption {
     friend bool operator==(const DeclaredOption&, const DeclaredOption&) = default;
 };
 
+// The lines of a recognized chain in its file (relative to the project root): from its `if` to the last
+// line of its `endif`, both included.
+struct ChainLines {
+    std::string file{};
+    int first_line = 0;
+    int last_line = 0;
+
+    friend bool operator==(const ChainLines&, const ChainLines&) = default;
+};
+
 // A target of the project; directory is an index in Project::directories().
 struct Target {
     std::string name{};
@@ -78,6 +88,9 @@ struct Target {
     // The `if` / `elseif` / `else` chains of the definition file whose values are editable, in the order of
     // their first appearance; SettingValue::branch points into them.
     std::vector<cmake::ChainConditions> chains{};
+    // The lines of each chain read by the static reader, at the same index as in `chains`; a chain added by
+    // an edit, not written yet, has none (its index is past the end).
+    std::vector<ChainLines> chain_lines{};
 };
 
 class Project {

@@ -14,6 +14,7 @@
 #include "cmake/command_parser.h"
 #include "cmake/condition.h"
 #include "loader/static_commands.h"
+#include "loader/static_conditions.h"
 #include "loader/static_options.h"
 #include "loader/static_scopes.h"
 #include "loader/static_target_settings.h"
@@ -157,6 +158,9 @@ private:
     // Gives the index of the endif.
     std::size_t run_if(const Calls& calls, std::size_t begin, std::size_t end, Scope& scope) {
         const auto branches = if_branches(calls, begin, end);
+        if (run_recognized_chain(calls, branches, scope)) {
+            return branches.endif;
+        }
         const auto subdirectory_condition = subdirectory_block_condition(calls, branches, option_names_);
         const auto first_directory = state_.directories.size();
         std::vector<Scope> outcomes;
@@ -192,6 +196,18 @@ private:
             state_.directories[first_directory].condition_editable = true;
         }
         return branches.endif;
+    }
+
+    // Reads the if() block `branches` as a chain of a target (see run_chain) when it is outside any other block
+    // and recognized_chain recognizes it; gives whether it did.
+    bool run_recognized_chain(const Calls& calls, const IfBranches& branches, const Scope& scope) {
+        const auto chain = scope.in_block ? std::nullopt : recognized_chain(calls, branches, option_names_);
+        if (!chain) {
+            return false;
+        }
+        const auto text = texts_.find(scope.list_file);
+        const auto lines = chain_lines(calls, branches, scope.list_file, text == texts_.end() ? "" : text->second);
+        return run_chain(calls, branches, *chain, lines, scope, state_);
     }
 
     // Whether `scope` reads the CMakeLists.txt of its directory, not an included file.

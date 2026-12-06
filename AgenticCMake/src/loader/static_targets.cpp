@@ -170,6 +170,28 @@ void run_settings(const cmake::CommandCall& call, const Values& args, const Scop
     }
 }
 
+bool run_chain(const Calls& calls, const IfBranches& branches, const RecognizedChain& chain, model::ChainLines lines,
+               const Scope& scope, ReadState& state) {
+    const auto target = std::ranges::find(state.targets, chain.target, &model::Target::name);
+    if (target == state.targets.end() || target->external || target->definition_file != scope.list_file) {
+        return false;
+    }
+    const auto chain_index = target->chains.size();
+    target->chains.push_back(chain.conditions);
+    target->chain_lines.push_back(std::move(lines));
+    for (std::size_t branch = 0; branch < branches.heads.size(); ++branch) {
+        const auto body_end = branch + 1 < branches.heads.size() ? branches.heads[branch + 1] : branches.endif;
+        for (auto index = branches.heads[branch] + 1; index < body_end; ++index) {
+            const auto& call = calls[index];
+            auto settings = call_settings(call.name, written_values(call, scope, state));
+            set_call(settings, declaring_call(call, scope, false));
+            set_branch(settings, model::ChainBranch{.chain = chain_index, .branch = branch});
+            append_settings(target->declared, settings);
+        }
+    }
+    return true;
+}
+
 model::Project build_project(ReadState state) {
     for (const auto& [name, items] : state.links) {
         const auto target = std::ranges::find(state.targets, resolve_alias(state, name), &model::Target::name);
