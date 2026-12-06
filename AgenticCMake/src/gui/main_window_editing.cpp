@@ -28,6 +28,14 @@ namespace {
 
 QString editing_tr(const char* text) { return QCoreApplication::translate("MainWindow", text); }
 
+// The move of a target or a folder that a drop in the project tree asks.
+tool::ProjectTools::Done move_node(tool::ProjectTools& tools, const TreeRequest& request) {
+    return request.action == TreeAction::MoveTarget ? tools.move_target(request.value, request.destination)
+                                                    : tools.move_folder(request.value, request.destination);
+}
+
+bool is_move(TreeAction action) { return action == TreeAction::MoveTarget || action == TreeAction::MoveFolder; }
+
 }  // namespace
 
 NewProjectWriter new_project_writer(tool::ProjectTools& tools) {
@@ -119,7 +127,16 @@ void MainWindow::connect_editing() {
         [this] { report(editing_tr("Cannot configure the project"), tools_.configure_variables()); });
     variables_panel_->on_cancel([this] { report(editing_tr("Cannot edit the project"), tools_.cancel_variables()); });
     target_panel_->on_apply([this] { report(editing_tr("Cannot apply the edits"), tools_.apply()); });
-    tree_panel_->on_action([this](TreeAction action, const std::string& value) { tree_action(action, value); });
+    tree_panel_->on_action([this](const TreeRequest& request) {
+        if (!is_move(request.action)) {
+            tree_action(request.action, request.value);
+        } else if (const auto moved = move_node(tools_, request); !moved) {
+            output_panel_->add_warnings(editing_tr("Cannot move %1: %2\n")
+                                            .arg(QString::fromStdString(request.value),
+                                                 QString::fromStdString(moved.error())));
+            ui_.output_dock->raise();
+        }
+    });
     connect_qt_menu();
     update_edit_actions();
 }
@@ -214,6 +231,9 @@ void MainWindow::tree_action(TreeAction action, const std::string& value) {
                 return tools_.delete_target(value);
             case TreeAction::DirectoryCondition:
                 return ask_directory_condition(value);
+            case TreeAction::MoveTarget:
+            case TreeAction::MoveFolder:
+                break;  // a drop: handled by move_node with its destination
         }
         return tool::ProjectTools::Done{};
     }();

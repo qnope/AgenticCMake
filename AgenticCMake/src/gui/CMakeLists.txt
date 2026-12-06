@@ -80,6 +80,8 @@ target_sources(agentic_cmake_gui PRIVATE
     target_selection_link.h
     theme.cpp
     theme.h
+    tree_drop.cpp
+    tree_drop.h
     value_condition_dialog.cpp
     value_condition_dialog.h
     value_condition_dialog_widget.cpp
