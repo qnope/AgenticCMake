@@ -35,6 +35,7 @@ Project qt_project() {
                     Directory{.source_path = "core", .parent = 0, .targets = {"core"}}},
                    {app, core},
                    {},
+                   {},
                    model::ProjectQtAuto{.rcc = {.on = true, .source = model::ProjectAutoSource::Set}}};
 }
 

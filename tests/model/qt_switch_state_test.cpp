@@ -16,7 +16,7 @@ Target app_target(TargetQtAuto qt_auto = {}) {
 }
 
 Project project_with(const Target& target, ProjectQtAuto qt_auto = {}) {
-    return Project{{Directory{}}, {target}, {}, qt_auto};
+    return Project{{Directory{}}, {target}, {}, {}, qt_auto};
 }
 
 TargetAutoSwitch written(bool on, CallLock lock = CallLock::None) {

@@ -86,7 +86,7 @@ Project with_target_switch(const Project& project, std::string_view name, QtAuto
             target.qt_auto.at(which) = std::move(value);
         }
     }
-    return Project{project.directories(), std::move(targets), project.aliases(), project.qt_auto()};
+    return Project{project.directories(), std::move(targets), project.aliases(), project.name(), project.qt_auto()};
 }
 
 // `project` with the project switch `which` ON, from `source`, and every target inheriting it.
@@ -97,7 +97,7 @@ Project with_project_switch(const Project& project, QtAuto which, ProjectAutoSou
     }
     auto qt_auto = project.qt_auto();
     qt_auto.at(which) = {.on = true, .source = source};
-    return Project{project.directories(), std::move(targets), project.aliases(), qt_auto};
+    return Project{project.directories(), std::move(targets), project.aliases(), project.name(), qt_auto};
 }
 
 PendingProject pending_of(Project project) { return {.source_folder = NoFolder, .project = std::move(project)}; }

@@ -95,6 +95,7 @@ Project static_qt_project() {
                    {Target{.name = "app", .declared = AppQtDeclared, .qt_auto = AppQtAuto},
                     Target{.name = "core", .qt_auto = CoreQtAuto}},
                    {},
+                   {},
                    ProjectQtAuto{.moc = {.on = true, .source = ProjectAutoSource::Set}}};
 }
 

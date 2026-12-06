@@ -91,6 +91,7 @@ struct QtMenuTools {
                                                       .definition_line = 3,
                                                       .editable = true}},
                                        {},
+                                       {},
                                        model::ProjectQtAuto{.moc = {.on = true,
                                                                     .source = model::ProjectAutoSource::StandardProjectSetup}}},
              .source_folder = "/dev/QtApp", .read_only = read_only});
