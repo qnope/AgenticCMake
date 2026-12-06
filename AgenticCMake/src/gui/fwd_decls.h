@@ -7,6 +7,7 @@ class QComboBox;
 class QGraphicsItem;
 class QGraphicsRectItem;
 class QGraphicsView;
+class QIcon;
 class QItemSelectionModel;
 class QMenu;
 class QModelIndex;
@@ -20,6 +21,7 @@ class QWidget;
 
 namespace agentic_cmake::gui {
 
+struct AppIconFile;
 struct Color;
 struct Palette;
 struct NodeBox;
