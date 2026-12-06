@@ -39,6 +39,11 @@ struct TranscriptEntry;
 class Transcript;
 
 // T7 OpenAI provider
+class OpenAiProvider;
+}  // namespace agentic_cmake::ai
+class QNetworkAccessManager;
+class QNetworkReply;
+namespace agentic_cmake::ai {
 
 // T8 Condition arguments
 }  // namespace agentic_cmake::ai

@@ -20,6 +20,13 @@ target_sources(agentic_cmake_ai_tests PRIVATE tool_runner_test.cpp)
 target_sources(agentic_cmake_ai_tests PRIVATE transcript_test.cpp)
 
 # T7 OpenAI provider
+target_sources(agentic_cmake_ai_tests PRIVATE openai_provider_test.cpp)
+# OpenAiProvider.*: talks to a local QTcpServer over TCP; two tests wait for a 100 ms timeout. They run
+# in their own entry, labelled "slow", and the main entry excludes them through GTEST_FILTER, which
+# keeps the call of agentic_cmake_add_gtest above as it is.
+set_tests_properties(agentic_cmake_ai_tests PROPERTIES ENVIRONMENT "GTEST_FILTER=-OpenAiProvider.*")
+add_test(NAME agentic_cmake_ai_tests_slow COMMAND agentic_cmake_ai_tests "--gtest_filter=OpenAiProvider.*")
+set_tests_properties(agentic_cmake_ai_tests_slow PROPERTIES LABELS slow TIMEOUT 60)
 
 # T8 Condition arguments
 target_sources(agentic_cmake_ai_tests PRIVATE condition_arguments_test.cpp)
