@@ -28,6 +28,7 @@ target_sources(agentic_cmake_ai_tests PRIVATE transcript_test.cpp)
 # T10 Option tools
 
 # T11 Move tools
+target_sources(agentic_cmake_ai_tests PRIVATE move_tool_calls_test.cpp)
 
 # T12 Edit and variable tools
 

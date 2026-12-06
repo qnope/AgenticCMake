@@ -40,6 +40,7 @@ target_sources(agentic_cmake_ai PRIVATE transcript.cpp transcript.h)
 # T10 Option tools
 
 # T11 Move tools
+target_sources(agentic_cmake_ai PRIVATE move_tool_calls.cpp move_tool_calls.h)
 
 # T12 Edit and variable tools
 
