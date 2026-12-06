@@ -73,6 +73,13 @@ ProjectTools::Done ProjectTools::add_namespace(std::string_view ns) {
     return target_tools().and_then([&](TargetTools tools) { return tools.add_namespace(ns); });
 }
 
+ProjectTools::Done ProjectTools::link_qt_modules(std::string_view target, const std::vector<std::string>& modules,
+                                                 Visibility visibility, bool add_to_vcpkg) {
+    return target_tools().and_then([&](TargetTools tools) {
+        return tools.link_qt_modules(target, modules, visibility, add_to_vcpkg);
+    });
+}
+
 ProjectTools::Done ProjectTools::set_target_auto(std::string_view target, model::QtAuto which, bool on) {
     return target_tools().and_then([&](TargetTools tools) { return tools.set_target_auto(target, which, on); });
 }

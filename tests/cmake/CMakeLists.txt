@@ -28,3 +28,7 @@ agentic_cmake_add_gtest(agentic_cmake_cmake_tests SLOW "${agentic_cmake_slow_cma
 # AUTO* text edits (qt-support T9)
 target_sources(agentic_cmake_cmake_tests PRIVATE
     qt_auto_edit_test.cpp)
+
+# Qt components of find_package (qt-support T10)
+target_sources(agentic_cmake_cmake_tests PRIVATE
+    find_package_components_test.cpp)

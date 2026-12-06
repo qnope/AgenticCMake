@@ -48,6 +48,9 @@ public:
     Result link_package(std::string_view target, const LinkedPackage& package, Visibility visibility);
     // Puts every library of the project in the namespace `ns` (tool::add_namespace), named "Add namespace".
     Result add_namespace(std::string_view ns);
+    // Links the Qt modules `Qt6::<module>` to a target, as one edit (qt_link_edits.h).
+    Result link_qt_modules(std::string_view target, const std::vector<std::string>& modules, Visibility visibility,
+                           bool add_to_vcpkg);
     // Turns the AUTOMOC, AUTOUIC or AUTORCC switch of a target, or of the project, ON or OFF (qt_auto_edits.h).
     Result set_target_auto(std::string_view target, model::QtAuto which, bool on);
     Result set_project_auto(model::QtAuto which, bool on);

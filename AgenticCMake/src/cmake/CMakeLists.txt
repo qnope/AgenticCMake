@@ -10,6 +10,8 @@ target_sources(agentic_cmake_cmake PRIVATE
     call_extent.h
     call_format.cpp
     call_format.h
+    call_lines.cpp
+    call_lines.h
     command_parser.cpp
     command_parser.h
     condition.cpp
@@ -26,6 +28,8 @@ target_sources(agentic_cmake_cmake PRIVATE
     file_api_query.h
     find_package_edit.cpp
     find_package_edit.h
+    find_package_components.cpp
+    find_package_components.h
     fwd_decls.h
     qt_auto_edit.cpp
     qt_auto_edit.h
