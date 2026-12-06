@@ -67,7 +67,7 @@ void replace_middle(DetailsNode& row, DetailsNode& fresh, CommonRows common) {
 // Gives `row` the texts and the state of `fresh`, then merges their children.
 void merge_row(DetailsNode& row, DetailsNode& fresh, const RowChanged& changed) {
     const auto shown = [](const DetailsNode& node) {
-        return std::tie(node.text, node.visibility, node.target, node.lock, node.changed);
+        return std::tie(node.text, node.visibility, node.target, node.lock, node.changed, node.condition);
     };
     const bool differs = shown(row) != shown(fresh);
     row.text = std::move(fresh.text);
@@ -77,6 +77,7 @@ void merge_row(DetailsNode& row, DetailsNode& fresh, const RowChanged& changed) 
     row.index = fresh.index;
     row.lock = fresh.lock;
     row.changed = fresh.changed;
+    row.condition = std::move(fresh.condition);
     if (differs) {
         changed(row);
     }
