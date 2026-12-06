@@ -62,3 +62,8 @@ target_sources(agentic_cmake_tool PRIVATE
     project_tools.cpp
     project_tools.h
     project_tools_editing.cpp)
+
+# Alias name check (alias-namespaces T4)
+target_sources(agentic_cmake_tool PRIVATE
+    alias_name.cpp
+    alias_name.h)
