@@ -58,4 +58,7 @@ target_sources(agentic_cmake_tool PRIVATE
     read_tools.h)
 
 # ProjectTools facade (T6)
-target_sources(agentic_cmake_tool PRIVATE)
+target_sources(agentic_cmake_tool PRIVATE
+    project_tools.cpp
+    project_tools.h
+    project_tools_editing.cpp)

@@ -1,0 +1,84 @@
+// The target and preset tools of ProjectTools: each one checks that the project is editable, then forwards to
+// TargetTools or PresetTools.
+#include <utility>
+
+#include "tool/project_tools.h"
+
+namespace agentic_cmake::tool {
+
+ProjectTools::Result<TargetTools> ProjectTools::target_tools() {
+    return check_editable().transform([this] { return TargetTools{*editing_.session()}; });
+}
+
+ProjectTools::Result<PresetTools*> ProjectTools::preset_tools() {
+    return check_editable().transform([this] { return preset_tools_.get(); });
+}
+
+ProjectTools::Done ProjectTools::create_target(const NewTarget& request) {
+    return target_tools().and_then([&](TargetTools tools) { return tools.create_target(request); });
+}
+
+ProjectTools::Done ProjectTools::delete_target(std::string_view target) {
+    return target_tools().and_then([&](TargetTools tools) { return tools.delete_target(target); });
+}
+
+ProjectTools::Done ProjectTools::rename_target(std::string_view target, const std::string& new_name) {
+    return target_tools().and_then([&](TargetTools tools) { return tools.rename_target(target, new_name); });
+}
+
+ProjectTools::Done ProjectTools::change_target_type(std::string_view target, TargetType type) {
+    return target_tools().and_then([&](TargetTools tools) { return tools.change_target_type(target, type); });
+}
+
+ProjectTools::Done ProjectTools::add_value(std::string_view target, SettingCategory category, std::string value,
+                                           Visibility visibility) {
+    return target_tools().and_then([&](TargetTools tools) {
+        return tools.add_value(target, category, std::move(value), visibility);
+    });
+}
+
+ProjectTools::Done ProjectTools::remove_value(std::string_view target, SettingCategory category, std::size_t index) {
+    return target_tools().and_then([&](TargetTools tools) { return tools.remove_value(target, category, index); });
+}
+
+ProjectTools::Done ProjectTools::change_value(std::string_view target, SettingCategory category, std::size_t index,
+                                              std::string value) {
+    return target_tools().and_then([&](TargetTools tools) {
+        return tools.change_value(target, category, index, std::move(value));
+    });
+}
+
+ProjectTools::Done ProjectTools::change_visibility(std::string_view target, SettingCategory category,
+                                                   std::size_t index, Visibility visibility) {
+    return target_tools().and_then([&](TargetTools tools) {
+        return tools.change_visibility(target, category, index, visibility);
+    });
+}
+
+ProjectTools::Done ProjectTools::add_source(std::string_view target, const std::string& path) {
+    return target_tools().and_then([&](TargetTools tools) { return tools.add_source(target, path); });
+}
+
+ProjectTools::Done ProjectTools::link_package(std::string_view target, const LinkedPackage& package,
+                                              Visibility visibility) {
+    return target_tools().and_then([&](TargetTools tools) { return tools.link_package(target, package, visibility); });
+}
+
+ProjectTools::Done ProjectTools::add_preset(presets::PresetKind kind, std::string_view name) {
+    return preset_tools().and_then([&](PresetTools* tools) { return tools->add_preset(kind, name); });
+}
+
+ProjectTools::Done ProjectTools::rename_preset(presets::PresetKind kind, std::string_view old_name,
+                                               std::string_view new_name) {
+    return preset_tools().and_then([&](PresetTools* tools) { return tools->rename_preset(kind, old_name, new_name); });
+}
+
+ProjectTools::Done ProjectTools::remove_preset(presets::PresetKind kind, std::string_view name) {
+    return preset_tools().and_then([&](PresetTools* tools) { return tools->remove_preset(kind, name); });
+}
+
+ProjectTools::Done ProjectTools::set_preset_field(const presets::FieldChange& change) {
+    return preset_tools().and_then([&](PresetTools* tools) { return tools->set_preset_field(change); });
+}
+
+}  // namespace agentic_cmake::tool

@@ -24,7 +24,8 @@ target_precompile_headers(agentic_cmake_tool_tests REUSE_FROM agentic_cmake_pch_
 # - TargetStructureEditsDisk.*: creates a directory on disk to check whether a new subdirectory exists.
 # - ApplyCommandDisk.*: writes, restores and deletes the files of a project on disk.
 # - PresetCommandsDisk.*: writes, undoes and redoes the edits of a CMakePresets.json on disk.
-set(agentic_cmake_slow_tool_tests "ProjectEditsDisk.*:NewProjectDisk.*:TargetStructureEditsDisk.*:ApplyCommandDisk.*:PresetCommandsDisk.*")
+# - ProjectToolsDisk.*: applies the edits of a project, writes its presets and creates a new project on disk.
+set(agentic_cmake_slow_tool_tests "ProjectEditsDisk.*:NewProjectDisk.*:TargetStructureEditsDisk.*:ApplyCommandDisk.*:PresetCommandsDisk.*:ProjectToolsDisk.*")
 agentic_cmake_add_gtest(agentic_cmake_tool_tests SLOW "${agentic_cmake_slow_tool_tests}")
 
 # Variable editing (T2)
@@ -44,4 +45,7 @@ target_sources(agentic_cmake_tool_tests PRIVATE
     read_tools_test.cpp)
 
 # ProjectTools facade (T6)
-target_sources(agentic_cmake_tool_tests PRIVATE)
+target_sources(agentic_cmake_tool_tests PRIVATE
+    project_tools_disk_test.cpp
+    project_tools_test.cpp
+    project_tools_test_helpers.h)
