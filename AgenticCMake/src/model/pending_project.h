@@ -9,6 +9,7 @@
 #include <variant>
 #include <vector>
 
+#include "model/disk_moves.h"
 #include "model/fwd_decls.h"
 #include "model/project.h"
 #include "model/target_settings.h"
@@ -61,6 +62,10 @@ struct PendingProject {
     std::vector<LinkedQtModule> qt_modules{};
     // The warnings of the pending edits (`AUTOUIC was OFF on app: it is now ON`), in the order they were given.
     std::vector<std::string> warnings{};
+    // The files and folders that the pending edits move on disk, merged as with_disk_move merges them.
+    std::vector<DiskMove> disk_moves{};
+
+    friend bool operator==(const PendingProject&, const PendingProject&) = default;
 };
 
 // The edit of the declared value at `index` of a category of a target: its new text or its new visibility.
