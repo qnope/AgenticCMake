@@ -21,6 +21,7 @@ enum class DetailEditor {
     Check,    // a checkbox
     List,     // a list, as text separated by ';'
     Choice,   // the name of a configure preset
+    Inherits, // the parents of the preset, as a combo box of checkable presets
 };
 
 // What a details row holds: a field or an entry, the cacheVariables section, or one cache variable.

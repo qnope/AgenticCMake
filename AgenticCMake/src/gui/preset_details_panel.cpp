@@ -18,6 +18,7 @@
 #include <nlohmann/json.hpp>
 
 #include "gui/condition_dialog.h"
+#include "gui/inherits_delegate.h"
 #include "loader/presets_loader.h"
 
 namespace agentic_cmake::gui {
@@ -94,7 +95,7 @@ void PresetDelegate::initStyleOption(QStyleOptionViewItem* option, const QModelI
 
 PresetDetailsPanel::PresetDetailsPanel(QWidget* parent) : QWidget(parent) {
     ui_.setupUi(this);
-    ui_.details->setItemDelegate(new PresetDelegate(ui_.details));
+    ui_.details->setItemDelegate(new InheritsDelegate(ui_.details));
     connect(ui_.details, &QTreeView::doubleClicked, this,
             [this](const QModelIndex& index) { open_double_clicked(index); });
     ui_.details->setContextMenuPolicy(Qt::CustomContextMenu);

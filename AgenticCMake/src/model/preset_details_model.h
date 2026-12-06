@@ -22,7 +22,9 @@ namespace agentic_cmake::model {
 // An inherited value is grey (Qt::ForegroundRole holds true on all its cells: the model has no Qt Gui, the
 // view greys it) and its tooltip names the preset it comes from. hidden, cleanFirst and
 // output.outputOnFailure are checkboxes (Qt::CheckStateRole); the lists are text separated by ';'; the
-// Value cell of configurePreset gives the configure presets as choices (ChoicesRole).
+// Value cell of configurePreset gives the configure presets as choices (ChoicesRole). The Value cell of inherits
+// gives the items of its combo box (InheritsItemsRole) and the current parents (ParentsRole), and is set with
+// the new parents as a QStringList.
 // Setting a Value cell (Qt::EditRole, or Qt::CheckStateRole for a checkbox) changes nothing in the model:
 // it asks the field change to the request function, which writes the file; an empty text removes the own
 // value, so an inherited one shows again. name, condition, the sections, the cache variables and the workflow
@@ -35,6 +37,10 @@ public:
     static constexpr int TypeColumn = 2;
     // The names of the configure presets, as a QStringList.
     static constexpr int ChoicesRole = Qt::UserRole;
+    // The items of the inherits combo box, as a std::vector<InheritsItem>.
+    static constexpr int InheritsItemsRole = Qt::UserRole + 1;
+    // The parents of the preset, as a QStringList.
+    static constexpr int ParentsRole = Qt::UserRole + 2;
 
     using FieldChangeRequest = std::function<void(const presets::FieldChange&)>;
 
@@ -63,10 +69,13 @@ private:
     [[nodiscard]] QVariant value_data(const PresetDetailsNode& row, int role) const;
     // Asks the change of the field of `row` to `value` (none removes it), unless it is its own value already.
     void ask_change(const PresetDetailsNode& row, std::optional<presets::Json> value) const;
+    // Asks the change of `inherits` to `parents`, unless they are the parents already.
+    void ask_parents_change(const PresetDetailsNode& row, const QStringList& parents) const;
 
     presets::PresetKind kind_;
     std::string name_;
     QStringList configure_presets_;
+    std::vector<std::string> offered_parents_;
     QString included_file_;
     FieldChangeRequest request_;
     bool read_only_ = false;

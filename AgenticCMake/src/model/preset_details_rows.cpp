@@ -145,7 +145,7 @@ std::unique_ptr<PresetDetailsNode> preset_details_rows(const std::vector<presets
         return root;
     }
     add_field(*root, {"hidden", {"hidden"}, DetailEditor::Check}, preset.fields, name);
-    add_field(*root, {"inherits", {"inherits"}, DetailEditor::List}, preset.fields, name);
+    add_field(*root, {"inherits", {"inherits"}, DetailEditor::Inherits}, preset.fields, name);
     add_section(*root, "environment", preset.environment, name);
     add_field(*root, {"condition", {"condition"}, DetailEditor::None}, preset.fields, name);
     for (const auto& spec : kind_fields(kind)) {
