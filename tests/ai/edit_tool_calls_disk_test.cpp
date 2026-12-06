@@ -40,7 +40,7 @@ TEST(EditToolCallsDisk, ApplyWithPendingEditsCallsTheReconfigure) {
     ASSERT_TRUE(tools.add_source("app", "other.cpp").has_value());
     const auto edit_tools = ai::edit_ai_tools();
     const auto apply =
-        std::ranges::find(edit_tools, "apply", [](const ai::AiTool& tool) { return tool.definition.name; });
+        std::ranges::find(edit_tools, std::string{"apply"}, [](const ai::AiTool& tool) { return tool.definition.name; });
     ASSERT_NE(apply, edit_tools.end());
 
     EXPECT_EQ(ai::call_tool(*apply, tools, "{}"), "OK");
