@@ -59,6 +59,8 @@ target_sources(agentic_cmake_gui PRIVATE
     presets_use.h
     project_tree_panel.cpp
     project_tree_panel.h
+    qt_modules_model.cpp
+    qt_modules_model.h
     read_only_open.cpp
     read_only_open.h
     target_details_panel.cpp
@@ -80,6 +82,7 @@ target_sources(agentic_cmake_gui PRIVATE
 agentic_cmake_add_logo_resources(agentic_cmake_gui)
 target_include_directories(agentic_cmake_gui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
 target_link_libraries(agentic_cmake_gui PUBLIC AgenticCMake::presets)
+target_link_libraries(agentic_cmake_gui PRIVATE AgenticCMake::vcpkg)
 target_link_libraries(agentic_cmake_gui
     PUBLIC AgenticCMake::loader AgenticCMake::tool AgenticCMake::settings AgenticCMake::ui AgenticCMake::pch_widgets
     Qt6::Widgets)

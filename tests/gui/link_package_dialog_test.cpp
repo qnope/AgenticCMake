@@ -1,6 +1,12 @@
 #include <gtest/gtest.h>
 
+#include <algorithm>
+#include <string>
+#include <vector>
+
 #include "gui/link_package_dialog.h"
+#include "gui/qt_modules_model.h"
+#include "vcpkg/qt_ports.h"
 
 using namespace agentic_cmake::gui;
 
@@ -95,4 +101,60 @@ TEST(LinkPackageComplete, BlankFieldIsNotComplete) {
 
 TEST(LinkPackageComplete, NoFieldIsNotComplete) {
     EXPECT_FALSE(link_package_complete(LinkPackageFields{}));
+}
+
+TEST(LinkPackageMode, FieldsAreInVcpkgModeByDefault) {
+    EXPECT_EQ(LinkPackageFields{}.mode, LinkPackageMode::Vcpkg);
+}
+
+TEST(LinkPackageMode, VcpkgModeFieldsAreTheFieldsOfToday) {
+    const auto fields = typed_port("nlohmann-json");
+    EXPECT_EQ(fields.mode, LinkPackageMode::Vcpkg);
+    EXPECT_EQ(fields.find_package_name, "nlohmann_json");
+    EXPECT_EQ(fields.imported_target, "nlohmann_json::nlohmann_json");
+    EXPECT_TRUE(fields.qt_modules.empty());
+}
+
+TEST(LinkPackageMode, VcpkgModeCompletenessIgnoresTheQtModules) {
+    auto fields = typed_port("fmt");
+    fields.qt_modules = {"Widgets"};
+    EXPECT_TRUE(link_package_complete(fields));
+    fields.port = "";
+    EXPECT_FALSE(link_package_complete(fields));
+}
+
+TEST(LinkPackageQtMode, AlsoAddToVcpkgIsUncheckedByDefault) {
+    EXPECT_FALSE(LinkPackageFields{}.add_to_vcpkg);
+}
+
+TEST(LinkPackageQtMode, NoModuleCheckedIsNotComplete) {
+    const QtModulesModel modules;
+    EXPECT_FALSE(link_package_complete(qt_module_fields(modules, false)));
+}
+
+TEST(LinkPackageQtMode, OneModuleCheckedIsComplete) {
+    QtModulesModel modules;
+    modules.setData(modules.index(0), Qt::Checked, Qt::CheckStateRole);
+    EXPECT_TRUE(link_package_complete(qt_module_fields(modules, false)));
+}
+
+TEST(LinkPackageQtMode, FieldsGiveTheQtModeTheCheckedModulesInListOrderAndNoVcpkg) {
+    QtModulesModel modules;
+    const auto modules_list = vcpkg::qt_modules();
+    const auto row_of = [&](const std::string& name) {
+        const auto found = std::ranges::find(modules_list, name);
+        return modules.index(static_cast<int>(found - modules_list.begin()));
+    };
+    modules.setData(row_of("Network"), Qt::Checked, Qt::CheckStateRole);
+    modules.setData(row_of("Widgets"), Qt::Checked, Qt::CheckStateRole);
+    const auto fields = qt_module_fields(modules, false);
+    EXPECT_EQ(fields.mode, LinkPackageMode::Qt);
+    EXPECT_EQ(fields.qt_modules, (std::vector<std::string>{"Widgets", "Network"}));
+    EXPECT_FALSE(fields.add_to_vcpkg);
+}
+
+TEST(LinkPackageQtMode, AlsoAddToVcpkgIsGivenBackInTheFields) {
+    QtModulesModel modules;
+    modules.setData(modules.index(0), Qt::Checked, Qt::CheckStateRole);
+    EXPECT_TRUE(qt_module_fields(modules, true).add_to_vcpkg);
 }
