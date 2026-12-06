@@ -59,10 +59,13 @@ private:
 
     std::vector<std::string> value_choices() const;
     void select_first_choice_when_empty();
+    void clear_value_the_user_did_not_set();
 
     CacheVariableFields fields_;
     bool name_editable_ = true;
     bool type_chosen_ = false;
+    // Whether the value is the first choice that the form selected, not one the user set.
+    bool value_selected_by_form_ = false;
     std::vector<cmake::CacheEntry> cache_;
 };
 

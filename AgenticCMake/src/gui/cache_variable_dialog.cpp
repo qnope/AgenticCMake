@@ -6,6 +6,7 @@
 #include <string_view>
 #include <utility>
 
+#include <QCompleter>
 #include <QPushButton>
 #include <QSignalBlocker>
 
@@ -80,6 +81,7 @@ void CacheVariableForm::set_name(std::string name) {
     if (!type_chosen_) {
         fields_.type = model::default_cache_variable_type(trimmed(fields_.name), cache_).value_or("");
     }
+    clear_value_the_user_did_not_set();
     select_first_choice_when_empty();
 }
 
@@ -89,9 +91,15 @@ void CacheVariableForm::choose_type(std::string type) {
     select_first_choice_when_empty();
 }
 
-void CacheVariableForm::set_value(std::string value) { fields_.value = std::move(value); }
+void CacheVariableForm::set_value(std::string value) {
+    fields_.value = std::move(value);
+    value_selected_by_form_ = false;
+}
 
-void CacheVariableForm::set_checked(bool checked) { fields_.value = checked ? "ON" : "OFF"; }
+void CacheVariableForm::set_checked(bool checked) {
+    fields_.value = checked ? "ON" : "OFF";
+    value_selected_by_form_ = false;
+}
 
 CacheVariableFields CacheVariableForm::result() const {
     const bool check_box = value_editor() == model::ValueEditor::CheckBox;
@@ -105,6 +113,15 @@ void CacheVariableForm::select_first_choice_when_empty() {
     const auto choices = value_choices();
     if (fields_.value.empty() && !choices.empty()) {
         fields_.value = choices.front();
+        value_selected_by_form_ = true;
+    }
+}
+
+// A name the user only passes through while typing leaves no value behind.
+void CacheVariableForm::clear_value_the_user_did_not_set() {
+    if (value_selected_by_form_) {
+        fields_.value.clear();
+        value_selected_by_form_ = false;
     }
 }
 
@@ -116,6 +133,8 @@ CacheVariableDialog::CacheVariableDialog(CacheVariableForm form, QWidget* parent
     : QDialog(parent), form_(std::move(form)) {
     ui_.setupUi(this);
     fill_name_and_type();
+    // Inline completion would set the name to a suggestion the user only passes through.
+    ui_.name->completer()->setCompletionMode(QCompleter::PopupCompletion);
     connect(ui_.name, &QComboBox::currentTextChanged, this, [this](const QString& name) {
         form_.set_name(name.toStdString());
         show_form();

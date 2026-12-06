@@ -22,6 +22,22 @@ CacheVariableForm edit_form(CacheVariableFields fields, bool own) {
     return CacheVariableForm::edit(std::move(fields), own, {});
 }
 
+// Types the name one letter at a time, as the name combo with inline completion did:
+// after each letter, the suggestion that starts with the typed text, when there is one.
+void type_name_letter_by_letter(CacheVariableForm& form, const std::string& name) {
+    for (std::size_t length = 1; length <= name.size(); ++length) {
+        const auto typed = name.substr(0, length);
+        form.set_name(typed);
+        for (const auto& suggestion : form.name_suggestions()) {
+            if (suggestion.starts_with(typed) && suggestion != typed) {
+                form.set_name(suggestion);
+                form.set_name(typed);
+                break;
+            }
+        }
+    }
+}
+
 Strings item_texts(const std::vector<ChoiceItem>& items) {
     Strings texts;
     for (const auto& item : items) {
@@ -82,6 +98,39 @@ TEST(CacheVariableForm, PickedBuildTypeKeepsAValueTheUserSet) {
     form.set_value("Release");
     form.set_name("CMAKE_BUILD_TYPE");
     EXPECT_EQ(form.result().value, "Release");
+}
+
+TEST(CacheVariableForm, TypingACustomNameThroughTheBuildTypeLeavesAnEmptyValue) {
+    auto form = CacheVariableForm::add(cache_with_my_option());
+    type_name_letter_by_letter(form, "CMAKE_FOO");
+    EXPECT_EQ(form.result(), (CacheVariableFields{.name = "CMAKE_FOO", .type = "", .value = ""}));
+}
+
+TEST(CacheVariableForm, TypingACustomNameThroughACachedNameWithStringsLeavesAnEmptyValue) {
+    auto form = CacheVariableForm::add({{.name = "MY_COLOR", .type = "STRING", .value = "red", .strings = {"red", "blue"}}});
+    type_name_letter_by_letter(form, "MY_FOO");
+    EXPECT_EQ(form.result(), (CacheVariableFields{.name = "MY_FOO", .type = "", .value = ""}));
+}
+
+TEST(CacheVariableForm, AutoSelectedValueFollowsTheChoicesOfTheNewName) {
+    auto form = CacheVariableForm::add({{.name = "MY_COLOR", .type = "STRING", .value = "red", .strings = {"red", "blue"}}});
+    form.set_name("CMAKE_BUILD_TYPE");
+    form.set_name("MY_COLOR");
+    EXPECT_EQ(form.result().value, "red");
+}
+
+TEST(CacheVariableForm, AValueTheUserSetIsKeptWhenTheNameChanges) {
+    auto form = CacheVariableForm::add(cache_with_my_option());
+    form.set_name("CMAKE_BUILD_TYPE");
+    form.set_value("Release");
+    form.set_name("CMAKE_BUILD_TYPE_X");
+    EXPECT_EQ(form.result().value, "Release");
+}
+
+TEST(CacheVariableForm, EditModeKeepsTheValueWhenTheNameChanges) {
+    auto form = edit_form({.name = "CMAKE_BUILD_TYPE", .type = "STRING", .value = "Debug"}, true);
+    form.set_name("OTHER");
+    EXPECT_EQ(form.result().value, "Debug");
 }
 
 TEST(CacheVariableForm, CurrentValueNotAmongTheChoicesIsAFirstCheckedItem) {
