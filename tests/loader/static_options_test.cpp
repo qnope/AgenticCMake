@@ -130,7 +130,8 @@ TEST(StaticOptions, AcceptanceProjectGivesTheOptionTheDirectoryConditionAndOneLo
     EXPECT_EQ(directories[1].condition, condition);
     EXPECT_TRUE(directories[1].condition_editable);
     const std::vector<OptionUse> uses{{.file = "CMakeLists.txt", .line = 6}};
-    EXPECT_EQ(locked_option_uses({{.path = "CMakeLists.txt", .text = root}}, option, {"ENABLE_TESTS"}), uses);
+    const std::vector<ListFile> files{{.path = "CMakeLists.txt", .text = root}};
+    EXPECT_EQ(locked_option_uses(files, option, {"ENABLE_TESTS"}), uses);
 }
 
 // B12 / B19: cmake reads `src/CMakeLists.txt` at the add_subdirectory line 7 of the top-level file, before

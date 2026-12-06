@@ -185,9 +185,12 @@ EditResult delete_option(const PendingProject& pending, std::string_view name) {
 
 std::optional<cmake::BlockCondition> condition_without_option(cmake::BlockCondition condition,
                                                               std::string_view name) {
-    if (condition.option && condition.option->name == name) condition.option.reset();
-    if (is_empty(condition)) return std::nullopt;
-    return condition;
+    const bool tests_it = condition.option && condition.option->name == name;
+    cmake::BlockCondition kept{.option = tests_it ? std::nullopt : std::move(condition.option),
+                               .compiler = std::move(condition.compiler),
+                               .platform = std::move(condition.platform)};
+    if (is_empty(kept)) return std::nullopt;
+    return std::optional<cmake::BlockCondition>{std::in_place, std::move(kept)};
 }
 
 bool uses_option(const std::optional<cmake::BlockCondition>& condition, std::string_view name) {
