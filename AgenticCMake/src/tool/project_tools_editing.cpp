@@ -1,10 +1,29 @@
 // The target, option and preset tools of ProjectTools: each one checks that the project is editable, then
 // forwards to TargetTools, OptionTools or PresetTools.
+#include <filesystem>
+#include <fstream>
+#include <iterator>
+#include <system_error>
 #include <utility>
 
 #include "tool/project_tools.h"
 
 namespace agentic_cmake::tool {
+
+FolderReader disk_folder_reader(const std::filesystem::path& source_folder) {
+    return [source_folder](const std::string& folder) {
+        const auto path = source_folder / folder;
+        FolderContent content;
+        std::error_code error;
+        for (std::filesystem::directory_iterator entries{path, error}, end; !error && entries != end;
+             entries.increment(error)) {
+            content.entries.push_back(entries->path().filename().generic_string());
+        }
+        std::ifstream stream{path / "CMakeLists.txt", std::ios::binary};
+        content.cmake_lists.assign(std::istreambuf_iterator<char>{stream}, std::istreambuf_iterator<char>{});
+        return content;
+    };
+}
 
 ProjectTools::Result<TargetTools> ProjectTools::target_tools() {
     return check_editable().transform([this] { return TargetTools{*editing_.session()}; });
@@ -114,6 +133,16 @@ ProjectTools::Done ProjectTools::set_target_auto(std::string_view target, model:
 
 ProjectTools::Done ProjectTools::set_project_auto(model::QtAuto which, bool on) {
     return target_tools().and_then([&](TargetTools tools) { return tools.set_project_auto(which, on); });
+}
+
+ProjectTools::Done ProjectTools::move_target(std::string_view target, std::string_view folder) {
+    return target_tools().and_then(
+        [&](TargetTools tools) { return tools.move_target(target, folder, folders_(*source_folder_)); });
+}
+
+ProjectTools::Done ProjectTools::move_folder(std::string_view folder, std::string_view new_parent) {
+    return target_tools().and_then(
+        [&](TargetTools tools) { return tools.move_folder(folder, new_parent, folders_(*source_folder_)); });
 }
 
 ProjectTools::Done ProjectTools::add_preset(presets::PresetKind kind, std::string_view name) {

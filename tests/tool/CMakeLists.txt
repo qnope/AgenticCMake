@@ -118,3 +118,7 @@ target_sources(agentic_cmake_tool_tests PRIVATE
 # Move a folder (drag-move-and-inherits T6)
 target_sources(agentic_cmake_tool_tests PRIVATE
     move_folder_edit_test.cpp)
+
+# Move tools (drag-move-and-inherits T9)
+target_sources(agentic_cmake_tool_tests PRIVATE
+    project_tools_move_test.cpp)

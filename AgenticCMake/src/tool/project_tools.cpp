@@ -25,9 +25,11 @@ std::unexpected<std::string> refused(const char* text) {
 
 }  // namespace
 
-ProjectTools::ProjectTools(ProjectToolsCallbacks callbacks, PresetsStorageFactory presets_storage)
+ProjectTools::ProjectTools(ProjectToolsCallbacks callbacks, PresetsStorageFactory presets_storage,
+                           FolderReaderFactory folders)
     : callbacks_(std::move(callbacks)),
       presets_storage_(std::move(presets_storage)),
+      folders_(std::move(folders)),
       stack_(editing_.stack()),
       variables_(stack_, [this](const std::vector<cmake::CacheEntry>& changes) { configure(changes); }) {}
 
