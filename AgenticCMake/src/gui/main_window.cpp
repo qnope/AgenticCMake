@@ -223,6 +223,7 @@ void MainWindow::finish_loading(const LoadRequest& request, const LoadResult& re
     show_loaded(kind, read_only_ ? std::filesystem::path{read_only_project_name(location_text)} : source_,
                 result->variables);
     show_file(read_only_ ? std::filesystem::path{"CMakeLists.txt"} : source_ / "CMakeLists.txt");
+    preset_details_panel_->set_cache(result->variables);
     presets_->loaded({.kind = kind, .preset = request.preset, .succeeded = true, .source = source_,
                       .read_only = read_only_, .cmake_command = cmake_command_of(result->variables)},
                      std::move(presets));

@@ -100,6 +100,10 @@ std::optional<Json> parsed_value(const PresetDetailsNode& row, const std::string
     return Json(text);
 }
 
+std::string value_text(const PresetDetailsNode& row) {
+    return row.kind == DetailRow::CacheVariable ? cache_value_text(*row.value) : details_value_text(*row.value);
+}
+
 bool is_checked(const PresetDetailsNode& row) { return row.value && row.value->is_boolean() && row.value->get<bool>(); }
 
 }  // namespace
@@ -122,6 +126,13 @@ void PresetDetailsModel::set_read_only(bool read_only) {
 
 QString PresetDetailsModel::included_file() const { return included_file_; }
 
+std::vector<CacheVariableMenuItem> PresetDetailsModel::cache_variable_menu(const QModelIndex& index) const {
+    if (!index.isValid()) {
+        return {};
+    }
+    return model::cache_variable_menu(node(index), !included_file_.isEmpty(), read_only_);
+}
+
 QModelIndex PresetDetailsModel::index(int row, int column, const QModelIndex& parent) const {
     if (column < 0 || column >= columnCount(parent)) {
         return {};
@@ -130,7 +141,7 @@ QModelIndex PresetDetailsModel::index(int row, int column, const QModelIndex& pa
     return first.isValid() ? createIndex(row, column, first.internalPointer()) : QModelIndex{};
 }
 
-int PresetDetailsModel::columnCount(const QModelIndex&) const { return 2; }
+int PresetDetailsModel::columnCount(const QModelIndex&) const { return 3; }
 
 QVariant PresetDetailsModel::data(const QModelIndex& index, int role) const {
     if (!index.isValid()) {
@@ -147,6 +158,11 @@ QVariant PresetDetailsModel::data(const QModelIndex& index, int role) const {
     if (index.column() == FieldColumn) {
         return role == Qt::DisplayRole ? QVariant{QString::fromStdString(row.label)} : QVariant{};
     }
+    if (index.column() == TypeColumn) {
+        return role == Qt::DisplayRole && row.kind == DetailRow::CacheVariable
+                   ? QVariant{QString::fromStdString(row.type)}
+                   : QVariant{};
+    }
     return value_data(row, role);
 }
 
@@ -155,7 +171,7 @@ QVariant PresetDetailsModel::value_data(const PresetDetailsNode& row, int role) 
     switch (role) {
     case Qt::DisplayRole:
     case Qt::EditRole:
-        return checkbox || !row.value ? QVariant{} : QVariant{QString::fromStdString(details_value_text(*row.value))};
+        return checkbox || !row.value ? QVariant{} : QVariant{QString::fromStdString(value_text(row))};
     case Qt::CheckStateRole:
         return checkbox ? QVariant{static_cast<int>(is_checked(row) ? Qt::Checked : Qt::Unchecked)} : QVariant{};
     case ChoicesRole:
@@ -174,6 +190,8 @@ QVariant PresetDetailsModel::headerData(int section, Qt::Orientation orientation
         return translated(QT_TRANSLATE_NOOP("PresetDetailsModel", "Field"));
     case ValueColumn:
         return translated(QT_TRANSLATE_NOOP("PresetDetailsModel", "Value"));
+    case TypeColumn:
+        return translated(QT_TRANSLATE_NOOP("PresetDetailsModel", "Type"));
     default:
         return {};
     }

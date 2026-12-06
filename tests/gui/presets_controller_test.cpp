@@ -1,4 +1,7 @@
+#include <algorithm>
 #include <expected>
+#include <memory>
+#include <optional>
 #include <filesystem>
 #include <map>
 #include <string>
@@ -6,7 +9,10 @@
 
 #include <gtest/gtest.h>
 
+#include "gui/cache_variable_dialog.h"
+#include "gui/preset_details_panel.h"
 #include "gui/presets_controller.h"
+#include "model/preset_details_rows.h"
 #include "model/project.h"
 #include "presets/preset_edits.h"
 #include "tool/preset_commands.h"
@@ -21,7 +27,10 @@ const std::string PresetsJson = R"({
   "version": 6,
   "configurePresets": [
     {
-      "name": "debug"
+      "name": "debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
     }
   ]
 }
@@ -93,4 +102,120 @@ TEST_F(PresetEditHooksTest, ARefusedEditGivesItsMessage) {
     ASSERT_EQ(errors.size(), 1U);
     EXPECT_FALSE(errors.front().empty());
     EXPECT_EQ(tools.state().undo_text, "");
+}
+
+namespace {
+
+presets::Json cache_variables(const tool::ProjectTools& tools) {
+    return tools.preset(PresetKind::Configure, "debug").value().value("cacheVariables", presets::Json::object());
+}
+
+}  // namespace
+
+TEST_F(PresetEditHooksTest, OkInAddModeAddsTheCacheVariableThroughTheTools) {
+    EXPECT_TRUE(hooks.set_cache_variable(gui::cache_variable_change("debug", "", {"MY_FLAG", "BOOL", "ON"})));
+
+    EXPECT_EQ(cache_variables(tools)["MY_FLAG"], (presets::Json{{"type", "BOOL"}, {"value", "ON"}}));
+    EXPECT_EQ(tools.state().undo_text, "Add cache variable MY_FLAG");
+    EXPECT_TRUE(errors.empty());
+}
+
+TEST_F(PresetEditHooksTest, OkInEditModeEditsTheCacheVariableAndWritesNoTypeForAnEmptyType) {
+    EXPECT_TRUE(hooks.set_cache_variable(
+        gui::cache_variable_change("debug", "CMAKE_BUILD_TYPE", {"CMAKE_BUILD_TYPE", "", "Release"})));
+
+    EXPECT_EQ(cache_variables(tools)["CMAKE_BUILD_TYPE"], "Release");
+    EXPECT_EQ(tools.state().undo_text, "Edit cache variable CMAKE_BUILD_TYPE");
+    ASSERT_TRUE(tools.undo().has_value());
+    EXPECT_EQ(cache_variables(tools)["CMAKE_BUILD_TYPE"], "Debug");
+}
+
+TEST_F(PresetEditHooksTest, OkWithAnotherNameRenamesTheCacheVariable) {
+    EXPECT_TRUE(hooks.set_cache_variable(
+        gui::cache_variable_change("debug", "CMAKE_BUILD_TYPE", {"MY_TYPE", "STRING", "Debug"})));
+
+    EXPECT_EQ(cache_variables(tools),
+              (presets::Json{{"MY_TYPE", presets::Json{{"type", "STRING"}, {"value", "Debug"}}}}));
+    EXPECT_EQ(tools.state().undo_text, "Rename cache variable CMAKE_BUILD_TYPE to MY_TYPE");
+}
+
+TEST_F(PresetEditHooksTest, ARefusedCacheVariableEditIsNotAcceptedAndGivesItsMessage) {
+    EXPECT_FALSE(hooks.set_cache_variable(gui::cache_variable_change("debug", "UNKNOWN", {"OTHER", "", "1"})));
+
+    ASSERT_EQ(errors.size(), 1U);
+    EXPECT_FALSE(errors.front().empty());
+    EXPECT_EQ(tools.state().undo_text, "");
+}
+
+TEST_F(PresetEditHooksTest, RemoveRemovesTheCacheVariableThroughTheTools) {
+    hooks.remove_cache_variable("debug", "CMAKE_BUILD_TYPE");
+
+    EXPECT_FALSE(cache_variables(tools).contains("CMAKE_BUILD_TYPE"));
+    EXPECT_EQ(tools.state().undo_text, "Remove cache variable CMAKE_BUILD_TYPE");
+    EXPECT_TRUE(errors.empty());
+}
+
+TEST(CacheVariableChange, AnEmptyTypeIsNoTypeAndTheOldNameIsKept) {
+    const auto change = gui::cache_variable_change("debug", "OLD", {"NEW", "", "1"});
+    EXPECT_EQ(change.preset, "debug");
+    EXPECT_EQ(change.old_name, "OLD");
+    EXPECT_EQ(change.variable.name, "NEW");
+    EXPECT_EQ(change.variable.type, std::nullopt);
+    EXPECT_EQ(change.variable.value, "1");
+    EXPECT_EQ(gui::cache_variable_change("debug", "", {"A", "BOOL", "ON"}).variable.type,
+              std::optional<std::string>{"BOOL"});
+}
+
+namespace {
+
+const std::vector<cmake::CacheEntry> LoadedCache{{.name = "MY_OPTION", .type = "STRING", .value = "a"}};
+
+// The rows of the configure preset `debug` inheriting `base`, and its cacheVariables row.
+struct CacheRows {
+    CacheRows()
+        : root{model::preset_details_rows(
+              {presets::Preset{.name = "base",
+                               .fields = {{"name", "base"},
+                                          {"cacheVariables", {{"INHERITED", {{"type", "BOOL"}, {"value", "ON"}}}}}}},
+               presets::Preset{.name = "debug",
+                               .fields = {{"name", "debug"}, {"inherits", "base"}, {"cacheVariables", {{"X", true}}}}}},
+              PresetKind::Configure, "debug")} {}
+
+    [[nodiscard]] const model::PresetDetailsNode& section() const { return *root->children().back(); }
+    [[nodiscard]] const model::PresetDetailsNode& variable(std::size_t position) const {
+        return *section().children().at(position);
+    }
+
+    std::unique_ptr<model::PresetDetailsNode> root;
+};
+
+}  // namespace
+
+TEST(CacheVariableForm, AddOnTheCacheVariablesRowGivesAnEmptyFormWithTheLoadedCache) {
+    const CacheRows rows;
+    const auto form = gui::cache_variable_form(rows.section(), LoadedCache);
+    EXPECT_EQ(form.fields(), (gui::CacheVariableFields{}));
+    EXPECT_TRUE(form.name_editable());
+    EXPECT_TRUE(std::ranges::contains(form.name_suggestions(), "MY_OPTION"));
+}
+
+TEST(CacheVariableForm, EditOfAnOwnVariableGivesItsFieldsAndAnEditableName) {
+    const CacheRows rows;
+    const auto form = gui::cache_variable_form(rows.variable(0), LoadedCache);
+    EXPECT_EQ(form.fields(), (gui::CacheVariableFields{"X", "", "TRUE"}));
+    EXPECT_TRUE(form.name_editable());
+    EXPECT_TRUE(std::ranges::contains(form.name_suggestions(), "MY_OPTION"));
+}
+
+TEST(CacheVariableForm, EditOfAnInheritedVariableGivesItsFieldsAndAFixedName) {
+    const CacheRows rows;
+    const auto form = gui::cache_variable_form(rows.variable(1), LoadedCache);
+    EXPECT_EQ(form.fields(), (gui::CacheVariableFields{"INHERITED", "BOOL", "ON"}));
+    EXPECT_FALSE(form.name_editable());
+}
+
+TEST(CacheVariableForm, AddFromAVariableRowGivesAnEmptyForm) {
+    const CacheRows rows;
+    EXPECT_EQ(gui::cache_variable_form(rows.variable(0), LoadedCache, model::CacheVariableAction::Add).fields(),
+              (gui::CacheVariableFields{}));
 }

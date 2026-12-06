@@ -56,14 +56,71 @@ TEST(PresetDetailsModel, EnvironmentHasOneChildRowPerEntryWithTheInheritedOnes) 
     EXPECT_EQ(text(details.model, value_of(details.model, "CC", environment)), "gcc");
 }
 
-TEST(PresetDetailsModel, CacheVariablesHaveOneChildRowPerEntryWithItsType) {
-    const Json variables{{"CMAKE_BUILD_TYPE", Json{{"type", "STRING"}, {"value", "Debug"}}}, {"TESTS", "ON"}};
+// The Type cell of the row whose Field cell is `label`, under `parent`.
+QString type_of(const PresetDetailsModel& model, const QString& label, const QModelIndex& parent) {
+    return model.data(value_of(model, label, parent).siblingAtColumn(PresetDetailsModel::TypeColumn)).toString();
+}
+
+TEST(PresetDetailsModel, CacheVariableRowsShowTheNameTheValueTextAndTheType) {
+    const Json variables{{"CMAKE_BUILD_TYPE", "Debug"},
+                         {"BUILD_SHARED_LIBS", Json{{"type", "BOOL"}, {"value", "ON"}}},
+                         {"X", true},
+                         {"Y", false},
+                         {"Z", nullptr}};
     const Details details{{entry(PresetKind::Configure, "debug", Json{{"cacheVariables", variables}})},
                           PresetKind::Configure, "debug"};
     const auto cache = value_of(details.model, "cacheVariables").siblingAtColumn(0);
-    EXPECT_EQ(labels(details.model, cache), (std::vector<QString>{"CMAKE_BUILD_TYPE:STRING", "TESTS"}));
-    EXPECT_EQ(text(details.model, value_of(details.model, "CMAKE_BUILD_TYPE:STRING", cache)), "Debug");
-    EXPECT_EQ(text(details.model, value_of(details.model, "TESTS", cache)), "ON");
+    EXPECT_EQ(labels(details.model, cache),
+              (std::vector<QString>{"CMAKE_BUILD_TYPE", "BUILD_SHARED_LIBS", "X", "Y", "Z"}));
+    EXPECT_EQ(text(details.model, value_of(details.model, "CMAKE_BUILD_TYPE", cache)), "Debug");
+    EXPECT_EQ(text(details.model, value_of(details.model, "BUILD_SHARED_LIBS", cache)), "ON");
+    EXPECT_EQ(text(details.model, value_of(details.model, "X", cache)), "TRUE");
+    EXPECT_EQ(text(details.model, value_of(details.model, "Y", cache)), "FALSE");
+    EXPECT_EQ(text(details.model, value_of(details.model, "Z", cache)), "");
+    EXPECT_EQ(type_of(details.model, "BUILD_SHARED_LIBS", cache), "BOOL");
+    EXPECT_EQ(type_of(details.model, "CMAKE_BUILD_TYPE", cache), "");
+    EXPECT_EQ(type_of(details.model, "X", cache), "");
+}
+
+TEST(PresetDetailsModel, ModelHasTheColumnsFieldValueAndType) {
+    const Details details{build_presets(), PresetKind::Build, "dev"};
+    EXPECT_EQ(details.model.columnCount(), 3);
+    EXPECT_EQ(details.model.headerData(PresetDetailsModel::FieldColumn, Qt::Horizontal).toString(), "Field");
+    EXPECT_EQ(details.model.headerData(PresetDetailsModel::ValueColumn, Qt::Horizontal).toString(), "Value");
+    EXPECT_EQ(details.model.headerData(PresetDetailsModel::TypeColumn, Qt::Horizontal).toString(), "Type");
+}
+
+TEST(PresetDetailsModel, TypeColumnIsEmptyOnRowsThatAreNotCacheVariables) {
+    const Json fields{{"binaryDir", "out"},
+                      {"environment", Json{{"CC", "gcc"}}},
+                      {"cacheVariables", Json{{"A", Json{{"type", "BOOL"}, {"value", "ON"}}}}}};
+    const Details details{{entry(PresetKind::Configure, "debug", fields)}, PresetKind::Configure, "debug"};
+    const auto type_cell = [&](const QModelIndex& value) {
+        return details.model.data(value.siblingAtColumn(PresetDetailsModel::TypeColumn));
+    };
+    const auto environment = value_of(details.model, "environment").siblingAtColumn(0);
+    EXPECT_FALSE(type_cell(value_of(details.model, "binaryDir")).isValid());
+    EXPECT_FALSE(type_cell(value_of(details.model, "cacheVariables")).isValid());
+    EXPECT_FALSE(type_cell(value_of(details.model, "CC", environment)).isValid());
+}
+
+TEST(PresetDetailsModel, InheritedCacheVariableComesAfterTheOwnOnesGreyOnItsThreeCellsWithItsOrigin) {
+    const Json base_variables{{"A", Json{{"type", "BOOL"}, {"value", "ON"}}}};
+    const Details details{
+        {entry(PresetKind::Configure, "base", Json{{"cacheVariables", base_variables}}),
+         entry(PresetKind::Configure, "debug", Json{{"inherits", "base"}, {"cacheVariables", Json{{"B", "1"}}}})},
+        PresetKind::Configure, "debug"};
+    const auto cache = value_of(details.model, "cacheVariables").siblingAtColumn(0);
+    EXPECT_EQ(labels(details.model, cache), (std::vector<QString>{"B", "A"}));
+    EXPECT_EQ(type_of(details.model, "A", cache), "BOOL");
+    const auto inherited = value_of(details.model, "A", cache);
+    for (const int column : {PresetDetailsModel::FieldColumn, PresetDetailsModel::ValueColumn,
+                             PresetDetailsModel::TypeColumn}) {
+        const auto cell = inherited.siblingAtColumn(column);
+        EXPECT_TRUE(details.model.data(cell, Qt::ForegroundRole).toBool()) << column;
+        EXPECT_TRUE(details.model.data(cell, Qt::ToolTipRole).toString().contains("base")) << column;
+    }
+    EXPECT_FALSE(details.model.data(value_of(details.model, "B", cache), Qt::ForegroundRole).toBool());
 }
 
 TEST(PresetDetailsModel, OwnValueIsShownNormally) {

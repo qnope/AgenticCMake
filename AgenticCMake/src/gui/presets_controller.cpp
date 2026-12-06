@@ -23,6 +23,7 @@ PresetEditHooks preset_edit_hooks(tool::ProjectTools& tools, std::function<void(
         if (!done && refused) {
             refused(done.error());
         }
+        return done.has_value();
     };
     return {.add = [&tools, report](presets::PresetKind kind,
                                     const std::string& name) { report(tools.add_preset(kind, name)); },
@@ -34,6 +35,12 @@ PresetEditHooks preset_edit_hooks(tool::ProjectTools& tools, std::function<void(
                                        const std::string& name) { report(tools.remove_preset(kind, name)); },
             .set_field = [&tools, report](const presets::FieldChange& change) {
                 report(tools.set_preset_field(change));
+            },
+            .set_cache_variable = [&tools, report](const presets::CacheVariableChange& change) {
+                return report(tools.set_preset_cache_variable(change));
+            },
+            .remove_cache_variable = [&tools, report](const std::string& preset, const std::string& name) {
+                report(tools.remove_preset_cache_variable(preset, name));
             }};
 }
 
@@ -92,6 +99,8 @@ void PresetsController::connect_panels() {
     });
     panel_.on_remove(edits_.remove);
     details_.on_field_change(edits_.set_field);
+    details_.on_cache_variable_change(edits_.set_cache_variable);
+    details_.on_cache_variable_remove(edits_.remove_cache_variable);
 }
 
 void PresetsController::use(presets::PresetKind kind, const std::string& name) {

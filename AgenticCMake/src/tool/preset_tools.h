@@ -25,6 +25,8 @@ public:
     Result rename_preset(presets::PresetKind kind, std::string_view old_name, std::string_view new_name);
     Result remove_preset(presets::PresetKind kind, std::string_view name);
     Result set_preset_field(const presets::FieldChange& change);
+    Result set_preset_cache_variable(const presets::CacheVariableChange& change);
+    Result remove_preset_cache_variable(std::string_view preset, std::string_view name);
 
 private:
     PresetEditor editor_;
