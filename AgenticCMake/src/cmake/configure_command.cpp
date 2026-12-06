@@ -35,6 +35,12 @@ ConfigureCommand configure_command_for_build(const std::filesystem::path& build,
             .arguments = with_defines(changes, {build.string()})};
 }
 
+ConfigureCommand configure_command_for_new_build(const std::filesystem::path& source,
+                                                 const std::filesystem::path& build,
+                                                 const std::vector<CacheEntry>& changes) {
+    return {.program = "cmake", .arguments = with_defines(changes, {"-S", source.string(), "-B", build.string()})};
+}
+
 ConfigureCommand configure_command_for_source(const std::filesystem::path& source) {
     return {.program = "cmake", .arguments = {"-S", source.string(), "-B", (source / "build").string()}};
 }

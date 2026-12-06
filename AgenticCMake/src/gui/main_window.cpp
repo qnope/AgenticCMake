@@ -54,8 +54,6 @@ ReconfigureRequest reconfigure_request(const std::filesystem::path& source, cons
     return {.source = source, .build = build, .changes = std::move(changes)};
 }
 
-bool keeps_pending_changes(const LoadResult& result) { return !result.has_value(); }
-
 MainWindow::MainWindow(CMakeSourceFactory cmake_sources, QWidget* parent)
     : QMainWindow(parent),
       cmake_sources_(std::move(cmake_sources)),
@@ -77,6 +75,8 @@ MainWindow::MainWindow(CMakeSourceFactory cmake_sources, QWidget* parent)
     connect_panels();
     connect_editing();
     connect_presets();
+    connect_configuration();
+    connect_view_menu();
 }
 
 // The prompt panel goes before the members: its session is one of them.
@@ -90,7 +90,7 @@ void MainWindow::place_panels() {
     ui_.target_dock->setWidget(target_panel_);
     ui_.presets_dock->setWidget(presets_panel_);
     ui_.preset_details_dock->setWidget(preset_details_panel_);
-    ui_.output_dock->setWidget(configuration_panel_);
+    ui_.configuration_dock->setWidget(configuration_panel_);
     splitDockWidget(ui_.graph_dock, ui_.variables_dock, Qt::Vertical);
     // Target and Variables share the lower right area; Target, which follows the selection, is raised.
     tabifyDockWidget(ui_.variables_dock, ui_.target_dock);
@@ -106,7 +106,8 @@ void MainWindow::place_panels() {
 
 void MainWindow::open_project(const std::filesystem::path& source, const std::optional<std::filesystem::path>& build) {
     load({.source = cmake_sources_(source, build, {}), .presets_reader = loader::local_file_reader(source),
-          .location = source, .message = window_tr("Configuring…"), .kind = tool::LoadKind::Open});
+          .location = source, .message = window_tr("Configuring…"), .kind = tool::LoadKind::Open,
+          .configure = logged_configure(source, build, {}, std::nullopt)});
 }
 
 void MainWindow::open_read_only(const QString& location) {
@@ -190,21 +191,25 @@ void MainWindow::ask_read_only_project() {
 
 void MainWindow::reconfigure(std::vector<cmake::CacheEntry> changes) {
     auto request = reconfigure_request(source_, build_folder_, std::move(changes));
+    auto logged = logged_configure(request.source, request.build, request.changes, std::nullopt);
     load({.source = cmake_sources_(request.source, request.build, std::move(request.changes)),
           .presets_reader = loader::local_file_reader(request.source), .location = request.source,
-          .message = window_tr("Configuring…"), .kind = tool::LoadKind::Reconfigure});
+          .message = window_tr("Configuring…"), .kind = tool::LoadKind::Reconfigure, .configure = std::move(logged)});
 }
 
 void MainWindow::reconfigure_with_preset(const std::string& preset) {
     load({.source = preset_project_source(source_, presets_->configure_presets(), preset),
           .presets_reader = loader::local_file_reader(source_), .location = source_,
-          .message = window_tr("Configuring…"), .kind = tool::LoadKind::Reconfigure, .preset = preset});
+          .message = window_tr("Configuring…"), .kind = tool::LoadKind::Reconfigure, .preset = preset,
+          .configure = logged_configure(source_, std::nullopt, {}, preset)});
 }
 
 void MainWindow::set_loading(bool loading) {
     ui_.action_new_project->setEnabled(!loading);
     ui_.action_open->setEnabled(!loading);
     ui_.action_open_read_only->setEnabled(!loading);
+    const auto state = tools_.state();
+    configuration_panel_->set_state({.project_open = state.loaded, .read_only = state.read_only, .loading = loading});
 }
 
 void MainWindow::finish_loading(const LoadRequest& request, const LoadResult& result,
@@ -213,8 +218,12 @@ void MainWindow::finish_loading(const LoadRequest& request, const LoadResult& re
     const auto kind = request.kind;
     statusBar()->clearMessage();
     set_loading(false);
-    if (keeps_pending_changes(result)) {
-        show_error(location, kind, result.error().message);
+    const auto outcome = load_outcome(result);
+    show_outcome(request, result, outcome);
+    if (!outcome.shows_project) {
+        if (outcome.error_box) {
+            show_error(location, kind, result.error().message);
+        }
         end_load(prompt_session_, kind, result);
         return;
     }
@@ -224,9 +233,9 @@ void MainWindow::finish_loading(const LoadRequest& request, const LoadResult& re
     project_ = result->project;
     texts_ = result->texts;
     // The tree names its root row after the folder; a read-only project has no local folder, only a name.
+    entries_ = shown_entries(kind, result, entries_);
     const auto location_text = QString::fromStdString(location.string());
-    show_loaded(kind, read_only_ ? std::filesystem::path{read_only_project_name(location_text)} : source_,
-                result->variables);
+    show_loaded(kind, read_only_ ? std::filesystem::path{read_only_project_name(location_text)} : source_, entries_);
     show_file(read_only_ ? std::filesystem::path{"CMakeLists.txt"} : source_ / "CMakeLists.txt");
     preset_details_panel_->set_cache(result->variables);
     presets_->loaded({.kind = kind, .preset = request.preset, .succeeded = true, .source = source_,
@@ -234,6 +243,7 @@ void MainWindow::finish_loading(const LoadRequest& request, const LoadResult& re
                      std::move(presets));
     setWindowTitle(read_only_ ? read_only_title(location_text) : window_title(source_, presets_->active()));
     show_missing_files(result->missing_files);
+    set_loading(false);
     end_load(prompt_session_, kind, result);
 }
 

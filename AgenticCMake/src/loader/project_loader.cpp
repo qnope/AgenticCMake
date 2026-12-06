@@ -38,6 +38,9 @@ std::unexpected<LoadFailure> failed_configure(const std::filesystem::path& folde
 std::expected<std::pair<std::filesystem::path, cmake::ConfigureCommand>, std::string> plan_configure(
     const std::filesystem::path& source, const std::optional<std::filesystem::path>& build,
     const std::vector<cmake::CacheEntry>& changes) {
+    if (build && !std::filesystem::exists(*build)) {
+        return std::pair{*build, cmake::configure_command_for_new_build(source, *build, changes)};
+    }
     const auto existing = build ? build : cmake::default_build_folder(source);
     if (!existing) {
         return std::pair{source / "build", cmake::configure_command_for_source(source)};

@@ -134,7 +134,7 @@ void MainWindow::connect_editing() {
             configuration_panel_->add_warnings(editing_tr("Cannot move %1: %2\n")
                                             .arg(QString::fromStdString(request.value),
                                                  QString::fromStdString(moved.error())));
-            ui_.output_dock->raise();
+            ui_.configuration_dock->raise();
         }
     });
     connect_qt_menu();
@@ -167,7 +167,7 @@ void MainWindow::update_qt_menu() {
 void MainWindow::show_new_warnings(const std::vector<std::string>& warnings) {
     if (const auto text = new_warnings_text(shown_warnings_, warnings); !text.isEmpty()) {
         configuration_panel_->add_warnings(text);
-        ui_.output_dock->raise();
+        ui_.configuration_dock->raise();
     }
     shown_warnings_ = warnings;
 }

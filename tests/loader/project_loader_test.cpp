@@ -172,6 +172,25 @@ TEST(ProjectLoader, SuccessfulConfigureWithChangesKeepsTheNewCache) {
     EXPECT_EQ(file_text(cache), before + "DEMO_LEVEL:STRING=fail\n");
 }
 
+// A build folder that was cleaned (removed) is configured again from the source, with the changes.
+TEST(ProjectLoader, GivenBuildFolderThatDoesNotExistIsConfiguredFromTheSource) {
+    const auto source = copy_fixture("fixture_project", "cleaned");
+    const auto build = source.parent_path() / "cleaned_build";
+    fs::remove_all(build);
+    const std::vector<CacheEntry> changes{{.name = "DEMO_LEVEL", .type = "STRING", .value = "2"}};
+    ConfigureCommand seen;
+    const auto loaded = load_project(source, build, changes, [&](const ConfigureCommand& command) {
+        seen = command;
+        return ConfigureResult(std::unexpected("CMake Error: fail"));
+    });
+    ASSERT_FALSE(loaded.has_value());
+    EXPECT_EQ(seen.program, "cmake");
+    EXPECT_EQ(seen.arguments,
+              (std::vector<std::string>{"-DDEMO_LEVEL:STRING=2", "-S", source.string(), "-B", build.string()}));
+    ASSERT_TRUE(loaded.error().configure.has_value());
+    EXPECT_EQ(loaded.error().configure->build_folder, build);
+}
+
 // The configure presets of a CMakePresets.json: "dev" and "nobin", which has no binaryDir.
 std::vector<SourcedPreset> configure_presets(const std::string& binary_dir) {
     return {{.preset = {.name = "dev", .fields = {{"name", "dev"}, {"binaryDir", binary_dir}}},

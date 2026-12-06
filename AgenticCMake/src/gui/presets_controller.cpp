@@ -44,6 +44,14 @@ PresetEditHooks preset_edit_hooks(tool::ProjectTools& tools, std::function<void(
             }};
 }
 
+ConfigureAgain configure_again(std::string_view active, const std::filesystem::path& source,
+                               const std::filesystem::path& build) {
+    if (!active.empty()) {
+        return ConfigureWithPreset{.name = std::string(active)};
+    }
+    return ConfigureIntoBuild{.source = source, .build = build};
+}
+
 PresetsController::PresetsController(PresetsPanel& panel, PresetDetailsPanel& details, ConfigurationPanel& output,
                                      tool::ProjectTools& tools, Hooks hooks)
     : panel_{panel},

@@ -1,7 +1,10 @@
 #pragma once
 
+#include <filesystem>
 #include <functional>
 #include <string>
+#include <string_view>
+#include <variant>
 #include <vector>
 
 #include <QString>
@@ -31,9 +34,24 @@ struct PresetEditHooks {
 
 PresetEditHooks preset_edit_hooks(tool::ProjectTools& tools, std::function<void(const std::string&)> refused);
 
+// "Configure" without an active configure preset: the source folder configured into its current build folder.
+struct ConfigureIntoBuild {
+    std::filesystem::path source;
+    std::filesystem::path build;
+
+    bool operator==(const ConfigureIntoBuild&) const = default;
+};
+
+// What "Configure" of the panel "Configuration and output" does.
+using ConfigureAgain = std::variant<ConfigureWithPreset, ConfigureIntoBuild>;
+
+// "Configure": with the active configure preset `active` when there is one, else `source` into `build`.
+ConfigureAgain configure_again(std::string_view active, const std::filesystem::path& source,
+                               const std::filesystem::path& build);
+
 // The presets of the main window: shows the presets of the project in the Presets panel and the selected one in
 // the details panel, makes their edits through the tools, and runs "Use": a configure preset asks the window to
-// configure the project again with it, the other kinds run their command into the Output panel.
+// configure the project again with it, the other kinds run their command into the Log tab.
 class PresetsController {
 public:
     struct Hooks {

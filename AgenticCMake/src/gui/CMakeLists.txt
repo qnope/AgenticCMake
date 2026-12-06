@@ -16,6 +16,8 @@ target_sources(agentic_cmake_gui PRIVATE
     cmake_highlighter.h
     condition_dialog.cpp
     condition_dialog.h
+    configuration_actions.cpp
+    configuration_actions.h
     configuration_panel.cpp
     configuration_panel.h
     dependency_graph_panel.cpp
@@ -39,6 +41,7 @@ target_sources(agentic_cmake_gui PRIVATE
     option_dialog.h
     main_window.cpp
     main_window.h
+    main_window_configuration.cpp
     main_window_editing.cpp
     main_window_prompt.cpp
     main_window_theme.cpp
@@ -96,6 +99,8 @@ target_sources(agentic_cmake_gui PRIVATE
     value_condition_dialog_widget.cpp
     variable_delegate.cpp
     variable_delegate.h
+    view_menu.cpp
+    view_menu.h
     visibility_delegate.cpp
     visibility_delegate.h
     variables_panel.cpp

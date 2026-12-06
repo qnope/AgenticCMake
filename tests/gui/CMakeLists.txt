@@ -19,6 +19,8 @@ target_sources(agentic_cmake_gui_tests PRIVATE
     panel_actions_test.cpp
     output_panel_test.cpp
     configuration_panel_test.cpp
+    configuration_actions_test.cpp
+    view_menu_test.cpp
     problem_colors_test.cpp
     presets_controller_test.cpp
     presets_panel_test.cpp

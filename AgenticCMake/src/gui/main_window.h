@@ -18,9 +18,12 @@
 #include "ai/prompt_session.h"
 #include "ai/tool_catalog.h"
 #include "cmake/cmake_cache.h"
+#include "cmake/configure_command.h"
+#include "gui/configuration_actions.h"
 #include "gui/fwd_decls.h"
 #include "gui/palette.h"
 #include "gui/read_only_open.h"
+#include "gui/view_menu.h"
 #include "loader/file_fetcher.h"
 #include "loader/presets_loader.h"
 #include "loader/project_source.h"
@@ -64,11 +67,9 @@ Palette startup_palette(const QSettings& settings);
 // Applies the palette to the whole application; Fusion, so that every style follows the palette.
 void apply_to_application(const Palette& palette);
 
-// What a ProjectSource gives: the project, or why it cannot be read.
-using LoadResult = std::expected<loader::SourcedProject, loader::LoadError>;
-
 // A load of the project in the background: its source, the reader of its presets files, its location (the
-// source folder, or the path or URL opened read-only), the status message, and the configure preset it uses.
+// source folder, or the path or URL opened read-only), the status message, the configure preset it uses, and
+// the command line of its configure that the Log tab shows (none for a project read without cmake).
 struct LoadRequest {
     std::shared_ptr<const loader::ProjectSource> source;
     loader::FileReader presets_reader;
@@ -76,6 +77,7 @@ struct LoadRequest {
     QString message;
     tool::LoadKind kind = tool::LoadKind::Open;
     std::optional<std::string> preset = std::nullopt;
+    std::optional<cmake::ConfigureCommand> configure = std::nullopt;
 };
 
 // The factory of the prompt session: an OpenAiProvider with the configuration read from the environment.
@@ -102,9 +104,6 @@ struct ReconfigureRequest {
 
 ReconfigureRequest reconfigure_request(const std::filesystem::path& source, const std::filesystem::path& build,
                                        std::vector<cmake::CacheEntry> changes);
-
-// The pending changes stay when the load fails; a loaded project shows its new cache instead.
-bool keeps_pending_changes(const LoadResult& result);
 
 // The folders a project is opened with: its source folder and its build folder, none to let the loader configure
 // `<source>/build` like File > Open of a source folder that has no build folder yet.
@@ -179,6 +178,9 @@ private:
 
     static CMakeSourceFactory default_cmake_sources();
 
+    // The docks of the panels, in the order of the View menu (view_menu.h).
+    [[nodiscard]] std::array<QDockWidget*, PanelCount> docks() const;
+
     // The actions of View > Theme, in the order of built_in_palettes().
     [[nodiscard]] std::array<QAction*, 3> theme_actions() const;
 
@@ -187,7 +189,17 @@ private:
     void connect_theme_menu();
     void connect_panels();
     void connect_presets();
-    // main_window_prompt.cpp: puts the prompt panel in its dock, tabbed with Output.
+    // main_window_configuration.cpp: the panel "Configuration and output" and the panel entries of View.
+    void connect_configuration();
+    void connect_view_menu();
+    // "Configure": with the active configure preset, else into the build folder (configure_again).
+    void configure_project();
+    // "Clean configuration": asks to confirm, cleans the build folder, then configures.
+    void ask_clean();
+    // Shows the problems, the Log and the status of a load that ended.
+    void show_outcome(const LoadRequest& request, const LoadResult& result, const LoadOutcome& outcome);
+    void show_problems(std::vector<cmake::CMakeMessage> problems, bool raise);
+    // main_window_prompt.cpp: puts the prompt panel in its dock, tabbed with "Configuration and output".
     void place_prompt_panel();
     // main_window_editing.cpp: the tools, their panels and the edit actions.
     [[nodiscard]] tool::ProjectToolsCallbacks tools_callbacks();
@@ -198,7 +210,7 @@ private:
     // The Qt menu: its project switches, checked and enabled as the tools give them.
     void connect_qt_menu();
     void update_qt_menu();
-    // Adds the warnings of the pending edits not shown yet to the Output panel.
+    // Adds the warnings of the pending edits not shown yet to the Log tab.
     void show_new_warnings(const std::vector<std::string>& warnings);
     // Gives the project just loaded, with its cache entries, to the tools, and shows it.
     void show_loaded(tool::LoadKind kind, const std::filesystem::path& tree_folder,
@@ -242,12 +254,14 @@ private:
     ConfigurationPanel* configuration_panel_;
     std::filesystem::path source_;
     std::filesystem::path build_folder_;
+    // The cache entries shown, kept by a reconfigure whose configure failed.
+    std::vector<cmake::CacheEntry> entries_;
     model::Project project_;
     loader::FileTexts texts_;
     // The folder the tree names its root row after.
     std::filesystem::path tree_folder_;
     bool read_only_ = false;
-    // The warnings of the pending edits that the Output panel shows.
+    // The warnings of the pending edits that the Log tab shows.
     std::vector<std::string> shown_warnings_;
     tool::ProjectTools tools_{tools_callbacks()};
     // After the tools, which it edits through.
