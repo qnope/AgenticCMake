@@ -32,7 +32,8 @@ target_sources(agentic_cmake_tool_tests PRIVATE
     variable_check_test.cpp)
 
 # Target tools (T3)
-target_sources(agentic_cmake_tool_tests PRIVATE)
+target_sources(agentic_cmake_tool_tests PRIVATE
+    target_tools_test.cpp)
 
 # Preset tools (T4)
 target_sources(agentic_cmake_tool_tests PRIVATE)
