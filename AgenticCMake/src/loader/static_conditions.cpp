@@ -23,9 +23,10 @@ std::optional<BranchCondition> branch_condition(const cmake::CommandCall& head,
     return condition ? std::optional<BranchCondition>{std::move(condition)} : std::nullopt;
 }
 
-// Whether `call` is a `target_*` call of the target `target`, named without variable.
+// Whether `call` is a `target_*` call of the target `target`, named without variable; a
+// target_precompile_headers call is not, so that it stays locked in any block.
 bool is_settings_call_of(const cmake::CommandCall& call, const std::string& target) {
-    return is_settings_command(call.name) && !call.arguments.empty() && !has_variable(call.arguments.front()) &&
+    return is_settings_command(call.name) && call.name != "target_precompile_headers" && !call.arguments.empty() && !has_variable(call.arguments.front()) &&
            call.arguments.front().value == target;
 }
 

@@ -19,8 +19,8 @@ struct RecognizedChain {
 
 // The chain of the if() block `branches` of `calls` when parse_block_condition recognizes, with
 // `declared_options`, the condition of its `if` and of each `elseif`, and its bodies hold at least one call,
-// and only `target_*` calls of is_settings_command whose first argument is the same target name, written
-// without variable; no chain otherwise (another command, a nested block, another target, no endif).
+// and only `target_*` calls of is_settings_command but target_precompile_headers whose first argument is the
+// same target name, written without variable; no chain otherwise (another command, a nested block, another target, no endif).
 std::optional<RecognizedChain> recognized_chain(const Calls& calls, const IfBranches& branches,
                                                 const cmake::OptionNames& declared_options);
 

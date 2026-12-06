@@ -11,7 +11,7 @@ namespace agentic_cmake::loader {
 
 // Whether `command` is one of the `target_*` commands whose values are declared settings:
 // target_link_libraries, target_compile_features, target_compile_definitions,
-// target_include_directories, target_compile_options and target_sources.
+// target_include_directories, target_compile_options, target_sources and target_precompile_headers.
 bool is_settings_command(std::string_view command);
 
 // The declared settings that the call `command(target values...)` writes, `values` without the target
@@ -20,7 +20,8 @@ bool is_settings_command(std::string_view command);
 // SYSTEM, BEFORE, AFTER, the link qualifiers debug, optimized, general, and in target_sources a FILE_SET
 // with its name, TYPE, BASE_DIRS and their values are not values: only the values after FILES are.
 // The arguments of an unquoted generator expression split at its spaces form one value, joined with `;`
-// as CMake stores it (in add_settings too).
+// as CMake stores it (in add_settings too). target_precompile_headers writes its headers, or with
+// `REUSE_FROM <other>` the reuse `<other>` without visibility.
 model::TargetSettings call_settings(std::string_view command, std::span<const std::string> values);
 
 // The PRIVATE sources that add_executable or add_library (`is_library`) declares with `values`, the
