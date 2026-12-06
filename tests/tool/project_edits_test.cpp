@@ -231,3 +231,25 @@ TEST(ProjectEditsDisk, AMissingSourceIsMarkedToCreateRelativeToTheSourceFolder) 
               (SettingValue{.value = "gen/missing.cpp", .visibility = Visibility::Private}));
     EXPECT_EQ(result->sources_to_create, std::vector<std::string>{"app/gen/missing.cpp"});
 }
+
+TEST(ProjectEditsDisk, ASourceOutsideTheSourceFolderIsRefusedWithAMessage) {
+    const auto folder = test_folder();
+    const auto outside_absolute = (folder.parent_path() / "outside.cpp").string();
+    for (const std::string& path : {std::string{"../../outside.cpp"}, std::string{"../gen/../../outside.cpp"},
+                                    outside_absolute}) {
+        const auto result = add_source(sample_pending(folder), "app", path);
+
+        ASSERT_FALSE(result.has_value()) << path;
+        EXPECT_NE(result.error().find("outside"), std::string::npos) << result.error();
+    }
+}
+
+TEST(ProjectEditsDisk, ASourceInAnotherFolderOfTheProjectIsKept) {
+    const auto folder = test_folder();
+    for (const std::string& path : {std::string{"../shared/common.cpp"}, (folder / "app/abs.cpp").string()}) {
+        const auto result = add_source(sample_pending(folder), "app", path);
+
+        ASSERT_TRUE(result.has_value()) << result.error();
+        EXPECT_EQ(declared(*result, "app").sources.back().value, path);
+    }
+}

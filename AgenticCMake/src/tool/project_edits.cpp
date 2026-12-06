@@ -3,6 +3,8 @@
 #include <QCoreApplication>
 
 #include <algorithm>
+#include <filesystem>
+#include <optional>
 #include <utility>
 #include <variant>
 
@@ -97,6 +99,22 @@ bool adds_value(const PendingProject& pending, std::string_view name, SettingCat
                                             SettingValue{.value = value, .visibility = visibility});
 }
 
+// The path of the source `path` of `target`, relative to the source folder of the project, or nothing when
+// the source is outside that folder.
+std::optional<std::filesystem::path> path_in_project(const PendingProject& pending, const Target& target,
+                                                     const std::string& path) {
+    const std::filesystem::path source{path};
+    const auto relative =
+        source.is_absolute()
+            ? source.lexically_normal().lexically_relative(pending.source_folder.lexically_normal())
+            : (std::filesystem::path{pending.project.directories().at(target.directory).source_path} / source)
+                  .lexically_normal();
+    if (relative.empty() || relative == "." || *relative.begin() == "..") {
+        return std::nullopt;
+    }
+    return relative;
+}
+
 }  // namespace
 
 EditResult add_value(const PendingProject& pending, std::string_view name, SettingCategory category,
@@ -143,14 +161,21 @@ EditResult change_visibility(const PendingProject& pending, std::string_view nam
 }
 
 EditResult add_source(const PendingProject& pending, std::string_view name, const std::string& path) {
+    auto target = editable_target(pending, name);
+    if (!target) {
+        return std::unexpected{target.error()};
+    }
+    const auto in_project = path_in_project(pending, *target, path);
+    if (!in_project) {
+        return refused(QT_TRANSLATE_NOOP("ProjectEdits", "The source %1 is outside the source folder of the project"),
+                       path);
+    }
     auto result = add_value(pending, name, SettingCategory::Sources, path, Visibility::Private);
     if (!result || !adds_value(pending, name, SettingCategory::Sources, path, Visibility::Private)) {
         return result;
     }
-    const auto& directory = pending.project.directories().at(pending.project.find_target(name)->directory);
-    const auto relative = (std::filesystem::path{directory.source_path} / path).lexically_normal();
-    if (!std::filesystem::exists(pending.source_folder / relative)) {
-        auto to_create = relative.generic_string();
+    if (!std::filesystem::exists(pending.source_folder / *in_project)) {
+        auto to_create = in_project->generic_string();
         if (!std::ranges::contains(result->sources_to_create, to_create)) {
             result->sources_to_create.push_back(std::move(to_create));
         }

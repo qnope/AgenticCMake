@@ -326,3 +326,15 @@ TEST(PresetEdits, AcceptanceFromEmptyConfigureAndWorkflowThenBinaryDirThenToolch
     EXPECT_EQ(Json::parse(*toolchain).at("version"), 3);
     EXPECT_EQ(debug_of(*toolchain).at("binaryDir"), "out");
 }
+
+TEST(PresetEdits, AnEmptyOrBlankPresetNameIsRefusedWithAMessage) {
+    const std::string text = R"({"version": 6, "configurePresets": [{"name": "a"}]})";
+    for (const auto kind : {PresetKind::Configure, PresetKind::Build, PresetKind::Workflow}) {
+        for (const std::string_view name : {"", "  \t"}) {
+            const auto result = presets::add_preset(text, kind, name);
+
+            ASSERT_FALSE(result.has_value()) << *result;
+            EXPECT_EQ(result.error(), "a preset needs a name");
+        }
+    }
+}
