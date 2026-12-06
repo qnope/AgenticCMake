@@ -48,6 +48,7 @@ target_sources(agentic_cmake_ai PRIVATE move_tool_calls.cpp move_tool_calls.h)
 target_sources(agentic_cmake_ai PRIVATE edit_tool_calls.cpp edit_tool_calls.h)
 
 # T13 Preset tools
+target_sources(agentic_cmake_ai PRIVATE preset_tool_calls.cpp preset_tool_calls.h)
 
 # T14 Agent loop
 target_sources(agentic_cmake_ai PRIVATE agent.cpp agent.h)

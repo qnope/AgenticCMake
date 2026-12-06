@@ -44,6 +44,7 @@ target_precompile_headers(agentic_cmake_ai_disk_tests REUSE_FROM agentic_cmake_p
 agentic_cmake_add_gtest(agentic_cmake_ai_disk_tests SLOW "EditToolCallsDisk.*")
 
 # T13 Preset tools
+target_sources(agentic_cmake_ai_tests PRIVATE preset_tool_calls_test.cpp)
 
 # T14 Agent loop
 target_sources(agentic_cmake_ai_tests PRIVATE agent_test.cpp)
