@@ -62,6 +62,7 @@ agentic_cmake_add_gtest(agentic_cmake_ai_agent_tests SLOW "AgentSlow.*")
 target_sources(agentic_cmake_ai_tests PRIVATE transcript_model_test.cpp)
 
 # T16 Condition tools
+target_sources(agentic_cmake_ai_tests PRIVATE condition_tool_calls_test.cpp)
 
 # T17 Read tools
 

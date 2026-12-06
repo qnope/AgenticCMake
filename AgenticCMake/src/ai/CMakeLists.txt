@@ -57,6 +57,7 @@ target_sources(agentic_cmake_ai PRIVATE agent.cpp agent.h)
 target_sources(agentic_cmake_ai PRIVATE transcript_model.cpp transcript_model.h)
 
 # T16 Condition tools
+target_sources(agentic_cmake_ai PRIVATE condition_tool_calls.cpp condition_tool_calls.h)
 
 # T17 Read tools
 
