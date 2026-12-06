@@ -28,7 +28,9 @@ target_sources(agentic_cmake_tool PRIVATE
     variable_commands.cpp
     variable_commands.h
     variable_editing.cpp
-    variable_editing.h)
+    variable_editing.h
+    written_targets.cpp
+    written_targets.h)
 target_link_libraries(agentic_cmake_tool
     PUBLIC Qt6::Core AgenticCMake::cmake AgenticCMake::model AgenticCMake::presets AgenticCMake::pch_core
     PRIVATE AgenticCMake::vcpkg)

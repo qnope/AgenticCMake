@@ -14,6 +14,7 @@
 #include "cmake/find_package_edit.h"
 #include "cmake/target_rewrite.h"
 #include "tool/project_workspace.h"
+#include "tool/written_targets.h"
 #include "vcpkg/vcpkg_manifest.h"
 
 namespace agentic_cmake::tool {
@@ -277,7 +278,11 @@ ProjectChanges project_changes(const Project& loaded, const PendingProject& pend
     if (auto removed = remove_packages(loaded, pending, workspace); !removed) {
         return std::unexpected{removed.error()};
     }
-    return workspace.changes();
+    auto changes = workspace.changes();
+    if (auto checked = check_single_definitions(changes); !checked) {
+        return std::unexpected{checked.error()};
+    }
+    return changes;
 }
 
 }  // namespace agentic_cmake::tool

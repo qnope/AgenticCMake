@@ -318,6 +318,23 @@ TEST(ProjectWriter, TwoRewrittenTargetsOfOneFileKeepTheirLines) {
                                          "target_compile_definitions(b PRIVATE B)\n");
 }
 
+// fix-change-type-duplicates-target: the writer never writes a second add_* call of a target name in a file.
+TEST(ProjectWriter, TargetWrittenTwiceInOneFileIsAnError) {
+    const Files files{{"CMakeLists.txt", "add_library(ui SHARED)\n"}};
+    const Target ui{.name = "ui", .type = TargetType::SharedLibrary, .definition_file = "CMakeLists.txt",
+                    .editable = true};
+    const Project loaded{{Directory{.source_path = ".", .targets = {"ui"}}}, {ui}};
+    const auto pending = edited(change_type({.source_folder = NoFolder, .project = loaded}, "ui",
+                                            TargetType::InterfaceLibrary));
+
+    const auto changes = project_changes(loaded, pending, [&](const std::string& path) {
+        return files.contains(path) ? std::optional{files.at(path)} : std::nullopt;
+    });
+
+    ASSERT_FALSE(changes.has_value()) << changes->front().new_text;
+    EXPECT_TRUE(changes.error().contains("ui")) << changes.error();
+}
+
 TEST(ProjectWriter, NoEditGivesNoChange) { EXPECT_EQ(changes_of(sample_pending()), std::vector<FileChange>{}); }
 
 TEST(ProjectWriter, EditUndoneByHandGivesNoChange) {

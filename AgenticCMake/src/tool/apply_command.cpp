@@ -11,6 +11,7 @@
 #include <QString>
 
 #include "tool/command_stack.h"
+#include "tool/written_targets.h"
 
 namespace agentic_cmake::tool {
 
@@ -101,10 +102,12 @@ std::expected<CreatedDirectories, std::string> write_changes(const fs::path& fol
     return created;
 }
 
-// The state once the pending edits are applied: the pending project is the loaded one, with nothing pending.
+// The state once the pending edits are applied: the pending project, with the lines where its created targets
+// were written, is the loaded one, with nothing pending.
 EditSession::State applied_state(const EditSession::State& state) {
-    return {.loaded = state.pending.project,
-            .pending = {.source_folder = state.pending.source_folder, .project = state.pending.project}};
+    const auto& folder = state.pending.source_folder;
+    auto project = with_written_lines(state.pending.project, disk_reader(folder));
+    return {.loaded = project, .pending = {.source_folder = folder, .project = project}};
 }
 
 }  // namespace
