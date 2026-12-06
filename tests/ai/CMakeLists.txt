@@ -11,6 +11,7 @@ agentic_cmake_add_gtest(agentic_cmake_ai_tests)
 target_sources(agentic_cmake_ai_tests PRIVATE openai_format_test.cpp)
 
 # T4 Tool arguments
+target_sources(agentic_cmake_ai_tests PRIVATE tool_arguments_test.cpp)
 
 # T5 Tool runner
 target_sources(agentic_cmake_ai_tests PRIVATE tool_runner_test.cpp)

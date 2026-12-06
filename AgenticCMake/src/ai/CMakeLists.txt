@@ -23,6 +23,7 @@ set_target_properties(agentic_cmake_ai PROPERTIES AUTOMOC OFF)
 target_sources(agentic_cmake_ai PRIVATE openai_format.cpp openai_format.h)
 
 # T4 Tool arguments
+target_sources(agentic_cmake_ai PRIVATE ai_tool.h tool_arguments.cpp tool_arguments.h)
 
 # T5 Tool runner
 target_sources(agentic_cmake_ai PRIVATE tool_runner.cpp tool_runner.h)

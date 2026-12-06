@@ -25,6 +25,10 @@ class MockProvider;
 // T3 OpenAI format
 
 // T4 Tool arguments
+struct AiTool;
+enum class BlockKind;
+// The result text of a tool call, or the message of its refusal.
+using ToolResult = std::expected<std::string, std::string>;
 
 // T5 Tool runner
 class ToolRunner;
