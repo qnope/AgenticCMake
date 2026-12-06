@@ -25,6 +25,8 @@ target_sources(agentic_cmake_model PRIVATE
     qt_auto.h
     qt_file_kind.cpp
     qt_file_kind.h
+    qt_switch_state.cpp
+    qt_switch_state.h
     table_model.h
     target_details_merge.cpp
     target_details_merge.h
