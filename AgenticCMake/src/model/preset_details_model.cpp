@@ -8,6 +8,8 @@
 #include <QCoreApplication>
 #include <QVariant>
 
+#include "model/inherits_choices.h"
+
 namespace agentic_cmake::model {
 
 namespace {
@@ -104,6 +106,33 @@ std::string value_text(const PresetDetailsNode& row) {
     return row.kind == DetailRow::CacheVariable ? cache_value_text(*row.value) : details_value_text(*row.value);
 }
 
+// The parents named by the own `inherits` of the row: a string or a list of strings.
+std::vector<std::string> parents_of(const PresetDetailsNode& row) {
+    if (!row.value || row.inherited) {
+        return {};
+    }
+    if (row.value->is_string()) {
+        return {row.value->get<std::string>()};
+    }
+    std::vector<std::string> parents;
+    if (row.value->is_array()) {
+        for (const Json& parent : *row.value) {
+            if (parent.is_string()) {
+                parents.push_back(parent.get<std::string>());
+            }
+        }
+    }
+    return parents;
+}
+
+QStringList to_qt(const std::vector<std::string>& names) {
+    QStringList list;
+    for (const auto& name : names) {
+        list.append(QString::fromStdString(name));
+    }
+    return list;
+}
+
 bool is_checked(const PresetDetailsNode& row) { return row.value && row.value->is_boolean() && row.value->get<bool>(); }
 
 }  // namespace
@@ -115,6 +144,7 @@ PresetDetailsModel::PresetDetailsModel(const std::vector<PresetEntry>& entries, 
       kind_(kind),
       name_(std::move(name)),
       configure_presets_(names_of(presets_of(entries, PresetKind::Configure))),
+      offered_parents_(offered_parents(entries, kind, name_)),
       included_file_(file_if_included(entries, kind, name_, main_file)),
       request_(std::move(request)) {}
 
@@ -176,6 +206,12 @@ QVariant PresetDetailsModel::value_data(const PresetDetailsNode& row, int role) 
         return checkbox ? QVariant{static_cast<int>(is_checked(row) ? Qt::Checked : Qt::Unchecked)} : QVariant{};
     case ChoicesRole:
         return row.editor == DetailEditor::Choice ? QVariant{configure_presets_} : QVariant{};
+    case InheritsItemsRole:
+        return row.editor == DetailEditor::Inherits
+                   ? QVariant::fromValue(inherits_items(parents_of(row), offered_parents_))
+                   : QVariant{};
+    case ParentsRole:
+        return row.editor == DetailEditor::Inherits ? QVariant{to_qt(parents_of(row))} : QVariant{};
     default:
         return {};
     }
@@ -220,6 +256,10 @@ bool PresetDetailsModel::setData(const QModelIndex& index, const QVariant& value
     if (role != Qt::EditRole) {
         return false;
     }
+    if (row.editor == DetailEditor::Inherits) {
+        ask_parents_change(row, value.toStringList());
+        return true;
+    }
     const auto text = value.toString().trimmed().toStdString();
     if (text.empty()) {
         ask_change(row, std::nullopt);
@@ -244,6 +284,18 @@ void PresetDetailsModel::ask_change(const PresetDetailsNode& row, std::optional<
         return;
     }
     request_(presets::FieldChange{.kind = kind_, .preset = name_, .path = row.path, .value = std::move(value)});
+}
+
+void PresetDetailsModel::ask_parents_change(const PresetDetailsNode& row, const QStringList& parents) const {
+    std::vector<std::string> names;
+    for (const auto& parent : parents) {
+        if (auto name = parent.trimmed().toStdString(); !name.empty()) {
+            names.push_back(std::move(name));
+        }
+    }
+    if (names != parents_of(row)) {
+        ask_change(row, inherits_value(names));
+    }
 }
 
 }  // namespace agentic_cmake::model

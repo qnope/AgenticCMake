@@ -25,6 +25,8 @@ target_sources(agentic_cmake_gui PRIVATE
     fwd_decls.h
     graph_view.cpp
     graph_view.h
+    inherits_delegate.cpp
+    inherits_delegate.h
     link_package_dialog.cpp
     link_package_dialog.h
     namespace_dialog.cpp
