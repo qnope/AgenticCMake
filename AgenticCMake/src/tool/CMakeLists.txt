@@ -67,3 +67,8 @@ target_sources(agentic_cmake_tool PRIVATE
 target_sources(agentic_cmake_tool PRIVATE
     alias_name.cpp
     alias_name.h)
+
+# Alias edits (alias-namespaces T5)
+target_sources(agentic_cmake_tool PRIVATE
+    alias_edits.cpp
+    alias_edits.h)

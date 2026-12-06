@@ -8,6 +8,8 @@
 #include <utility>
 #include <variant>
 
+#include "tool/alias_edits.h"
+
 namespace agentic_cmake::tool {
 
 namespace {
@@ -66,7 +68,8 @@ PendingProject with_target(const PendingProject& pending, Target target) {
     auto result = pending;
     auto targets = pending.project.targets();
     std::ranges::replace_if(targets, [&](const Target& old) { return old.name == target.name; }, target);
-    result.project = Project{pending.project.directories(), std::move(targets), pending.project.aliases()};
+    result.project = Project{pending.project.directories(), std::move(targets), pending.project.aliases(),
+                             pending.project.name()};
     result.changed_targets.insert(target.name);
     return result;
 }
@@ -121,6 +124,9 @@ std::optional<std::filesystem::path> path_in_project(const PendingProject& pendi
 
 EditResult add_value(const PendingProject& pending, std::string_view name, SettingCategory category,
                      std::string value, Visibility visibility) {
+    if (category == SettingCategory::Aliases) {
+        return add_alias(pending, name, std::move(value));
+    }
     auto target = editable_target(pending, name);
     if (!target) {
         return std::unexpected{target.error()};
@@ -137,6 +143,9 @@ EditResult add_value(const PendingProject& pending, std::string_view name, Setti
 
 EditResult remove_value(const PendingProject& pending, std::string_view name, SettingCategory category,
                         std::size_t index) {
+    if (category == SettingCategory::Aliases) {
+        return remove_alias(pending, name, index);
+    }
     return edit_value(pending, name, category, index,
                       [](const Target&, std::vector<SettingValue>& values, std::size_t at) {
                           values.erase(values.begin() + static_cast<std::ptrdiff_t>(at));
@@ -146,6 +155,9 @@ EditResult remove_value(const PendingProject& pending, std::string_view name, Se
 
 EditResult change_value(const PendingProject& pending, std::string_view name, SettingCategory category,
                         std::size_t index, std::string value) {
+    if (category == SettingCategory::Aliases) {
+        return rename_alias(pending, name, index, std::move(value));
+    }
     return edit_value(pending, name, category, index,
                       [&](const Target&, std::vector<SettingValue>& values, std::size_t at) {
                           values[at].value = std::move(value);
@@ -155,6 +167,9 @@ EditResult change_value(const PendingProject& pending, std::string_view name, Se
 
 EditResult change_visibility(const PendingProject& pending, std::string_view name, SettingCategory category,
                              std::size_t index, Visibility visibility) {
+    if (category == SettingCategory::Aliases) {
+        return change_alias_visibility();
+    }
     return edit_value(pending, name, category, index,
                       [&](const Target& target, std::vector<SettingValue>& values, std::size_t at) {
                           values[at].visibility = visibility;
