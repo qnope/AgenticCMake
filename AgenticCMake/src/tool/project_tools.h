@@ -81,6 +81,7 @@ public:
                            Visibility visibility);
     Done add_source(std::string_view target, const std::string& path);
     Done link_package(std::string_view target, const LinkedPackage& package, Visibility visibility);
+    Done add_namespace(std::string_view ns);
 
     // Writes the pending target edits and reconfigures (apply_edits); nothing without pending edits.
     Done apply();

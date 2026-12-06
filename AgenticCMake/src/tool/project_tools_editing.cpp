@@ -69,6 +69,10 @@ ProjectTools::Done ProjectTools::link_package(std::string_view target, const Lin
     return target_tools().and_then([&](TargetTools tools) { return tools.link_package(target, package, visibility); });
 }
 
+ProjectTools::Done ProjectTools::add_namespace(std::string_view ns) {
+    return target_tools().and_then([&](TargetTools tools) { return tools.add_namespace(ns); });
+}
+
 ProjectTools::Done ProjectTools::add_preset(presets::PresetKind kind, std::string_view name) {
     return preset_tools().and_then([&](PresetTools* tools) { return tools->add_preset(kind, name); });
 }
