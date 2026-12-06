@@ -27,6 +27,7 @@ target_sources(agentic_cmake_ai_tests PRIVATE condition_arguments_test.cpp)
 # T9 Target tools
 
 # T10 Option tools
+target_sources(agentic_cmake_ai_tests PRIVATE option_tool_calls_test.cpp)
 
 # T11 Move tools
 target_sources(agentic_cmake_ai_tests PRIVATE move_tool_calls_test.cpp)

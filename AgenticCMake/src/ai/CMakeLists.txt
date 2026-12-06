@@ -39,6 +39,7 @@ target_sources(agentic_cmake_ai PRIVATE condition_arguments.cpp condition_argume
 # T9 Target tools
 
 # T10 Option tools
+target_sources(agentic_cmake_ai PRIVATE option_tool_calls.cpp option_tool_calls.h)
 
 # T11 Move tools
 target_sources(agentic_cmake_ai PRIVATE move_tool_calls.cpp move_tool_calls.h)
