@@ -4,6 +4,7 @@ target_sources(agentic_cmake_tool_tests PRIVATE
     apply_command_test.cpp
     command_stack_test.cpp
     edit_commands_test.cpp
+    empty_folder_test.cpp
     new_project_test.cpp
     preset_commands_test.cpp
     project_editing_test.cpp
