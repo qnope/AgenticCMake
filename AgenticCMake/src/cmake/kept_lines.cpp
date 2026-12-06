@@ -63,7 +63,7 @@ std::optional<CommentLines> comment_above(std::string_view text, int line) {
     if (first == line) {
         return std::nullopt;
     }
-    const std::vector<std::string_view> comment(lines.begin() + first - 1, lines.begin() + line - 1);
+    const std::vector<std::string_view> comment(lines.begin() + (first - 1), lines.begin() + (line - 1));
     return CommentLines{.first_line = first, .text = joined(comment, 0)};
 }
 

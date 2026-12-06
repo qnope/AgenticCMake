@@ -108,8 +108,8 @@ std::string set_subdirectory_condition(std::string_view text, std::string_view d
     if (!lines[replaced.last - 1].ends_with('\n')) {
         new_lines.back().pop_back();
     }
-    lines.erase(lines.begin() + replaced.first - 1, lines.begin() + replaced.last);
-    lines.insert(lines.begin() + replaced.first - 1, new_lines.begin(), new_lines.end());
+    lines.erase(lines.begin() + (replaced.first - 1), lines.begin() + replaced.last);
+    lines.insert(lines.begin() + (replaced.first - 1), new_lines.begin(), new_lines.end());
     return join(lines);
 }
 

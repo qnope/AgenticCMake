@@ -107,7 +107,7 @@ std::string replace_option(std::string_view text, int first_line, const std::opt
         }
         return kept;
     }
-    const auto first = lines.begin() + first_line - 1;
+    const auto first = lines.begin() + (first_line - 1);
     const auto last = lines.begin() + *last_line;
     const auto newline = (last - 1)->ends_with('\n') ? "\n" : "";
     const auto indent = first->substr(0, first->find_first_not_of(" \t"));
