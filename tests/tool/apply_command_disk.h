@@ -11,6 +11,7 @@
 #include <string>
 #include <utility>
 
+#include "temp_folder.h"
 #include "model/pending_project.h"
 #include "model/project.h"
 #include "tool/apply_command.h"
@@ -64,7 +65,7 @@ private:
     static std::filesystem::path empty_test_folder() {
         const auto* info = ::testing::UnitTest::GetInstance()->current_test_info();
         const auto folder =
-            std::filesystem::temp_directory_path() / "agentic_cmake_apply_command_test" / info->name();
+            agentic_cmake::tests::process_temp_folder() / "apply_command_test" / info->name();
         std::filesystem::remove_all(folder);
         std::filesystem::create_directories(folder);
         return folder;

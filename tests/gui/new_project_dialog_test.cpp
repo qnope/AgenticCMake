@@ -3,6 +3,7 @@
 
 #include <gtest/gtest.h>
 
+#include "temp_folder.h"
 #include "gui/new_project_dialog.h"
 
 using namespace agentic_cmake::gui;
@@ -14,7 +15,7 @@ namespace fs = std::filesystem;
 // An empty folder of its own for the running test.
 QString test_folder() {
     const auto* info = ::testing::UnitTest::GetInstance()->current_test_info();
-    const auto folder = fs::temp_directory_path() / "agentic_cmake_new_project_dialog_test" / info->name();
+    const auto folder = agentic_cmake::tests::process_temp_folder() / "new_project_dialog_test" / info->name();
     fs::remove_all(folder);
     fs::create_directories(folder);
     return QString::fromStdString(folder.string());

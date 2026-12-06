@@ -25,9 +25,10 @@ target_sources(agentic_cmake_loader_tests PRIVATE
     static_locked_calls_test.cpp
     static_reader_unknown_test.cpp
     static_target_settings_test.cpp
+    temp_folder_test.cpp
     static_reader_test_helpers.h)
 target_link_libraries(agentic_cmake_loader_tests PRIVATE
-    AgenticCMake::loader Qt6::Network nlohmann_json::nlohmann_json GTest::gtest)
+    AgenticCMake::loader Qt6::Network nlohmann_json::nlohmann_json GTest::gtest agentic_cmake_test_support)
 target_compile_definitions(agentic_cmake_loader_tests PRIVATE
     AGENTIC_CMAKE_TESTS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/..")
 agentic_cmake_apply_options(agentic_cmake_loader_tests)
@@ -40,5 +41,6 @@ target_precompile_headers(agentic_cmake_loader_tests REUSE_FROM agentic_cmake_pc
 # - LocalFileReader.*: writes and reads files on disk.
 # - HttpFileReader.*: talks to a local QTcpServer over TCP; one test waits for a 200 ms timeout.
 # - PresetsLoaderOnDisk.*: writes CMakePresets.json and the files it includes on disk, then reads them.
-set(agentic_cmake_slow_loader_tests "ProjectLoader.*:CMakeProjectSource.*:FileApiReply.*:LocalFileReader.*:HttpFileReader.*:PresetsLoaderOnDisk.*")
+# - ProcessTempFolderDisk.*: writes a file under the folder of the process, then removes that folder.
+set(agentic_cmake_slow_loader_tests "ProjectLoader.*:CMakeProjectSource.*:FileApiReply.*:LocalFileReader.*:HttpFileReader.*:PresetsLoaderOnDisk.*:ProcessTempFolderDisk.*")
 agentic_cmake_add_gtest(agentic_cmake_loader_tests SLOW "${agentic_cmake_slow_loader_tests}")

@@ -5,6 +5,7 @@
 
 #include <gtest/gtest.h>
 
+#include "temp_folder.h"
 #include "cmake/configure_command.h"
 #include "cmake/configure_runner.h"
 
@@ -24,7 +25,7 @@ ConfigureCommand shell(std::string script) {
 }
 
 std::filesystem::path fresh_dir(const std::string& name) {
-    const auto dir = std::filesystem::temp_directory_path() / "agentic_cmake_runner_test" / name;
+    const auto dir = agentic_cmake::tests::process_temp_folder() / "runner_test" / name;
     std::filesystem::remove_all(dir);
     std::filesystem::create_directories(dir);
     return dir;

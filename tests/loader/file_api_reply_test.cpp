@@ -8,6 +8,7 @@
 
 #include <gtest/gtest.h>
 
+#include "temp_folder.h"
 #include "model/project.h"
 #include "loader/file_api_reply.h"
 
@@ -32,8 +33,9 @@ model::Target target(const model::Project& project, const std::string& name) {
 
 // A copy of the fixture in a fresh temporary folder, to add or break files.
 std::filesystem::path copy_fixture(const std::string& name) {
-    const auto build = std::filesystem::temp_directory_path() / ("agentic_cmake_" + name);
+    const auto build = agentic_cmake::tests::process_temp_folder() / "file_api_reply" / name;
     std::filesystem::remove_all(build);
+    std::filesystem::create_directories(build.parent_path());
     std::filesystem::copy(FixtureBuild, build, std::filesystem::copy_options::recursive);
     return build;
 }
@@ -145,7 +147,7 @@ TEST(FileApiReply, NewestIndexIsRead) {
 }
 
 TEST(FileApiReply, MissingReplyNamesTheReplyFolder) {
-    const auto build = std::filesystem::temp_directory_path() / "agentic_cmake_no_reply";
+    const auto build = agentic_cmake::tests::process_temp_folder() / "file_api_reply" / "no_reply";
     std::filesystem::remove_all(build);
     std::filesystem::create_directories(build);
 

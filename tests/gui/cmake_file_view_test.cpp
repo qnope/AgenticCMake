@@ -2,6 +2,7 @@
 
 #include <gtest/gtest.h>
 
+#include "temp_folder.h"
 #include "gui/cmake_file_view.h"
 #include "gui/palette.h"
 
@@ -10,7 +11,8 @@ using namespace agentic_cmake::gui;
 namespace {
 
 std::filesystem::path write_file(const std::string& name, const std::string& content) {
-    const auto path = std::filesystem::temp_directory_path() / name;
+    const auto path = agentic_cmake::tests::process_temp_folder() / "cmake_file_view" / name;
+    std::filesystem::create_directories(path.parent_path());
     std::ofstream{path, std::ios::binary} << content;
     return path;
 }

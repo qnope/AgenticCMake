@@ -10,6 +10,7 @@
 #include <string>
 #include <vector>
 
+#include "temp_folder.h"
 #include "tool/target_structure_edits.h"
 
 using namespace agentic_cmake::model;
@@ -439,7 +440,7 @@ namespace {
 std::filesystem::path test_folder() {
     const auto* info = ::testing::UnitTest::GetInstance()->current_test_info();
     const auto folder =
-        std::filesystem::temp_directory_path() / "agentic_cmake_target_structure_edits_test" / info->name();
+        agentic_cmake::tests::process_temp_folder() / "target_structure_edits_test" / info->name();
     std::filesystem::remove_all(folder);
     std::filesystem::create_directories(folder / "app" / "tool");
     return folder;

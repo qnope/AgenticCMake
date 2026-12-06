@@ -20,7 +20,7 @@ target_sources(agentic_cmake_cmake_tests PRIVATE
     subdirectory_condition_test.cpp
     target_rewrite_test.cpp
     variable_expansion_test.cpp)
-target_link_libraries(agentic_cmake_cmake_tests PRIVATE AgenticCMake::cmake nlohmann_json::nlohmann_json GTest::gtest)
+target_link_libraries(agentic_cmake_cmake_tests PRIVATE AgenticCMake::cmake nlohmann_json::nlohmann_json GTest::gtest agentic_cmake_test_support)
 agentic_cmake_apply_options(agentic_cmake_cmake_tests)
 target_precompile_headers(agentic_cmake_cmake_tests REUSE_FROM agentic_cmake_pch_test_core)
 # Each test runs in under 1 ms, except these, labelled "slow" (measured with ASan + UBSan, Debug):

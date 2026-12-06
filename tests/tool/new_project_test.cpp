@@ -9,6 +9,7 @@
 #include <QString>
 #include <QtLogging>
 
+#include "temp_folder.h"
 #include "tool/new_project.h"
 
 using namespace agentic_cmake::model;
@@ -38,7 +39,7 @@ std::string read_file(const fs::path& path) {
 // An empty folder of its own for the running test.
 fs::path test_folder() {
     const auto* info = ::testing::UnitTest::GetInstance()->current_test_info();
-    const auto folder = fs::temp_directory_path() / "agentic_cmake_new_project_test" / info->name();
+    const auto folder = agentic_cmake::tests::process_temp_folder() / "new_project_test" / info->name();
     fs::remove_all(folder);
     fs::create_directories(folder);
     return folder;
