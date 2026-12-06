@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "model/fwd_decls.h"
+#include "model/qt_auto.h"
 #include "model/target_settings.h"
 
 namespace agentic_cmake::model {
@@ -33,6 +34,8 @@ struct Directory {
     std::vector<std::string> targets{};
     // True for a directory that is not part of the project (outside the source folder or inside the build folder).
     bool external = false;
+
+    friend bool operator==(const Directory&, const Directory&) = default;
 };
 
 // A target of the project; directory is an index in Project::directories().
@@ -54,6 +57,10 @@ struct Target {
     TargetSettings declared{};
     // The settings computed by cmake (File API); none when cmake did not run.
     std::optional<TargetSettings> effective{};
+    // The AUTOMOC, AUTOUIC and AUTORCC states, read by the static reader.
+    TargetQtAuto qt_auto{};
+
+    friend bool operator==(const Target&, const Target&) = default;
 };
 
 class Project {
@@ -63,13 +70,14 @@ public:
 
     Project() = default;
     Project(std::vector<Directory> directories, std::vector<Target> targets, Aliases aliases = {},
-            std::string name = {});
+            std::string name = {}, ProjectQtAuto qt_auto = {});
 
     [[nodiscard]] const std::vector<Directory>& directories() const { return directories_; }
     [[nodiscard]] const std::vector<Target>& targets() const { return targets_; }
     [[nodiscard]] const Aliases& aliases() const { return aliases_; }
     // The name of the project() call of the top-level CMakeLists.txt; empty without one.
     [[nodiscard]] const std::string& name() const { return name_; }
+    [[nodiscard]] const ProjectQtAuto& qt_auto() const { return qt_auto_; }
 
     [[nodiscard]] std::optional<Target> find_target(std::string_view name) const;
 
@@ -78,6 +86,9 @@ private:
     std::vector<Target> targets_;
     Aliases aliases_;
     std::string name_;
+    ProjectQtAuto qt_auto_;
+
+    friend bool operator==(const Project&, const Project&) = default;
 };
 
 }  // namespace agentic_cmake::model

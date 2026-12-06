@@ -6,6 +6,7 @@ target_sources(agentic_cmake_model_tests PRIVATE
     graph_layout_test.cpp
     package_guess_test.cpp
     project_test.cpp
+    qt_file_kind_test.cpp
     preset_details_edit_test.cpp
     preset_details_model_test.cpp
     preset_details_test_helpers.h

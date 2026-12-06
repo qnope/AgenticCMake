@@ -22,6 +22,9 @@ target_sources(agentic_cmake_model PRIVATE
     presets_list_model.h
     project_tree_model.cpp
     project_tree_model.h
+    qt_auto.h
+    qt_file_kind.cpp
+    qt_file_kind.h
     table_model.h
     target_details_merge.cpp
     target_details_merge.h
