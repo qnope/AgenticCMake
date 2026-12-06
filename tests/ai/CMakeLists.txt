@@ -77,5 +77,6 @@ target_sources(agentic_cmake_ai_tests PRIVATE condition_tool_calls_test.cpp)
 target_sources(agentic_cmake_ai_tests PRIVATE read_tool_calls_fixture.cpp read_tool_calls_fixture.h read_tool_calls_test.cpp)
 
 # T18 Tool catalog
+target_sources(agentic_cmake_ai_tests PRIVATE tool_catalog_test.cpp)
 
 # T19 Prompt session

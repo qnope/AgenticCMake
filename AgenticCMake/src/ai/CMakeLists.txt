@@ -65,5 +65,6 @@ target_sources(agentic_cmake_ai PRIVATE condition_tool_calls.cpp condition_tool_
 target_sources(agentic_cmake_ai PRIVATE read_tool_calls.cpp read_tool_calls.h)
 
 # T18 Tool catalog
+target_sources(agentic_cmake_ai PRIVATE tool_catalog.cpp tool_catalog.h)
 
 # T19 Prompt session

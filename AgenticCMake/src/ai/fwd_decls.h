@@ -67,6 +67,7 @@ class TranscriptModel;
 // T17 Read tools
 
 // T18 Tool catalog
+class ToolCatalog;
 
 // T19 Prompt session
 
