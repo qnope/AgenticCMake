@@ -67,4 +67,9 @@ std::optional<CommentLines> comment_above(std::string_view text, int line) {
     return CommentLines{.first_line = first, .text = joined(comment, 0)};
 }
 
+bool is_blank_line(std::string_view text, int line) {
+    const auto lines = lines_of(text);
+    return line >= 1 && line <= static_cast<int>(lines.size()) && is_blank(lines[static_cast<std::size_t>(line - 1)]);
+}
+
 }  // namespace agentic_cmake::cmake

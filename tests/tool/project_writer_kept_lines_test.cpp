@@ -188,6 +188,7 @@ TEST(ProjectWriterKeptLines, CommentAboveAChainMovesWithItAndNoBlankLineIsLeftAt
               "        -g3\n"
               "        -O0\n"
               ")\n"
+              "\n"
               "# written by hand\n"
               "if(MSVC)\n"
               "    target_compile_definitions(app PRIVATE ON_MSVC)\n"

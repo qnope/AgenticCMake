@@ -1,5 +1,6 @@
 #pragma once
 
+#include <set>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -16,7 +17,9 @@ struct LineRange {
 struct TargetCallLines {
     int add_line = 0;                    // the `add_*` call
     std::vector<int> call_lines;         // the unlocked `target_*` calls
-    std::vector<LineRange> chain_ranges; // the recognized chains, each from its `if` to its `endif`
+    // the lines removed whole: the recognized chains, each from its `if` (or the comment above it that
+    // moves with it) to its `endif`, and the comments that move with a call
+    std::vector<LineRange> chain_ranges;
 };
 
 // `text` with the `add_*` call and the unlocked calls of a target removed (each up to its
@@ -29,6 +32,15 @@ struct TargetCallLines {
 // writes nothing in their place.
 std::string rewrite_target(std::string_view text, const TargetCallLines& lines,
                            const std::vector<std::string>& new_calls);
+
+// The command name of the call text `call` (what comes before its `(`), after the blank and comment lines
+// above it.
+std::string_view call_command(std::string_view call);
+
+// The 1-based lines of `text` that rewrite_target removes: the lines of the calls and chains of `lines`, and
+// each kept blank line that would follow another blank line once they are removed (`inserting`: whether new
+// calls take the place of the `add_*` call).
+std::set<int> rewritten_lines(std::string_view text, const TargetCallLines& lines, bool inserting);
 
 // `text` followed by one blank line and `calls`, one per line; a text without final newline gets
 // one, an empty text gets the calls only.

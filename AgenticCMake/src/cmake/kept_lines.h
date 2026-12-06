@@ -24,4 +24,7 @@ struct CommentLines {
 // comment.
 std::optional<CommentLines> comment_above(std::string_view text, int line);
 
+// Whether the 1-based line `line` of `text` is blank; a line out of the text is not.
+bool is_blank_line(std::string_view text, int line);
+
 }  // namespace agentic_cmake::cmake

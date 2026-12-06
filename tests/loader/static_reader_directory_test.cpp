@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <optional>
 #include <string>
 
@@ -96,6 +97,50 @@ TEST(StaticReaderDirectory, NestedBlockIsNotEditable) {
     EXPECT_EQ(inner.condition, std::nullopt);
     EXPECT_FALSE(inner.condition_editable);
     EXPECT_FALSE(outer.condition_editable);
+}
+
+// FIX2 (run2/projects/dirs): the `if` branch decided false of a block with an `else`.
+TEST(StaticReaderDirectory, CallInABranchDecidedFalseIsListedConditionalAndNotEditable) {
+    const auto result = read({{"CMakeLists.txt", Options + "if(ENABLE_TESTS)\n  add_subdirectory(tests)\nelse()\n"
+                                                           "  add_subdirectory(lib)\nendif()\n"},
+                              {"tests/CMakeLists.txt", "add_executable(unit u.cpp)\n"},
+                              {"lib/CMakeLists.txt", "add_library(lib)\n"}});
+
+    const auto& directories = result.project.directories();
+    const auto tests = std::ranges::find(directories, std::string{"tests"}, &model::Directory::source_path);
+    ASSERT_NE(tests, directories.end());
+    EXPECT_EQ(tests->condition, std::nullopt);
+    EXPECT_FALSE(tests->condition_editable);
+    EXPECT_TRUE(target(result.project, "unit").conditional);
+    EXPECT_FALSE(directory(Options + "if(ENABLE_TESTS)\n  add_subdirectory(tests)\nelse()\n"
+                                     "  add_subdirectory(lib)\nendif()\n",
+                           "lib")
+                     .condition_editable);
+}
+
+// FIX2 (run2 edge project): the `else` of a block whose `if` is decided true.
+TEST(StaticReaderDirectory, CallInABranchAfterABranchDecidedTrueIsListedConditionalAndNotEditable) {
+    const auto result = read({{"CMakeLists.txt", Options + "if(WITH_LIB)\n  add_subdirectory(lib)\nelse()\n"
+                                                           "  add_subdirectory(tests)\nendif()\n"},
+                              {"tests/CMakeLists.txt", "add_executable(unit u.cpp)\n"},
+                              {"lib/CMakeLists.txt", "add_library(lib)\n"}});
+
+    const auto& directories = result.project.directories();
+    const auto tests = std::ranges::find(directories, std::string{"tests"}, &model::Directory::source_path);
+    ASSERT_NE(tests, directories.end());
+    EXPECT_FALSE(tests->condition_editable);
+    EXPECT_TRUE(target(result.project, "unit").conditional);
+    EXPECT_FALSE(target(result.project, "lib").conditional);
+}
+
+// FIX2: a nested block in a branch decided false.
+TEST(StaticReaderDirectory, CallNestedInABranchDecidedFalseIsListed) {
+    const auto inner = directory(Options + "if(ENABLE_TESTS)\n  if(WIN32)\n    add_subdirectory(tests)\n  endif()\n"
+                                           "elseif(WITH_LIB)\n  add_subdirectory(lib)\nendif()\n",
+                                 "tests");
+
+    EXPECT_EQ(inner.source_path, "tests");
+    EXPECT_FALSE(inner.condition_editable);
 }
 
 TEST(StaticReaderDirectory, CallInAnIncludedFileIsNotEditable) {

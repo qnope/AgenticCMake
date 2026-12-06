@@ -155,36 +155,37 @@ private:
     // Reads the first branch decided true; from an undecided condition on, reads every branch from the
     // scope before the if() as conditional, and forgets the variables they change. An add_subdirectory() alone
     // in a recognized block is read even when its condition is false, and its directory records the condition.
-    // Gives the index of the endif.
+    // In a block that holds an add_subdirectory(), the other branches are read too, as not run (see
+    // read_not_run), so that their directories are listed. Gives the index of the endif.
     std::size_t run_if(const Calls& calls, std::size_t begin, std::size_t end, Scope& scope) {
         const auto branches = if_branches(calls, begin, end);
         if (run_recognized_chain(calls, branches, scope)) {
             return branches.endif;
         }
         const auto subdirectory_condition = subdirectory_block_condition(calls, branches, option_names_);
+        const bool reads_every_branch = holds_subdirectory(calls, begin, branches.endif);
         const auto first_directory = state_.directories.size();
         std::vector<Scope> outcomes;
+        bool decided = false;
         for (std::size_t branch = 0; branch < branches.heads.size(); ++branch) {
             const auto head = branches.heads[branch];
             const auto body_end = branch + 1 < branches.heads.size() ? branches.heads[branch + 1] : branches.endif;
-            auto condition = calls[head].name == "else"
-                                       ? cmake::Condition::True
-                                       : cmake::evaluate_condition(calls[head].arguments, scope.variables,
-                                                                   known_names(scope));
-            if (subdirectory_condition && condition == cmake::Condition::False) {
-                condition = cmake::Condition::Undecided;
-            }
-            if (!outcomes.empty() || condition == cmake::Condition::Undecided) {
+            const auto condition = branch_condition(calls[head], scope, subdirectory_condition.has_value());
+            if (decided || (outcomes.empty() && condition == cmake::Condition::False)) {
+                if (reads_every_branch) {
+                    read_not_run(calls, head + 1, body_end, scope);
+                }
+            } else if (!outcomes.empty() || condition == cmake::Condition::Undecided) {
                 auto& outcome = outcomes.emplace_back(scope);
                 outcome.conditional = true;
                 outcome.in_block = true;
                 run(calls, head + 1, body_end, outcome);
                 outcome.in_block = scope.in_block;
-            } else if (condition == cmake::Condition::True) {
+            } else {
                 const auto in_block = std::exchange(scope.in_block, true);
                 run(calls, head + 1, body_end, scope);
                 scope.in_block = in_block;
-                break;
+                decided = true;
             }
         }
         if (!outcomes.empty()) {
@@ -196,6 +197,41 @@ private:
             state_.directories[first_directory].condition_editable = true;
         }
         return branches.endif;
+    }
+
+    // The condition of the branch that starts at `head`; a false one is undecided for an add_subdirectory() alone
+    // in a recognized block (`lone_subdirectory`).
+    [[nodiscard]] cmake::Condition branch_condition(const cmake::CommandCall& head, const Scope& scope,
+                                                    bool lone_subdirectory) const {
+        if (head.name == "else") {
+            return cmake::Condition::True;
+        }
+        const auto condition = cmake::evaluate_condition(head.arguments, scope.variables, known_names(scope));
+        return lone_subdirectory && condition == cmake::Condition::False ? cmake::Condition::Undecided : condition;
+    }
+
+    // Whether the calls from `begin` to `end` hold an add_subdirectory(), at any depth.
+    static bool holds_subdirectory(const Calls& calls, std::size_t begin, std::size_t end) {
+        return std::ranges::contains(calls.begin() + static_cast<std::ptrdiff_t>(begin),
+                                     calls.begin() + static_cast<std::ptrdiff_t>(end), std::string{"add_subdirectory"},
+                                     &cmake::CommandCall::name);
+    }
+
+    // Reads the add_subdirectory() calls of a branch that cmake does not run, in its nested if() blocks too,
+    // from a copy of `scope`: their directories and targets are conditional and not editable; the other calls
+    // of the branch are not read.
+    void read_not_run(const Calls& calls, std::size_t begin, std::size_t end, const Scope& scope) {
+        auto branch = scope;
+        branch.conditional = true;
+        branch.in_block = true;
+        for (auto index = begin; index < end; ++index) {
+            const auto& name = calls[index].name;
+            if (name == "function" || name == "macro" || name == "foreach" || name == "while") {
+                index = block_end(calls, index, end, name, "end" + name);
+            } else if (name == "add_subdirectory") {
+                add_subdirectory(calls[index], branch);
+            }
+        }
     }
 
     // Reads the if() block `branches` as a chain of a target (see run_chain) when it is outside any other block

@@ -79,3 +79,7 @@ target_sources(agentic_cmake_tool_tests PRIVATE
 # Lines of the user kept by the project writer (target-conditions FIX1)
 target_sources(agentic_cmake_tool_tests PRIVATE
     project_writer_kept_lines_test.cpp)
+
+# Layout of a rewritten target (target-conditions FIX2)
+target_sources(agentic_cmake_tool_tests PRIVATE
+    project_writer_layout_test.cpp)

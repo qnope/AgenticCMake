@@ -19,9 +19,9 @@ constexpr std::array<std::string_view, 6> CallOrder = {
 };
 
 // The place of a call in the written order: the `add_*` call first, an unknown command (a chain
-// block) last.
+// block) last; the blank and comment lines above a call do not count.
 std::size_t call_rank(std::string_view call) {
-    const auto name = call.substr(0, call.find('('));
+    const auto name = call_command(call);
     if (name.starts_with("add_")) {
         return 0;
     }
@@ -57,6 +57,8 @@ std::set<int> covered_lines(std::string_view text, const std::vector<int>& first
     return lines;
 }
 
+bool is_blank(std::string_view line) { return line.find_first_not_of(" \t\r") == std::string_view::npos; }
+
 // The 1-based lines covered by the calls and the chains of a target.
 std::set<int> removed_lines(std::string_view text, const TargetCallLines& lines) {
     auto first_lines = lines.call_lines;
@@ -69,8 +71,6 @@ std::set<int> removed_lines(std::string_view text, const TargetCallLines& lines)
     }
     return removed;
 }
-
-bool is_blank(std::string_view line) { return line.find_first_not_of(" \t\r") == std::string_view::npos; }
 
 // The number of blank lines at the end of `lines`.
 std::size_t trailing_blank_count(const std::vector<std::string_view>& lines) {
@@ -104,7 +104,7 @@ std::string join_lines(const std::vector<std::string>& lines) {
 
 std::string rewrite_target(std::string_view text, const TargetCallLines& lines,
                            const std::vector<std::string>& new_calls) {
-    const auto removed = removed_lines(text, lines);
+    const auto removed = rewritten_lines(text, lines, !new_calls.empty());
     const auto inserted = join_lines(ordered(new_calls));
     const auto text_lines = split_lines(text);
     std::string result;
@@ -121,6 +121,36 @@ std::string rewrite_target(std::string_view text, const TargetCallLines& lines,
         result.pop_back();
     }
     return result;
+}
+
+std::string_view call_command(std::string_view call) {
+    while (call.starts_with('\n') || call.starts_with('#')) {
+        const auto end = call.find('\n');
+        call = end == std::string_view::npos ? std::string_view{} : call.substr(end + 1);
+    }
+    return call.substr(0, call.find('('));
+}
+
+std::set<int> rewritten_lines(std::string_view text, const TargetCallLines& lines, bool inserting) {
+    const auto removed = removed_lines(text, lines);
+    const auto text_lines = split_lines(text);
+    auto rewritten = removed;
+    bool after_blank = false; // whether the line written last is blank
+    for (int line = 1; line <= static_cast<int>(text_lines.size()); ++line) {
+        if (line == lines.add_line && inserting) {
+            after_blank = false;
+        }
+        if (removed.contains(line)) {
+            continue;
+        }
+        const bool blank = is_blank(text_lines[line - 1]);
+        if (blank && after_blank && removed.contains(line - 1)) {
+            rewritten.insert(line);
+        } else {
+            after_blank = blank;
+        }
+    }
+    return rewritten;
 }
 
 std::string append_calls(std::string_view text, const std::vector<std::string>& calls) {

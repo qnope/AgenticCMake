@@ -50,14 +50,7 @@ void WorkingFile::rewrite(const cmake::TargetCallLines& original, const std::vec
                                return cmake::LineRange{.first_line = current_line(range.first_line),
                                                        .last_line = current_line(range.last_line)};
                            });
-    auto first_lines = current.call_lines;
-    first_lines.push_back(current.add_line);
-    auto removed = covered_lines(text_, first_lines);
-    for (const auto& range : current.chain_ranges) {
-        for (int line = range.first_line; line <= range.last_line; ++line) {
-            removed.insert(line);
-        }
-    }
+    const auto removed = cmake::rewritten_lines(text_, current, !calls.empty());
     const auto inserted = std::ranges::fold_left(
         calls, 0, [](int count, const std::string& call) { return count + line_count(call); });
     set_text(cmake::rewrite_target(text_, current, calls));

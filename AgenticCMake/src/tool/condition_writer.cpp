@@ -13,6 +13,7 @@
 #include "cmake/block_condition.h"
 #include "cmake/call_extent.h"
 #include "cmake/call_format.h"
+#include "cmake/command_parser.h"
 #include "cmake/condition_blocks.h"
 #include "cmake/kept_lines.h"
 #include "cmake/option_edit.h"
@@ -147,22 +148,46 @@ const model::ChainLines* read_lines(const Target& edited, std::size_t chain) {
 }
 
 // Writes the block of each chain of `edited` in `rewrite`, with its kept lines and the comment above it (the
-// range of the chain then starts at the comment).
+// range of the chain then starts at the comment); a blank line above the chain or its comment stays above it.
 void write_chains(const Target& edited, std::string_view text, const std::set<int>& unlocked,
                   TargetRewrite& rewrite) {
     for (std::size_t chain = 0; chain < edited.chains.size(); ++chain) {
         const auto* read = read_lines(edited, chain);
         auto block = chain_block(edited, chain, read ? kept_texts(*read, text, unlocked) : std::vector<std::string>{});
-        const auto comment = read && !block.empty() ? cmake::comment_above(text, read->first_line) : std::nullopt;
-        if (comment) {
-            block = comment->text + "\n" + block;
-            std::ranges::replace_if(
-                rewrite.lines.chain_ranges,
-                [&](const cmake::LineRange& range) { return range.first_line == read->first_line; },
-                cmake::LineRange{.first_line = comment->first_line, .last_line = read->last_line});
+        if (block.empty()) {
+            continue;
         }
-        if (!block.empty()) {
-            rewrite.calls.push_back(std::move(block));
+        if (read) {
+            const auto comment = cmake::comment_above(text, read->first_line);
+            if (comment) {
+                block = comment->text + "\n" + block;
+                std::ranges::replace_if(
+                    rewrite.lines.chain_ranges,
+                    [&](const cmake::LineRange& range) { return range.first_line == read->first_line; },
+                    cmake::LineRange{.first_line = comment->first_line, .last_line = read->last_line});
+            }
+            if (cmake::is_blank_line(text, (comment ? comment->first_line : read->first_line) - 1)) {
+                block = "\n" + block;
+            }
+        }
+        rewrite.calls.push_back(std::move(block));
+    }
+}
+
+// Moves the comment lines directly above each unconditional call of `rewrite` in `text` above the new call of the
+// same command, when there is one (the comment lines are then removed with the call).
+void move_call_comments(std::string_view text, TargetRewrite& rewrite) {
+    const auto commands = cmake::parse_commands(text);
+    for (const int line : rewrite.lines.call_lines) {
+        const auto call = std::ranges::find(commands, line, &cmake::CommandCall::line);
+        const auto comment = cmake::comment_above(text, line);
+        if (call == commands.end() || !comment) {
+            continue;
+        }
+        const auto target = std::ranges::find(rewrite.calls, std::string_view{call->name}, cmake::call_command);
+        if (target != rewrite.calls.end()) {
+            *target = comment->text + "\n" + *target;
+            rewrite.lines.chain_ranges.push_back({.first_line = comment->first_line, .last_line = line - 1});
         }
     }
 }
@@ -194,6 +219,7 @@ std::vector<std::string> target_calls(const Target& target) {
 TargetRewrite target_rewrite(const Target& loaded, const Target& edited, std::string_view text) {
     const auto unlocked = unlocked_call_lines(loaded, text);
     TargetRewrite rewrite{.lines = target_call_lines(loaded), .calls = branch_calls(edited, std::nullopt)};
+    move_call_comments(text, rewrite);
     write_chains(edited, text, unlocked, rewrite);
     for (const auto& chain : loaded.chain_lines) {
         if (chain.file == loaded.definition_file && !chain.bodies.empty() && !has_chain(edited, chain)) {

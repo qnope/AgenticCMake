@@ -31,7 +31,8 @@ struct TargetRewrite {
 // `edited`: the calls of target_calls, where the lines of each branch of a recognized chain other than its
 // unlocked calls and its blank lines (its locked calls and comments) are written back as they are at the top of
 // the branch; those of an `if` removed by an edit (left with no term) become unconditional; the comment lines
-// directly above a recognized chain move with it, unless nothing is left in the chain.
+// directly above a recognized chain move with it, unless nothing is left in the chain, and so does a blank line
+// above them; the comment lines directly above an unconditional call move above the new call of its command.
 TargetRewrite target_rewrite(const Target& loaded, const Target& edited, std::string_view text);
 
 // Rewrites the changed and deleted options of the loaded project in the file of their call (B8).

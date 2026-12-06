@@ -1,3 +1,4 @@
+#include <set>
 #include <string>
 #include <vector>
 
@@ -10,6 +11,7 @@ namespace {
 using agentic_cmake::cmake::append_calls;
 using agentic_cmake::cmake::append_subdirectory;
 using agentic_cmake::cmake::rewrite_target;
+using agentic_cmake::cmake::rewritten_lines;
 using agentic_cmake::cmake::TargetCallLines;
 
 }  // namespace
@@ -219,6 +221,59 @@ TEST(TargetRewrite, DeletedTargetRemovesItsChains) {
         text, {.add_line = 2, .call_lines = {3}, .chain_ranges = {{.first_line = 4, .last_line = 6}}}, {});
     EXPECT_EQ(result, "add_library(a)\n"
                       "add_library(b)\n");
+}
+
+TEST(TargetRewrite, RemovedChainBetweenBlankLinesLeavesOneBlankLine) {
+    const auto text = "add_executable(app)\n"
+                      "message(a)\n"
+                      "\n"
+                      "if(MSVC)\n"
+                      "    target_compile_options(app PRIVATE /W4)\n"
+                      "endif()\n"
+                      "\n"
+                      "message(b)\n";
+    const auto result = rewrite_target(
+        text, {.add_line = 1, .call_lines = {}, .chain_ranges = {{.first_line = 4, .last_line = 6}}},
+        {"add_executable(app)"});
+    EXPECT_EQ(result, "add_executable(app)\n"
+                      "message(a)\n"
+                      "\n"
+                      "message(b)\n");
+}
+
+TEST(TargetRewrite, DeletedTargetBetweenBlankLinesLeavesOneBlankLine) {
+    const auto text = "add_library(a)\n"
+                      "\n"
+                      "add_executable(app)\n"
+                      "\n"
+                      "add_library(b)\n";
+    const auto result = rewrite_target(text, {.add_line = 3, .call_lines = {}, .chain_ranges = {}}, {});
+    EXPECT_EQ(result, "add_library(a)\n"
+                      "\n"
+                      "add_library(b)\n");
+}
+
+TEST(TargetRewrite, CallUnderAPrefixCommentKeepsItsPlaceInTheCallOrder) {
+    const auto result = rewrite_target("add_executable(app)\n", {.add_line = 1, .call_lines = {}, .chain_ranges = {}},
+                                       {"# links\ntarget_link_libraries(app PRIVATE core)",
+                                        "# sources\ntarget_sources(app PRIVATE main.cpp)", "add_executable(app)"});
+    EXPECT_EQ(result, "add_executable(app)\n"
+                      "# sources\n"
+                      "target_sources(app PRIVATE main.cpp)\n"
+                      "# links\n"
+                      "target_link_libraries(app PRIVATE core)\n");
+}
+
+TEST(TargetRewrite, CollapsedBlankLinesAreAmongTheRewrittenLines) {
+    const auto text = "add_executable(app)\n"
+                      "\n"
+                      "if(MSVC)\n"
+                      "endif()\n"
+                      "\n"
+                      "add_library(b)\n";
+    const auto lines = rewritten_lines(
+        text, {.add_line = 1, .call_lines = {}, .chain_ranges = {{.first_line = 3, .last_line = 4}}}, true);
+    EXPECT_EQ(lines, (std::set<int>{1, 3, 4, 5}));
 }
 
 TEST(TargetAppend, AppendsOneBlankLineThenTheCalls) {
