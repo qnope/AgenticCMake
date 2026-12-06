@@ -3,6 +3,7 @@
 #include <expected>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 
 #include <QWidget>
@@ -17,9 +18,15 @@
 
 namespace agentic_cmake::gui {
 
+// The value whose condition a double click on `index` of the details edits: the Condition cell of a value whose
+// condition is editable (B22); none in read-only mode, on a locked value or on another cell.
+std::optional<ValueRef> condition_value(const model::TargetDetailsModel& details, const QModelIndex& index,
+                                        bool read_only);
+
 // The panel of the current target: its header and the tree of its details, or "No target selected".
 // On the tools of an editable project, its name and type are editable when the target allows it, "Add" adds a value of a
-// category, "Remove" removes the selected unlocked values, "Apply" and "Cancel" act on the pending edits.
+// category, "Remove" removes the selected unlocked values, "Apply" and "Cancel" act on the pending edits; a double
+// click on the Condition cell of an editable value opens the value condition dialog, whose OK sets the condition.
 class TargetDetailsPanel : public QWidget {
 public:
     using ApplyCallback = std::function<void()>;
@@ -54,11 +61,13 @@ private:
     void link_vcpkg_package();
     void rename_from_header();
     void change_type_from_header();
+    void edit_condition(const QModelIndex& index);
 
     Ui::TargetDetailsPanel ui_;
     std::unique_ptr<TargetSelectionLink> link_;
     QMenu* add_menu_ = nullptr;
     QMenu* links_menu_ = nullptr;
+    tool::ProjectTools* tools_ = nullptr;
     bool read_only_ = false;
     ApplyCallback apply_;
 };

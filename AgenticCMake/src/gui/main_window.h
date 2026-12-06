@@ -176,6 +176,7 @@ private:
     void report(const QString& title, const tool::ProjectTools::Done& done);
     void tree_action(TreeAction action, const std::string& value);
     tool::ProjectTools::Done ask_new_target(const std::string& directory);
+    tool::ProjectTools::Done ask_directory_condition(const std::string& directory);
     void ask_project();
     void ask_new_project();
     void ask_read_only_project();

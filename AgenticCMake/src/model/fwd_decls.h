@@ -25,6 +25,7 @@ class TargetDetailsModel;
 enum class NodeKind;
 struct Directory;
 struct DeclaredOption;
+struct OptionRow;
 struct Target;
 class Project;
 struct NodePlacement;

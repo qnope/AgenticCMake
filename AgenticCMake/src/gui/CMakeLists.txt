@@ -75,7 +75,8 @@ target_sources(agentic_cmake_gui PRIVATE
     visibility_delegate.cpp
     visibility_delegate.h
     variables_panel.cpp
-    variables_panel.h)
+    variables_panel.h
+    variables_panel_options.cpp)
 target_include_directories(agentic_cmake_gui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
 target_link_libraries(agentic_cmake_gui PUBLIC AgenticCMake::presets)
 target_link_libraries(agentic_cmake_gui

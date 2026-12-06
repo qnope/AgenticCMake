@@ -47,6 +47,36 @@
    <item>
     <layout class="QHBoxLayout" name="buttons_layout">
      <item>
+      <widget class="QPushButton" name="new_option">
+       <property name="enabled">
+        <bool>false</bool>
+       </property>
+       <property name="text">
+        <string>New option…</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="edit_option">
+       <property name="enabled">
+        <bool>false</bool>
+       </property>
+       <property name="text">
+        <string>Edit option…</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="delete_option">
+       <property name="enabled">
+        <bool>false</bool>
+       </property>
+       <property name="text">
+        <string>Delete option</string>
+       </property>
+      </widget>
+     </item>
+     <item>
       <spacer name="buttons_spacer">
        <property name="orientation">
         <enum>Qt::Horizontal</enum>
