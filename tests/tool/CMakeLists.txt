@@ -40,7 +40,8 @@ target_sources(agentic_cmake_tool_tests PRIVATE
     preset_tools_test.cpp)
 
 # Read tools (T5)
-target_sources(agentic_cmake_tool_tests PRIVATE)
+target_sources(agentic_cmake_tool_tests PRIVATE
+    read_tools_test.cpp)
 
 # ProjectTools facade (T6)
 target_sources(agentic_cmake_tool_tests PRIVATE)
