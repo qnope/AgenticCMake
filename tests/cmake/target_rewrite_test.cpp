@@ -155,3 +155,87 @@ TEST(TargetAppend, SubdirectoryAlreadyThereChangesNothing) {
     const auto spaced = "project(p)\nADD_SUBDIRECTORY( \"x\" )\n";
     EXPECT_EQ(append_subdirectory(spaced, "x"), spaced);
 }
+
+TEST(TargetRewriteAlias, NewAliasCallsFollowTheAddCallInTheirOrder) {
+    const auto text = "add_library(core)\n"
+                      "target_sources(core PRIVATE a.cpp)\n"
+                      "add_library(Old::core ALIAS core)\n";
+    const auto result = rewrite_target(text, {.add_line = 1, .call_lines = {2}},
+                                       {"target_sources(core PRIVATE a.cpp)",
+                                        "add_library(Demo::core ALIAS core)",
+                                        "add_library(core)",
+                                        "add_library(Demo::base ALIAS core)"});
+    EXPECT_EQ(result, "add_library(core)\n"
+                      "add_library(Demo::core ALIAS core)\n"
+                      "add_library(Demo::base ALIAS core)\n"
+                      "target_sources(core PRIVATE a.cpp)\n");
+}
+
+TEST(TargetRewriteAlias, RemovesAnUnlockedAliasCallWithoutBlankLine) {
+    const auto text = "add_executable(app)\n"
+                      "message(a)\n"
+                      "add_executable(Old::app\n"
+                      "    ALIAS app)\n"
+                      "message(b)\n";
+    const auto result = rewrite_target(text, {.add_line = 1, .call_lines = {}}, {"add_executable(app)"});
+    EXPECT_EQ(result, "add_executable(app)\n"
+                      "message(a)\n"
+                      "message(b)\n");
+}
+
+TEST(TargetRewriteAlias, KeepsLockedAliasCalls) {
+    const auto text = "add_library(core)\n"
+                      "if(WIN32)\n"
+                      "  add_library(Win::core ALIAS core)\n"
+                      "endif()\n"
+                      "function(f)\n"
+                      "  add_library(F::core ALIAS core)\n"
+                      "endfunction()\n"
+                      "add_library(${NS}::core ALIAS core)\n";
+    const auto result = rewrite_target(text, {.add_line = 1, .call_lines = {}},
+                                       {"add_library(core STATIC)", "add_library(Demo::core ALIAS core)"});
+    EXPECT_EQ(result, "add_library(core STATIC)\n"
+                      "add_library(Demo::core ALIAS core)\n"
+                      "if(WIN32)\n"
+                      "  add_library(Win::core ALIAS core)\n"
+                      "endif()\n"
+                      "function(f)\n"
+                      "  add_library(F::core ALIAS core)\n"
+                      "endfunction()\n"
+                      "add_library(${NS}::core ALIAS core)\n");
+}
+
+TEST(TargetRewriteAlias, KeepsCommentsBlankLinesAndAliasesOfOtherTargets) {
+    const auto text = "# top\n"
+                      "add_library(core)\n"
+                      "\n"
+                      "# aliases\n"
+                      "add_library(Old::core ALIAS core)\n"
+                      "add_library(other)\n"
+                      "add_library(Old::other ALIAS other)\n"
+                      "add_library(Old::core2 ALIAS core2)\n";
+    const auto result = rewrite_target(text, {.add_line = 2, .call_lines = {}},
+                                       {"add_library(core)", "add_library(New::core ALIAS core)"});
+    EXPECT_EQ(result, "# top\n"
+                      "add_library(core)\n"
+                      "add_library(New::core ALIAS core)\n"
+                      "\n"
+                      "# aliases\n"
+                      "add_library(other)\n"
+                      "add_library(Old::other ALIAS other)\n"
+                      "add_library(Old::core2 ALIAS core2)\n");
+}
+
+TEST(TargetRewriteAlias, DeletedTargetRemovesItsUnlockedAliasCalls) {
+    const auto text = "add_library(core)\n"
+                      "add_library(Old::core ALIAS core)\n"
+                      "if(A)\n"
+                      "  add_library(A::core ALIAS core)\n"
+                      "endif()\n"
+                      "add_library(b)\n";
+    const auto result = rewrite_target(text, {.add_line = 1, .call_lines = {}}, {});
+    EXPECT_EQ(result, "if(A)\n"
+                      "  add_library(A::core ALIAS core)\n"
+                      "endif()\n"
+                      "add_library(b)\n");
+}

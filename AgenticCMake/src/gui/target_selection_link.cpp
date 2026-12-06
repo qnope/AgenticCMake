@@ -106,11 +106,26 @@ std::expected<QModelIndex, std::string> TargetSelectionLink::add_empty_value(mod
     const auto visibility = new_value_visibility();
     auto done = editing_tools().and_then(
         [&](tool::ProjectTools* tools) { return tools->add_value(target_name_, category, {}, visibility); });
+    return added_row(std::move(done), category, {});
+}
+
+std::expected<QModelIndex, std::string> TargetSelectionLink::add_alias() {
+    auto tools = editing_tools();
+    if (!tools) {
+        return std::unexpected{std::move(tools.error())};
+    }
+    const auto alias = proposed_alias((*tools)->session()->pending(), target_name_);
+    auto done = (*tools)->add_value(target_name_, model::SettingCategory::Aliases, alias, model::Visibility::None);
+    return added_row(std::move(done), model::SettingCategory::Aliases, alias);
+}
+
+std::expected<QModelIndex, std::string> TargetSelectionLink::added_row(EditDone done, model::SettingCategory category,
+                                                                       const std::string& value) const {
     if (!done) {
         return std::unexpected{std::move(done.error())};
     }
     return details_->find([&](const model::DetailsNode& row) {
-        return row.category == category && row.text.empty() && row.lock == model::CallLock::None;
+        return row.category == category && row.text == value && row.lock == model::CallLock::None;
     });
 }
 

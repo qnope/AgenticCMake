@@ -23,7 +23,7 @@ struct ValueRef {
 };
 
 // The target edits of an edit session: each tool pushes the edit on the session, with the undo text that the
-// Target panel uses, or is refused with a message and pushes nothing. A target that is not in the pending project
+// Target panel uses (for the category Aliases: "Add alias", "Rename alias" and "Remove alias"), or is refused with a message and pushes nothing. A target that is not in the pending project
 // is refused with "Unknown target <name>".
 class TargetTools {
 public:
@@ -45,10 +45,14 @@ public:
                              Visibility visibility);
     Result add_source(std::string_view target, const std::string& path);
     Result link_package(std::string_view target, const LinkedPackage& package, Visibility visibility);
+    // Puts every library of the project in the namespace `ns` (tool::add_namespace), named "Add namespace".
+    Result add_namespace(std::string_view ns);
 
 private:
     // Pushes `edit` named by the translation of `text`; refused when `target` is not in the pending project.
     Result push(const char* text, std::string_view target, const EditSession::Edit& edit);
+    // Removes the values as one command named by the translation of `text`.
+    Result remove_values(const char* text, std::string_view target, std::vector<ValueRef> values);
 
     EditSession* session_;
 };

@@ -9,8 +9,10 @@
 #include <string_view>
 #include <utility>
 
+#include "cmake/alias_call.h"
 #include "cmake/call_extent.h"
 #include "cmake/call_format.h"
+#include "cmake/command_parser.h"
 #include "cmake/find_package_edit.h"
 #include "cmake/target_rewrite.h"
 #include "tool/project_workspace.h"
@@ -47,26 +49,6 @@ cmake::CallValues call_values(const std::vector<SettingValue>& values) {
     return result;
 }
 
-// The `target_*` calls of the unlocked values of a target, in the written order.
-std::vector<std::string> target_calls(const Target& target) {
-    const auto& declared = target.declared;
-    const std::array<std::pair<std::string_view, const std::vector<SettingValue>*>, 6> categories{{
-        {"target_sources", &declared.sources},
-        {"target_include_directories", &declared.include_directories},
-        {"target_compile_definitions", &declared.compile_definitions},
-        {"target_compile_options", &declared.compile_options},
-        {"target_compile_features", &declared.compile_features},
-        {"target_link_libraries", &declared.links},
-    }};
-    std::vector<std::string> calls;
-    for (const auto& [command, values] : categories) {
-        if (auto call = cmake::target_call(command, target.name, call_values(*values)); !call.empty()) {
-            calls.push_back(std::move(call));
-        }
-    }
-    return calls;
-}
-
 std::optional<cmake::AddCallType> add_call_type(TargetType type) {
     switch (type) {
     case TargetType::Executable:
@@ -87,6 +69,38 @@ std::optional<cmake::AddCallType> add_call_type(TargetType type) {
     return std::nullopt;
 }
 
+// The alias calls of the unlocked aliases of a target, in the order of its aliases.
+std::vector<std::string> alias_calls(const Target& target) {
+    std::vector<std::string> calls;
+    if (const auto type = add_call_type(target.type)) {
+        for (const auto& alias : target.declared.aliases | std::views::filter(is_unlocked)) {
+            calls.push_back(cmake::alias_call(alias.value, target.name, *type));
+        }
+    }
+    return calls;
+}
+
+// The alias calls of the unlocked aliases and the `target_*` calls of the unlocked values of a target, in the
+// written order.
+std::vector<std::string> target_calls(const Target& target) {
+    const auto& declared = target.declared;
+    const std::array<std::pair<std::string_view, const std::vector<SettingValue>*>, 6> categories{{
+        {"target_sources", &declared.sources},
+        {"target_include_directories", &declared.include_directories},
+        {"target_compile_definitions", &declared.compile_definitions},
+        {"target_compile_options", &declared.compile_options},
+        {"target_compile_features", &declared.compile_features},
+        {"target_link_libraries", &declared.links},
+    }};
+    auto calls = alias_calls(target);
+    for (const auto& [command, values] : categories) {
+        if (auto call = cmake::target_call(command, target.name, call_values(*values)); !call.empty()) {
+            calls.push_back(std::move(call));
+        }
+    }
+    return calls;
+}
+
 // The lines `first` to `last` of `text`, without final newline.
 std::string text_lines(std::string_view text, int first, int last) {
     std::string result;
@@ -100,23 +114,34 @@ std::string text_lines(std::string_view text, int first, int last) {
     return result;
 }
 
-// The `add_*` call of a target: written anew when its name and type are editable, else as it was written in
-// `original_text` at its definition line.
-std::string add_call_text(const Target& target, std::string_view original_text) {
+// True when the call at `line` of `text` is an `add_library` call with no type keyword after the name.
+bool written_without_type(std::string_view text, int line) {
+    static constexpr std::array<std::string_view, 5> TypeKeywords{"STATIC", "SHARED", "MODULE", "OBJECT",
+                                                                    "INTERFACE"};
+    const auto calls = cmake::parse_commands(text);
+    const auto call = std::ranges::find(calls, line, &cmake::CommandCall::line);
+    return call != calls.end() && call->name == "add_library" &&
+           (call->arguments.size() < 2 || !std::ranges::contains(TypeKeywords, call->arguments[1].value));
+}
+
+// The `add_*` call of a target: written anew when its name and type are editable (with no type keyword when
+// `untyped`), else as it was written in `original_text` at its definition line.
+std::string add_call_text(const Target& target, std::string_view original_text, bool untyped = false) {
     const auto type = add_call_type(target.type);
     if (target.editable && type) {
-        return cmake::add_call(*type, target.name);
+        return cmake::add_call(*type, target.name, !untyped);
     }
     const auto first = target.definition_line;
     return text_lines(original_text, first, cmake::call_last_line(original_text, first).value_or(first));
 }
 
-// The add_* call line and the unlocked call lines of a loaded target in its definition file.
+// The add_* call line and the unlocked call lines (alias calls included) of a loaded target in its definition file.
 cmake::TargetCallLines call_lines(const Target& loaded) {
     std::set<int> lines;
     for (const auto* values : {&loaded.declared.sources, &loaded.declared.include_directories,
                                &loaded.declared.compile_definitions, &loaded.declared.compile_options,
-                               &loaded.declared.compile_features, &loaded.declared.links}) {
+                               &loaded.declared.compile_features, &loaded.declared.links,
+                               &loaded.declared.aliases}) {
         for (const auto& value : *values) {
             if (is_unlocked(value) && value.call.file == loaded.definition_file && value.call.line > 0 &&
                 value.call.line != loaded.definition_line) {
@@ -150,8 +175,12 @@ void rewrite_loaded_targets(const Project& loaded, const PendingProject& pending
             workspace.file(target.definition_file).rewrite(call_lines(target), {});
         } else if (pending.changed_targets.contains(edited->name)) {
             auto& file = workspace.file(target.definition_file);
+            const auto original_text = file.old_text().value_or("");
+            // A library written with no type keyword keeps none while the user does not change its type.
+            const auto untyped =
+                edited->type == target.type && written_without_type(original_text, target.definition_line);
             auto calls = target_calls(*edited);
-            calls.insert(calls.begin(), add_call_text(*edited, file.old_text().value_or("")));
+            calls.insert(calls.begin(), add_call_text(*edited, original_text, untyped));
             file.rewrite(call_lines(target), calls);
         }
     }

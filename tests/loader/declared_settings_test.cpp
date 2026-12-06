@@ -17,7 +17,8 @@ using model::TargetSettings;
 using model::Visibility;
 
 const TargetSettings AppDeclared{.compile_definitions = {{.value = "A=1", .visibility = Visibility::Private}},
-                                 .sources = {{.value = "main.cpp", .visibility = Visibility::Private}}};
+                                 .sources = {{.value = "main.cpp", .visibility = Visibility::Private}},
+                                 .aliases = {{.value = "demo::app", .call = {.file = "CMakeLists.txt", .line = 100}}}};
 const TargetSettings AppEffective{.compile_definitions = {{.value = "A=1"}}, .sources = {{.value = "main.cpp"}}};
 
 // A project loaded by cmake: effective settings, no declared ones.
@@ -32,7 +33,7 @@ Project static_project() {
     return Project{{Directory{.source_path = ".", .targets = {"other", "app"}}},
                    {Target{.name = "other", .declared = {.links = {{.value = "m"}}}},
                     Target{.name = "app", .definition_line = 99, .declared = AppDeclared}},
-                   Project::Aliases{{"demo::app", "app"}}};
+                   Project::Aliases{{"demo::app", "app"}}, "Demo"};
 }
 
 TEST(DeclaredSettings, CopiesTheDeclaredSettingsByNameAndKeepsTheEffectiveOnes) {
@@ -63,6 +64,11 @@ TEST(DeclaredSettings, TakesTheAliasesOfTheStaticProject) {
     const auto merged = with_declared_settings(cmake_project(), static_project());
 
     EXPECT_EQ(merged.aliases(), (Project::Aliases{{"demo::app", "app"}}));
+    EXPECT_EQ(merged.find_target("app")->declared.aliases, AppDeclared.aliases);
+}
+
+TEST(DeclaredSettings, TakesTheProjectNameOfTheStaticProject) {
+    EXPECT_EQ(with_declared_settings(cmake_project(), static_project()).name(), "Demo");
 }
 
 }  // namespace

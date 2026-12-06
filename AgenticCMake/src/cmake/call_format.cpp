@@ -91,9 +91,9 @@ std::string target_call(std::string_view command, std::string_view target, const
     return std::string(command) + "(" + std::string(target) + arguments + ")";
 }
 
-std::string add_call(AddCallType type, std::string_view target) {
-    const auto library = [target](std::string_view kind) {
-        return "add_library(" + std::string(target) + " " + std::string(kind) + ")";
+std::string add_call(AddCallType type, std::string_view target, bool type_keyword) {
+    const auto library = [target, type_keyword](std::string_view kind) {
+        return "add_library(" + std::string(target) + (type_keyword ? " " + std::string(kind) : "") + ")";
     };
     switch (type) {
     case AddCallType::Executable:

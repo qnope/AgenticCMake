@@ -62,11 +62,14 @@ public:
     using Aliases = std::map<std::string, std::string, std::less<>>;
 
     Project() = default;
-    Project(std::vector<Directory> directories, std::vector<Target> targets, Aliases aliases = {});
+    Project(std::vector<Directory> directories, std::vector<Target> targets, Aliases aliases = {},
+            std::string name = {});
 
     [[nodiscard]] const std::vector<Directory>& directories() const { return directories_; }
     [[nodiscard]] const std::vector<Target>& targets() const { return targets_; }
     [[nodiscard]] const Aliases& aliases() const { return aliases_; }
+    // The name of the project() call of the top-level CMakeLists.txt; empty without one.
+    [[nodiscard]] const std::string& name() const { return name_; }
 
     [[nodiscard]] std::optional<Target> find_target(std::string_view name) const;
 
@@ -74,6 +77,7 @@ private:
     std::vector<Directory> directories_;
     std::vector<Target> targets_;
     Aliases aliases_;
+    std::string name_;
 };
 
 }  // namespace agentic_cmake::model

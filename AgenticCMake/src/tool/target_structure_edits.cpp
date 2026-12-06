@@ -99,16 +99,73 @@ Check check_no_locked_value(const Target& target) {
     return {};
 }
 
+// A locked alias call names the target as written: renaming or deleting the target would leave it aliasing a
+// target that no longer exists.
+Check check_no_locked_alias(const Target& target) {
+    if (const auto alias = std::ranges::find_if(target.declared.aliases, is_locked);
+        alias != target.declared.aliases.end()) {
+        return refused(QT_TRANSLATE_NOOP("TargetStructureEdits",
+                                         "The alias %1 of %2 is locked: its call is kept as written, so %2 cannot "
+                                         "be renamed or deleted"),
+                       alias->value, target.name);
+    }
+    return {};
+}
+
 // The checks that the target of this name may be renamed or deleted.
 Check check_unlocked(const PendingProject& pending, const Target& target) {
-    if (auto checked = check_no_locked_value(target); !checked) {
-        return checked;
+    for (const auto& checked : {check_no_locked_value(target), check_no_locked_alias(target)}) {
+        if (!checked) {
+            return checked;
+        }
     }
     return check_no_locked_link(pending, target.name);
 }
 
+// The checks that no locked link names an alias of the target, which deleting it removes.
+Check check_no_locked_alias_link(const PendingProject& pending, const Target& target) {
+    for (const auto& alias : target.declared.aliases) {
+        if (auto checked = check_no_locked_link(pending, alias.value); !checked) {
+            return checked;
+        }
+    }
+    return {};
+}
+
+// The project with these directories, targets and aliases, and the name of `project`.
+Project rebuilt(const Project& project, std::vector<Directory> directories, std::vector<Target> targets,
+                Project::Aliases aliases) {
+    return Project{std::move(directories), std::move(targets), std::move(aliases), project.name()};
+}
+
+// The pending project where every dependency on `name` is renamed to `replacement`, or removed when there is
+// none, and every alias of `name` aliases `replacement`, or is removed when there is none.
+PendingProject retargeted(PendingProject pending, std::string_view name,
+                          const std::optional<std::string>& replacement) {
+    auto targets = pending.project.targets();
+    for (auto& target : targets) {
+        if (replacement) {
+            std::ranges::replace(target.dependencies, name, *replacement);
+        } else {
+            std::erase(target.dependencies, name);
+        }
+    }
+    auto aliases = pending.project.aliases();
+    if (replacement) {
+        std::ranges::for_each(aliases, [&](auto& alias) {
+            if (alias.second == name) {
+                alias.second = *replacement;
+            }
+        });
+    } else {
+        std::erase_if(aliases, [&](const auto& alias) { return alias.second == name; });
+    }
+    pending.project = rebuilt(pending.project, pending.project.directories(), std::move(targets), std::move(aliases));
+    return pending;
+}
+
 // The pending project with every unlocked link to `name` renamed to `replacement`, or removed when there is
-// none; the targets whose links changed are marked changed.
+// none; the targets whose links changed are marked changed. The dependencies are left to retargeted.
 PendingProject relinked(PendingProject pending, std::string_view name, const std::optional<std::string>& replacement) {
     auto targets = pending.project.targets();
     for (auto& target : targets) {
@@ -122,14 +179,13 @@ PendingProject relinked(PendingProject pending, std::string_view name, const std
                     link.value = *replacement;
                 }
             });
-            std::ranges::replace(target.dependencies, name, *replacement);
         } else {
             std::erase_if(target.declared.links, links_to_name);
-            std::erase(target.dependencies, name);
         }
         pending.changed_targets.insert(target.name);
     }
-    pending.project = Project{pending.project.directories(), std::move(targets), pending.project.aliases()};
+    pending.project =
+        rebuilt(pending.project, pending.project.directories(), std::move(targets), pending.project.aliases());
     return pending;
 }
 
@@ -141,7 +197,7 @@ PendingProject with_edited_target(const PendingProject& pending, std::string_vie
     auto targets = pending.project.targets();
     const auto target = std::ranges::find(targets, name, &Target::name);
     edit(targets, target, directories[target->directory].targets);
-    result.project = Project{std::move(directories), std::move(targets), pending.project.aliases()};
+    result.project = rebuilt(pending.project, std::move(directories), std::move(targets), pending.project.aliases());
     return result;
 }
 
@@ -212,7 +268,7 @@ EditResult rename_target(const PendingProject& pending, std::string_view name, c
         renamed->name = new_name;
         std::ranges::replace(directory_targets, name, new_name);
     });
-    result = relinked(std::move(result), name, new_name);
+    result = retargeted(relinked(std::move(result), name, new_name), name, new_name);
     result.changed_targets.erase(std::string{name});
     result.changed_targets.insert(new_name);
     return result;
@@ -259,7 +315,7 @@ EditResult create_target(const PendingProject& pending, const NewTarget& request
         .editable = true,
     });
     auto result = pending;
-    result.project = Project{std::move(directories), std::move(targets), pending.project.aliases()};
+    result.project = rebuilt(pending.project, std::move(directories), std::move(targets), pending.project.aliases());
     result.changed_targets.insert(request.name);
     if (request.type == TargetType::InterfaceLibrary) {
         return result;
@@ -272,14 +328,19 @@ EditResult delete_target(const PendingProject& pending, std::string_view name) {
     if (!target) {
         return std::unexpected{target.error()};
     }
-    if (auto checked = check_unlocked(pending, *target); !checked) {
-        return std::unexpected{checked.error()};
+    for (const auto& checked : {check_unlocked(pending, *target), check_no_locked_alias_link(pending, *target)}) {
+        if (!checked) {
+            return std::unexpected{checked.error()};
+        }
     }
     auto result = with_edited_target(pending, name, [&](auto& targets, auto deleted, auto& directory_targets) {
         std::erase(directory_targets, name);
         targets.erase(deleted);
     });
-    result = relinked(std::move(result), name, std::nullopt);
+    for (const auto& alias : target->declared.aliases) {
+        result = relinked(std::move(result), alias.value, std::nullopt);
+    }
+    result = retargeted(relinked(std::move(result), name, std::nullopt), name, std::nullopt);
     result.changed_targets.erase(std::string{name});
     return result;
 }

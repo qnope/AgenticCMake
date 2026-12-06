@@ -21,6 +21,7 @@ struct ReadState {
     std::vector<model::Directory> directories{};
     std::vector<model::Target> targets{};
     std::map<std::string, std::string, std::less<>> aliases{};  // alias name to the aliased target
+    std::string project_name{};  // the name of the first project() call of the top-level CMakeLists.txt
     // The model name of the last target named from an unknown value, by directory and raw name.
     std::map<std::pair<std::size_t, std::string>, std::string, std::less<>> unknown_named_targets{};
     std::vector<std::pair<std::string, std::vector<std::string>>> links{};  // target, link items as written

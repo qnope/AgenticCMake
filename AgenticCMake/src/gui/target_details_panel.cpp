@@ -137,6 +137,8 @@ void TargetDetailsPanel::update_controls() {
     ui_.name_edit->setEnabled(controls.name);
     ui_.type_edit->setEnabled(controls.type);
     ui_.add->setEnabled(controls.add);
+    const auto target = link_ ? link_->target() : std::nullopt;
+    alias_action_->setEnabled(target && add_entry_enabled(model::SettingCategory::Aliases, *target));
     ui_.remove->setEnabled(controls.remove);
     ui_.apply->setEnabled(controls.apply);
     ui_.cancel->setEnabled(controls.cancel);
@@ -162,6 +164,8 @@ void TargetDetailsPanel::fill_add_menu() {
             add_menu_->addMenu(links_menu_);
         } else if (entry.category == model::SettingCategory::Sources) {
             add_menu_->addAction(entry.text, this, [this] { add_source(); });
+        } else if (entry.category == model::SettingCategory::Aliases) {
+            alias_action_ = add_menu_->addAction(entry.text, this, [this] { add_alias(); });
         } else {
             add_menu_->addAction(entry.text, this, [this, category = entry.category] { add_value(category); });
         }
@@ -187,8 +191,11 @@ void TargetDetailsPanel::fill_links_menu() {
     }
 }
 
-void TargetDetailsPanel::add_value(model::SettingCategory category) {
-    const auto row = link_->add_empty_value(category);
+void TargetDetailsPanel::add_value(model::SettingCategory category) { edit_added(link_->add_empty_value(category)); }
+
+void TargetDetailsPanel::add_alias() { edit_added(link_->add_alias()); }
+
+void TargetDetailsPanel::edit_added(const std::expected<QModelIndex, std::string>& row) {
     show_result(row ? std::expected<void, std::string>{} : std::unexpected{row.error()});
     if (row && row->isValid()) {
         ui_.tree->setCurrentIndex(*row);

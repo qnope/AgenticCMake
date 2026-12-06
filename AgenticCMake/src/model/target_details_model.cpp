@@ -75,8 +75,12 @@ QVariant lock_reason(const DetailsNode& node) {
     return {};
 }
 
+QVariant node_text(const DetailsNode& node) { return QString::fromStdString(node.text); }
+
+// The edit text of a Value cell is its text, so that its cell editor opens with it.
 TargetDetailsModel::Roles roles() {
-    return {{Qt::DisplayRole, [](const DetailsNode& node) { return QVariant{QString::fromStdString(node.text)}; }},
+    return {{Qt::DisplayRole, node_text},
+            {Qt::EditRole, node_text},
             {TargetDetailsModel::TargetRole, [](const DetailsNode& node) { return optional_text(node.target); }},
             {Qt::ToolTipRole, lock_reason},
             {Qt::FontRole, [](const DetailsNode& node) { return node.changed ? QVariant{true} : QVariant{}; }}};
@@ -89,7 +93,8 @@ struct Category {
     bool links = false;
 };
 
-constexpr std::array<Category, 6> Categories{{
+constexpr std::array<Category, 7> Categories{{
+    {QT_TRANSLATE_NOOP("TargetDetailsModel", "Aliases"), &TargetSettings::aliases, SettingCategory::Aliases},
     {QT_TRANSLATE_NOOP("TargetDetailsModel", "Links"), &TargetSettings::links, SettingCategory::Links, true},
     {QT_TRANSLATE_NOOP("TargetDetailsModel", "Compile features"), &TargetSettings::compile_features,
      SettingCategory::CompileFeatures},
@@ -225,7 +230,7 @@ QModelIndex TargetDetailsModel::index(int row, int column, const QModelIndex& pa
 int TargetDetailsModel::columnCount(const QModelIndex&) const { return 2; }
 
 QVariant TargetDetailsModel::data(const QModelIndex& index, int role) const {
-    if (index.isValid() && index.column() == VisibilityColumn && role == Qt::DisplayRole) {
+    if (index.isValid() && index.column() == VisibilityColumn && (role == Qt::DisplayRole || role == Qt::EditRole)) {
         return visibility_text(node(index).visibility);
     }
     if (role == ChoicesRole) {
@@ -273,7 +278,10 @@ bool TargetDetailsModel::is_editable(const QModelIndex& index) const {
         return false;
     }
     const auto& row = node(index);
-    return row.category.has_value() && row.lock == CallLock::None;
+    // An alias has no visibility to edit.
+    const bool has_visibility = row.category != SettingCategory::Aliases;
+    return row.category.has_value() && row.lock == CallLock::None &&
+           (index.column() == ValueColumn || has_visibility);
 }
 
 QVariant TargetDetailsModel::headerData(int section, Qt::Orientation orientation, int role) const {

@@ -13,6 +13,7 @@ target_sources(agentic_cmake_gui_tests PRIVATE
     edit_actions_test.cpp
     link_package_dialog_test.cpp
     new_preset_dialog_test.cpp
+    namespace_dialog_test.cpp
     new_target_dialog_test.cpp
     output_panel_test.cpp
     presets_controller_test.cpp

@@ -6,6 +6,7 @@
 
 #include <QCoreApplication>
 
+#include "tool/namespace_edit.h"
 #include "tool/project_edits.h"
 #include "tool/target_structure_edits.h"
 
@@ -43,27 +44,36 @@ TargetTools::Result TargetTools::change_target_type(std::string_view target, Tar
                 [&](const PendingProject& pending) { return tool::change_type(pending, target, type); });
 }
 
-// The Target panel adds a link with "Add link", and a value of any other category with "Add value".
+// The Target panel adds a link with "Add link", an alias with "Add alias", and a value of any other category with
+// "Add value".
 TargetTools::Result TargetTools::add_value(std::string_view target, SettingCategory category, std::string value,
                                            Visibility visibility) {
-    const auto* text = category == SettingCategory::Links ? QT_TRANSLATE_NOOP("TargetTools", "Add link")
-                                                          : QT_TRANSLATE_NOOP("TargetTools", "Add value");
+    const auto* text = category == SettingCategory::Links     ? QT_TRANSLATE_NOOP("TargetTools", "Add link")
+                       : category == SettingCategory::Aliases ? QT_TRANSLATE_NOOP("TargetTools", "Add alias")
+                                                              : QT_TRANSLATE_NOOP("TargetTools", "Add value");
     return push(text, target, [&](const PendingProject& pending) {
         return tool::add_value(pending, target, category, value, visibility);
     });
 }
 
 TargetTools::Result TargetTools::remove_value(std::string_view target, SettingCategory category, std::size_t index) {
-    return remove_values(target, {{category, index}});
+    const auto* text = category == SettingCategory::Aliases ? QT_TRANSLATE_NOOP("TargetTools", "Remove alias")
+                                                            : QT_TRANSLATE_NOOP("TargetTools", "Remove values");
+    return remove_values(text, target, {{category, index}});
+}
+
+TargetTools::Result TargetTools::remove_values(std::string_view target, std::vector<ValueRef> values) {
+    return remove_values(QT_TRANSLATE_NOOP("TargetTools", "Remove values"), target, std::move(values));
 }
 
 // The values are removed from the last index of a category, so that each index still names the value given.
-TargetTools::Result TargetTools::remove_values(std::string_view target, std::vector<ValueRef> values) {
+TargetTools::Result TargetTools::remove_values(const char* text, std::string_view target,
+                                               std::vector<ValueRef> values) {
     std::ranges::sort(values, std::greater{},
                       [](const ValueRef& value) { return std::pair{value.category, value.index}; });
     const auto duplicates = std::ranges::unique(values);
     values.erase(duplicates.begin(), duplicates.end());
-    return push(QT_TRANSLATE_NOOP("TargetTools", "Remove values"), target, [&](const PendingProject& pending) {
+    return push(text, target, [&](const PendingProject& pending) {
         EditResult result = pending;
         for (const auto& value : values) {
             result = result.and_then([&](const PendingProject& edited) {
@@ -76,7 +86,9 @@ TargetTools::Result TargetTools::remove_values(std::string_view target, std::vec
 
 TargetTools::Result TargetTools::change_value(std::string_view target, SettingCategory category, std::size_t index,
                                               std::string value) {
-    return push(QT_TRANSLATE_NOOP("TargetTools", "Change value"), target, [&](const PendingProject& pending) {
+    const auto* text = category == SettingCategory::Aliases ? QT_TRANSLATE_NOOP("TargetTools", "Rename alias")
+                                                            : QT_TRANSLATE_NOOP("TargetTools", "Change value");
+    return push(text, target, [&](const PendingProject& pending) {
         return tool::change_value(pending, target, category, index, value);
     });
 }
@@ -98,6 +110,11 @@ TargetTools::Result TargetTools::link_package(std::string_view target, const Lin
     return push(QT_TRANSLATE_NOOP("TargetTools", "Link package"), target, [&](const PendingProject& pending) {
         return tool::link_package(pending, target, package, visibility);
     });
+}
+
+TargetTools::Result TargetTools::add_namespace(std::string_view ns) {
+    return session_->push_edit(translated(QT_TRANSLATE_NOOP("TargetTools", "Add namespace")).toStdString(),
+                               [&](const PendingProject& pending) { return tool::add_namespace(pending, ns); });
 }
 
 TargetTools::Result TargetTools::push(const char* text, std::string_view target, const EditSession::Edit& edit) {

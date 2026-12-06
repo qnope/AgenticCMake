@@ -54,3 +54,19 @@ target_sources(agentic_cmake_tool_tests PRIVATE
 # The tools of the panels of the main window (T7)
 target_sources(agentic_cmake_tool_tests PRIVATE
     project_tools_panel_test.cpp)
+
+# Alias name check (alias-namespaces T4)
+target_sources(agentic_cmake_tool_tests PRIVATE
+    alias_name_test.cpp)
+
+# Alias edits (alias-namespaces T5)
+target_sources(agentic_cmake_tool_tests PRIVATE
+    alias_edits_test.cpp)
+
+# Namespace edit (alias-namespaces T7)
+target_sources(agentic_cmake_tool_tests PRIVATE
+    namespace_edit_test.cpp)
+
+# Alias and namespace tools (alias-namespaces T9)
+target_sources(agentic_cmake_tool_tests PRIVATE
+    project_tools_alias_test.cpp)

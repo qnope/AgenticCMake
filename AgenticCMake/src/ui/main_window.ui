@@ -33,6 +33,8 @@
     </property>
     <addaction name="action_undo"/>
     <addaction name="action_redo"/>
+    <addaction name="separator"/>
+    <addaction name="action_add_namespace"/>
    </widget>
    <widget class="QMenu" name="menu_view">
     <property name="title">
@@ -147,6 +149,12 @@
    </property>
    <property name="shortcut">
     <string>Ctrl+Shift+Z</string>
+   </property>
+  </action>
+  <action name="action_add_namespace">
+   <property name="enabled"><bool>false</bool></property>
+   <property name="text">
+    <string>Add &amp;namespace…</string>
    </property>
   </action>
   <action name="action_theme_dark">
