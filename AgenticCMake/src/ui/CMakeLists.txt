@@ -19,6 +19,7 @@ qt_wrap_ui(agentic_cmake_ui_headers
     preset_details_panel.ui
     presets_panel.ui
     project_tree_panel.ui
+    prompt_panel.ui
     qt_switches.ui
     target_details_panel.ui
     value_condition_dialog.ui
