@@ -54,3 +54,9 @@ target_sources(agentic_cmake_tool_tests PRIVATE
 # The tools of the panels of the main window (T7)
 target_sources(agentic_cmake_tool_tests PRIVATE
     project_tools_panel_test.cpp)
+
+# Option edits (target-conditions T10)
+target_sources(agentic_cmake_tool_tests PRIVATE
+    option_edits_test.cpp
+    option_test_project.h
+    option_usage_test.cpp)

@@ -64,3 +64,10 @@ target_sources(agentic_cmake_tool PRIVATE
     project_tools.cpp
     project_tools.h
     project_tools_editing.cpp)
+
+# Option edits (target-conditions T10)
+target_sources(agentic_cmake_tool PRIVATE
+    option_edits.cpp
+    option_edits.h
+    option_usage.cpp
+    option_usage.h)
