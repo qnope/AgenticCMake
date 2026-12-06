@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <array>
 #include <cstddef>
+#include <iterator>
+#include <utility>
 #include <set>
 
 #include "cmake/call_extent.h"
@@ -18,13 +20,70 @@ constexpr std::array<std::string_view, 6> CallOrder = {
     "target_compile_options", "target_compile_features",    "target_link_libraries",
 };
 
-// The place of a call in the written order: the `add_*` call first, an unknown command last.
+// The commands whose calls open a block, with the command that closes it.
+constexpr std::array<std::pair<std::string_view, std::string_view>, 5> Blocks = {{
+    {"if", "endif"},
+    {"foreach", "endforeach"},
+    {"while", "endwhile"},
+    {"function", "endfunction"},
+    {"macro", "endmacro"},
+}};
+
+// Whether `call` is `add_library(<alias> ALIAS <target>)` or `add_executable(...)`.
+bool is_alias_call(const CommandCall& call) {
+    return (call.name == "add_library" || call.name == "add_executable") && call.arguments.size() == 3 &&
+           call.arguments[1].value == "ALIAS";
+}
+
+// Whether `value` is written with a variable, a generator expression or a `@` reference.
+bool is_written_with_reference(std::string_view value) {
+    return value.contains("${") || value.contains("$<") || value.contains('@');
+}
+
+// The place of a call in the written order: the `add_*` call first, then the alias calls, an
+// unknown command last.
 std::size_t call_rank(std::string_view call) {
     const auto name = call.substr(0, call.find('('));
     if (name.starts_with("add_")) {
-        return 0;
+        const auto commands = parse_commands(call);
+        return !commands.empty() && is_alias_call(commands.front()) ? 1 : 0;
     }
-    return static_cast<std::size_t>(std::ranges::find(CallOrder, name) - CallOrder.begin()) + 1;
+    return static_cast<std::size_t>(std::ranges::find(CallOrder, name) - CallOrder.begin()) + 2;
+}
+
+// The new block depth after `call`, from `depth`.
+int block_depth(const CommandCall& call, int depth) {
+    for (const auto& [open, close] : Blocks) {
+        if (call.name == open) {
+            return depth + 1;
+        }
+        if (call.name == close) {
+            return std::max(depth - 1, 0);
+        }
+    }
+    return depth;
+}
+
+// The first lines of the unlocked alias calls, in `text`, of the target defined on `add_line`:
+// not in a block and written with no reference.
+std::vector<int> unlocked_alias_lines(std::string_view text, int add_line) {
+    const auto commands = parse_commands(text);
+    const auto add = std::ranges::find(commands, add_line, &CommandCall::line);
+    if (add == commands.end() || add->arguments.empty() ||
+        is_written_with_reference(add->arguments.front().value)) {
+        return {};
+    }
+    const auto& target = add->arguments.front().value;
+    std::vector<int> lines;
+    int depth = 0;
+    for (const auto& call : commands) {
+        if (depth == 0 && is_alias_call(call) && call.arguments[2].value == target &&
+            !is_written_with_reference(call.arguments[0].value)) {
+            lines.push_back(call.line);
+        }
+        depth = block_depth(call, depth);
+    }
+    return lines;
 }
 
 // `calls` in the written order.
@@ -71,6 +130,7 @@ std::string rewrite_target(std::string_view text, const TargetCallLines& lines,
                            const std::vector<std::string>& new_calls) {
     auto first_lines = lines.call_lines;
     first_lines.push_back(lines.add_line);
+    std::ranges::copy(unlocked_alias_lines(text, lines.add_line), std::back_inserter(first_lines));
     const auto removed = covered_lines(text, first_lines);
     const auto inserted = join_lines(ordered(new_calls));
     const auto text_lines = split_lines(text);
