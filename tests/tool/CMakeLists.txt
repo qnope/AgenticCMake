@@ -10,6 +10,7 @@ target_sources(agentic_cmake_tool_tests PRIVATE
     project_editing_test.cpp
     project_edits_test.cpp
     project_writer_test.cpp
+    relocated_path_test.cpp
     target_details_edit_test.cpp
     target_details_refresh_test.cpp
     target_details_test_helpers.h
