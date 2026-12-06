@@ -142,7 +142,7 @@ TEST(CMakeProjectSource, DirectoryUnderAFalseConditionKeepsItsEditableConditionA
                                              "    add_subdirectory(tests)\n"
                                              "endif()\n"
                                              "message(${ENABLE_TESTS})\n";
-    std::ofstream{dir / "tests/CMakeLists.txt"} << "add_executable(app_tests t.cpp)\n";
+    std::ofstream{dir / "tests/CMakeLists.txt", std::ios::binary} << "add_executable(app_tests t.cpp)\n";
     const auto configured = [] {
         return agentic_cmake::loader::LoadedProject{
             .project = Project{{Directory{.source_path = ".", .targets = {"app"}}},
