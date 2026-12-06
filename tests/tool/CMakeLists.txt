@@ -110,3 +110,7 @@ target_sources(agentic_cmake_tool_tests PRIVATE
 # Qt modules linked to a target (qt-support T10)
 target_sources(agentic_cmake_tool_tests PRIVATE
     qt_link_edits_test.cpp)
+
+# Move a folder (drag-move-and-inherits T6)
+target_sources(agentic_cmake_tool_tests PRIVATE
+    move_folder_edit_test.cpp)

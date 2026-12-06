@@ -115,3 +115,8 @@ target_sources(agentic_cmake_tool PRIVATE
 target_sources(agentic_cmake_tool PRIVATE
     qt_link_edits.cpp
     qt_link_edits.h)
+
+# Move a folder (drag-move-and-inherits T6)
+target_sources(agentic_cmake_tool PRIVATE
+    move_folder_edit.cpp
+    move_folder_edit.h)
