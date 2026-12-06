@@ -218,3 +218,14 @@ TEST(TargetDetailsModel, AModelWithoutEditSessionHasNoEditableCell) {
     EXPECT_FALSE(model.setData(core, "base"));
     EXPECT_EQ(cell(model, 0, ValueColumn, core.parent()), "core");
 }
+
+TEST(TargetDetailsModel, ATargetWithAliasesHasTheCategoryAliasesWithOneRowPerAlias) {
+    auto app = app_target(std::nullopt);
+    app.declared = TargetSettings{.aliases = {{"Demo::app", Visibility::None}, {"Old::app", Visibility::None}}};
+    const TargetDetailsModel model{project_with(std::move(app)), "app"};
+    const auto declared = model.index(0, 0);
+    EXPECT_EQ(child_texts(model, declared), std::vector<QString>{"Aliases"});
+    const auto aliases = model.index(0, 0, declared);
+    EXPECT_EQ(child_texts(model, aliases), (std::vector<QString>{"Demo::app", "Old::app"}));
+    EXPECT_TRUE(cell(model, 0, VisibilityColumn, aliases).isEmpty());
+}

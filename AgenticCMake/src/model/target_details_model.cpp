@@ -89,7 +89,8 @@ struct Category {
     bool links = false;
 };
 
-constexpr std::array<Category, 6> Categories{{
+constexpr std::array<Category, 7> Categories{{
+    {QT_TRANSLATE_NOOP("TargetDetailsModel", "Aliases"), &TargetSettings::aliases, SettingCategory::Aliases},
     {QT_TRANSLATE_NOOP("TargetDetailsModel", "Links"), &TargetSettings::links, SettingCategory::Links, true},
     {QT_TRANSLATE_NOOP("TargetDetailsModel", "Compile features"), &TargetSettings::compile_features,
      SettingCategory::CompileFeatures},
@@ -273,7 +274,10 @@ bool TargetDetailsModel::is_editable(const QModelIndex& index) const {
         return false;
     }
     const auto& row = node(index);
-    return row.category.has_value() && row.lock == CallLock::None;
+    // An alias has no visibility to edit.
+    const bool has_visibility = row.category != SettingCategory::Aliases;
+    return row.category.has_value() && row.lock == CallLock::None &&
+           (index.column() == ValueColumn || has_visibility);
 }
 
 QVariant TargetDetailsModel::headerData(int section, Qt::Orientation orientation, int role) const {

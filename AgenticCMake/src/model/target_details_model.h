@@ -46,7 +46,8 @@ struct DetailsNode : NodeBase<DetailsNode> {
 
 // Tree of the settings of one target: the sections Declared and Effective (only when cmake
 // computed them), their non-empty categories, and the values with the columns Value and
-// Visibility. An external target, or a name that is no target, gives no row.
+// Visibility (an alias has an empty Visibility cell, never editable). An external target, or a name that
+// is no target, gives no row.
 // Qt::UserRole of a link row to a project target (or to an alias of one) is this target's name.
 // Built on a project, it is read-only. Built on a pending project, it shows it: the Value and
 // Visibility cells of an unlocked declared value are editable (unless set read-only), and setData()
