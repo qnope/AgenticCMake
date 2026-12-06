@@ -22,7 +22,7 @@ std::optional<std::string> rebased(const std::string& path, MoveKind kind, const
         return new_start;
     }
     if (kind == MoveKind::Folder && path.starts_with(old_start + '/')) {
-        return new_start + std::string_view{path}.substr(old_start.size());
+        return new_start + path.substr(old_start.size());
     }
     return std::nullopt;
 }
