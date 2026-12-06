@@ -63,6 +63,46 @@ TEST(DependencyGraphPanel, GraphProjectRemovesTheExternalTargetsWhenTheyAreHidde
 
 namespace {
 
+// app -> {lib_b, lib_c, Qt6::Core} and lib_b -> {lib_c, Qt6::Core}, where Qt6::Core is an external target.
+Project make_project_with_transitive_links() {
+    return Project{
+        {
+            Directory{.source_path = ".", .parent = std::nullopt, .subdirectories = {},
+                      .targets = {"app", "lib_b", "lib_c"}},
+            Directory{.source_path = "/usr/lib/cmake/Qt6Core", .parent = std::nullopt, .subdirectories = {},
+                      .targets = {"Qt6::Core"}, .external = true},
+        },
+        {
+            Target{.name = "app", .type = TargetType::Executable, .directory = 0,
+                   .dependencies = {"lib_b", "lib_c", "Qt6::Core"}},
+            Target{.name = "lib_b", .type = TargetType::StaticLibrary, .directory = 0,
+                   .dependencies = {"lib_c", "Qt6::Core"}},
+            Target{.name = "lib_c", .type = TargetType::StaticLibrary, .directory = 0, .dependencies = {}},
+            Target{.name = "Qt6::Core", .type = TargetType::SharedLibrary, .directory = 1, .dependencies = {},
+                   .external = true},
+        }};
+}
+
+}  // namespace
+
+TEST(DependencyGraphPanel, GraphProjectDropsTheTransitiveDependenciesWhenTheExternalTargetsAreShown) {
+    const auto result = gui::graph_project(make_project_with_transitive_links(), true);
+
+    EXPECT_EQ(target_names(result), (std::vector<std::string>{"app", "lib_b", "lib_c", "Qt6::Core"}));
+    EXPECT_EQ(result.find_target("app")->dependencies, std::vector<std::string>{"lib_b"});
+    EXPECT_EQ(result.find_target("lib_b")->dependencies, (std::vector<std::string>{"lib_c", "Qt6::Core"}));
+}
+
+TEST(DependencyGraphPanel, GraphProjectDropsTheTransitiveDependenciesWhenTheExternalTargetsAreHidden) {
+    const auto result = gui::graph_project(make_project_with_transitive_links(), false);
+
+    EXPECT_EQ(target_names(result), (std::vector<std::string>{"app", "lib_b", "lib_c"}));
+    EXPECT_EQ(result.find_target("app")->dependencies, std::vector<std::string>{"lib_b"});
+    EXPECT_EQ(result.find_target("lib_b")->dependencies, std::vector<std::string>{"lib_c"});
+}
+
+namespace {
+
 // The shared selection model of a project tree.
 class GraphSelectionLinkTest : public testing::Test {
 protected:
