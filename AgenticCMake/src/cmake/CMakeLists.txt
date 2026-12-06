@@ -2,6 +2,8 @@
 add_library(agentic_cmake_cmake STATIC)
 add_library(AgenticCMake::cmake ALIAS agentic_cmake_cmake)
 target_sources(agentic_cmake_cmake PRIVATE
+    block_condition.cpp
+    block_condition.h
     build_folder.cpp
     build_folder.h
     call_extent.cpp
