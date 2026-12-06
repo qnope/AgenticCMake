@@ -9,6 +9,7 @@ target_sources(agentic_cmake_cmake_tests PRIVATE
     call_format_test.cpp
     command_parser_test.cpp
     condition_test.cpp
+    condition_blocks_test.cpp
     cmake_cache_test.cpp
     configure_command_test.cpp
     configure_runner_test.cpp

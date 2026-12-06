@@ -14,6 +14,8 @@ target_sources(agentic_cmake_cmake PRIVATE
     command_parser.h
     condition.cpp
     condition.h
+    condition_blocks.cpp
+    condition_blocks.h
     cmake_cache.cpp
     cmake_cache.h
     configure_command.cpp
