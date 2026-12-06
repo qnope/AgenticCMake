@@ -348,6 +348,91 @@ TEST(TargetStructureEdits, AcceptanceRenameRetypeCreateAndDelete) {
     EXPECT_EQ(target_names(*deleted), before);
 }
 
+
+namespace {
+
+SettingValue alias(std::string name, CallLock lock = CallLock::None) {
+    return {.value = std::move(name), .call = {.file = "CMakeLists.txt", .line = 2, .lock = lock}};
+}
+
+// The sample project named `Demo`, where `core` has the alias `Demo::core` (with this lock), that `app` links
+// unlocked, and `iface` links with this lock, beside its link to `core`.
+PendingProject aliased_pending(CallLock alias_lock = CallLock::None, CallLock link_lock = CallLock::None) {
+    const auto sample = sample_pending();
+    auto targets = sample.project.targets();
+    for (auto& changed : targets) {
+        if (changed.name == "core") {
+            changed.declared.aliases = {alias("Demo::core", alias_lock)};
+        } else if (changed.name == "app") {
+            changed.declared.links.push_back(unlocked("Demo::core", Visibility::Private));
+        } else if (changed.name == "iface") {
+            auto link = unlocked("Demo::core", Visibility::Interface);
+            link.call.lock = link_lock;
+            changed.declared.links = {link};
+            changed.dependencies = {"core"};
+        }
+    }
+    auto pending = sample;
+    pending.project = Project{sample.project.directories(), std::move(targets), {{"Demo::core", "core"}}, "Demo"};
+    return pending;
+}
+
+}  // namespace
+
+TEST(TargetStructureEdits, RenamingMakesTheAliasesOfTheTargetAliasTheNewName) {
+    const auto result = rename_target(aliased_pending(), "core", "base");
+    ASSERT_TRUE(result.has_value()) << result.error();
+    EXPECT_EQ(result->project.aliases(), (Project::Aliases{{"Demo::core", "base"}}));
+    EXPECT_EQ(target(*result, "base").declared.aliases, std::vector{alias("Demo::core")});
+    EXPECT_EQ(link_names(*result, "app"), (std::vector<std::string>{"base", "iface", "Demo::core"}));
+    EXPECT_EQ(link_names(*result, "iface"), std::vector<std::string>{"Demo::core"});
+    EXPECT_EQ(target(*result, "iface").dependencies, std::vector<std::string>{"base"});
+    EXPECT_TRUE(result->changed_targets.contains("base"));
+    EXPECT_EQ(result->project.name(), "Demo");
+}
+
+TEST(TargetStructureEdits, RenamingIsRefusedWhenALockedAliasCallNamesTheTarget) {
+    for (const auto lock : {CallLock::Written, CallLock::Block, CallLock::OtherFile}) {
+        SCOPED_TRACE(static_cast<int>(lock));
+        expect_refused_silently([&] { return rename_target(aliased_pending(lock), "core", "base"); });
+    }
+}
+
+TEST(TargetStructureEdits, DeletingRemovesTheAliasesOfTheTargetAndTheUnlockedLinksToThem) {
+    const auto result = delete_target(aliased_pending(), "core");
+    ASSERT_TRUE(result.has_value()) << result.error();
+    EXPECT_TRUE(result->project.aliases().empty());
+    EXPECT_EQ(link_names(*result, "app"), std::vector<std::string>{"iface"});
+    EXPECT_EQ(target(*result, "app").dependencies, std::vector<std::string>{"iface"});
+    EXPECT_TRUE(link_names(*result, "iface").empty());
+    EXPECT_TRUE(target(*result, "iface").dependencies.empty());
+    EXPECT_EQ(result->changed_targets, (std::set<std::string, std::less<>>{"app", "iface"}));
+    EXPECT_EQ(result->project.name(), "Demo");
+}
+
+TEST(TargetStructureEdits, DeletingIsRefusedWhenAnAliasOfTheTargetIsLocked) {
+    for (const auto lock : {CallLock::Written, CallLock::Block, CallLock::OtherFile}) {
+        SCOPED_TRACE(static_cast<int>(lock));
+        expect_refused_silently([&] { return delete_target(aliased_pending(lock), "core"); });
+    }
+}
+
+TEST(TargetStructureEdits, DeletingIsRefusedWhenALockedLinkNamesAnAliasOfTheTarget) {
+    const auto pending = aliased_pending(CallLock::None, CallLock::Written);
+    expect_refused_silently([&] { return delete_target(pending, "core"); });
+    EXPECT_TRUE(pending.project.find_target("core"));
+}
+
+TEST(TargetStructureEdits, AcceptanceRenameAndDeleteATargetWithAnAlias) {
+    const auto renamed = rename_target(aliased_pending(), "core", "base");
+    ASSERT_TRUE(renamed.has_value()) << renamed.error();
+    EXPECT_EQ(renamed->project.aliases().at("Demo::core"), "base");
+    const auto deleted = delete_target(*renamed, "base");
+    ASSERT_TRUE(deleted.has_value()) << deleted.error();
+    EXPECT_FALSE(deleted->project.aliases().contains("Demo::core"));
+    EXPECT_FALSE(std::ranges::contains(link_names(*deleted, "app"), std::string{"Demo::core"}));
+}
+
 namespace {
 
 // A source folder of its own for the running test, with the directory `app/tool` on disk.
