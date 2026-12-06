@@ -39,6 +39,8 @@ public:
     // Replaces the `option()` call that starts on the `original` line of the text before by `option`, or removes
     // it when there is none (B8).
     void replace_option(int original, const std::optional<cmake::OptionCall>& option);
+    // Removes the lines of the call that starts on the `original` line of the text before, and nothing else.
+    void remove_call(int original);
 
 private:
     [[nodiscard]] int current_line(int original) const;

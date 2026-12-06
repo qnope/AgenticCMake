@@ -89,6 +89,22 @@ void WorkingFile::move_lines(const std::set<int>& removed, const std::vector<Ins
     }
 }
 
+void WorkingFile::remove_call(int original) {
+    const auto removed = covered_lines(text_, {current_line(original)});
+    std::string text;
+    std::string_view rest = text_;
+    for (int line = 1; !rest.empty(); ++line) {
+        const auto end = rest.find('\n');
+        const auto length = end == std::string_view::npos ? rest.size() : end + 1;
+        if (!removed.contains(line)) {
+            text.append(rest.substr(0, length));
+        }
+        rest.remove_prefix(length);
+    }
+    set_text(std::move(text));
+    move_lines(removed, {});
+}
+
 int WorkingFile::current_line(int original) const {
     return original >= 1 && original <= static_cast<int>(line_of_.size()) ? line_of_[original - 1] : original;
 }

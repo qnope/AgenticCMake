@@ -11,6 +11,7 @@
 #include <QString>
 
 #include "tool/command_stack.h"
+#include "tool/moved_paths.h"
 #include "tool/written_targets.h"
 
 namespace agentic_cmake::tool {
@@ -102,6 +103,32 @@ std::expected<CreatedDirectories, std::string> write_changes(const fs::path& fol
     return created;
 }
 
+// Writes the moves, then the changes of `written`, and gives it with the deleted folders and the created
+// directories; when a change cannot be written, the moves are undone and the error is given.
+std::expected<ApplyCommand::Written, std::string> write_all(const fs::path& folder,
+                                                            const ApplyCommand::Written& to_write) {
+    auto written = to_write;
+    auto deleted = write_moves(folder, written.moves);
+    if (!deleted) {
+        return std::unexpected{std::move(deleted.error())};
+    }
+    written.deleted = std::move(*deleted);
+    auto created = write_changes(folder, written.changes);
+    if (!created) {
+        (void)undo_moves(folder, written.moves, written.deleted);
+        return std::unexpected{std::move(created.error())};
+    }
+    written.created_directories = std::move(*created);
+    return written;
+}
+
+// Undoes write_all: the old texts written back, then the moves undone; gives the first error.
+std::expected<void, std::string> restore_all(const fs::path& folder, const ApplyCommand::Written& written) {
+    auto restored = restore_changes(folder, written.changes, written.created_directories);
+    auto moved_back = undo_moves(folder, written.moves, written.deleted);
+    return restored ? moved_back : restored;
+}
+
 // The state once the pending edits are applied: the pending project, with the lines where its created targets
 // were written, is the loaded one, with nothing pending.
 EditSession::State applied_state(const EditSession::State& state) {
@@ -121,12 +148,14 @@ std::expected<void, std::string> apply_edits(EditSession& session, Reconfigure r
     if (!changes) {
         return std::unexpected{std::move(changes.error())};
     }
-    auto created = write_changes(folder, *changes);
-    if (!created) {
-        return std::unexpected{std::move(created.error())};
+    auto written = write_all(folder, {.moves = {.moves = session.pending().disk_moves,
+                                                .removed_folders = removed_folders(session.loaded(), session.pending())},
+                                      .changes = std::move(*changes)});
+    if (!written) {
+        return std::unexpected{std::move(written.error())};
     }
-    auto command = std::make_unique<ApplyCommand>(session, std::move(*changes), std::move(*created),
-                                                  std::move(reconfigure), std::move(on_error));
+    auto command =
+        std::make_unique<ApplyCommand>(session, std::move(*written), std::move(reconfigure), std::move(on_error));
     const auto& pushed = *command;
     session.stack().push(std::move(command));
     if (pushed.push_error()) {
@@ -135,23 +164,20 @@ std::expected<void, std::string> apply_edits(EditSession& session, Reconfigure r
     return {};
 }
 
-ApplyCommand::ApplyCommand(EditSession& session, std::vector<FileChange> changes,
-                           std::vector<std::filesystem::path> created_directories, Reconfigure reconfigure,
-                           ErrorHandler on_error)
+ApplyCommand::ApplyCommand(EditSession& session, Written written, Reconfigure reconfigure, ErrorHandler on_error)
     : session_(session),
-      changes_(std::move(changes)),
-      created_directories_(std::move(created_directories)),
+      written_(std::move(written)),
       reconfigure_(std::move(reconfigure)),
       on_error_(std::move(on_error)) {}
 
 void ApplyCommand::redo() {
     if (!pushing_) {
-        auto created = write_changes(session_.pending().source_folder, changes_);
-        if (!created) {
-            report(std::move(created.error()));
+        auto written = write_all(session_.pending().source_folder, written_);
+        if (!written) {
+            report(std::move(written.error()));
             return;
         }
-        created_directories_ = std::move(*created);
+        written_ = std::move(*written);
     }
     before_ = session_.state();
     session_.set_state(applied_state(before_));
@@ -161,7 +187,7 @@ void ApplyCommand::redo() {
 
 // The edits are pending again before the reconfigure, whose reload may come at once.
 void ApplyCommand::undo() {
-    if (auto restored = restore_changes(before_.pending.source_folder, changes_, created_directories_); !restored) {
+    if (auto restored = restore_all(before_.pending.source_folder, written_); !restored) {
         report(std::move(restored.error()));
     }
     session_.set_state(before_);

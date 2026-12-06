@@ -37,6 +37,10 @@ using ProjectChanges = std::expected<std::vector<FileChange>, std::string>;
 // vcpkg.json port of each package linked for the first time, and those of each package (`<name>::...`) no
 // longer linked removed. A file whose text does not change gives no change; a change of a file outside the source
 // folder is an error, never written.
+// With pending disk moves, every path is the path once the moves are applied (`read` still reads the files where
+// they are before them): a target moved to another folder leaves its file for the end of the file of its new folder,
+// the `add_subdirectory` of each moved folder goes from its old parent to its new one, that of each removed folder
+// leaves its parent, and the files of the removed folders give no change.
 ProjectChanges project_changes(const Project& loaded, const PendingProject& pending, const ReadFile& read);
 
 }  // namespace agentic_cmake::tool
