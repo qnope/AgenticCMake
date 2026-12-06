@@ -14,6 +14,7 @@
 #include "model/pending_project.h"
 #include "model/project.h"
 #include "presets/preset_edits.h"
+#include "tool/empty_folder.h"
 #include "tool/fwd_decls.h"
 #include "tool/option_tools.h"
 #include "tool/preset_commands.h"
@@ -48,6 +49,13 @@ struct LoadedProject {
 // The storage of the presets file at a path: CMakePresets.json and CMakeUserPresets.json of the source folder.
 using PresetsStorageFactory = std::function<PresetsStorage(const std::filesystem::path& file)>;
 
+// The reader of the folders on disk of the project at a source folder, which the move tools use.
+using FolderReaderFactory = std::function<FolderReader(const std::filesystem::path& source_folder)>;
+
+// Reads the folders under `source_folder` on disk: the names of their entries and the text of their CMakeLists.txt;
+// a folder that cannot be read has none.
+FolderReader disk_folder_reader(const std::filesystem::path& source_folder);
+
 // The single entry point of every tool on the loaded project: one method per tool, each giving its result or the
 // message of its refusal. Every edit goes on one undo stack. With no project loaded, or a read-only one, every
 // modifying tool is refused and changes nothing, except new_project.
@@ -58,7 +66,8 @@ public:
     using Result = std::expected<T, std::string>;
     using Listener = std::function<void()>;
 
-    explicit ProjectTools(ProjectToolsCallbacks callbacks, PresetsStorageFactory presets_storage = disk_presets_storage);
+    explicit ProjectTools(ProjectToolsCallbacks callbacks, PresetsStorageFactory presets_storage = disk_presets_storage,
+                          FolderReaderFactory folders = disk_folder_reader);
     ProjectTools(const ProjectTools&) = delete;
     ProjectTools& operator=(const ProjectTools&) = delete;
     ProjectTools(ProjectTools&&) = delete;
@@ -90,6 +99,10 @@ public:
     Done set_condition(std::string_view target, SettingCategory category, std::size_t index,
                        const ConditionRequest& request);
     Done set_directory_condition(std::string_view source_path, const std::optional<cmake::BlockCondition>& condition);
+
+    // Moves a target to a folder (tool::move_target), or a folder under a new parent (tool::move_folder).
+    Done move_target(std::string_view target, std::string_view folder);
+    Done move_folder(std::string_view folder, std::string_view new_parent);
 
     // Option tools (OptionTools).
     Done create_option(const cmake::OptionCall& option);
@@ -153,6 +166,7 @@ private:
 
     ProjectToolsCallbacks callbacks_;
     PresetsStorageFactory presets_storage_;
+    FolderReaderFactory folders_;
     std::optional<std::filesystem::path> source_folder_;
     bool read_only_ = false;
     // The loaded project, unedited: the project of a read-only project, which has no session.

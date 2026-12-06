@@ -6,6 +6,8 @@
 
 #include <QCoreApplication>
 
+#include "tool/move_folder_edit.h"
+#include "tool/move_target_edit.h"
 #include "tool/namespace_edit.h"
 #include "tool/project_edits.h"
 #include "tool/qt_auto_edits.h"
@@ -21,6 +23,10 @@ namespace {
 constexpr auto Context = "TargetTools";
 
 QString translated(const char* text) { return QCoreApplication::translate(Context, text); }
+
+QString to_qstring(std::string_view text) {
+    return QString::fromUtf8(text.data(), static_cast<qsizetype>(text.size()));
+}
 
 }  // namespace
 
@@ -152,10 +158,36 @@ TargetTools::Result TargetTools::set_project_auto(model::QtAuto which, bool on) 
         [&](const PendingProject& pending) { return tool::set_project_auto(pending, which, on); });
 }
 
+TargetTools::Result TargetTools::move_target(std::string_view target, std::string_view folder,
+                                             const FolderReader& read_folder) {
+    return push_move(target, [&](const PendingProject& pending) {
+        return tool::move_target(pending, target, folder, read_folder);
+    });
+}
+
+TargetTools::Result TargetTools::move_folder(std::string_view folder, std::string_view new_parent,
+                                             const FolderReader& read_folder) {
+    return push_move(folder, [&](const PendingProject& pending) {
+        return tool::move_folder(pending, folder, new_parent, read_folder);
+    });
+}
+
+TargetTools::Result TargetTools::push_move(std::string_view moved, const EditSession::Edit& edit) {
+    auto edited = edit(session_->pending());
+    if (!edited) {
+        return std::unexpected{std::move(edited.error())};
+    }
+    if (*edited == session_->pending()) {
+        return {};
+    }
+    const auto text = translated(QT_TRANSLATE_NOOP("TargetTools", "Move %1")).arg(to_qstring(moved)).toStdString();
+    return session_->push_edit(text, [&](const PendingProject&) { return *edited; });
+}
+
 TargetTools::Result TargetTools::push(const char* text, std::string_view target, const EditSession::Edit& edit) {
     if (!session_->pending().project.find_target(target)) {
         return std::unexpected{translated(QT_TRANSLATE_NOOP("TargetTools", "Unknown target %1"))
-                                   .arg(QString::fromUtf8(target.data(), static_cast<qsizetype>(target.size())))
+                                   .arg(to_qstring(target))
                                    .toStdString()};
     }
     return session_->push_edit(translated(text).toStdString(), edit);

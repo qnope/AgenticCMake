@@ -14,6 +14,7 @@
 #include "model/target_settings.h"
 #include "tool/condition_edits.h"
 #include "tool/edit_commands.h"
+#include "tool/empty_folder.h"
 #include "tool/fwd_decls.h"
 
 namespace agentic_cmake::tool {
@@ -57,6 +58,11 @@ public:
     // Turns the AUTOMOC, AUTOUIC or AUTORCC switch of a target, or of the project, ON or OFF (qt_auto_edits.h).
     Result set_target_auto(std::string_view target, model::QtAuto which, bool on);
     Result set_project_auto(model::QtAuto which, bool on);
+    // Moves a target to a folder (move_target_edit.h), or a folder under a new parent (move_folder_edit.h), as one
+    // edit named "Move <target>" or "Move <folder>"; `read_folder` reads the folders on disk. A move that changes
+    // nothing pushes nothing.
+    Result move_target(std::string_view target, std::string_view folder, const FolderReader& read_folder);
+    Result move_folder(std::string_view folder, std::string_view new_parent, const FolderReader& read_folder);
 
     // Moves a declared value to the block of `request` (condition_edits.h), named "Set condition".
     Result set_condition(std::string_view target, SettingCategory category, std::size_t index,
@@ -71,6 +77,8 @@ private:
     Result push(const char* text, std::string_view target, const EditSession::Edit& edit);
     // Removes the values as one command named by the translation of `text`.
     Result remove_values(const char* text, std::string_view target, std::vector<ValueRef> values);
+    // Pushes `edit` named "Move <moved>" when it changes the pending project.
+    Result push_move(std::string_view moved, const EditSession::Edit& edit);
 
     EditSession* session_;
 };
