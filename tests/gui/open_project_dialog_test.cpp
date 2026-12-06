@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include "temp_folder.h"
 #include "gui/build_folder_filter.h"
 #include "gui/open_project_dialog.h"
 
@@ -11,7 +12,7 @@ namespace fs = std::filesystem;
 
 fs::path test_dir() {
     const auto* info = ::testing::UnitTest::GetInstance()->current_test_info();
-    const auto dir = fs::temp_directory_path() / "agentic_cmake_open_project_dialog_test" / info->name();
+    const auto dir = agentic_cmake::tests::process_temp_folder() / "open_project_dialog_test" / info->name();
     fs::remove_all(dir);
     fs::create_directories(dir / "source");
     std::ofstream(dir / "source" / "CMakeLists.txt") << "project(x)\n";

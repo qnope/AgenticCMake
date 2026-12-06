@@ -10,6 +10,7 @@
 #include <QTcpServer>
 #include <QTcpSocket>
 
+#include "temp_folder.h"
 #include "loader/file_fetcher.h"
 
 namespace agentic_cmake::loader {
@@ -24,7 +25,7 @@ bool names(const std::string& error, const std::string& part) {
 
 // A fresh empty folder named after the test, so that tests running in parallel never share it.
 fs::path test_folder(const std::string& name) {
-    const auto dir = fs::temp_directory_path() / "agentic_cmake_file_fetcher_test" / name;
+    const auto dir = agentic_cmake::tests::process_temp_folder() / "file_fetcher_test" / name;
     fs::remove_all(dir);
     fs::create_directories(dir);
     return dir;

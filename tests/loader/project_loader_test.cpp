@@ -9,6 +9,7 @@
 
 #include <gtest/gtest.h>
 
+#include "temp_folder.h"
 #include "cmake/cmake_cache.h"
 #include "cmake/configure_command.h"
 #include "cmake/configure_runner.h"
@@ -29,7 +30,7 @@ using ConfigureResult = std::expected<std::string, std::string>;
 
 // A fresh copy of a fixture project of tests/model/data in a temp folder.
 fs::path copy_fixture(const std::string& fixture, const std::string& name) {
-    const auto dir = fs::temp_directory_path() / "agentic_cmake_loader_test" / name;
+    const auto dir = agentic_cmake::tests::process_temp_folder() / "loader_test" / name;
     fs::remove_all(dir);
     fs::create_directories(dir.parent_path());
     fs::copy(fs::path(AGENTIC_CMAKE_TESTS_DIR) / "loader/data" / fixture, dir, fs::copy_options::recursive);

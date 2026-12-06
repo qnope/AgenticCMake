@@ -3,6 +3,7 @@
 #include <filesystem>
 #include <fstream>
 
+#include "temp_folder.h"
 #include "tool/project_edits.h"
 
 using namespace agentic_cmake::model;
@@ -206,7 +207,7 @@ namespace {
 // A source folder of its own for the running test, with `app/existing.cpp` on disk.
 std::filesystem::path test_folder() {
     const auto* info = ::testing::UnitTest::GetInstance()->current_test_info();
-    const auto folder = std::filesystem::temp_directory_path() / "agentic_cmake_project_edits_test" / info->name();
+    const auto folder = agentic_cmake::tests::process_temp_folder() / "project_edits_test" / info->name();
     std::filesystem::remove_all(folder);
     std::filesystem::create_directories(folder / "app");
     std::ofstream{folder / "app" / "existing.cpp"} << "int x;\n";

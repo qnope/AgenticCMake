@@ -10,6 +10,7 @@
 
 #include <gtest/gtest.h>
 
+#include "temp_folder.h"
 #include "cmake/cmake_cache.h"
 #include "cmake/configure_command.h"
 #include "cmake/configure_runner.h"
@@ -27,7 +28,7 @@ using agentic_cmake::loader::CMakeProjectSource;
 
 // A fresh copy of the fixture project in a temp folder of its own.
 fs::path copy_fixture(const std::string& name) {
-    const auto dir = fs::temp_directory_path() / "agentic_cmake_cmake_project_source_test" / name;
+    const auto dir = agentic_cmake::tests::process_temp_folder() / "cmake_project_source_test" / name;
     fs::remove_all(dir);
     fs::create_directories(dir.parent_path());
     fs::copy(fs::path(AGENTIC_CMAKE_TESTS_DIR) / "loader/data/fixture_project", dir, fs::copy_options::recursive);
@@ -90,7 +91,7 @@ TEST(CMakeProjectSource, FailedConfigureGivesItsError) {
 // A temporary C++ project, so that cmake gives compile groups: an executable with declared settings,
 // linked through an alias to an interface library.
 fs::path write_cxx_project(const std::string& name) {
-    const auto dir = fs::temp_directory_path() / "agentic_cmake_cmake_project_source_test" / name;
+    const auto dir = agentic_cmake::tests::process_temp_folder() / "cmake_project_source_test" / name;
     fs::remove_all(dir);
     fs::create_directories(dir);
     std::ofstream{dir / "main.cpp"} << "int main() { return 0; }\n";
@@ -131,7 +132,7 @@ TEST(CMakeProjectSource, DirectoryUnderAFalseConditionKeepsItsEditableConditionA
     using agentic_cmake::model::Directory;
     using agentic_cmake::model::Project;
     using agentic_cmake::model::Target;
-    const auto dir = fs::temp_directory_path() / "agentic_cmake_cmake_project_source_test" / "false_condition";
+    const auto dir = agentic_cmake::tests::process_temp_folder() / "cmake_project_source_test" / "false_condition";
     fs::remove_all(dir);
     fs::create_directories(dir / "tests");
     std::ofstream{dir / "CMakeLists.txt"} << "cmake_minimum_required(VERSION 3.28)\n"
@@ -171,7 +172,7 @@ TEST(CMakeProjectSource, DirectoryUnderAFalseConditionKeepsItsEditableConditionA
 // project with set(), writes AUTOUIC OFF on its target and gives it a resource with qt_add_resources, which
 // the project defines itself as a function that does nothing.
 fs::path write_qt_project(const std::string& name) {
-    const auto dir = fs::temp_directory_path() / "agentic_cmake_cmake_project_source_test" / name;
+    const auto dir = agentic_cmake::tests::process_temp_folder() / "cmake_project_source_test" / name;
     fs::remove_all(dir);
     fs::create_directories(dir);
     std::ofstream{dir / "CMakeLists.txt"} << "cmake_minimum_required(VERSION 3.20)\n"

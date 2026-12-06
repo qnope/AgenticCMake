@@ -9,6 +9,7 @@
 #include <utility>
 #include <vector>
 
+#include "temp_folder.h"
 #include "presets/cache_variable_edit.h"
 #include "presets/preset_edits.h"
 #include "presets/preset_references.h"
@@ -305,7 +306,7 @@ namespace {
 std::filesystem::path test_folder() {
     const auto* info = ::testing::UnitTest::GetInstance()->current_test_info();
     const auto folder =
-        std::filesystem::temp_directory_path() / "agentic_cmake_preset_commands_test" / info->name();
+        agentic_cmake::tests::process_temp_folder() / "preset_commands_test" / info->name();
     std::filesystem::remove_all(folder);
     std::filesystem::create_directories(folder);
     std::ofstream{folder / "CMakePresets.json", std::ios::binary} << OriginalText;
