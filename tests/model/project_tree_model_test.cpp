@@ -286,6 +286,44 @@ TEST(ProjectTreeModel, ExternalFolderAndExternalTargetsAreNotEditable) {
     EXPECT_FALSE(model.data(model.find_target("zlib"), ProjectTreeModel::EditableRole).toBool());
 }
 
+namespace {
+
+Project project_with_aliases() {
+    auto core = target("core", 0);
+    core.declared.aliases = {SettingValue{.value = "Demo::core"}, SettingValue{.value = "Other::core"}};
+    return Project{{Directory{.source_path = ".", .targets = {"core", "app"}}},
+                   {core, target("app", 0)},
+                   {{"Demo::core", "core"}, {"Other::core", "core"}},
+                   "Demo"};
+}
+
+}  // namespace
+
+TEST(ProjectTreeModel, TargetWithTwoAliasesHasOneChildRowPerAlias) {
+    const ProjectTreeModel model{project_with_aliases(), "/dev/Demo"};
+    const auto core = model.find_target("core");
+    ASSERT_EQ(model.rowCount(core), 2);
+    EXPECT_EQ(text(model, model.index(0, 0, core)), "Demo::core");
+    EXPECT_EQ(text(model, model.index(1, 0, core)), "Other::core");
+    EXPECT_EQ(model.rowCount(model.find_target("app")), 0);
+}
+
+TEST(ProjectTreeModel, ValueOfAnAliasRowIsTheNameOfTheAliasedTarget) {
+    const ProjectTreeModel model{project_with_aliases(), "/dev/Demo"};
+    const auto alias = model.index(0, 0, model.find_target("core"));
+    EXPECT_EQ(model.value(alias), "core");
+    EXPECT_EQ(model.data(alias, ProjectTreeModel::ValueRole).toString(), "core");
+    EXPECT_EQ(model.kind(alias), NodeKind::Alias);
+    EXPECT_EQ(model.find_target("core"), model.parent(alias));
+}
+
+TEST(ProjectTreeModel, AliasRowIsBoldWhenItsTargetIsChanged) {
+    const ProjectTreeModel changed{project_with_aliases(), "/dev/Demo", {"core"}};
+    EXPECT_TRUE(changed.data(changed.index(1, 0, changed.find_target("core")), Qt::FontRole).toBool());
+    const ProjectTreeModel unchanged{project_with_aliases(), "/dev/Demo", {"app"}};
+    EXPECT_FALSE(unchanged.data(unchanged.index(1, 0, unchanged.find_target("core")), Qt::FontRole).toBool());
+}
+
 TEST(ProjectTreeFollow, CurrentTargetStaysWhenItIsStillThere) {
     EXPECT_EQ(followed_target(pending_project(), pending_project(), "app"), "app");
 }
