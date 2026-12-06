@@ -43,5 +43,7 @@ class VariableEditing;
 struct ValueRef;
 struct ToolsState;
 class ProjectTools;
+class TargetTools;
+class OptionTools;
 
 }  // namespace agentic_cmake::tool

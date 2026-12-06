@@ -5,7 +5,9 @@
 #include <utility>
 #include <vector>
 
+#include "edit_tools_test_helpers.h"
 #include "tool/command_stack.h"
+#include "tool/condition_edits.h"
 #include "tool/edit_commands.h"
 #include "tool/project_edits.h"
 #include "tool/target_structure_edits.h"
@@ -220,4 +222,38 @@ TEST_F(TargetToolsTest, FourEditsAreUndoneByFourUndos) {
     }
     EXPECT_FALSE(stack.can_undo());
     EXPECT_TRUE(summary(session.pending().project) == summary(sample_pending().project));
+}
+
+namespace {
+
+// The condition tools, on the project of option_test_project.h (app: /W4 is compile option 2, in `if(MSVC)`).
+class TargetConditionToolsTest : public pending_snapshot::EditToolsTest {
+protected:
+    TargetTools tools{session};
+};
+
+}  // namespace
+
+TEST_F(TargetConditionToolsTest, SetConditionPushesOneCommandNamedSetCondition) {
+    const ConditionRequest request{.block = NewBlock{option_test::san()}};
+
+    expect_pushed(tools.set_condition("app", SettingCategory::CompileOptions, 2, request), "Set condition",
+                  set_condition(before, "app", SettingCategory::CompileOptions, 2, request));
+}
+
+TEST_F(TargetConditionToolsTest, SetDirectoryConditionPushesOneCommandNamedSetDirectoryCondition) {
+    expect_pushed(tools.set_directory_condition("src", option_test::msvc()), "Set directory condition",
+                  set_directory_condition(before, "src", option_test::msvc()));
+}
+
+TEST_F(TargetConditionToolsTest, ARefusedConditionPushesNothingAndGivesTheMessageOfTheEdit) {
+    const agentic_cmake::cmake::BlockCondition undeclared{
+        .option = agentic_cmake::cmake::OptionTerm{.name = "MISSING"}};
+    const ConditionRequest request{.block = NewBlock{undeclared}};
+
+    expect_refused(tools.set_condition("app", SettingCategory::CompileOptions, 2, request),
+                   set_condition(before, "app", SettingCategory::CompileOptions, 2, request).error());
+    expect_refused(tools.set_directory_condition(".", option_test::san()),
+                   set_directory_condition(before, ".", option_test::san()).error());
+    expect_refused(tools.set_condition("missing", SettingCategory::CompileOptions, 0, {}), "Unknown target missing");
 }

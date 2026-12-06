@@ -81,3 +81,8 @@ target_sources(agentic_cmake_tool PRIVATE
     option_edits.h
     option_usage.cpp
     option_usage.h)
+
+# Condition and option tools (target-conditions T12)
+target_sources(agentic_cmake_tool PRIVATE
+    option_tools.cpp
+    option_tools.h)

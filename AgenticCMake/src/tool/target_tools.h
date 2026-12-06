@@ -2,13 +2,16 @@
 
 #include <cstddef>
 #include <expected>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
 
+#include "cmake/block_condition.h"
 #include "model/pending_project.h"
 #include "model/project.h"
 #include "model/target_settings.h"
+#include "tool/condition_edits.h"
 #include "tool/edit_commands.h"
 #include "tool/fwd_decls.h"
 
@@ -45,6 +48,14 @@ public:
                              Visibility visibility);
     Result add_source(std::string_view target, const std::string& path);
     Result link_package(std::string_view target, const LinkedPackage& package, Visibility visibility);
+
+    // Moves a declared value to the block of `request` (condition_edits.h), named "Set condition".
+    Result set_condition(std::string_view target, SettingCategory category, std::size_t index,
+                         const ConditionRequest& request);
+    // Sets or removes the condition of a directory (condition_edits.h), named "Set directory condition"; the
+    // directory is checked by the edit, not by the target check.
+    Result set_directory_condition(std::string_view source_path,
+                                   const std::optional<cmake::BlockCondition>& condition);
 
 private:
     // Pushes `edit` named by the translation of `text`; refused when `target` is not in the pending project.
