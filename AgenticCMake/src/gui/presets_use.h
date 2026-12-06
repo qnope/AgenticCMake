@@ -18,7 +18,7 @@
 #include "loader/project_loader.h"
 #include "loader/project_source.h"
 #include "presets/preset_run_command.h"
-#include "tool/project_editing.h"
+#include "tool/project_tools.h"
 
 namespace agentic_cmake::gui {
 

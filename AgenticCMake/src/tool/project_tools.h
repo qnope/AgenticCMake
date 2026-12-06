@@ -75,6 +75,7 @@ public:
     Done change_target_type(std::string_view target, TargetType type);
     Done add_value(std::string_view target, SettingCategory category, std::string value, Visibility visibility);
     Done remove_value(std::string_view target, SettingCategory category, std::size_t index);
+    Done remove_values(std::string_view target, std::vector<ValueRef> values);
     Done change_value(std::string_view target, SettingCategory category, std::size_t index, std::string value);
     Done change_visibility(std::string_view target, SettingCategory category, std::size_t index,
                            Visibility visibility);
@@ -93,6 +94,8 @@ public:
     Done set_variable(const std::string& name, const std::string& value);
     Done configure_variables();
     Done discard_variables();
+    // Undoes the variable edits pushed since the last Configure, then drops the values still pending.
+    Done cancel_variables();
 
     // Preset tools (PresetTools).
     Done add_preset(presets::PresetKind kind, std::string_view name);
@@ -102,6 +105,8 @@ public:
 
     // Writes the new project `name` in `<parent>/<name>` and gives this folder; allowed in any state.
     Result<std::filesystem::path> new_project(std::string_view name, const std::filesystem::path& parent);
+    // The check of new_project, for a form: refuses a bad name or folder with the message new_project gives.
+    static Done check_new_project(std::string_view name, const std::filesystem::path& parent);
 
     // Read tools (read_tools.h); each one but state() is refused when no project is loaded.
     [[nodiscard]] Result<PendingProject> project() const;

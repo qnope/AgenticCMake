@@ -6,8 +6,7 @@
 #include <QDialog>
 
 #include "gui/fwd_decls.h"
-#include "tool/project_edits.h"
-#include "tool/target_structure_edits.h"
+#include "tool/project_tools.h"
 #include "ui_new_target_dialog.h"
 
 namespace agentic_cmake::gui {

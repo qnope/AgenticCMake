@@ -41,6 +41,11 @@ ProjectTools::Done ProjectTools::remove_value(std::string_view target, SettingCa
     return target_tools().and_then([&](TargetTools tools) { return tools.remove_value(target, category, index); });
 }
 
+ProjectTools::Done ProjectTools::remove_values(std::string_view target, std::vector<ValueRef> values) {
+    return target_tools().and_then(
+        [&](TargetTools tools) { return tools.remove_values(target, std::move(values)); });
+}
+
 ProjectTools::Done ProjectTools::change_value(std::string_view target, SettingCategory category, std::size_t index,
                                               std::string value) {
     return target_tools().and_then([&](TargetTools tools) {

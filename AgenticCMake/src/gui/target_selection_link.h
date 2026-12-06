@@ -19,7 +19,7 @@
 #include "model/fwd_decls.h"
 #include "model/pending_project.h"
 #include "model/project.h"
-#include "tool/edit_commands.h"
+#include "tool/fwd_decls.h"
 
 namespace agentic_cmake::gui {
 
@@ -28,8 +28,8 @@ QString no_target_text();
 
 // Keeps the Target panel on the current index of the shared selection model of the project tree: a target node
 // gives its header and details; an activated link to a project target becomes the current index.
-// On an edit session, it shows the pending project, its details are editable, and it pushes the edits of the
-// panel on the session; the panel follows a renamed target.
+// On the tools of an editable project, it shows their pending project, its details are editable, and every edit of
+// the panel is made through the tools; an edit made by the tools shows in it; the panel follows a renamed target.
 class TargetSelectionLink : public QObject {
 public:
     // Called each time the header, the details or the pending edits change.
@@ -41,8 +41,9 @@ public:
 
     // The project whose targets are shown, read-only; nothing is selected any more.
     void set_project(model::Project project);
-    // The session whose pending project is shown, which outlives the link; nothing is selected any more.
-    void set_session(tool::EditSession& session);
+    // The tools whose pending project is shown and edited, which outlive the link; nothing is selected any more.
+    // Once the tools have no session (a read-only project is opened), the link shows no project.
+    void set_tools(tool::ProjectTools& tools);
     // Read-only: neither the details nor the panel can edit.
     void set_read_only(bool read_only);
 
@@ -52,14 +53,14 @@ public:
     [[nodiscard]] model::TargetDetailsModel* details() const;
     // The current target, as the shown project has it.
     [[nodiscard]] std::optional<model::Target> target() const;
-    // The session; null when the project is read-only.
+    // The session of the tools; null when the project is read-only.
     [[nodiscard]] const tool::EditSession* session() const;
     [[nodiscard]] EditControls controls(bool removable_selection) const;
 
     // The user activated this row of the details: a link to a project target makes it the current index.
     void activate(const QModelIndex& details_index);
 
-    // The edits of the current target, pushed on the session; a refused edit gives its error message.
+    // The edits of the current target, made through the tools; a refused edit gives its error message.
     EditDone rename(const std::string& name);
     EditDone change_type(model::TargetType type);
     // Adds an empty value, and gives its row in the details to edit.
@@ -80,19 +81,22 @@ private:
     void show_node(const QModelIndex& current);
     void show_target(std::string_view name);
     void pending_changed();
-    EditDone push(const char* text, const tool::EditSession::Edit& edit);
-    // Pushes an edit of a cell of the details on the session; false when it is refused.
-    bool push_value_edit(const std::string& text, const model::ValueEdit& edit);
+    // The tools when the current target can be edited; the message of the refusal otherwise.
+    [[nodiscard]] std::expected<tool::ProjectTools*, std::string> editing_tools() const;
+    // Makes an edit of a cell of the details through the tools; false when it is refused.
+    bool edit_value(const model::ValueEdit& edit);
 
     QPointer<QItemSelectionModel> selection_;
     Changed changed_;
     model::Project project_;
-    tool::EditSession* session_ = nullptr;
+    tool::ProjectTools* tools_ = nullptr;
+    // The tools the link listens to, so that it adds its listener to them once.
+    const tool::ProjectTools* listened_ = nullptr;
     bool read_only_ = false;
     std::string target_name_;
     std::optional<TargetHeader> header_;
     std::unique_ptr<model::TargetDetailsModel> details_;
-    // Lets the listener of a session know whether the link still lives and still shows this session.
+    // Lets the listener of the tools know whether the link still lives and still shows these tools.
     std::shared_ptr<TargetSelectionLink*> alive_;
 };
 

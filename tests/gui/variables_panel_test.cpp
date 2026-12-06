@@ -4,9 +4,8 @@
 
 #include "gui/variables_panel.h"
 #include "model/variables_model.h"
-#include "tool/command.h"  // the CommandStack of the test destroys its commands
-#include "tool/command_stack.h"
-#include "tool/variable_editing.h"
+#include "model/project.h"
+#include "tool/project_tools.h"
 
 using agentic_cmake::gui::buttons_enabled;
 using agentic_cmake::gui::buttons_visible;
@@ -46,21 +45,56 @@ TEST(VariablesPanel, ButtonsAreHiddenWhileTheModelIsReadOnly) {
     EXPECT_TRUE(buttons_visible(model));
 }
 
-// Headless: the panel is not created; the main window wires its model and its "Cancel" button to a
-// VariableEditing, as here.
-TEST(VariablesPanel, ButtonsAreDisabledOnceCancelUndidTheEdits) {
-    VariablesModel model({{.name = "NAME", .type = "STRING", .value = "a"}});
-    agentic_cmake::tool::CommandStack stack;
-    agentic_cmake::tool::VariableEditing editing{stack, [](const auto&) {}};
-    editing.set_entries({{.name = "NAME", .type = "STRING", .value = "a"}});
-    editing.add_listener([&] { model.set_pending(editing.changes()); });
-    model.set_edit_function([&](const std::string& name, const std::string& value) {
-        ASSERT_TRUE(editing.set_variable(name, value).has_value());
-    });
-    const auto value = model.index(0, VariablesModel::ValueColumn);
-    model.setData(value, QString("b"));
-    model.setData(value, QString("c"));
+namespace {
+
+// Headless: the panel is not created; the main window wires its model and its buttons to the tools, as here.
+struct VariablesOnToolsTest : testing::Test {
+    VariablesOnToolsTest() {
+        tools.loaded({.kind = agentic_cmake::tool::LoadKind::Open,
+                      .project = agentic_cmake::model::Project{{agentic_cmake::model::Directory{}}, {}},
+                      .source_folder = "/demo",
+                      .cache_entries = {{.name = "NAME", .type = "STRING", .value = "a"}}});
+        model.set_edit_function(agentic_cmake::gui::variable_edit(tools));
+        tools.add_variables_listener([this] { model.set_pending(agentic_cmake::gui::pending_values(tools)); });
+    }
+
+    void edit(const QString& value) { model.setData(model.index(0, VariablesModel::ValueColumn), value); }
+
+    agentic_cmake::tool::ProjectTools tools{{}};
+    VariablesModel model{{{.name = "NAME", .type = "STRING", .value = "a"}}};
+};
+
+}  // namespace
+
+TEST_F(VariablesOnToolsTest, ACellEditBecomesAPendingValueOfTheTools) {
+    edit("b");
+
+    const auto variables = tools.variables().value();
+    ASSERT_EQ(variables.size(), 1U);
+    EXPECT_TRUE(variables[0].pending);
+    EXPECT_EQ(variables[0].entry.value, "b");
+    EXPECT_EQ(tools.state().undo_text, "Set NAME");
     EXPECT_TRUE(buttons_enabled(model));
-    editing.cancel();
+}
+
+TEST_F(VariablesOnToolsTest, PendingValuesAreTheEntriesWithAPendingValue) {
+    EXPECT_TRUE(agentic_cmake::gui::pending_values(tools).empty());
+
+    edit("b");
+
+    const auto pending = agentic_cmake::gui::pending_values(tools);
+    ASSERT_EQ(pending.size(), 1U);
+    EXPECT_EQ(pending[0].name, "NAME");
+    EXPECT_EQ(pending[0].value, "b");
+}
+
+TEST_F(VariablesOnToolsTest, ButtonsAreDisabledOnceCancelUndidTheEdits) {
+    edit("b");
+    edit("c");
+    EXPECT_TRUE(buttons_enabled(model));
+
+    ASSERT_TRUE(tools.cancel_variables().has_value());
+
     EXPECT_FALSE(buttons_enabled(model));
+    EXPECT_EQ(tools.state().undo_text, "");
 }

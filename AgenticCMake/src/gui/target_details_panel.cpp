@@ -12,7 +12,7 @@
 #include "gui/link_package_dialog.h"
 #include "gui/visibility_delegate.h"
 #include "model/target_details_model.h"
-#include "tool/edit_commands.h"
+#include "tool/project_tools.h"
 
 namespace agentic_cmake::gui {
 
@@ -68,9 +68,9 @@ void TargetDetailsPanel::show_project(const model::Project& project) {
     }
 }
 
-void TargetDetailsPanel::show_session(tool::EditSession& session) {
+void TargetDetailsPanel::show_tools(tool::ProjectTools& tools) {
     if (link_) {
-        link_->set_session(session);
+        link_->set_tools(tools);
     }
 }
 

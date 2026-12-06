@@ -1,7 +1,6 @@
 #pragma once
 
 #include <functional>
-#include <memory>
 #include <string>
 #include <vector>
 
@@ -12,13 +11,25 @@
 #include "gui/presets_use.h"
 #include "loader/presets_loader.h"
 #include "model/fwd_decls.h"
-#include "tool/preset_commands.h"
+#include "presets/preset_edits.h"
+#include "tool/fwd_decls.h"
 
 namespace agentic_cmake::gui {
 
+// The edits of the Presets panel and of the preset details panel, each made through the tools; a refused edit
+// calls `refused` with its message.
+struct PresetEditHooks {
+    std::function<void(presets::PresetKind kind, const std::string& name)> add;
+    std::function<void(presets::PresetKind kind, const std::string& old_name, const std::string& new_name)> rename;
+    std::function<void(presets::PresetKind kind, const std::string& name)> remove;
+    std::function<void(const presets::FieldChange& change)> set_field;
+};
+
+PresetEditHooks preset_edit_hooks(tool::ProjectTools& tools, std::function<void(const std::string&)> refused);
+
 // The presets of the main window: shows the presets of the project in the Presets panel and the selected one in
-// the details panel, turns their edits into commands of the project's stack, and runs "Use": a configure preset
-// asks the window to configure the project again with it, the other kinds run their command into the Output panel.
+// the details panel, makes their edits through the tools, and runs "Use": a configure preset asks the window to
+// configure the project again with it, the other kinds run their command into the Output panel.
 class PresetsController {
 public:
     struct Hooks {
@@ -31,10 +42,13 @@ public:
     };
 
     PresetsController(PresetsPanel& panel, PresetDetailsPanel& details, OutputPanel& output,
-                      tool::CommandStack& stack, Hooks hooks);
+                      tool::ProjectTools& tools, Hooks hooks);
 
     // A load of the project ended; `presets` are those read with it, used only when it succeeded.
     void loaded(const ProjectLoad& load, loader::LoadedPresets presets);
+
+    // The tools wrote the presets file: the panels show it again.
+    void presets_changed();
 
     // The configure preset the project is configured with, empty for none.
     [[nodiscard]] const std::string& active() const;
@@ -45,20 +59,15 @@ private:
     void connect_panels();
     void use(presets::PresetKind kind, const std::string& name);
     void command_finished(int exit_code);
-    // Reads the presets of the project from its source folder again, after an edit.
-    void reload_presets();
     void show_presets();
-    void report(const tool::PresetEditor::Result& result);
 
     PresetsPanel& panel_;
     PresetDetailsPanel& details_;
     OutputPanel& output_;
-    tool::CommandStack& stack_;
     Hooks hooks_;
+    PresetEditHooks edits_;
     PresetsState state_;
     loader::LoadedPresets presets_;
-    // The editor of the CMakePresets.json of a normal project; none in read-only mode.
-    std::unique_ptr<tool::PresetEditor> editor_;
     PresetCommandRunner runner_;
 };
 

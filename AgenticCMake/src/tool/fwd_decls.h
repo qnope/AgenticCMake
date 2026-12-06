@@ -40,5 +40,8 @@ class PresetCommand;
 class SetVariableCommand;
 class ConfigureVariablesCommand;
 class VariableEditing;
+struct ValueRef;
+struct ToolsState;
+class ProjectTools;
 
 }  // namespace agentic_cmake::tool

@@ -162,7 +162,7 @@ void MainWindow::connect_panels() {
 
 void MainWindow::connect_presets() {
     presets_ = std::make_unique<PresetsController>(
-        *presets_panel_, *preset_details_panel_, *output_panel_, editing_.stack(),
+        *presets_panel_, *preset_details_panel_, *output_panel_, tools_,
         PresetsController::Hooks{
             .configure_with = [this](const std::string& preset) { reconfigure_with_preset(preset); },
             .show_error = [this](const QString& title,
@@ -220,8 +220,8 @@ void MainWindow::finish_loading(const LoadRequest& request, const LoadResult& re
     texts_ = result->texts;
     // The tree names its root row after the folder; a read-only project has no local folder, only a name.
     const auto location_text = QString::fromStdString(location.string());
-    show_loaded(kind, read_only_ ? std::filesystem::path{read_only_project_name(location_text)} : source_);
-    show_variables(kind, result->variables);
+    show_loaded(kind, read_only_ ? std::filesystem::path{read_only_project_name(location_text)} : source_,
+                result->variables);
     show_file(read_only_ ? std::filesystem::path{"CMakeLists.txt"} : source_ / "CMakeLists.txt");
     presets_->loaded({.kind = kind, .preset = request.preset, .succeeded = true, .source = source_,
                       .read_only = read_only_, .cmake_command = cmake_command_of(result->variables)},

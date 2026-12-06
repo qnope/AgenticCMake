@@ -195,4 +195,12 @@ TEST_F(ProjectToolsTest, NewProjectWithABadNameIsRefusedWithTheMessageOfTheCheck
     EXPECT_EQ(tools.new_project("bad name", parent), (std::unexpected{expected.error()}));
 }
 
+TEST(ProjectToolsCheck, CheckNewProjectGivesTheMessageOfTheCheck) {
+    for (const auto* name : {"", "bad name", "a/b"}) {
+        const auto expected = check_new_project(name, "/any/parent");
+
+        EXPECT_EQ(ProjectTools::check_new_project(name, "/any/parent"), expected) << name;
+    }
+}
+
 }  // namespace

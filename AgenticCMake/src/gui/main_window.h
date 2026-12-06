@@ -23,9 +23,7 @@
 #include "loader/presets_loader.h"
 #include "loader/project_source.h"
 #include "model/project.h"
-#include "tool/new_project.h"
-#include "tool/project_editing.h"
-#include "tool/variable_editing.h"
+#include "tool/project_tools.h"
 #include "ui_main_window.h"
 
 class QAction;
@@ -106,17 +104,21 @@ struct ProjectFolders {
 using NewProjectWriter =
     std::function<std::expected<void, std::string>(std::string_view, const std::filesystem::path&)>;
 
+// The writer of File > New project…: the new_project tool.
+NewProjectWriter new_project_writer(tool::ProjectTools& tools);
+
 // Writes the new project `name` in `<parent>/<name>` and gives the folders to open it with: no build folder yet,
 // so the loader configures `<parent>/<name>/build`; when writing fails, nothing is to be opened and the error is given.
 std::expected<ProjectFolders, std::string> create_new_project(std::string_view name,
                                                               const std::filesystem::path& parent,
-                                                              const NewProjectWriter& write = tool::write_new_project);
+                                                              const NewProjectWriter& write);
 
 QString new_project_error_text(const std::filesystem::path& folder, const std::string& error);
 
 // The main window: the CMakeLists view in the centre, the panels in docks, the selection linked between them.
-// The edits of the project are commands on one stack (Edit > Undo, Redo), cleared when a project is opened or
-// created; the tree and the graph show the pending project, "Apply" reconfigures in the background.
+// Every edit of the project goes through its ProjectTools, whose one stack Edit > Undo and Redo follow, cleared
+// when a project is opened or created; the tree and the graph show the pending project of the tools, and their
+// reconfigure ("Apply", "Configure" and their undo) runs in the background.
 class MainWindow : public QMainWindow {
 public:
     explicit MainWindow(CMakeSourceFactory cmake_sources = default_cmake_sources(), QWidget* parent = nullptr);
@@ -159,18 +161,21 @@ private:
     void connect_theme_menu();
     void connect_panels();
     void connect_presets();
-    // main_window_editing.cpp: the command stack, the edit session and the edit actions.
+    // main_window_editing.cpp: the tools, their panels and the edit actions.
+    [[nodiscard]] tool::ProjectToolsCallbacks tools_callbacks();
     void connect_editing();
     void update_edit_actions();
-    // Starts or refreshes the edit session of the project just loaded, and shows it.
-    void show_loaded(tool::LoadKind kind, const std::filesystem::path& tree_folder);
-    // Shows the pending project, or the loaded one without session, in the tree and the graph.
+    // Gives the project just loaded, with its cache entries, to the tools, and shows it.
+    void show_loaded(tool::LoadKind kind, const std::filesystem::path& tree_folder,
+                     const std::vector<cmake::CacheEntry>& entries);
+    // Shows the pending project of the tools, or the loaded one without session, in the tree and the graph.
     void show_pending();
-    // Shows the cache entries just loaded, with the values still pending; an opened project has none.
-    void show_variables(tool::LoadKind kind, const std::vector<cmake::CacheEntry>& entries);
-    void apply();
+    // Shows the cache entries just loaded, with the values still pending.
+    void show_variables(const std::vector<cmake::CacheEntry>& entries);
+    // Shows the error box of a refused edit.
+    void report(const QString& title, const tool::ProjectTools::Done& done);
     void tree_action(TreeAction action, const std::string& value);
-    std::expected<void, std::string> ask_new_target(tool::EditSession& session, const std::string& directory);
+    tool::ProjectTools::Done ask_new_target(const std::string& directory);
     void ask_project();
     void ask_new_project();
     void ask_read_only_project();
@@ -206,12 +211,8 @@ private:
     // The folder the tree names its root row after.
     std::filesystem::path tree_folder_;
     bool read_only_ = false;
-    tool::ProjectEditing editing_;
-    // After the stack, whose variable commands refer to it.
-    tool::VariableEditing variables_{editing_.stack(), [this](const std::vector<cmake::CacheEntry>& changes) {
-                                         reconfigure(changes);
-                                     }};
-    // After the stack, whose preset commands it creates.
+    tool::ProjectTools tools_{tools_callbacks()};
+    // After the tools, which it edits through.
     std::unique_ptr<PresetsController> presets_;
     std::jthread worker_;
 };

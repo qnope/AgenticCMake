@@ -49,3 +49,7 @@ target_sources(agentic_cmake_tool_tests PRIVATE
     project_tools_disk_test.cpp
     project_tools_test.cpp
     project_tools_test_helpers.h)
+
+# The tools of the panels of the main window (T7)
+target_sources(agentic_cmake_tool_tests PRIVATE
+    project_tools_panel_test.cpp)

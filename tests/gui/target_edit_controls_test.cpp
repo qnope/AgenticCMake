@@ -13,6 +13,7 @@
 #include "tool/command_stack.h"
 #include "tool/edit_commands.h"
 #include "tool/project_edits.h"
+#include "tool/project_tools.h"
 
 using namespace agentic_cmake;
 using gui::LinkKind;
@@ -141,13 +142,14 @@ TEST_F(EditControlsTest, RemovableValuesKeepTheLockedAndTheCategoryRowsOut) {
     }));
 }
 
-TEST_F(EditControlsTest, RemovingSelectedValuesRemovesOnlyTheUnlockedOnes) {
+TEST_F(EditControlsTest, RemovingSelectedValuesThroughTheToolsRemovesOnlyTheUnlockedOnes) {
     const QModelIndexList selected{value_row("A"), value_row("IN_IF"), value_row("B"), value_row("core")};
+    tool::ProjectTools tools{{}};
+    tools.loaded({.kind = tool::LoadKind::Open, .project = sample_pending().project, .source_folder = "/work/proj"});
 
-    const auto removed = gui::remove_values(session_.pending(), "app", gui::removable_values(details_, selected));
+    ASSERT_TRUE(tools.remove_values("app", gui::removable_values(details_, selected)).has_value());
 
-    ASSERT_TRUE(removed.has_value());
-    const auto app = removed->project.find_target("app");
+    const auto app = tools.target("app");
     ASSERT_TRUE(app.has_value());
     EXPECT_EQ(app->declared.compile_definitions, (std::vector<SettingValue>{locked("IN_IF")}));
     EXPECT_EQ(app->declared.links, (std::vector<SettingValue>{unlocked("fmt::fmt"), locked("${LIBS}")}));

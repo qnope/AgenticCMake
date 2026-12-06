@@ -1,5 +1,9 @@
 #include "tool/target_tools.h"
 
+#include <algorithm>
+#include <functional>
+#include <utility>
+
 #include <QCoreApplication>
 
 #include "tool/project_edits.h"
@@ -50,8 +54,24 @@ TargetTools::Result TargetTools::add_value(std::string_view target, SettingCateg
 }
 
 TargetTools::Result TargetTools::remove_value(std::string_view target, SettingCategory category, std::size_t index) {
-    return push(QT_TRANSLATE_NOOP("TargetTools", "Remove values"), target,
-                [&](const PendingProject& pending) { return tool::remove_value(pending, target, category, index); });
+    return remove_values(target, {{category, index}});
+}
+
+// The values are removed from the last index of a category, so that each index still names the value given.
+TargetTools::Result TargetTools::remove_values(std::string_view target, std::vector<ValueRef> values) {
+    std::ranges::sort(values, std::greater{},
+                      [](const ValueRef& value) { return std::pair{value.category, value.index}; });
+    const auto duplicates = std::ranges::unique(values);
+    values.erase(duplicates.begin(), duplicates.end());
+    return push(QT_TRANSLATE_NOOP("TargetTools", "Remove values"), target, [&](const PendingProject& pending) {
+        EditResult result = pending;
+        for (const auto& value : values) {
+            result = result.and_then([&](const PendingProject& edited) {
+                return tool::remove_value(edited, target, value.category, value.index);
+            });
+        }
+        return result;
+    });
 }
 
 TargetTools::Result TargetTools::change_value(std::string_view target, SettingCategory category, std::size_t index,

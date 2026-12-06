@@ -124,6 +124,14 @@ ProjectTools::Done ProjectTools::discard_variables() {
     return check_editable().transform([this] { variables_.discard_variables(); });
 }
 
+ProjectTools::Done ProjectTools::cancel_variables() {
+    return check_editable().transform([this] { variables_.cancel(); });
+}
+
+ProjectTools::Done ProjectTools::check_new_project(std::string_view name, const fs::path& parent) {
+    return tool::check_new_project(name, parent);
+}
+
 ProjectTools::Result<fs::path> ProjectTools::new_project(std::string_view name, const fs::path& parent) {
     return check_new_project(name, parent)
         .and_then([&] { return write_new_project(name, parent); })

@@ -8,6 +8,7 @@
 #include "cmake/fwd_decls.h"
 #include "gui/fwd_decls.h"
 #include "model/variables_model.h"
+#include "tool/fwd_decls.h"
 #include "ui_variables_panel.h"
 
 namespace agentic_cmake::gui {
@@ -30,6 +31,13 @@ bool buttons_enabled(const model::VariablesModel& model);
 
 // The "Configure" and "Cancel" buttons are shown only while the model is not read-only.
 bool buttons_visible(const model::VariablesModel& model);
+
+// The edit callback of the model: an edit of a value cell sets the variable through the tools; a value they refuse
+// stays unchanged.
+model::VariablesModel::EditFunction variable_edit(tool::ProjectTools& tools);
+
+// The entries whose value is pending in the tools, with this value, in the order of the cache.
+std::vector<cmake::CacheEntry> pending_values(const tool::ProjectTools& tools);
 
 // The panel of the cache variables, with a name filter and an "Advanced" checkbox. The values are
 // edited in the table: each edit goes to the edit callback, and the panel shows the pending values it is

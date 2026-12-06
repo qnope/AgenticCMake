@@ -13,8 +13,7 @@
 #include "model/project.h"
 #include "model/project_tree_model.h"
 #include "model/target_details_model.h"
-#include "tool/command_stack.h"
-#include "tool/edit_commands.h"
+#include "tool/project_tools.h"
 
 using namespace agentic_cmake;
 using model::Directory;
@@ -149,11 +148,18 @@ model::PendingProject editable_pending() {
     return {.project = Project{make_project().directories(), {app, lib}, make_project().aliases()}};
 }
 
-// The Target panel's link on an edit session of the project.
+// Loads the editable project in tools that write nothing.
+void load(tool::ProjectTools& tools, bool read_only = false) {
+    tools.loaded({.kind = tool::LoadKind::Open, .project = editable_pending().project, .source_folder = "/demo",
+                  .read_only = read_only});
+}
+
+// The Target panel's link on the tools of the editable project.
 class EditableTargetLinkTest : public TargetSelectionLinkTest {
 protected:
     EditableTargetLinkTest() {
-        link_.set_session(session_);
+        load(tools_);
+        link_.set_tools(tools_);
         select(gui::target_index(icons_, "app"));
     }
 
@@ -163,8 +169,7 @@ protected:
         });
     }
 
-    tool::CommandStack stack_;
-    tool::EditSession session_{stack_, editable_pending()};
+    tool::ProjectTools tools_{{}};
 };
 
 }  // namespace
@@ -201,7 +206,7 @@ TEST_F(EditableTargetLinkTest, RefusedRenameGivesItsErrorAndKeepsTheTarget) {
     ASSERT_FALSE(renamed.has_value());
     EXPECT_FALSE(renamed.error().empty());
     EXPECT_EQ(link_.header()->name, QString("app"));
-    EXPECT_FALSE(stack_.can_undo());
+    EXPECT_EQ(tools_.state().undo_text, "");
 }
 
 TEST_F(EditableTargetLinkTest, ChangeTypeShowsTheNewType) {
@@ -225,7 +230,8 @@ TEST_F(EditableTargetLinkTest, RemoveRemovesTheSelectedUnlockedValuesAsOneComman
 
     EXPECT_FALSE(declared("A").isValid());
     EXPECT_TRUE(declared("${DEFS}").isValid());
-    stack_.undo();
+    EXPECT_EQ(tools_.state().undo_text, "Remove values");
+    ASSERT_TRUE(tools_.undo().has_value());
     EXPECT_TRUE(declared("A").isValid());
 }
 
@@ -239,16 +245,39 @@ TEST_F(EditableTargetLinkTest, AddingALinkAndCancellingGivesTheLoadedValuesBack)
     EXPECT_FALSE(link_.controls(false).cancel);
 }
 
-// Opening another project destroys the session the link shows: the link leaves it, and shows no target.
-TEST_F(TargetSelectionLinkTest, DestroyedSessionShowsNoTarget) {
-    tool::CommandStack stack;
-    auto session = std::make_unique<tool::EditSession>(stack, editable_pending());
-    link_.set_session(*session);
-    select(gui::target_index(icons_, "app"));
+TEST_F(EditableTargetLinkTest, AnEditOfTheDetailsIsUndoneByTheTools) {
+    const auto row = link_.add_empty_value(model::SettingCategory::CompileOptions);
+    ASSERT_TRUE(row.has_value());
+    ASSERT_TRUE(link_.details()->setData(*row, QString("-O2")));
+    ASSERT_TRUE(declared("-O2").isValid());
+    EXPECT_EQ(tools_.state().undo_text, "Change value");
+
+    ASSERT_TRUE(tools_.undo().has_value());
+
+    EXPECT_FALSE(declared("-O2").isValid());
+    EXPECT_TRUE(link_.details()->find([](const model::DetailsNode& node) {
+                     return node.category == model::SettingCategory::CompileOptions && node.text.empty();
+                 }).isValid());
+    ASSERT_TRUE(tools_.undo().has_value());
+    EXPECT_FALSE(link_.details()->find([](const model::DetailsNode& node) {
+                      return node.category == model::SettingCategory::CompileOptions && node.text.empty();
+                  }).isValid());
+}
+
+TEST_F(EditableTargetLinkTest, AnEditMadeThroughTheToolsShowsInTheDetailsAndTheHeader) {
+    ASSERT_TRUE(tools_.add_value("app", model::SettingCategory::CompileOptions, "-Wall", Visibility::Private));
+    ASSERT_TRUE(tools_.change_target_type("app", TargetType::SharedLibrary));
+
+    EXPECT_TRUE(declared("-Wall").isValid());
+    EXPECT_EQ(link_.header()->type, gui::type_text(TargetType::SharedLibrary));
+    EXPECT_TRUE(link_.controls(false).apply);
+}
+
+// Opening a read-only project ends the session the link shows: the link leaves it, and shows no target.
+TEST_F(EditableTargetLinkTest, OpeningAReadOnlyProjectShowsNoTarget) {
     ASSERT_TRUE(link_.header().has_value());
 
-    session.reset();
-    link_.set_read_only(true);
+    load(tools_, true);
 
     EXPECT_FALSE(link_.target().has_value());
     EXPECT_FALSE(link_.header().has_value());

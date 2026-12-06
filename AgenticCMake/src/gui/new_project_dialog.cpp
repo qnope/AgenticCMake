@@ -5,13 +5,13 @@
 #include <QPushButton>
 
 #include "gui/build_folder_filter.h"
-#include "tool/new_project.h"
+#include "tool/project_tools.h"
 
 namespace agentic_cmake::gui {
 
 NewProjectCheck new_project_check(const QString& name, const QString& parent_folder) {
     const auto checked =
-        tool::check_new_project(name.toStdString(), std::filesystem::path(parent_folder.trimmed().toStdString()));
+        tool::ProjectTools::check_new_project(name.toStdString(), std::filesystem::path(parent_folder.trimmed().toStdString()));
     if (checked) {
         return {.ok = true, .message = {}};
     }

@@ -14,10 +14,7 @@
 #include "model/project.h"
 #include "model/project_tree_model.h"
 #include "settings/theme_setting.h"
-#include "tool/command.h"
-#include "tool/command_stack.h"
 
-#include "gui/edit_actions.h"
 #include "gui/main_window.h"
 #include "gui/palette.h"
 
@@ -277,59 +274,4 @@ TEST(ReadOnlyOpen, DirectoryShowsTheTextRead) {
     EXPECT_EQ(gui::read_only_directory_location("libs/math"), (FileLocation{"libs/math/CMakeLists.txt", 1, 1}));
     EXPECT_EQ(gui::read_only_text(texts, "libs/math/CMakeLists.txt"), texts.at("libs/math/CMakeLists.txt"));
     EXPECT_EQ(gui::read_only_text(texts, "other/CMakeLists.txt"), "");
-}
-
-namespace {
-
-// A command that does nothing, named `text`.
-class NamedCommand : public tool::Command {
-public:
-    explicit NamedCommand(std::string text) : text_(std::move(text)) {}
-    void redo() override {}
-    void undo() override {}
-    std::string text() const override { return text_; }
-
-private:
-    std::string text_;
-};
-
-}  // namespace
-
-TEST(EditMenu, NothingToUndoOrRedoDisablesBoth) {
-    const tool::CommandStack stack;
-    const auto actions = gui::edit_actions(stack, false);
-    EXPECT_FALSE(actions.undo_enabled);
-    EXPECT_FALSE(actions.redo_enabled);
-    EXPECT_EQ(actions.undo_text, QString("&Undo"));
-    EXPECT_EQ(actions.redo_text, QString("&Redo"));
-}
-
-TEST(EditMenu, UndoNamesTheLastDoneCommand) {
-    tool::CommandStack stack;
-    stack.push(std::make_unique<NamedCommand>("New target"));
-    const auto actions = gui::edit_actions(stack, false);
-    EXPECT_TRUE(actions.undo_enabled);
-    EXPECT_EQ(actions.undo_text, QString("&Undo New target"));
-    EXPECT_FALSE(actions.redo_enabled);
-}
-
-TEST(EditMenu, RedoNamesTheLastUndoneCommand) {
-    tool::CommandStack stack;
-    stack.push(std::make_unique<NamedCommand>("New target"));
-    stack.push(std::make_unique<NamedCommand>("Delete target"));
-    stack.undo();
-    const auto actions = gui::edit_actions(stack, false);
-    EXPECT_EQ(actions.undo_text, QString("&Undo New target"));
-    EXPECT_TRUE(actions.redo_enabled);
-    EXPECT_EQ(actions.redo_text, QString("&Redo Delete target"));
-}
-
-TEST(EditMenu, ReadOnlyDisablesUndoAndRedo) {
-    tool::CommandStack stack;
-    stack.push(std::make_unique<NamedCommand>("New target"));
-    stack.push(std::make_unique<NamedCommand>("Delete target"));
-    stack.undo();
-    const auto actions = gui::edit_actions(stack, true);
-    EXPECT_FALSE(actions.undo_enabled);
-    EXPECT_FALSE(actions.redo_enabled);
 }

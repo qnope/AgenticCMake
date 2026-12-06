@@ -1,6 +1,7 @@
 #include "gui/target_selection_link.h"
 
 #include <utility>
+#include <variant>
 
 #include <QCoreApplication>
 #include <QItemSelectionModel>
@@ -8,8 +9,7 @@
 #include "gui/project_tree_panel.h"
 #include "model/pending_project.h"
 #include "model/target_details_model.h"
-#include "tool/project_edits.h"
-#include "tool/target_structure_edits.h"
+#include "tool/project_tools.h"
 
 namespace agentic_cmake::gui {
 
@@ -28,30 +28,25 @@ TargetSelectionLink::~TargetSelectionLink() = default;
 
 void TargetSelectionLink::set_project(model::Project project) {
     project_ = std::move(project);
-    session_ = nullptr;
+    tools_ = nullptr;
     if (selection_) {
         selection_->clear();
     }
     show_node({});
 }
 
-// The listeners of a previous session do nothing once the link shows another one. A destroyed session is left
-// while it still lives: the link never keeps it.
-void TargetSelectionLink::set_session(tool::EditSession& session) {
+// The listener does nothing once the link is gone or shows other tools.
+void TargetSelectionLink::set_tools(tool::ProjectTools& tools) {
     set_project({});
-    session_ = &session;
-    const auto showing = [alive = std::weak_ptr{alive_}, shown = &session] {
+    tools_ = &tools;
+    if (listened_ == &tools) {
+        return;
+    }
+    listened_ = &tools;
+    tools.add_pending_listener([alive = std::weak_ptr{alive_}, shown = &tools] {
         const auto link = alive.lock();
-        return link && (*link)->session_ == shown ? *link : nullptr;
-    };
-    session.add_listener([showing] {
-        if (auto* link = showing()) {
-            link->pending_changed();
-        }
-    });
-    session.add_end_listener([showing] {
-        if (auto* link = showing()) {
-            link->set_project({});
+        if (link && (*link)->tools_ == shown) {
+            (*link)->pending_changed();
         }
     });
 }
@@ -72,10 +67,12 @@ TargetDetailsModel* TargetSelectionLink::details() const { return details_.get()
 
 std::optional<model::Target> TargetSelectionLink::target() const { return project().find_target(target_name_); }
 
-const tool::EditSession* TargetSelectionLink::session() const { return session_; }
+const tool::EditSession* TargetSelectionLink::session() const {
+    return tools_ != nullptr ? tools_->session() : nullptr;
+}
 
 EditControls TargetSelectionLink::controls(bool removable_selection) const {
-    return edit_controls(session_, target_name_, read_only_, removable_selection);
+    return edit_controls(session(), target_name_, read_only_, removable_selection);
 }
 
 void TargetSelectionLink::activate(const QModelIndex& details_index) {
@@ -92,9 +89,8 @@ void TargetSelectionLink::activate(const QModelIndex& details_index) {
 }
 
 TargetSelectionLink::EditDone TargetSelectionLink::rename(const std::string& name) {
-    auto done = push(QT_TRANSLATE_NOOP("TargetSelectionLink", "Rename target"), [&](const PendingProject& pending) {
-        return tool::rename_target(pending, target_name_, name);
-    });
+    auto done = editing_tools().and_then(
+        [&](tool::ProjectTools* tools) { return tools->rename_target(target_name_, name); });
     if (done) {
         show_target(name);
     }
@@ -102,15 +98,14 @@ TargetSelectionLink::EditDone TargetSelectionLink::rename(const std::string& nam
 }
 
 TargetSelectionLink::EditDone TargetSelectionLink::change_type(model::TargetType type) {
-    return push(QT_TRANSLATE_NOOP("TargetSelectionLink", "Change target type"),
-                [&](const PendingProject& pending) { return tool::change_type(pending, target_name_, type); });
+    return editing_tools().and_then(
+        [&](tool::ProjectTools* tools) { return tools->change_target_type(target_name_, type); });
 }
 
 std::expected<QModelIndex, std::string> TargetSelectionLink::add_empty_value(model::SettingCategory category) {
     const auto visibility = new_value_visibility();
-    auto done = push(QT_TRANSLATE_NOOP("TargetSelectionLink", "Add value"), [&](const PendingProject& pending) {
-        return tool::add_value(pending, target_name_, category, {}, visibility);
-    });
+    auto done = editing_tools().and_then(
+        [&](tool::ProjectTools* tools) { return tools->add_value(target_name_, category, {}, visibility); });
     if (!done) {
         return std::unexpected{std::move(done.error())};
     }
@@ -121,39 +116,37 @@ std::expected<QModelIndex, std::string> TargetSelectionLink::add_empty_value(mod
 
 TargetSelectionLink::EditDone TargetSelectionLink::add_link(const std::string& name) {
     const auto visibility = new_value_visibility();
-    return push(QT_TRANSLATE_NOOP("TargetSelectionLink", "Add link"), [&](const PendingProject& pending) {
-        return tool::add_value(pending, target_name_, model::SettingCategory::Links, name, visibility);
+    return editing_tools().and_then([&](tool::ProjectTools* tools) {
+        return tools->add_value(target_name_, model::SettingCategory::Links, name, visibility);
     });
 }
 
 TargetSelectionLink::EditDone TargetSelectionLink::add_source(const std::string& path) {
-    return push(QT_TRANSLATE_NOOP("TargetSelectionLink", "Add source"),
-                [&](const PendingProject& pending) { return tool::add_source(pending, target_name_, path); });
+    return editing_tools().and_then(
+        [&](tool::ProjectTools* tools) { return tools->add_source(target_name_, path); });
 }
 
 TargetSelectionLink::EditDone TargetSelectionLink::link_package(const model::LinkedPackage& package) {
     const auto visibility = new_value_visibility();
-    return push(QT_TRANSLATE_NOOP("TargetSelectionLink", "Link package"), [&](const PendingProject& pending) {
-        return tool::link_package(pending, target_name_, package, visibility);
-    });
+    return editing_tools().and_then(
+        [&](tool::ProjectTools* tools) { return tools->link_package(target_name_, package, visibility); });
 }
 
 TargetSelectionLink::EditDone TargetSelectionLink::remove(const QList<QModelIndex>& rows) {
     if (!details_) {
         return {};
     }
-    const auto values = removable_values(*details_, rows);
+    auto values = removable_values(*details_, rows);
     if (values.empty()) {
         return {};
     }
-    return push(QT_TRANSLATE_NOOP("TargetSelectionLink", "Remove values"), [&](const PendingProject& pending) {
-        return remove_values(pending, target_name_, values);
-    });
+    return editing_tools().and_then(
+        [&](tool::ProjectTools* tools) { return tools->remove_values(target_name_, std::move(values)); });
 }
 
 void TargetSelectionLink::cancel() {
-    if (session_ != nullptr && !read_only_) {
-        session_->cancel();
+    if (tools_ != nullptr && !read_only_) {
+        (void)tools_->cancel();
     }
 }
 
@@ -163,7 +156,8 @@ model::Visibility TargetSelectionLink::new_value_visibility() const {
 }
 
 const model::Project& TargetSelectionLink::project() const {
-    return session_ != nullptr ? session_->pending().project : project_;
+    const auto* shown = session();
+    return shown != nullptr ? shown->pending().project : project_;
 }
 
 void TargetSelectionLink::show_node(const QModelIndex& current) { show_target(target_name(current)); }
@@ -174,11 +168,10 @@ void TargetSelectionLink::show_target(std::string_view name) {
     const auto found = project().find_target(name);
     target_name_ = found ? found->name : std::string{};
     header_ = found ? std::optional{target_header(*found)} : std::nullopt;
-    if (found && session_ != nullptr) {
-        details_ = std::make_unique<TargetDetailsModel>(session_->pending(), session_->loaded(), found->name,
-                                                        [this](const std::string& text, const model::ValueEdit& edit) {
-                                                            return push_value_edit(text, edit);
-                                                        });
+    if (const auto* shown = session(); found && shown != nullptr) {
+        details_ = std::make_unique<TargetDetailsModel>(
+            shown->pending(), shown->loaded(), found->name,
+            [this](const std::string&, const model::ValueEdit& edit) { return edit_value(edit); });
         details_->set_read_only(read_only_);
     } else if (found) {
         details_ = std::make_unique<TargetDetailsModel>(project_, found->name, project_.aliases());
@@ -188,15 +181,21 @@ void TargetSelectionLink::show_target(std::string_view name) {
     }
 }
 
-// The details show the new pending project in place; a target that is gone shows no target.
+// The details show the new pending project in place; a target that is gone shows no target. Tools with no session
+// any more show no project.
 void TargetSelectionLink::pending_changed() {
+    const auto* shown = session();
+    if (shown == nullptr) {
+        set_project({});
+        return;
+    }
     const auto found = project().find_target(target_name_);
     if (!found) {
         show_target({});
         return;
     }
     if (details_) {
-        details_->set_pending(session_->pending(), session_->loaded());
+        details_->set_pending(shown->pending(), shown->loaded());
     }
     header_ = target_header(*found);
     if (changed_) {
@@ -204,19 +203,24 @@ void TargetSelectionLink::pending_changed() {
     }
 }
 
-bool TargetSelectionLink::push_value_edit(const std::string& text, const model::ValueEdit& edit) {
-    return session_ != nullptr && !read_only_ &&
-           session_
-               ->push_edit(text, [&](const PendingProject& pending) { return tool::apply_value_edit(pending, edit); })
-               .has_value();
+// The tools name the edit of a cell with the text the details give it: "Change value" or "Change visibility".
+bool TargetSelectionLink::edit_value(const model::ValueEdit& edit) {
+    return editing_tools()
+        .and_then([&](tool::ProjectTools* tools) -> EditDone {
+            if (const auto* visibility = std::get_if<model::Visibility>(&edit.change)) {
+                return tools->change_visibility(edit.target, edit.category, edit.index, *visibility);
+            }
+            return tools->change_value(edit.target, edit.category, edit.index, std::get<std::string>(edit.change));
+        })
+        .has_value();
 }
 
-TargetSelectionLink::EditDone TargetSelectionLink::push(const char* text, const tool::EditSession::Edit& edit) {
-    if (session_ == nullptr || read_only_ || target_name_.empty()) {
+std::expected<tool::ProjectTools*, std::string> TargetSelectionLink::editing_tools() const {
+    if (session() == nullptr || read_only_ || target_name_.empty()) {
         return std::unexpected{
             QCoreApplication::translate("TargetSelectionLink", "This target cannot be edited").toStdString()};
     }
-    return session_->push_edit(QCoreApplication::translate("TargetSelectionLink", text).toStdString(), edit);
+    return tools_;
 }
 
 }  // namespace agentic_cmake::gui

@@ -11,7 +11,7 @@
 
 #include "gui/fwd_decls.h"
 #include "model/fwd_decls.h"
-#include "tool/project_edits.h"
+#include "tool/project_tools.h"
 
 namespace agentic_cmake::gui {
 
@@ -46,20 +46,11 @@ std::string source_path(const model::PendingProject& pending, std::string_view t
                         const std::filesystem::path& chosen);
 
 // A declared value of a target: its category and its index in it.
-struct ValueRef {
-    model::SettingCategory category;
-    std::size_t index = 0;
-
-    friend bool operator==(const ValueRef&, const ValueRef&) = default;
-};
+using ValueRef = tool::ValueRef;
 
 // The unlocked declared values among the selected rows of the details, each once, the last index of a category
 // first so that they can be removed in this order.
 std::vector<ValueRef> removable_values(const model::TargetDetailsModel& details, const QList<QModelIndex>& selected);
-
-// Removes the values, given in the order of removable_values, from a target.
-model::EditResult remove_values(const model::PendingProject& pending, std::string_view target,
-                                const std::vector<ValueRef>& values);
 
 // Which edit controls of the Target panel are enabled.
 struct EditControls {

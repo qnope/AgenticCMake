@@ -1,6 +1,7 @@
 #include "gui/variables_panel.h"
 
 #include <algorithm>
+#include <string>
 #include <utility>
 
 #include <QCheckBox>
@@ -11,6 +12,7 @@
 
 #include "cmake/cmake_cache.h"
 #include "gui/variable_delegate.h"
+#include "tool/project_tools.h"
 
 namespace agentic_cmake::gui {
 
@@ -22,6 +24,21 @@ int name_column_width(ColumnWidths widths) {
 bool buttons_enabled(const model::VariablesModel& model) { return model.has_pending(); }
 
 bool buttons_visible(const model::VariablesModel& model) { return !model.is_read_only(); }
+
+model::VariablesModel::EditFunction variable_edit(tool::ProjectTools& tools) {
+    return [&tools](const std::string& name, const std::string& value) { (void)tools.set_variable(name, value); };
+}
+
+std::vector<cmake::CacheEntry> pending_values(const tool::ProjectTools& tools) {
+    auto variables = tools.variables().value_or(std::vector<tool::VariableEntry>{});
+    std::vector<cmake::CacheEntry> pending;
+    for (auto& variable : variables) {
+        if (variable.pending) {
+            pending.push_back(std::move(variable.entry));
+        }
+    }
+    return pending;
+}
 
 VariablesPanel::VariablesPanel(QWidget* parent) : QWidget(parent) {
     ui_.setupUi(this);

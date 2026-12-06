@@ -10,6 +10,7 @@
 #include "cmake/configure_command.h"
 #include "gui/main_window.h"
 #include "loader/project_loader.h"
+#include "tool/project_tools.h"
 
 using namespace agentic_cmake;
 
@@ -62,6 +63,17 @@ TEST(NewProjectOpening, WriteFailureOpensNothingAndGivesTheError) {
     EXPECT_EQ(opening.error(), "Cannot write /dev/projects/App/CMakeLists.txt: Permission denied");
 }
 
+TEST(NewProjectOpening, TheWriterOfTheToolsRefusesABadNameWithTheMessageOfTheTools) {
+    tool::ProjectTools tools{{}};
+    const auto expected = tools.new_project("bad name", "/dev/projects");
+    ASSERT_FALSE(expected.has_value());
+
+    const auto opening = gui::create_new_project("bad name", "/dev/projects", gui::new_project_writer(tools));
+
+    ASSERT_FALSE(opening.has_value());
+    EXPECT_EQ(opening.error(), expected.error());
+}
+
 TEST(NewProjectOpening, ErrorTextNamesTheFolderAndTheError) {
     const auto text = gui::new_project_error_text("/dev/projects/App", "Permission denied");
     EXPECT_TRUE(text.contains("/dev/projects/App"));
@@ -70,7 +82,8 @@ TEST(NewProjectOpening, ErrorTextNamesTheFolderAndTheError) {
 
 TEST(NewProjectOpeningDisk, WrittenProjectIsConfiguredIntoTheBuildFolderInsideIt) {
     const auto parent = test_folder();
-    const auto opening = gui::create_new_project("My_App", parent);
+    tool::ProjectTools tools{{}};
+    const auto opening = gui::create_new_project("My_App", parent, gui::new_project_writer(tools));
     ASSERT_TRUE(opening.has_value()) << opening.error();
     std::vector<std::string> arguments;
     const auto record = [&arguments](const cmake::ConfigureCommand& command) -> std::expected<std::string, std::string> {

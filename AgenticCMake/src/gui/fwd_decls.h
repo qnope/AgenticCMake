@@ -43,7 +43,6 @@ struct TokenSpan;
 struct TargetHeader;
 struct AddEntry;
 struct LinkCandidate;
-struct ValueRef;
 struct EditControls;
 struct EditActions;
 struct TreeMenuEntry;

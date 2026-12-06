@@ -16,8 +16,8 @@ struct EditActions {
     bool redo_enabled = false;
 };
 
-// Undo and Redo name the next command to undo or redo, and are enabled only when there is one and the project is
-// not read-only.
-EditActions edit_actions(const tool::CommandStack& stack, bool read_only);
+// Undo and Redo name the next edit of the tools to undo or redo, and are enabled only when there is one and the
+// project is loaded and not read-only.
+EditActions edit_actions(const tool::ToolsState& state);
 
 }  // namespace agentic_cmake::gui

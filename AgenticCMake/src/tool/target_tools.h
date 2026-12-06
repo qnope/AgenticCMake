@@ -4,6 +4,7 @@
 #include <expected>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "model/pending_project.h"
 #include "model/project.h"
@@ -12,6 +13,14 @@
 #include "tool/fwd_decls.h"
 
 namespace agentic_cmake::tool {
+
+// A declared value of a target: its category and its index in it.
+struct ValueRef {
+    SettingCategory category;
+    std::size_t index = 0;
+
+    friend bool operator==(const ValueRef&, const ValueRef&) = default;
+};
 
 // The target edits of an edit session: each tool pushes the edit on the session, with the undo text that the
 // Target panel uses, or is refused with a message and pushes nothing. A target that is not in the pending project
@@ -29,6 +38,8 @@ public:
 
     Result add_value(std::string_view target, SettingCategory category, std::string value, Visibility visibility);
     Result remove_value(std::string_view target, SettingCategory category, std::size_t index);
+    // Removes the values as one command; refused, removing none, when one of them is out of range.
+    Result remove_values(std::string_view target, std::vector<ValueRef> values);
     Result change_value(std::string_view target, SettingCategory category, std::size_t index, std::string value);
     Result change_visibility(std::string_view target, SettingCategory category, std::size_t index,
                              Visibility visibility);

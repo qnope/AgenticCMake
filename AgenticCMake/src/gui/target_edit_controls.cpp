@@ -10,7 +10,6 @@
 
 #include "model/project.h"
 #include "model/target_details_model.h"
-#include "tool/edit_commands.h"
 
 namespace agentic_cmake::gui {
 
@@ -108,17 +107,6 @@ std::vector<ValueRef> removable_values(const model::TargetDetailsModel& details,
     const auto duplicates = std::ranges::unique(values);
     values.erase(duplicates.begin(), duplicates.end());
     return values;
-}
-
-model::EditResult remove_values(const model::PendingProject& pending, std::string_view target,
-                                const std::vector<ValueRef>& values) {
-    model::EditResult result = pending;
-    for (const auto& value : values) {
-        result = result.and_then([&](const model::PendingProject& edited) {
-            return tool::remove_value(edited, target, value.category, value.index);
-        });
-    }
-    return result;
 }
 
 EditControls edit_controls(const tool::EditSession* session, std::string_view target, bool read_only,
