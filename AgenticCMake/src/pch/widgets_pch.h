@@ -1,6 +1,6 @@
 #pragma once
 
-// The precompiled header of gui/, app/ and the gui tests:
+// The precompiled header of gui/, app/ (and, with GoogleTest, the gui tests):
 // the standard headers, Qt Core, and the Qt Gui and Qt Widgets headers they use.
 #include "pch/core_pch.h"
 

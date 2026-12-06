@@ -31,7 +31,7 @@ target_link_libraries(agentic_cmake_loader_tests PRIVATE
 target_compile_definitions(agentic_cmake_loader_tests PRIVATE
     AGENTIC_CMAKE_TESTS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/..")
 agentic_cmake_apply_options(agentic_cmake_loader_tests)
-target_precompile_headers(agentic_cmake_loader_tests REUSE_FROM agentic_cmake_pch_core)
+target_precompile_headers(agentic_cmake_loader_tests REUSE_FROM agentic_cmake_pch_test_core)
 # Each test runs in under 1 ms, except these, labelled "slow" (measured with ASan + UBSan, Debug):
 # - ProjectLoader.*: runs a real cmake configure of a project without a language (90-160 ms).
 # - CMakeProjectSource.*: runs the same real cmake configure through a CMakeProjectSource; one configures a

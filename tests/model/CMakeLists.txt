@@ -24,6 +24,6 @@ target_sources(agentic_cmake_model_tests PRIVATE
     variables_model_test.cpp)
 target_link_libraries(agentic_cmake_model_tests PRIVATE AgenticCMake::model GTest::gtest)
 agentic_cmake_apply_options(agentic_cmake_model_tests)
-target_precompile_headers(agentic_cmake_model_tests REUSE_FROM agentic_cmake_pch_core)
+target_precompile_headers(agentic_cmake_model_tests REUSE_FROM agentic_cmake_pch_test_core)
 # Each test runs in under 1 ms.
 agentic_cmake_add_gtest(agentic_cmake_model_tests)
