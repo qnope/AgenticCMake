@@ -5,9 +5,13 @@
 
 #include <QApplication>
 #include <QCoreApplication>
+#include <QDropEvent>
 #include <QFont>
 #include <QMenu>
+#include <QMetaObject>
 #include <QSignalBlocker>
+
+#include "gui/tree_drop.h"
 
 namespace agentic_cmake::gui {
 
@@ -70,6 +74,13 @@ QVariant ProjectTreeIcons::data(const QModelIndex& index, int role) const {
     return QApplication::style()->standardIcon(icon_of(kind));
 }
 
+Qt::ItemFlags ProjectTreeIcons::flags(const QModelIndex& index) const {
+    const auto flags = QIdentityProxyModel::flags(index);
+    return can_drag(index, read_only_) ? flags | Qt::ItemIsDragEnabled : flags;
+}
+
+void ProjectTreeIcons::set_read_only(bool read_only) { read_only_ = read_only; }
+
 std::string target_name(const QModelIndex& index) {
     return index.data(ProjectTreeIcons::TargetRole).toString().toStdString();
 }
@@ -86,6 +97,10 @@ QModelIndex target_index(const QAbstractItemModel& icons, const std::string& nam
         }
     }
     return {};
+}
+
+QModelIndex kept_node(const QAbstractItemModel& icons, const std::string& target, const std::string& directory) {
+    return target.empty() ? directory_node(icons, directory) : target_index(icons, target);
 }
 
 std::vector<TreeMenuEntry> tree_menu_entries(const QModelIndex& index, bool read_only, const model::Project& project) {
@@ -118,6 +133,7 @@ ProjectTreePanel::ProjectTreePanel(QWidget* parent) : QWidget(parent) {
             [this](const QModelIndex& current) { ui_.tree->scrollTo(current); });
     connect(ui_.tree, &QWidget::customContextMenuRequested, this,
             [this](const QPoint& position) { show_menu(position); });
+    ui_.tree->viewport()->installEventFilter(this);
 }
 
 void ProjectTreePanel::show_project(const model::Project& project, const std::filesystem::path& source_folder,
@@ -135,16 +151,17 @@ void ProjectTreePanel::show_project(const model::Project& project, const std::fi
     if (!current.isValid()) {
         return;
     }
-    if (current_target.empty()) {
-        keep_current(directory_node(icons_, directory));
-    } else if (followed == current_target) {
-        keep_current(target_index(icons_, followed));
+    if (current_target.empty() || followed == current_target) {
+        keep_current(kept_node(icons_, current_target, directory));
     } else if (!followed.empty()) {
         selection_.setCurrentIndex(target_index(icons_, followed), QItemSelectionModel::ClearAndSelect);
     }
 }
 
-void ProjectTreePanel::set_read_only(bool read_only) { read_only_ = read_only; }
+void ProjectTreePanel::set_read_only(bool read_only) {
+    read_only_ = read_only;
+    icons_.set_read_only(read_only);
+}
 
 void ProjectTreePanel::on_action(ActionCallback callback) { action_ = std::move(callback); }
 
@@ -171,11 +188,51 @@ void ProjectTreePanel::show_menu(const QPoint& position) {
         action->setEnabled(entry.enabled);
         connect(action, &QAction::triggered, this, [this, entry, index] {
             if (action_) {
-                action_(entry.action, index.data(ProjectTreeModel::ValueRole).toString().toStdString());
+                action_({.action = entry.action,
+                         .value = index.data(ProjectTreeModel::ValueRole).toString().toStdString(),
+                         .destination = {}});
             }
         });
     }
     menu.exec(ui_.tree->viewport()->mapToGlobal(position));
+}
+
+// The dragged node is the current one: a press on a node makes it current before the drag starts.
+bool ProjectTreePanel::eventFilter(QObject* watched, QEvent* event) {
+    const auto type = event->type();
+    if (watched != ui_.tree->viewport() ||
+        (type != QEvent::DragEnter && type != QEvent::DragMove && type != QEvent::Drop)) {
+        return QWidget::eventFilter(watched, event);
+    }
+    auto& drop = static_cast<QDropEvent&>(*event);
+    const auto over = ui_.tree->indexAt(drop.position().toPoint());
+    if (drop.source() != ui_.tree) {
+        drop.ignore();
+    } else if (type == QEvent::Drop) {
+        handle_drop(drop, over);
+    } else if (type == QEvent::DragEnter || can_drop(ui_.tree->currentIndex(), over)) {
+        drop.acceptProposedAction();
+    } else {
+        drop.ignore();
+    }
+    return true;
+}
+
+// The tree only asks the move: the tools change the project, then the tree shows it. The move is asked once the
+// drag has ended, since showing the project replaces the model of the view.
+void ProjectTreePanel::handle_drop(QDropEvent& event, const QModelIndex& over) {
+    const auto request = drop_request(ui_.tree->currentIndex(), over);
+    if (!request) {
+        event.ignore();
+        return;
+    }
+    event.setDropAction(Qt::CopyAction);
+    event.accept();
+    QMetaObject::invokeMethod(this, [this, move = *request] {
+        if (action_) {
+            action_(move);
+        }
+    }, Qt::QueuedConnection);
 }
 
 }  // namespace agentic_cmake::gui

@@ -28,6 +28,7 @@ target_sources(agentic_cmake_gui_tests PRIVATE
     open_read_only_dialog_test.cpp
     palette_test.cpp
     project_tree_panel_test.cpp
+    tree_drop_test.cpp
     qt_modules_model_test.cpp
     qt_switches_link_test.cpp
     qt_switches_panel_test.cpp

@@ -111,3 +111,20 @@ TEST(ProjectTreeMenu, ReadOnlyDisablesEveryEntry) {
 }
 
 TEST(ProjectTreeMenu, NoNodeHasNoEntry) { EXPECT_TRUE(tree_menu_entries({}, false).empty()); }
+
+TEST(ProjectTreePanelTest, TargetMovedToAnotherFolderStaysTheCurrentNodeUnderItsNewFolder) {
+    using agentic_cmake::gui::kept_node;
+    ProjectTreeModel moved{
+        Project{{Directory{.source_path = ".", .subdirectories = {1, 2}},
+                 Directory{.source_path = "libs/core", .parent = 0},
+                 Directory{.source_path = "app", .parent = 0, .targets = {"core"}}},
+                {Target{.name = "core", .type = TargetType::StaticLibrary, .directory = 2, .editable = true}}},
+        "root", {"core"}};
+    ProjectTreeIcons icons;
+    icons.setSourceModel(&moved);
+
+    const auto current = kept_node(icons, "core", "libs/core");
+
+    EXPECT_EQ(target_name(current), "core");
+    EXPECT_EQ(current.parent().data(ProjectTreeModel::ValueRole).toString(), "app");
+}
