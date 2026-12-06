@@ -36,8 +36,8 @@ FileTexts read_texts(const model::Project& project, const std::filesystem::path&
     return texts;
 }
 
-// The project loaded by cmake with the declared settings and the aliases that the static reader finds in
-// `source`; unchanged when the static read fails.
+// The project loaded by cmake with the declared settings, the AUTO* states and the aliases that the static
+// reader finds in `source`; unchanged when the static read fails.
 model::Project with_static_read(const model::Project& loaded, const std::filesystem::path& source) {
     const auto read = read_project_statically(local_file_reader(source));
     return read ? with_declared_settings(loaded, read->project) : loaded;

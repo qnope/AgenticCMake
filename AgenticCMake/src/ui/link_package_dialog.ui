@@ -3,44 +3,87 @@
  <class>LinkPackageDialog</class>
  <widget class="QDialog" name="LinkPackageDialog">
   <property name="geometry">
-   <rect><x>0</x><y>0</y><width>480</width><height>160</height></rect>
+   <rect><x>0</x><y>0</y><width>480</width><height>360</height></rect>
   </property>
   <property name="windowTitle">
-   <string>Link vcpkg package</string>
+   <string>Link package</string>
   </property>
   <layout class="QVBoxLayout" name="layout">
    <item>
-    <layout class="QFormLayout" name="fields">
-     <item row="0" column="0">
-      <widget class="QLabel" name="port_label">
-       <property name="text"><string>vcpkg port:</string></property>
-       <property name="buddy"><cstring>port</cstring></property>
+    <layout class="QHBoxLayout" name="modes">
+     <item>
+      <widget class="QRadioButton" name="vcpkg_mode">
+       <property name="text"><string>vcpkg package</string></property>
+       <property name="checked"><bool>true</bool></property>
       </widget>
      </item>
-     <item row="0" column="1">
-      <widget class="QLineEdit" name="port">
-       <property name="placeholderText"><string>nlohmann-json</string></property>
+     <item>
+      <widget class="QRadioButton" name="qt_mode">
+       <property name="text"><string>Qt module</string></property>
       </widget>
      </item>
-     <item row="1" column="0">
-      <widget class="QLabel" name="find_package_name_label">
-       <property name="text"><string>find_package name:</string></property>
-       <property name="buddy"><cstring>find_package_name</cstring></property>
-      </widget>
-     </item>
-     <item row="1" column="1">
-      <widget class="QLineEdit" name="find_package_name"/>
-     </item>
-     <item row="2" column="0">
-      <widget class="QLabel" name="imported_target_label">
-       <property name="text"><string>Imported target:</string></property>
-       <property name="buddy"><cstring>imported_target</cstring></property>
-      </widget>
-     </item>
-     <item row="2" column="1">
-      <widget class="QLineEdit" name="imported_target"/>
+     <item>
+      <spacer name="modes_spacer">
+       <property name="orientation"><enum>Qt::Horizontal</enum></property>
+      </spacer>
      </item>
     </layout>
+   </item>
+   <item>
+    <widget class="QStackedWidget" name="pages">
+     <widget class="QWidget" name="vcpkg_page">
+      <layout class="QFormLayout" name="fields">
+       <item row="0" column="0">
+        <widget class="QLabel" name="port_label">
+         <property name="text"><string>vcpkg port:</string></property>
+         <property name="buddy"><cstring>port</cstring></property>
+        </widget>
+       </item>
+       <item row="0" column="1">
+        <widget class="QLineEdit" name="port">
+         <property name="placeholderText"><string>nlohmann-json</string></property>
+        </widget>
+       </item>
+       <item row="1" column="0">
+        <widget class="QLabel" name="find_package_name_label">
+         <property name="text"><string>find_package name:</string></property>
+         <property name="buddy"><cstring>find_package_name</cstring></property>
+        </widget>
+       </item>
+       <item row="1" column="1">
+        <widget class="QLineEdit" name="find_package_name"/>
+       </item>
+       <item row="2" column="0">
+        <widget class="QLabel" name="imported_target_label">
+         <property name="text"><string>Imported target:</string></property>
+         <property name="buddy"><cstring>imported_target</cstring></property>
+        </widget>
+       </item>
+       <item row="2" column="1">
+        <widget class="QLineEdit" name="imported_target"/>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="qt_page">
+      <layout class="QVBoxLayout" name="qt_layout">
+       <item>
+        <widget class="QLabel" name="qt_modules_label">
+         <property name="text"><string>Qt modules:</string></property>
+         <property name="buddy"><cstring>qt_modules</cstring></property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QListView" name="qt_modules"/>
+       </item>
+       <item>
+        <widget class="QCheckBox" name="add_to_vcpkg">
+         <property name="text"><string>Also add to vcpkg.json</string></property>
+         <property name="checked"><bool>false</bool></property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </widget>
    </item>
    <item>
     <widget class="QDialogButtonBox" name="buttons">

@@ -12,6 +12,7 @@
 #include <QVariant>
 
 #include "model/project.h"
+#include "model/qt_file_kind.h"
 #include "model/target_details_merge.h"
 
 namespace agentic_cmake::model {
@@ -86,14 +87,18 @@ TargetDetailsModel::Roles roles() {
             {Qt::FontRole, [](const DetailsNode& node) { return node.changed ? QVariant{true} : QVariant{}; }}};
 }
 
+// A category of values: its title, the values it shows and, for a split of the sources, the Qt kind of
+// the sources it keeps. The values of `extra` follow; they have no category and are not editable.
 struct Category {
     const char* title;
     std::vector<SettingValue> TargetSettings::* values;
     SettingCategory id;
     bool links = false;
+    std::optional<QtFileKind> kind{};
+    std::vector<SettingValue> TargetSettings::* extra = nullptr;
 };
 
-constexpr std::array<Category, 7> Categories{{
+constexpr std::array<Category, 9> Categories{{
     {QT_TRANSLATE_NOOP("TargetDetailsModel", "Aliases"), &TargetSettings::aliases, SettingCategory::Aliases},
     {QT_TRANSLATE_NOOP("TargetDetailsModel", "Links"), &TargetSettings::links, SettingCategory::Links, true},
     {QT_TRANSLATE_NOOP("TargetDetailsModel", "Compile features"), &TargetSettings::compile_features,
@@ -104,8 +109,37 @@ constexpr std::array<Category, 7> Categories{{
      SettingCategory::IncludeDirectories},
     {QT_TRANSLATE_NOOP("TargetDetailsModel", "Compile options"), &TargetSettings::compile_options,
      SettingCategory::CompileOptions},
-    {QT_TRANSLATE_NOOP("TargetDetailsModel", "Sources"), &TargetSettings::sources, SettingCategory::Sources},
+    {QT_TRANSLATE_NOOP("TargetDetailsModel", "Sources"), &TargetSettings::sources, SettingCategory::Sources, false,
+     QtFileKind::Other},
+    {QT_TRANSLATE_NOOP("TargetDetailsModel", "Forms"), &TargetSettings::sources, SettingCategory::Sources, false,
+     QtFileKind::Form},
+    {QT_TRANSLATE_NOOP("TargetDetailsModel", "Resources"), &TargetSettings::sources, SettingCategory::Sources, false,
+     QtFileKind::Resource, &TargetSettings::resources},
 }};
+
+// A value row of a category: the value, the settings member that holds it and its index there.
+struct CategoryValue {
+    const SettingValue& value;
+    std::vector<SettingValue> TargetSettings::* values;
+    std::size_t index;
+};
+
+std::vector<CategoryValue> values_of(const TargetSettings& settings, const Category& category) {
+    std::vector<CategoryValue> rows;
+    const auto append = [&](std::vector<SettingValue> TargetSettings::* member, std::optional<QtFileKind> kind) {
+        const auto& values = settings.*member;
+        for (std::size_t index = 0; index < values.size(); ++index) {
+            if (!kind || qt_file_kind(values[index].value) == *kind) {
+                rows.push_back({values[index], member, index});
+            }
+        }
+    };
+    append(category.values, category.kind);
+    if (category.extra) {
+        append(category.extra, std::nullopt);
+    }
+    return rows;
+}
 
 // What the rows are built from.
 struct RowSource {
@@ -126,10 +160,26 @@ std::string linked_target(const Project& project, const TargetDetailsModel::Alia
 
 bool has_values(const TargetSettings& settings) {
     return std::ranges::any_of(Categories,
-                               [&](const Category& category) { return !(settings.*category.values).empty(); });
+                               [&](const Category& category) { return !values_of(settings, category).empty(); });
 }
 
-// A section with no value gives no row.
+void add_value(DetailsNode& category_node, const Category& category, const CategoryValue& row,
+               const RowSource& source, bool declared) {
+    const auto& value = row.value;
+    auto& node = category_node.add(value.value, value.visibility,
+                                   category.links ? linked_target(source.project, source.aliases, value.value) : "");
+    if (!declared) {
+        return;
+    }
+    if (row.values == category.values) {
+        node.category = category.id;
+        node.index = row.index;
+    }
+    node.lock = value.call.lock;
+    node.changed = source.original && !std::ranges::contains((*source.original).*row.values, value);
+}
+
+// A section with no value gives no row, a category with no value neither.
 void add_section(DetailsNode& root, const char* title, const TargetSettings& settings, const RowSource& source,
                  bool declared) {
     if (!has_values(settings)) {
@@ -137,22 +187,13 @@ void add_section(DetailsNode& root, const char* title, const TargetSettings& set
     }
     auto& section = root.add(translated_string(title));
     for (const auto& category : Categories) {
-        const auto& values = settings.*category.values;
-        if (values.empty()) {
+        const auto rows = values_of(settings, category);
+        if (rows.empty()) {
             continue;
         }
         auto& category_node = section.add(translated_string(category.title));
-        for (std::size_t index = 0; index < values.size(); ++index) {
-            const auto& value = values[index];
-            auto& node = category_node.add(value.value, value.visibility,
-                                           category.links ? linked_target(source.project, source.aliases, value.value)
-                                                          : "");
-            if (declared) {
-                node.category = category.id;
-                node.index = index;
-                node.lock = value.call.lock;
-                node.changed = source.original && !std::ranges::contains((*source.original).*category.values, value);
-            }
+        for (const auto& row : rows) {
+            add_value(category_node, category, row, source, declared);
         }
     }
 }

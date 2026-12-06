@@ -100,6 +100,9 @@
         </layout>
        </item>
        <item>
+        <widget class="agentic_cmake::gui::QtSwitchesPanel" name="target_switches"/>
+       </item>
+       <item>
         <widget class="QTreeView" name="tree">
          <property name="editTriggers">
           <set>QAbstractItemView::EditKeyPressed|QAbstractItemView::SelectedClicked</set>
@@ -112,64 +115,105 @@
          </property>
         </widget>
        </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="project_page">
+      <layout class="QVBoxLayout" name="project_layout">
        <item>
-        <widget class="QLabel" name="error">
-         <property name="wordWrap">
-          <bool>true</bool>
+        <widget class="QLabel" name="project_title">
+         <property name="text">
+          <string>Project</string>
+         </property>
+         <property name="font">
+          <font><bold>true</bold></font>
          </property>
         </widget>
        </item>
        <item>
-        <layout class="QHBoxLayout" name="edit_buttons">
-         <property name="leftMargin"><number>6</number></property>
-         <property name="rightMargin"><number>6</number></property>
-         <property name="bottomMargin"><number>6</number></property>
-         <item>
-          <widget class="QToolButton" name="add">
-           <property name="text">
-            <string>Add</string>
-           </property>
-           <property name="popupMode">
-            <enum>QToolButton::InstantPopup</enum>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QPushButton" name="remove">
-           <property name="text">
-            <string>Remove</string>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <spacer name="buttons_spacer">
-           <property name="orientation">
-            <enum>Qt::Horizontal</enum>
-           </property>
-          </spacer>
-         </item>
-         <item>
-          <widget class="QPushButton" name="apply">
-           <property name="text">
-            <string>Apply</string>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QPushButton" name="cancel">
-           <property name="text">
-            <string>Cancel</string>
-           </property>
-          </widget>
-         </item>
-        </layout>
+        <widget class="agentic_cmake::gui::QtSwitchesPanel" name="project_switches"/>
+       </item>
+       <item>
+        <spacer name="project_spacer">
+         <property name="orientation">
+          <enum>Qt::Vertical</enum>
+         </property>
+        </spacer>
        </item>
       </layout>
      </widget>
     </widget>
    </item>
+   <item>
+    <widget class="QWidget" name="controls">
+     <layout class="QVBoxLayout" name="controls_layout">
+      <property name="leftMargin"><number>0</number></property>
+      <property name="topMargin"><number>0</number></property>
+      <property name="rightMargin"><number>0</number></property>
+      <property name="bottomMargin"><number>0</number></property>
+      <item>
+       <widget class="QLabel" name="error">
+        <property name="wordWrap">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="edit_buttons">
+        <property name="leftMargin"><number>6</number></property>
+        <property name="rightMargin"><number>6</number></property>
+        <property name="bottomMargin"><number>6</number></property>
+        <item>
+         <widget class="QToolButton" name="add">
+          <property name="text">
+           <string>Add</string>
+          </property>
+          <property name="popupMode">
+           <enum>QToolButton::InstantPopup</enum>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="remove">
+          <property name="text">
+           <string>Remove</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <spacer name="buttons_spacer">
+          <property name="orientation">
+           <enum>Qt::Horizontal</enum>
+          </property>
+         </spacer>
+        </item>
+        <item>
+         <widget class="QPushButton" name="apply">
+          <property name="text">
+           <string>Apply</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="cancel">
+          <property name="text">
+           <string>Cancel</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+     </layout>
+    </widget>
+   </item>
   </layout>
  </widget>
+ <customwidgets>
+  <customwidget>
+   <class>agentic_cmake::gui::QtSwitchesPanel</class>
+   <extends>QWidget</extends>
+   <header>gui/qt_switches_panel.h</header>
+  </customwidget>
+ </customwidgets>
  <resources/>
  <connections/>
 </ui>

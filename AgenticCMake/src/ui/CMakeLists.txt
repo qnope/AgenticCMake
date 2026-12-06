@@ -18,6 +18,7 @@ qt_wrap_ui(agentic_cmake_ui_headers
     preset_details_panel.ui
     presets_panel.ui
     project_tree_panel.ui
+    qt_switches.ui
     target_details_panel.ui
     variables_panel.ui)
 add_library(agentic_cmake_ui INTERFACE)

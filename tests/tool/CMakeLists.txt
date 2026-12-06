@@ -70,3 +70,10 @@ target_sources(agentic_cmake_tool_tests PRIVATE
 # Alias and namespace tools (alias-namespaces T9)
 target_sources(agentic_cmake_tool_tests PRIVATE
     project_tools_alias_test.cpp)
+# Qt AUTOMOC / AUTOUIC / AUTORCC switches (qt-support T9)
+target_sources(agentic_cmake_tool_tests PRIVATE
+    qt_auto_edits_test.cpp)
+
+# Qt modules linked to a target (qt-support T10)
+target_sources(agentic_cmake_tool_tests PRIVATE
+    qt_link_edits_test.cpp)

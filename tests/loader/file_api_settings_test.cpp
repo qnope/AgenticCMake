@@ -75,6 +75,32 @@ TEST(FileApiSettings, SourcesGiveTheirPaths) {
     EXPECT_EQ(settings.sources, values({"core.cpp", "include/core.h", "c2.c"}));
 }
 
+TEST(FileApiSettings, SourcesLeaveOutTheFilesThatTheBuildGenerates) {
+    const auto reply_target = json::parse(R"({
+        "type": "EXECUTABLE",
+        "sources": [{"backtrace": 1, "compileGroupIndex": 0, "path": "main.cpp"},
+                    {"compileGroupIndex": 0, "isGenerated": true,
+                     "path": "build/app_autogen/mocs_compilation.cpp"},
+                    {"isGenerated": true, "path": "build/app_autogen/include/ui_main_window.h"},
+                    {"compileGroupIndex": 0, "isGenerated": true, "path": "build/qrc_res.cpp"}]
+    })");
+
+    const auto settings = read_effective_settings(reply_target, TargetNames);
+
+    EXPECT_EQ(settings.sources, values({"main.cpp"}));
+}
+
+TEST(FileApiSettings, SourcesKeepTheFilesMarkedNotGenerated) {
+    const auto reply_target = json::parse(R"({
+        "type": "EXECUTABLE",
+        "sources": [{"isGenerated": false, "path": "main.cpp"}, {"path": "window.cpp"}]
+    })");
+
+    const auto settings = read_effective_settings(reply_target, TargetNames);
+
+    EXPECT_EQ(settings.sources, values({"main.cpp", "window.cpp"}));
+}
+
 TEST(FileApiSettings, LinkLibrariesGiveTargetsAndFragmentsOnceWithoutFlags) {
     const auto reply_target = json::parse(R"({
         "type": "EXECUTABLE",

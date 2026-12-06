@@ -6,6 +6,7 @@
 #include <QCoreApplication>
 #include <QItemSelectionModel>
 
+#include "gui/link_package_dialog.h"
 #include "gui/project_tree_panel.h"
 #include "model/pending_project.h"
 #include "model/target_details_model.h"
@@ -73,6 +74,18 @@ const tool::EditSession* TargetSelectionLink::session() const {
 
 EditControls TargetSelectionLink::controls(bool removable_selection) const {
     return edit_controls(session(), target_name_, read_only_, removable_selection);
+}
+
+std::optional<model::QtSwitchStates> TargetSelectionLink::qt_switches() const {
+    const bool read_only = read_only_ || session() == nullptr;
+    if (root_directory_) {
+        return model::project_qt_switches(project().qt_auto(), read_only);
+    }
+    const auto current = target();
+    if (!current) {
+        return std::nullopt;
+    }
+    return model::target_qt_switches(project(), *current, read_only);
 }
 
 void TargetSelectionLink::activate(const QModelIndex& details_index) {
@@ -147,6 +160,26 @@ TargetSelectionLink::EditDone TargetSelectionLink::link_package(const model::Lin
         [&](tool::ProjectTools* tools) { return tools->link_package(target_name_, package, visibility); });
 }
 
+TargetSelectionLink::EditDone TargetSelectionLink::link(const LinkPackageFields& fields) {
+    if (fields.mode == LinkPackageMode::Vcpkg) {
+        return link_package({.port = fields.port,
+                             .find_package_name = fields.find_package_name,
+                             .imported_target = fields.imported_target});
+    }
+    const auto visibility = new_value_visibility();
+    return editing_tools().and_then([&](tool::ProjectTools* tools) {
+        return tools->link_qt_modules(target_name_, fields.qt_modules, visibility, fields.add_to_vcpkg);
+    });
+}
+
+TargetSelectionLink::EditDone TargetSelectionLink::set_qt_auto(model::QtAuto which, bool on) {
+    if (root_directory_ && session() != nullptr && !read_only_) {
+        return tools_->set_project_auto(which, on);
+    }
+    return editing_tools().and_then(
+        [&](tool::ProjectTools* tools) { return tools->set_target_auto(target_name_, which, on); });
+}
+
 TargetSelectionLink::EditDone TargetSelectionLink::remove(const QList<QModelIndex>& rows) {
     if (!details_) {
         return {};
@@ -175,7 +208,12 @@ const model::Project& TargetSelectionLink::project() const {
     return shown != nullptr ? shown->pending().project : project_;
 }
 
-void TargetSelectionLink::show_node(const QModelIndex& current) { show_target(target_name(current)); }
+// The root directory is the only node at the top of the tree.
+void TargetSelectionLink::show_node(const QModelIndex& current) {
+    const auto name = target_name(current);
+    root_directory_ = current.isValid() && !current.parent().isValid() && name.empty();
+    show_target(name);
+}
 
 // The previous details live until the panel shows the new ones.
 void TargetSelectionLink::show_target(std::string_view name) {

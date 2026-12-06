@@ -8,6 +8,8 @@
 
 #include "tool/namespace_edit.h"
 #include "tool/project_edits.h"
+#include "tool/qt_auto_edits.h"
+#include "tool/qt_link_edits.h"
 #include "tool/target_structure_edits.h"
 
 namespace agentic_cmake::tool {
@@ -115,6 +117,25 @@ TargetTools::Result TargetTools::link_package(std::string_view target, const Lin
 TargetTools::Result TargetTools::add_namespace(std::string_view ns) {
     return session_->push_edit(translated(QT_TRANSLATE_NOOP("TargetTools", "Add namespace")).toStdString(),
                                [&](const PendingProject& pending) { return tool::add_namespace(pending, ns); });
+}
+
+TargetTools::Result TargetTools::link_qt_modules(std::string_view target, const std::vector<std::string>& modules,
+                                                 Visibility visibility, bool add_to_vcpkg) {
+    return push(QT_TRANSLATE_NOOP("TargetTools", "Link Qt modules"), target, [&](const PendingProject& pending) {
+        return tool::link_qt_modules(pending, target, modules, visibility, add_to_vcpkg);
+    });
+}
+
+TargetTools::Result TargetTools::set_target_auto(std::string_view target, model::QtAuto which, bool on) {
+    return push(QT_TRANSLATE_NOOP("TargetTools", "Change Qt switch"), target, [&](const PendingProject& pending) {
+        return tool::set_target_auto(pending, target, which, on);
+    });
+}
+
+TargetTools::Result TargetTools::set_project_auto(model::QtAuto which, bool on) {
+    return session_->push_edit(
+        translated(QT_TRANSLATE_NOOP("TargetTools", "Change Qt switch")).toStdString(),
+        [&](const PendingProject& pending) { return tool::set_project_auto(pending, which, on); });
 }
 
 TargetTools::Result TargetTools::push(const char* text, std::string_view target, const EditSession::Edit& edit) {

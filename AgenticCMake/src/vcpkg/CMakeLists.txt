@@ -5,6 +5,12 @@ add_library(agentic_cmake_vcpkg STATIC)
 add_library(AgenticCMake::vcpkg ALIAS agentic_cmake_vcpkg)
 target_sources(agentic_cmake_vcpkg PRIVATE
     fwd_decls.h
+    manifest_features.cpp
+    manifest_features.h
+    manifest_json.cpp
+    manifest_json.h
+    qt_ports.cpp
+    qt_ports.h
     vcpkg_manifest.cpp
     vcpkg_manifest.h)
 target_link_libraries(agentic_cmake_vcpkg

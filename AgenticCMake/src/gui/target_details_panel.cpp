@@ -10,6 +10,7 @@
 #include <QMenu>
 
 #include "gui/link_package_dialog.h"
+#include "gui/qt_switches_panel.h"
 #include "gui/visibility_delegate.h"
 #include "model/target_details_model.h"
 #include "tool/project_tools.h"
@@ -50,6 +51,10 @@ TargetDetailsPanel::TargetDetailsPanel(QWidget* parent)
     connect(ui_.cancel, &QPushButton::clicked, this, [this] { link_->cancel(); });
     connect(ui_.name_edit, &QLineEdit::editingFinished, this, [this] { rename_from_header(); });
     connect(ui_.type_edit, &QComboBox::activated, this, [this] { change_type_from_header(); });
+    for (auto* switches : {ui_.target_switches, ui_.project_switches}) {
+        switches->on_change([this](model::QtAuto which, bool on) { return link_->set_qt_auto(which, on); },
+                            [this](const std::string& message) { show_result(std::unexpected{message}); });
+    }
     update_controls();
 }
 
@@ -90,8 +95,14 @@ void TargetDetailsPanel::show_current() {
     if (header) {
         show_header(*header, link_->controls(has_removable_selection()));
     }
+    const auto switches = link_->qt_switches();
+    if (switches) {
+        ui_.target_switches->show_states(*switches);
+        ui_.project_switches->show_states(*switches);
+    }
     update_controls();
-    ui_.pages->setCurrentWidget(header ? ui_.target_page : ui_.empty_page);
+    ui_.pages->setCurrentWidget(header ? ui_.target_page : switches ? ui_.project_page : ui_.empty_page);
+    ui_.controls->setVisible(switches.has_value());
 }
 
 // A new model is expanded, and stays expanded when the pending edits add rows to it.
@@ -183,7 +194,7 @@ void TargetDetailsPanel::fill_links_menu() {
     for (const auto& candidate : candidates) {
         if (candidate.kind == LinkKind::VcpkgPackage) {
             links_menu_->addSeparator();
-            links_menu_->addAction(candidate.text, this, [this] { link_vcpkg_package(); });
+            links_menu_->addAction(candidate.text, this, [this] { link_package(); });
         } else {
             links_menu_->addAction(candidate.text, this,
                                    [this, name = candidate.name] { show_result(link_->add_link(name)); });
@@ -218,15 +229,11 @@ void TargetDetailsPanel::add_source() {
     }
 }
 
-void TargetDetailsPanel::link_vcpkg_package() {
+void TargetDetailsPanel::link_package() {
     LinkPackageDialog dialog(this);
-    if (dialog.exec() != QDialog::Accepted) {
-        return;
+    if (dialog.exec() == QDialog::Accepted) {
+        show_result(link_->link(dialog.fields()));
     }
-    const auto fields = dialog.fields();
-    show_result(link_->link_package({.port = fields.port,
-                                     .find_package_name = fields.find_package_name,
-                                     .imported_target = fields.imported_target}));
 }
 
 void TargetDetailsPanel::rename_from_header() {

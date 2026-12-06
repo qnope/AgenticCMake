@@ -8,6 +8,7 @@
 
 #include "model/pending_project.h"
 #include "model/project.h"
+#include "model/qt_auto.h"
 #include "model/target_settings.h"
 #include "tool/edit_commands.h"
 #include "tool/fwd_decls.h"
@@ -47,6 +48,12 @@ public:
     Result link_package(std::string_view target, const LinkedPackage& package, Visibility visibility);
     // Puts every library of the project in the namespace `ns` (tool::add_namespace), named "Add namespace".
     Result add_namespace(std::string_view ns);
+    // Links the Qt modules `Qt6::<module>` to a target, as one edit (qt_link_edits.h).
+    Result link_qt_modules(std::string_view target, const std::vector<std::string>& modules, Visibility visibility,
+                           bool add_to_vcpkg);
+    // Turns the AUTOMOC, AUTOUIC or AUTORCC switch of a target, or of the project, ON or OFF (qt_auto_edits.h).
+    Result set_target_auto(std::string_view target, model::QtAuto which, bool on);
+    Result set_project_auto(model::QtAuto which, bool on);
 
 private:
     // Pushes `edit` named by the translation of `text`; refused when `target` is not in the pending project.

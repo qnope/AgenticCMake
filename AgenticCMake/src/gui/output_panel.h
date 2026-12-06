@@ -44,6 +44,8 @@ public:
     void append(std::string chunk);
     // Shows the exit code.
     void finish(int exit_code);
+    // Adds warnings of the project edits after what the panel shows.
+    void add_warnings(const QString& text);
 
 private:
     void show_log();

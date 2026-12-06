@@ -1,7 +1,10 @@
 // The part of MainWindow that creates and edits the project, each edit through its ProjectTools: File > New
-// project…, Edit > Undo and Redo, the context menu of the tree, the Target panel, the variables and "Apply".
+// project…, Edit > Undo and Redo, the Qt menu, the context menu of the tree, the Target panel, the variables and
+// "Apply".
 #include "gui/main_window.h"
 
+#include <array>
+#include <ranges>
 #include <utility>
 
 #include <QAction>
@@ -12,6 +15,7 @@
 #include "gui/namespace_dialog.h"
 #include "gui/new_project_dialog.h"
 #include "gui/new_target_dialog.h"
+#include "gui/output_panel.h"
 #include "gui/presets_controller.h"
 #include "gui/project_tree_panel.h"
 #include "gui/target_details_panel.h"
@@ -114,7 +118,39 @@ void MainWindow::connect_editing() {
     variables_panel_->on_cancel([this] { report(editing_tr("Cannot edit the project"), tools_.cancel_variables()); });
     target_panel_->on_apply([this] { report(editing_tr("Cannot apply the edits"), tools_.apply()); });
     tree_panel_->on_action([this](TreeAction action, const std::string& value) { tree_action(action, value); });
+    connect_qt_menu();
     update_edit_actions();
+}
+
+std::array<QAction*, 3> MainWindow::qt_actions() const {
+    return {ui_.action_automoc, ui_.action_autouic, ui_.action_autorcc};
+}
+
+void MainWindow::connect_qt_menu() {
+    for (const auto& [action, entry] : std::views::zip(qt_actions(), qt_menu_actions(tools_))) {
+        connect(action, &QAction::triggered, this, [this, which = entry.which](bool on) {
+            if (const auto message = trigger_qt_action(tools_, which, on)) {
+                show_message(QMessageBox::Critical, editing_tr("Cannot edit the project"), *message);
+            }
+            update_qt_menu();
+        });
+    }
+    update_qt_menu();
+}
+
+void MainWindow::update_qt_menu() {
+    for (const auto& [action, entry] : std::views::zip(qt_actions(), qt_menu_actions(tools_))) {
+        action->setChecked(entry.checked);
+        action->setEnabled(entry.enabled);
+    }
+}
+
+void MainWindow::show_new_warnings(const std::vector<std::string>& warnings) {
+    if (const auto text = new_warnings_text(shown_warnings_, warnings); !text.isEmpty()) {
+        output_panel_->add_warnings(text);
+        ui_.output_dock->raise();
+    }
+    shown_warnings_ = warnings;
 }
 
 void MainWindow::update_edit_actions() {
@@ -149,6 +185,8 @@ void MainWindow::show_pending() {
     const auto pending = tools_.project().value_or(model::PendingProject{.project = project_});
     tree_panel_->show_project(pending.project, tree_folder_, pending.changed_targets);
     graph_panel_->show_project(pending.project, pending.changed_targets);
+    update_qt_menu();
+    show_new_warnings(pending.warnings);
 }
 
 void MainWindow::show_variables(const std::vector<cmake::CacheEntry>& entries) {

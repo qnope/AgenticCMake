@@ -9,6 +9,7 @@
 #include <variant>
 
 #include "tool/alias_edits.h"
+#include "tool/qt_auto_edits.h"
 
 namespace agentic_cmake::tool {
 
@@ -69,7 +70,7 @@ PendingProject with_target(const PendingProject& pending, Target target) {
     auto targets = pending.project.targets();
     std::ranges::replace_if(targets, [&](const Target& old) { return old.name == target.name; }, target);
     result.project = Project{pending.project.directories(), std::move(targets), pending.project.aliases(),
-                             pending.project.name()};
+                             pending.project.name(), pending.project.qt_auto()};
     result.changed_targets.insert(target.name);
     return result;
 }
@@ -197,7 +198,7 @@ EditResult add_source(const PendingProject& pending, std::string_view name, cons
             result->sources_to_create.push_back(std::move(to_create));
         }
     }
-    return result;
+    return turn_on_auto_for_source(*result, name, path);
 }
 
 EditResult link_package(const PendingProject& pending, std::string_view name, const LinkedPackage& package,

@@ -48,6 +48,9 @@ struct DetailsNode : NodeBase<DetailsNode> {
 // computed them), their non-empty categories, and the values with the columns Value and
 // Visibility (an alias has an empty Visibility cell, never editable). An external target, or a name that
 // is no target, gives no row.
+// The sources are split into Sources, Forms (`.ui`) and Resources (`.qrc`, then the files of
+// qt_add_resources); a form or resource source row is edited as the source it is, a qt_add_resources
+// file is not editable.
 // Qt::UserRole of a link row to a project target (or to an alias of one) is this target's name.
 // Built on a project, it is read-only. Built on a pending project, it shows it: the Value and
 // Visibility cells of an unlocked declared value are editable (unless set read-only), their Qt::EditRole is their

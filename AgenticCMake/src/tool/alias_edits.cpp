@@ -82,7 +82,7 @@ PendingProject with_aliases(const PendingProject& pending, const Target& target,
     }
     result.changed_targets.insert(target.name);
     result.project = Project{pending.project.directories(), std::move(targets), std::move(aliases),
-                             pending.project.name()};
+                             pending.project.name(), pending.project.qt_auto()};
     return result;
 }
 

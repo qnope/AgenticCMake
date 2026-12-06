@@ -16,6 +16,8 @@
 #include "cmake/find_package_edit.h"
 #include "cmake/target_rewrite.h"
 #include "tool/project_workspace.h"
+#include "tool/qt_auto_edits.h"
+#include "tool/qt_link_edits.h"
 #include "tool/written_targets.h"
 #include "vcpkg/vcpkg_manifest.h"
 
@@ -252,12 +254,14 @@ std::expected<void, std::string> add_packages(const PendingProject& pending, Pro
     return {};
 }
 
-// The package names (`<name>` of `<name>::...`) linked in the project, aliases of its targets left out.
+// The package names (`<name>` of `<name>::...`) linked in the project, aliases of its targets and the Qt package
+// (written by write_qt_links) left out.
 std::set<std::string, std::less<>> linked_packages(const Project& project) {
     std::set<std::string, std::less<>> names;
     any_link(project, [&](std::string_view link) {
         const auto separator = link.find("::");
-        if (separator != std::string_view::npos && !project.aliases().contains(link)) {
+        if (separator != std::string_view::npos && !project.aliases().contains(link) &&
+            link.substr(0, separator) != QtPackage) {
             names.insert(std::string{link.substr(0, separator)});
         }
         return false;
@@ -300,6 +304,10 @@ ProjectChanges project_changes(const Project& loaded, const PendingProject& pend
     ProjectWorkspace workspace{read};
     rewrite_loaded_targets(loaded, pending, workspace);
     append_new_targets(loaded, pending, workspace);
+    write_qt_auto(loaded, pending, workspace);
+    if (auto written = write_qt_links(loaded, pending, workspace); !written) {
+        return std::unexpected{written.error()};
+    }
     create_sources(pending, workspace);
     if (auto added = add_packages(pending, workspace); !added) {
         return std::unexpected{added.error()};

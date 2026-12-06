@@ -178,6 +178,13 @@ private:
     [[nodiscard]] tool::ProjectToolsCallbacks tools_callbacks();
     void connect_editing();
     void update_edit_actions();
+    // The actions of the Qt menu, in the order of qt_menu_actions().
+    [[nodiscard]] std::array<QAction*, 3> qt_actions() const;
+    // The Qt menu: its project switches, checked and enabled as the tools give them.
+    void connect_qt_menu();
+    void update_qt_menu();
+    // Adds the warnings of the pending edits not shown yet to the Output panel.
+    void show_new_warnings(const std::vector<std::string>& warnings);
     // Gives the project just loaded, with its cache entries, to the tools, and shows it.
     void show_loaded(tool::LoadKind kind, const std::filesystem::path& tree_folder,
                      const std::vector<cmake::CacheEntry>& entries);
@@ -224,6 +231,8 @@ private:
     // The folder the tree names its root row after.
     std::filesystem::path tree_folder_;
     bool read_only_ = false;
+    // The warnings of the pending edits that the Output panel shows.
+    std::vector<std::string> shown_warnings_;
     tool::ProjectTools tools_{tools_callbacks()};
     // After the tools, which it edits through.
     std::unique_ptr<PresetsController> presets_;

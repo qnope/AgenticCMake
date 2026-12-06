@@ -82,6 +82,10 @@ public:
     Done add_source(std::string_view target, const std::string& path);
     Done link_package(std::string_view target, const LinkedPackage& package, Visibility visibility);
     Done add_namespace(std::string_view ns);
+    Done link_qt_modules(std::string_view target, const std::vector<std::string>& modules, Visibility visibility,
+                         bool add_to_vcpkg);
+    Done set_target_auto(std::string_view target, model::QtAuto which, bool on);
+    Done set_project_auto(model::QtAuto which, bool on);
 
     // Writes the pending target edits and reconfigures (apply_edits); nothing without pending edits.
     Done apply();
