@@ -68,3 +68,4 @@ target_sources(agentic_cmake_ai PRIVATE read_tool_calls.cpp read_tool_calls.h)
 target_sources(agentic_cmake_ai PRIVATE tool_catalog.cpp tool_catalog.h)
 
 # T19 Prompt session
+target_sources(agentic_cmake_ai PRIVATE prompt_session.cpp prompt_session.h system_prompt.cpp system_prompt.h)

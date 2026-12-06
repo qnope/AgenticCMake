@@ -80,3 +80,15 @@ target_sources(agentic_cmake_ai_tests PRIVATE read_tool_calls_fixture.cpp read_t
 target_sources(agentic_cmake_ai_tests PRIVATE tool_catalog_test.cpp)
 
 # T19 Prompt session
+target_sources(agentic_cmake_ai_tests PRIVATE system_prompt_test.cpp)
+# Each prompt of a session copies the JSON schemas of the 42 tools of the catalog into the agent, into each request
+# and into the requests the mock keeps: a few ms under the sanitizers. The tool apply also writes the pending edits
+# of a project on disk. The tests of the session are in their own executable, labelled slow.
+add_executable(agentic_cmake_ai_session_tests)
+target_sources(agentic_cmake_ai_session_tests PRIVATE main.cpp prompt_session_disk_test.cpp prompt_session_fixture.h
+    prompt_session_test.cpp)
+target_link_libraries(agentic_cmake_ai_session_tests PRIVATE AgenticCMake::ai GTest::gtest)
+agentic_cmake_apply_options(agentic_cmake_ai_session_tests)
+target_precompile_headers(agentic_cmake_ai_session_tests REUSE_FROM agentic_cmake_pch_core)
+# - PromptSession*: prompts sent with the 42 tools of the catalog, and applies of a project on disk.
+agentic_cmake_add_gtest(agentic_cmake_ai_session_tests SLOW "PromptSession*")

@@ -70,5 +70,6 @@ class TranscriptModel;
 class ToolCatalog;
 
 // T19 Prompt session
+class PromptSession;
 
 }  // namespace agentic_cmake::ai
