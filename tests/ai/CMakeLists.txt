@@ -15,6 +15,7 @@ agentic_cmake_add_gtest(agentic_cmake_ai_tests)
 target_sources(agentic_cmake_ai_tests PRIVATE tool_runner_test.cpp)
 
 # T6 Transcript
+target_sources(agentic_cmake_ai_tests PRIVATE transcript_test.cpp)
 
 # T7 OpenAI provider
 

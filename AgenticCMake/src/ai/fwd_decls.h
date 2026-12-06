@@ -30,6 +30,9 @@ class MockProvider;
 class ToolRunner;
 
 // T6 Transcript
+enum class EntryKind;
+struct TranscriptEntry;
+class Transcript;
 
 // T7 OpenAI provider
 

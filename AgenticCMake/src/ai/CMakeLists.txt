@@ -27,6 +27,7 @@ set_target_properties(agentic_cmake_ai PROPERTIES AUTOMOC OFF)
 target_sources(agentic_cmake_ai PRIVATE tool_runner.cpp tool_runner.h)
 
 # T6 Transcript
+target_sources(agentic_cmake_ai PRIVATE transcript.cpp transcript.h)
 
 # T7 OpenAI provider
 
