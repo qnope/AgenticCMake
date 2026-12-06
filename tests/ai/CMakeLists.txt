@@ -8,6 +8,7 @@ target_precompile_headers(agentic_cmake_ai_tests REUSE_FROM agentic_cmake_pch_co
 agentic_cmake_add_gtest(agentic_cmake_ai_tests)
 
 # T3 OpenAI format
+target_sources(agentic_cmake_ai_tests PRIVATE openai_format_test.cpp)
 
 # T4 Tool arguments
 

@@ -20,6 +20,7 @@ target_precompile_headers(agentic_cmake_ai REUSE_FROM agentic_cmake_pch_core)
 set_target_properties(agentic_cmake_ai PROPERTIES AUTOMOC OFF)
 
 # T3 OpenAI format
+target_sources(agentic_cmake_ai PRIVATE openai_format.cpp openai_format.h)
 
 # T4 Tool arguments
 
