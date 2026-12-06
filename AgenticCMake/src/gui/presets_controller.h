@@ -11,6 +11,7 @@
 #include "gui/presets_use.h"
 #include "loader/presets_loader.h"
 #include "model/fwd_decls.h"
+#include "presets/cache_variable_edit.h"
 #include "presets/preset_edits.h"
 #include "tool/fwd_decls.h"
 
@@ -23,6 +24,9 @@ struct PresetEditHooks {
     std::function<void(presets::PresetKind kind, const std::string& old_name, const std::string& new_name)> rename;
     std::function<void(presets::PresetKind kind, const std::string& name)> remove;
     std::function<void(const presets::FieldChange& change)> set_field;
+    // Whether the add, edit or rename of the cache variable was made.
+    std::function<bool(const presets::CacheVariableChange& change)> set_cache_variable;
+    std::function<void(const std::string& preset, const std::string& name)> remove_cache_variable;
 };
 
 PresetEditHooks preset_edit_hooks(tool::ProjectTools& tools, std::function<void(const std::string&)> refused);

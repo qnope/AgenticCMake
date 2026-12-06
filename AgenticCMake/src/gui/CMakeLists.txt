@@ -6,6 +6,8 @@ target_sources(agentic_cmake_gui PRIVATE
     app_icon.h
     build_folder_filter.cpp
     build_folder_filter.h
+    cache_variable_dialog.cpp
+    cache_variable_dialog.h
     choice_list.cpp
     choice_list.h
     cmake_file_view.cpp

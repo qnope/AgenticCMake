@@ -1,6 +1,7 @@
 add_executable(agentic_cmake_model_tests)
 target_sources(agentic_cmake_model_tests PRIVATE
     main.cpp
+    cache_variable_choices_test.cpp
     external_filter_test.cpp
     graph_layout_test.cpp
     package_guess_test.cpp

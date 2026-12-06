@@ -102,6 +102,8 @@ public:
     Done rename_preset(presets::PresetKind kind, std::string_view old_name, std::string_view new_name);
     Done remove_preset(presets::PresetKind kind, std::string_view name);
     Done set_preset_field(const presets::FieldChange& change);
+    Done set_preset_cache_variable(const presets::CacheVariableChange& change);
+    Done remove_preset_cache_variable(std::string_view preset, std::string_view name);
 
     // Writes the new project `name` in `<parent>/<name>` and gives this folder; allowed in any state.
     Result<std::filesystem::path> new_project(std::string_view name, const std::filesystem::path& parent);

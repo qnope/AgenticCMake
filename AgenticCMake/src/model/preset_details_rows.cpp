@@ -77,21 +77,22 @@ void add_field(PresetDetailsNode& root, const FieldSpec& spec, const ResolvedVal
     set_value(row, values, preset);
 }
 
-std::string entry_label(const presets::ResolvedValue& entry, bool typed) {
-    const auto type = entry.value.is_object() ? entry.value.find("type") : entry.value.end();
-    if (!typed || type == entry.value.end() || !type->is_string()) {
-        return entry.key;
-    }
-    return entry.key + ":" + type->get<std::string>();
+std::string entry_type(const Json& value) {
+    const auto type = value.is_object() ? value.find("type") : value.end();
+    return type != value.end() && type->is_string() ? type->get<std::string>() : std::string{};
 }
 
 void add_section(PresetDetailsNode& root, const std::string& key, const ResolvedValues& entries,
                  const std::string& preset) {
+    const bool cache = key == "cacheVariables";
     auto& section = root.add(key);
+    section.kind = cache ? DetailRow::CacheVariables : DetailRow::Field;
     for (const auto& entry : entries.values) {
-        auto& row = section.add(entry_label(entry, key == "cacheVariables"));
+        auto& row = section.add(entry.key);
         row.path = {key, entry.key};
-        row.editor = DetailEditor::Text;
+        row.editor = cache ? DetailEditor::None : DetailEditor::Text;
+        row.kind = cache ? DetailRow::CacheVariable : DetailRow::Field;
+        row.type = cache ? entry_type(entry.value) : std::string{};
         row.value = entry.value;
         row.origin = entry.origin;
         row.inherited = entry.origin != preset;
@@ -174,6 +175,32 @@ std::string details_value_text(const Json& value) {
         return details_value_text(value["value"]);
     }
     return value.dump();
+}
+
+std::string cache_value_text(const Json& value) {
+    if (value.is_boolean()) {
+        return value.get<bool>() ? "TRUE" : "FALSE";
+    }
+    if (value.is_object() && value.contains("value")) {
+        return cache_value_text(value["value"]);
+    }
+    return details_value_text(value);
+}
+
+std::vector<CacheVariableMenuItem> cache_variable_menu(const PresetDetailsNode& row, bool included, bool read_only) {
+    using enum CacheVariableAction;
+    if (included || read_only) {
+        return {};
+    }
+    switch (row.kind) {
+    case DetailRow::CacheVariables:
+        return {{Add}};
+    case DetailRow::CacheVariable:
+        return {{Add}, {Edit}, {Remove, !row.inherited}};
+    case DetailRow::Field:
+        break;
+    }
+    return {};
 }
 
 }  // namespace agentic_cmake::model

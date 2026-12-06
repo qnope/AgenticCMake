@@ -86,4 +86,13 @@ ProjectTools::Done ProjectTools::set_preset_field(const presets::FieldChange& ch
     return preset_tools().and_then([&](PresetTools* tools) { return tools->set_preset_field(change); });
 }
 
+ProjectTools::Done ProjectTools::set_preset_cache_variable(const presets::CacheVariableChange& change) {
+    return preset_tools().and_then([&](PresetTools* tools) { return tools->set_preset_cache_variable(change); });
+}
+
+ProjectTools::Done ProjectTools::remove_preset_cache_variable(std::string_view preset, std::string_view name) {
+    return preset_tools().and_then(
+        [&](PresetTools* tools) { return tools->remove_preset_cache_variable(preset, name); });
+}
+
 }  // namespace agentic_cmake::tool
