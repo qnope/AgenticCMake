@@ -214,7 +214,7 @@ void MainWindow::finish_loading(const LoadRequest& request, const LoadResult& re
     statusBar()->clearMessage();
     set_loading(false);
     if (keeps_pending_changes(result)) {
-        show_error(location, kind, result.error());
+        show_error(location, kind, result.error().message);
         end_load(prompt_session_, kind, result);
         return;
     }

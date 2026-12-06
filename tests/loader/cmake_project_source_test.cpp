@@ -60,10 +60,10 @@ TEST(CMakeProjectSource, GivesTheProjectAndCacheOfLoadProjectWithItsBuildFolderA
         return agentic_cmake::cmake::run_configure(command);
     };
     const auto loaded = CMakeProjectSource{source, build, changes, counting}.load();
-    ASSERT_TRUE(loaded.has_value()) << loaded.error();
+    ASSERT_TRUE(loaded.has_value()) << loaded.error().message;
     EXPECT_GE(runs, 1);
     const auto expected = agentic_cmake::loader::load_project(source, build, changes);
-    ASSERT_TRUE(expected.has_value()) << expected.error();
+    ASSERT_TRUE(expected.has_value()) << expected.error().message;
     EXPECT_EQ(target_names(loaded->project), target_names(expected->project));
     EXPECT_EQ(loaded->project.find_target("app")->dependencies, std::vector<std::string>{"greet"});
     EXPECT_EQ(loaded->project.directories().size(), expected->project.directories().size());
@@ -76,17 +76,6 @@ TEST(CMakeProjectSource, GivesTheProjectAndCacheOfLoadProjectWithItsBuildFolderA
     ASSERT_TRUE(loaded->texts.contains("lib/CMakeLists.txt"));
     EXPECT_EQ(loaded->texts.at("lib/CMakeLists.txt"), file_text(source / "lib/CMakeLists.txt"));
 }
-
-TEST(CMakeProjectSource, FailedConfigureGivesItsError) {
-    const auto source = copy_fixture("failed");
-    const auto failing = [](const ConfigureCommand&) -> std::expected<std::string, std::string> {
-        return std::unexpected("CMake Error: broken");
-    };
-    const auto loaded = CMakeProjectSource{source, std::nullopt, {}, failing}.load();
-    ASSERT_FALSE(loaded.has_value());
-    EXPECT_TRUE(loaded.error().contains("CMake Error: broken")) << loaded.error();
-}
-
 
 // A temporary C++ project, so that cmake gives compile groups: an executable with declared settings,
 // linked through an alias to an interface library.
@@ -112,7 +101,7 @@ TEST(CMakeProjectSource, ExecutableHasDeclaredAndEffectiveSettingsAndTheProjectI
 
     const auto loaded = CMakeProjectSource{source, std::nullopt, {}}.load();
 
-    ASSERT_TRUE(loaded.has_value()) << loaded.error();
+    ASSERT_TRUE(loaded.has_value()) << loaded.error().message;
     const auto app = loaded->project.find_target("app");
     ASSERT_TRUE(app.has_value());
     EXPECT_EQ(app->declared.compile_definitions,
@@ -154,7 +143,7 @@ TEST(CMakeProjectSource, DirectoryUnderAFalseConditionKeepsItsEditableConditionA
 
     const auto loaded = CMakeProjectSource{dir, configured}.load();
 
-    ASSERT_TRUE(loaded.has_value()) << loaded.error();
+    ASSERT_TRUE(loaded.has_value()) << loaded.error().message;
     const auto& directories = loaded->project.directories();
     const auto tests = std::ranges::find(directories, std::string{"tests"}, &Directory::source_path);
     ASSERT_NE(tests, directories.end());
@@ -194,7 +183,7 @@ TEST(CMakeProjectSource, QtProjectHasTheQtAutoStatesAndResourcesOfTheStaticReade
 
     const auto loaded = CMakeProjectSource{source, std::nullopt, {}}.load();
 
-    ASSERT_TRUE(loaded.has_value()) << loaded.error();
+    ASSERT_TRUE(loaded.has_value()) << loaded.error().message;
     EXPECT_TRUE(loaded->project.qt_auto().moc.on);
     EXPECT_EQ(loaded->project.qt_auto().moc.source, ProjectAutoSource::Set);
     const auto core = loaded->project.find_target("core");

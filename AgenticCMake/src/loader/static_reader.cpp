@@ -379,15 +379,17 @@ std::expected<StaticProject, std::string> read_project_statically(const FileRead
 
 StaticProjectSource::StaticProjectSource(FileReader read_file) : read_file_{std::move(read_file)} {}
 
-std::expected<SourcedProject, std::string> StaticProjectSource::load() const {
-    return read_project_statically(read_file_).transform([](StaticProject read) {
-        return SourcedProject{.project = std::move(read.project),
-                              .variables = std::move(read.variables),
-                              .texts = std::move(read.texts),
-                              .missing_files = std::move(read.missing_files),
-                              .build_folder = std::nullopt,
-                              .read_only = true};
-    });
+std::expected<SourcedProject, LoadError> StaticProjectSource::load() const {
+    return read_project_statically(read_file_)
+        .transform([](StaticProject read) {
+            return SourcedProject{.project = std::move(read.project),
+                                  .variables = std::move(read.variables),
+                                  .texts = std::move(read.texts),
+                                  .missing_files = std::move(read.missing_files),
+                                  .build_folder = std::nullopt,
+                                  .read_only = true};
+        })
+        .transform_error([](std::string error) { return LoadError{.message = std::move(error)}; });
 }
 
 }  // namespace agentic_cmake::loader

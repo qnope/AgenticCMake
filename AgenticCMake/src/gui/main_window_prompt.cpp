@@ -21,7 +21,7 @@ void start_load(ai::PromptSession& session, const std::function<void()>& start) 
 }
 
 void end_load(ai::PromptSession& session, tool::LoadKind kind, const LoadResult& result) {
-    session.load_ended(kind, result ? ai::ToolRunner::LoadOutcome{} : std::unexpected{result.error()});
+    session.load_ended(kind, result ? ai::ToolRunner::LoadOutcome{} : std::unexpected{result.error().message});
 }
 
 // The prompt shares the bottom area with the output; the output, which shows the warnings, stays raised.

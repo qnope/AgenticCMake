@@ -65,7 +65,7 @@ Palette startup_palette(const QSettings& settings);
 void apply_to_application(const Palette& palette);
 
 // What a ProjectSource gives: the project, or why it cannot be read.
-using LoadResult = std::expected<loader::SourcedProject, std::string>;
+using LoadResult = std::expected<loader::SourcedProject, loader::LoadError>;
 
 // A load of the project in the background: its source, the reader of its presets files, its location (the
 // source folder, or the path or URL opened read-only), the status message, and the configure preset it uses.
