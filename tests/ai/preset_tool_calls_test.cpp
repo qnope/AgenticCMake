@@ -81,7 +81,7 @@ struct PresetToolCallsTest : ::testing::Test {
     // The configure preset `name`, or null when there is none.
     [[nodiscard]] json configure_preset(std::string_view name) const {
         for (const auto& preset : presets().value("configurePresets", json::array())) {
-            if (preset.at("name") == name) {
+            if (preset.at("name").get<std::string>() == name) {
                 return preset;
             }
         }
