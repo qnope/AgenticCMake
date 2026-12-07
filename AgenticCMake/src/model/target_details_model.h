@@ -37,6 +37,9 @@ struct DetailsNode : NodeBase<DetailsNode> {
     // The category and the index in it of a declared value row; none for the other rows.
     std::optional<SettingCategory> category;
     std::size_t index = 0;
+    // The settings member that holds a declared value row (precompile_reuse for the "Reuse from" row); none for
+    // the other rows.
+    std::vector<SettingValue> TargetSettings::* member = nullptr;
     CallLock lock = CallLock::None;
     // True for a declared value that the pending edits changed or added.
     bool changed = false;
@@ -52,7 +55,8 @@ struct DetailsNode : NodeBase<DetailsNode> {
 // Visibility cell, never editable). An external target, or a name that is no target, gives no row.
 // The sources are split into Sources, Forms (`.ui`) and Resources (`.qrc`, then the files of
 // qt_add_resources); a form or resource source row is edited as the source it is, a qt_add_resources
-// file is not editable.
+// file is not editable. The Precompiled headers follow Compile options: the headers, then the row
+// "Reuse from <target>" of a reuse, not editable, with no visibility.
 // Qt::UserRole of a link row to a project target (or to an alias of one) is this target's name.
 // Built on a project, it is read-only. Built on a pending project, it shows it: the Value and
 // Visibility cells of an unlocked declared value are editable (unless set read-only), their Qt::EditRole is their
