@@ -202,5 +202,51 @@ TEST(StaticLockedCalls, ProjectLoadedByCMakeTakesTheEditableStateOfTheStaticTarg
     EXPECT_EQ(lock_of(target(merged, "app").declared.compile_definitions, "${DEFS}"), CallLock::Written);
 }
 
+// The declared settings of `name` in the project of `files`.
+model::TargetSettings declared(const Files& files, const std::string& name) {
+    return target(read(files).project, name).declared;
+}
+
+TEST(StaticLockedCalls, PrecompiledHeaderOrReuseWithAVariableIsLockedWritten) {
+    const Files files{{"CMakeLists.txt", "add_library(core STATIC)\n"
+                                         "target_precompile_headers(core PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/pch.h)\n"
+                                         "add_executable(app)\n"
+                                         "target_precompile_headers(app REUSE_FROM ${CORE})\n"
+                                         "add_executable(plain)\n"
+                                         "target_precompile_headers(plain REUSE_FROM core)\n"}};
+
+    EXPECT_EQ(lock_of(declared(files, "core").precompile_headers, "${CMAKE_CURRENT_SOURCE_DIR}/pch.h"),
+              CallLock::Written);
+    EXPECT_EQ(lock_of(declared(files, "app").precompile_reuse, "${CORE}"), CallLock::Written);
+    EXPECT_EQ(lock_of(declared(files, "plain").precompile_reuse, "core"), CallLock::None);
+}
+
+TEST(StaticLockedCalls, PrecompiledHeaderOrReuseInsideAnIfIsLockedBlock) {
+    const Files files{{"CMakeLists.txt", "option(WITH_PCH \"\" ON)\n"
+                                         "add_library(core STATIC)\n"
+                                         "if(TRUE)\n target_precompile_headers(core PRIVATE in_if.h)\nendif()\n"
+                                         "if(WITH_PCH)\n target_precompile_headers(core PRIVATE in_option.h)\nendif()\n"
+                                         "target_precompile_headers(core PRIVATE after.h)\n"
+                                         "add_executable(app)\n"
+                                         "if(WITH_PCH)\n target_precompile_headers(app REUSE_FROM core)\nendif()\n"}};
+    const auto core = declared(files, "core");
+
+    EXPECT_EQ(lock_of(core.precompile_headers, "in_if.h"), CallLock::Block);
+    EXPECT_EQ(lock_of(core.precompile_headers, "in_option.h"), CallLock::Block);
+    EXPECT_EQ(lock_of(core.precompile_headers, "after.h"), CallLock::None);
+    EXPECT_EQ(lock_of(declared(files, "app").precompile_reuse, "core"), CallLock::Block);
+}
+
+TEST(StaticLockedCalls, PrecompiledHeaderOrReuseInAnotherFileIsLockedOtherFile) {
+    const Files files{{"CMakeLists.txt", "add_subdirectory(app)\n"
+                                         "target_precompile_headers(core PRIVATE there.h)\n"
+                                         "target_precompile_headers(app REUSE_FROM core)\n"},
+                      {"app/CMakeLists.txt", "add_library(core STATIC)\nadd_executable(app)\n"}};
+
+    EXPECT_EQ(lock_of(declared(files, "core").precompile_headers, "there.h"), CallLock::OtherFile);
+    EXPECT_EQ(call_of(declared(files, "app").precompile_reuse, "core"),
+              (DeclaringCall{.file = "CMakeLists.txt", .line = 3, .lock = CallLock::OtherFile}));
+}
+
 }  // namespace
 }  // namespace agentic_cmake::loader

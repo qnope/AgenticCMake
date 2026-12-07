@@ -9,6 +9,7 @@
 #include <variant>
 
 #include "tool/alias_edits.h"
+#include "tool/precompile_reuse_cleanup.h"
 #include "tool/qt_auto_edits.h"
 
 namespace agentic_cmake::tool {
@@ -40,6 +41,8 @@ std::vector<SettingValue>& values_of(TargetSettings& settings, SettingCategory c
         return settings.links;
     case SettingCategory::Aliases:
         return settings.aliases;
+    case SettingCategory::PrecompileHeaders:
+        return settings.precompile_headers;
     }
     std::unreachable();
 }
@@ -62,6 +65,20 @@ std::expected<void, std::string> check_visibility(const Target& target, Visibili
                        target.name);
     }
     return {};
+}
+
+// Refuses a precompiled header on a target that reuses the precompiled headers of another.
+std::expected<void, std::string> check_no_reuse(const Target& target, SettingCategory category) {
+    if (category != SettingCategory::PrecompileHeaders || target.declared.precompile_reuse.empty()) {
+        return {};
+    }
+    constexpr auto Text =
+        QT_TRANSLATE_NOOP("ProjectEdits", "%1 reuses the precompiled headers of %2: remove the reuse first");
+    return std::unexpected{
+        QCoreApplication::translate(Context, Text)
+            .arg(QString::fromStdString(target.name),
+                 QString::fromStdString(target.declared.precompile_reuse.front().value))
+            .toStdString()};
 }
 
 // The pending project with `target` in place of the target of the same name, marked changed.
@@ -134,6 +151,9 @@ EditResult add_value(const PendingProject& pending, std::string_view name, Setti
     if (auto checked = check_visibility(*target, visibility); !checked) {
         return std::unexpected{checked.error()};
     }
+    if (auto checked = check_no_reuse(*target, category); !checked) {
+        return std::unexpected{checked.error()};
+    }
     if (!adds_value(pending, name, category, value, visibility)) {
         return pending;
     }
@@ -146,11 +166,16 @@ EditResult remove_value(const PendingProject& pending, std::string_view name, Se
     if (category == SettingCategory::Aliases) {
         return remove_alias(pending, name, index);
     }
-    return edit_value(pending, name, category, index,
-                      [](const Target&, std::vector<SettingValue>& values, std::size_t at) {
-                          values.erase(values.begin() + static_cast<std::ptrdiff_t>(at));
-                          return std::expected<void, std::string>{};
-                      });
+    auto result = edit_value(pending, name, category, index,
+                             [](const Target&, std::vector<SettingValue>& values, std::size_t at) {
+                                 values.erase(values.begin() + static_cast<std::ptrdiff_t>(at));
+                                 return std::expected<void, std::string>{};
+                             });
+    if (result && category == SettingCategory::PrecompileHeaders &&
+        result->project.find_target(name)->declared.precompile_headers.empty()) {
+        return without_reuses_of(*std::move(result), name);
+    }
+    return result;
 }
 
 EditResult change_value(const PendingProject& pending, std::string_view name, SettingCategory category,

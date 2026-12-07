@@ -193,5 +193,63 @@ TEST(StaticTargetSettings, CallOnAnUndefinedOrImportedTargetAddsNothing) {
     EXPECT_TRUE(target(project, "app").declared.compile_definitions.empty());
 }
 
+TEST(StaticTargetSettings, PrecompiledHeadersHaveTheirVisibilityInOrderWithTheirCall) {
+    const auto settings = declared("add_executable(app)\n"
+                                   "target_precompile_headers(app PUBLIC <vector> PRIVATE pch.h \"<map>\")\n",
+                                   "app");
+
+    EXPECT_EQ(settings.precompile_headers, (Values{{"<vector>", Visibility::Public},
+                                                   {"pch.h", Visibility::Private},
+                                                   {"<map>", Visibility::Private}}));
+    for (const auto& header : settings.precompile_headers) {
+        EXPECT_EQ(header.call, (model::DeclaringCall{.file = "CMakeLists.txt", .line = 2})) << header.value;
+    }
+    EXPECT_TRUE(settings.precompile_reuse.empty());
+}
+
+TEST(StaticTargetSettings, ReuseFromIsTheReuseWithoutVisibilityAndNoHeader) {
+    const auto settings = declared("add_library(core STATIC)\n"
+                                   "target_precompile_headers(core PRIVATE pch.h)\n"
+                                   "add_executable(app)\n"
+                                   "target_precompile_headers(app REUSE_FROM core)\n",
+                                   "app");
+
+    ASSERT_EQ(settings.precompile_reuse, (Values{{"core", Visibility::None}}));
+    EXPECT_EQ(settings.precompile_reuse.front().call, (model::DeclaringCall{.file = "CMakeLists.txt", .line = 4}));
+    EXPECT_TRUE(settings.precompile_headers.empty());
+}
+
+TEST(StaticTargetSettings, TwoPrecompileHeaderCallsGiveTheHeadersOfBothInOrder) {
+    const auto settings = declared("add_executable(app)\n"
+                                   "target_precompile_headers(app PRIVATE a.h)\n"
+                                   "target_precompile_headers(app PUBLIC <b>)\n",
+                                   "app");
+
+    EXPECT_EQ(settings.precompile_headers, (Values{{"a.h", Visibility::Private}, {"<b>", Visibility::Public}}));
+}
+
+TEST(StaticTargetSettings, AcceptanceProjectReadsTheHeadersOfCoreAndTheReuseOfApp) {
+    const auto project = read({{"CMakeLists.txt", "add_library(core STATIC)\n"
+                                                  "target_precompile_headers(core PUBLIC <vector> PRIVATE pch.h)\n"
+                                                  "add_executable(app)\n"
+                                                  "target_precompile_headers(app REUSE_FROM core)\n"}})
+                             .project;
+
+    EXPECT_EQ(target(project, "core").declared.precompile_headers,
+              (Values{{"<vector>", Visibility::Public}, {"pch.h", Visibility::Private}}));
+    EXPECT_TRUE(target(project, "core").declared.precompile_reuse.empty());
+    EXPECT_EQ(target(project, "app").declared.precompile_reuse, (Values{{"core", Visibility::None}}));
+    EXPECT_TRUE(target(project, "app").declared.precompile_headers.empty());
+}
+
+TEST(StaticTargetSettings, TargetWithoutPrecompileHeadersCallHasNoHeaderAndNoReuse) {
+    const auto settings = declared("add_executable(app main.cpp)\n"
+                                   "target_compile_options(app PRIVATE -Wall)\n",
+                                   "app");
+
+    EXPECT_TRUE(settings.precompile_headers.empty());
+    EXPECT_TRUE(settings.precompile_reuse.empty());
+}
+
 }  // namespace
 }  // namespace agentic_cmake::loader

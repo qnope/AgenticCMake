@@ -118,10 +118,11 @@ struct EnumTexts<model::Visibility> {
 template <>
 struct EnumTexts<model::SettingCategory> {
     using enum model::SettingCategory;
-    static constexpr Texts<model::SettingCategory, 7> values{
+    static constexpr Texts<model::SettingCategory, 8> values{
         {{"sources"sv, Sources}, {"include_directories"sv, IncludeDirectories},
          {"compile_definitions"sv, CompileDefinitions}, {"compile_options"sv, CompileOptions},
-         {"compile_features"sv, CompileFeatures}, {"links"sv, Links}, {"aliases"sv, Aliases}}};
+         {"compile_features"sv, CompileFeatures}, {"links"sv, Links}, {"aliases"sv, Aliases},
+         {"precompile_headers"sv, PrecompileHeaders}}};
 };
 
 template <>

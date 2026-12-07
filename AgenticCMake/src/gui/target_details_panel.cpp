@@ -42,9 +42,7 @@ TargetDetailsPanel::TargetDetailsPanel(QWidget* parent)
     }
     fill_add_menu();
     ui_.add->setMenu(add_menu_);
-    connect(ui_.remove, &QPushButton::clicked, this, [this] {
-        show_result(link_->remove(ui_.tree->selectionModel()->selectedIndexes()));
-    });
+    connect(ui_.remove, &QPushButton::clicked, this, [this] { remove_selected(); });
     connect(ui_.apply, &QPushButton::clicked, this, [this] {
         if (apply_) {
             apply_();
@@ -170,8 +168,11 @@ void TargetDetailsPanel::update_controls() {
 bool TargetDetailsPanel::has_removable_selection() const {
     const auto* details = link_ ? link_->details() : nullptr;
     const auto* selection = ui_.tree->selectionModel();
-    return details != nullptr && selection != nullptr && ui_.tree->model() == details &&
-           !removable_values(*details, selection->selectedIndexes()).empty();
+    if (details == nullptr || selection == nullptr || ui_.tree->model() != details) {
+        return false;
+    }
+    const auto selected = selection->selectedIndexes();
+    return !removable_values(*details, selected).empty() || reuse_selected(*details, selected);
 }
 
 void TargetDetailsPanel::show_result(const std::expected<void, std::string>& done) {
@@ -186,6 +187,11 @@ void TargetDetailsPanel::fill_add_menu() {
             add_menu_->addMenu(links_menu_);
         } else if (entry.category == model::SettingCategory::Sources) {
             add_menu_->addAction(entry.text, this, [this] { add_source(); });
+        } else if (entry.category == model::SettingCategory::PrecompileHeaders && entry.reuse) {
+            auto* reuse_menu = add_menu_->addMenu(entry.text);
+            connect(reuse_menu, &QMenu::aboutToShow, this, [this, reuse_menu] { fill_reuse_menu(*reuse_menu); });
+        } else if (entry.category == model::SettingCategory::PrecompileHeaders) {
+            add_menu_->addAction(entry.text, this, [this] { add_precompile_header(); });
         } else if (entry.category == model::SettingCategory::Aliases) {
             alias_action_ = add_menu_->addAction(entry.text, this, [this] { add_alias(); });
         } else {

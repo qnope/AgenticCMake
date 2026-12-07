@@ -82,6 +82,7 @@ target_sources(agentic_cmake_gui PRIVATE
     target_details_condition.cpp
     target_details_panel.cpp
     target_details_panel.h
+    target_details_precompile.cpp
     target_edit_controls.cpp
     target_edit_controls.h
     target_header.cpp

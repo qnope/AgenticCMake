@@ -6,6 +6,8 @@
 #include <string_view>
 
 #include "ai/condition_arguments.h"
+#include "model/pending_project.h"
+#include "model/target_settings.h"
 #include "read_tool_calls_fixture.h"
 #include "tool/project_tools.h"
 
@@ -133,6 +135,23 @@ TEST_F(ReadToolCallsTest, ReadTargetGivesEachDeclaredValuePerCategory) {
     for (const auto* category : {"include_directories", "compile_options", "compile_features", "links", "aliases"}) {
         expect_part(core, "\"" + std::string{category} + "\":[]");
     }
+}
+
+// B12: the headers with their visibility, and the reuse (null when there is none).
+TEST_F(ReadToolCallsTest, ReadTargetGivesThePrecompiledHeadersWithTheirVisibilityAndTheReuse) {
+    load();
+    ASSERT_TRUE(tools.add_value("core", model::SettingCategory::PrecompileHeaders, "<vector>", model::Visibility::Public)
+                    .has_value());
+    ASSERT_TRUE(tools.set_precompile_reuse("app", "core").has_value());
+
+    const auto core = text("read_target", R"({"name":"core"})");
+    const auto app = text("read_target", R"({"name":"app"})");
+
+    expect_part(core, R"("precompile_headers":[{"branch":null,"configuration":null,"index":0,"value":"<vector>",)"
+                      R"("visibility":"public"}])");
+    expect_part(core, R"("precompile_reuse":null)");
+    expect_part(app, R"("precompile_headers":[])");
+    expect_part(app, R"("precompile_reuse":"core")");
 }
 
 TEST_F(ReadToolCallsTest, ReadTargetOfAnUnknownTargetIsRefused) {

@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -12,6 +13,7 @@
 #include "model/target_details_model.h"
 #include "tool/command_stack.h"
 #include "tool/edit_commands.h"
+#include "tool/precompile_reuse_edits.h"
 #include "tool/project_edits.h"
 #include "tool/project_tools.h"
 
@@ -92,15 +94,15 @@ protected:
 TEST(TargetEditControls, AddMenuOffersEveryCategorySourcesFirstLinksLast) {
     const auto entries = gui::add_menu_entries();
 
-    ASSERT_EQ(entries.size(), 7U);
+    ASSERT_EQ(entries.size(), 9U);
     EXPECT_EQ(entries.front().category, SettingCategory::Sources);
     EXPECT_EQ(entries.front().text, QString("Sources…"));
     EXPECT_EQ(entries[1].category, SettingCategory::IncludeDirectories);
     EXPECT_EQ(entries[2].category, SettingCategory::CompileDefinitions);
     EXPECT_EQ(entries[3].category, SettingCategory::CompileOptions);
     EXPECT_EQ(entries[4].category, SettingCategory::CompileFeatures);
-    EXPECT_EQ(entries[5].category, SettingCategory::Aliases);
-    EXPECT_EQ(entries[5].text, QString("Alias"));
+    EXPECT_EQ(entries[7].category, SettingCategory::Aliases);
+    EXPECT_EQ(entries[7].text, QString("Alias"));
     EXPECT_EQ(entries.back().category, SettingCategory::Links);
     EXPECT_EQ(entries.back().text, QString("Links"));
 }
@@ -257,4 +259,152 @@ TEST_F(EditControlsTest, ExternalTargetOnlyKeepsApplyAndCancel) {
 
     EXPECT_EQ(gui::edit_controls(&session_, "fmt::fmt", false, true), project_wide);
     EXPECT_EQ(gui::edit_controls(&session_, "missing", false, true), project_wide);
+}
+
+namespace {
+
+SettingValue header(std::string value, Visibility visibility = Visibility::Private) {
+    auto header = unlocked(std::move(value));
+    header.visibility = visibility;
+    return header;
+}
+
+// The sample project where core has the precompiled header <vector> and iface the header <map> INTERFACE.
+PendingProject precompile_pending() {
+    auto pending = sample_pending();
+    auto targets = pending.project.targets();
+    targets[1].declared.precompile_headers = {header("<vector>")};
+    targets[3].declared.precompile_headers = {header("<map>", Visibility::Interface)};
+    pending.project = Project{pending.project.directories(), targets, pending.project.aliases()};
+    return pending;
+}
+
+// The "Reuse from" row of the details.
+QModelIndex reuse_row(const TargetDetailsModel& details) {
+    return details.find(
+        [](const model::DetailsNode& node) { return node.member == &model::TargetSettings::precompile_reuse; });
+}
+
+class PrecompileEditTest : public testing::Test {
+protected:
+    [[nodiscard]] model::Target target(std::string_view name) const {
+        return *session_.pending().project.find_target(name);
+    }
+
+    tool::CommandStack stack_;
+    tool::EditSession session_{stack_, precompile_pending()};
+};
+
+}  // namespace
+
+TEST(TargetEditControls, AddMenuOffersAPrecompiledHeaderAndAReuseAfterTheCompileFeatures) {
+    const auto entries = gui::add_menu_entries();
+
+    ASSERT_EQ(entries.size(), 9U);
+    EXPECT_EQ(entries[5].category, SettingCategory::PrecompileHeaders);
+    EXPECT_EQ(entries[5].text, QString("Precompiled header…"));
+    EXPECT_FALSE(entries[5].reuse);
+    EXPECT_EQ(entries[6].category, SettingCategory::PrecompileHeaders);
+    EXPECT_EQ(entries[6].text, QString("Reuse precompiled headers from…"));
+    EXPECT_TRUE(entries[6].reuse);
+}
+
+TEST(TargetEditControls, AChosenPrecompiledHeaderIsRelativeToTheTargetDirectory) {
+    const auto pending = sample_pending();
+
+    EXPECT_EQ(gui::precompile_header_value(pending, "core", "/work/proj/lib/pch.h"), "pch.h");
+    EXPECT_EQ(gui::precompile_header_value(pending, "core", "/work/proj/lib/src/pch.h"), "src/pch.h");
+    EXPECT_EQ(gui::precompile_header_value(pending, "app", "/work/proj/lib/pch.h"), "lib/pch.h");
+}
+
+TEST(TargetEditControls, ATypedPrecompiledHeaderIsKeptAsTyped) {
+    const auto pending = sample_pending();
+
+    EXPECT_EQ(gui::precompile_header_value(pending, "core", "<vector>"), "<vector>");
+    EXPECT_EQ(gui::precompile_header_value(pending, "core", "/work/proj/lib/<vector>"), "<vector>");
+}
+
+TEST_F(PrecompileEditTest, AnAddedPrecompiledHeaderIsPrivateWithItsUndoText) {
+    ASSERT_TRUE(gui::push_precompile_header(session_, "app", "pch.h").has_value());
+    ASSERT_TRUE(gui::push_precompile_header(session_, "app", "<vector>").has_value());
+
+    EXPECT_EQ(target("app").declared.precompile_headers.size(), 2U);
+    EXPECT_EQ(target("app").declared.precompile_headers[0].value, "pch.h");
+    EXPECT_EQ(target("app").declared.precompile_headers[0].visibility, Visibility::Private);
+    EXPECT_EQ(target("app").declared.precompile_headers[1].value, "<vector>");
+    EXPECT_EQ(stack_.undo_text(), "Add precompiled header");
+}
+
+TEST_F(PrecompileEditTest, APrecompiledHeaderAddedToAnInterfaceLibraryIsInterface) {
+    ASSERT_TRUE(gui::push_precompile_header(session_, "iface", "pch.h").has_value());
+
+    ASSERT_EQ(target("iface").declared.precompile_headers.size(), 2U);
+    EXPECT_EQ(target("iface").declared.precompile_headers[1].visibility, Visibility::Interface);
+}
+
+TEST_F(PrecompileEditTest, TheReuseChoicesAreTheTargetsTheReuseAccepts) {
+    EXPECT_EQ(gui::reuse_choices(session_.pending(), "app"), (std::vector<std::string>{"core"}));
+    EXPECT_TRUE(gui::reuse_choices(session_.pending(), "core").empty());
+}
+
+TEST_F(PrecompileEditTest, ChoosingAReusePushesItWithItsUndoText) {
+    ASSERT_TRUE(gui::push_reuse(session_, "app", "core").has_value());
+
+    ASSERT_EQ(target("app").declared.precompile_reuse.size(), 1U);
+    EXPECT_EQ(target("app").declared.precompile_reuse.front().value, "core");
+    EXPECT_EQ(stack_.undo_text(), "Reuse precompiled headers from core");
+}
+
+TEST_F(PrecompileEditTest, ARefusedReuseGivesItsMessageAndPushesNothing) {
+    const auto done = gui::push_reuse(session_, "app", "app");
+
+    ASSERT_FALSE(done.has_value());
+    EXPECT_EQ(done.error(), tool::set_precompile_reuse(session_.pending(), "app", "app").error());
+    EXPECT_FALSE(stack_.can_undo());
+}
+
+TEST_F(PrecompileEditTest, RemoveOnTheReuseRowRemovesTheReuseWithItsUndoText) {
+    ASSERT_TRUE(gui::push_reuse(session_, "app", "core").has_value());
+    const TargetDetailsModel details{session_.pending(), session_.loaded(), "app",
+                                     [](const std::string&, const model::ValueEdit&) { return true; }};
+    const auto reuse = reuse_row(details);
+    ASSERT_TRUE(reuse.isValid());
+    ASSERT_TRUE(gui::reuse_selected(details, {reuse}));
+    EXPECT_FALSE(gui::reuse_selected(details, {reuse.parent()}));
+
+    ASSERT_TRUE(gui::push_reuse_removal(session_, "app").has_value());
+
+    EXPECT_TRUE(target("app").declared.precompile_reuse.empty());
+    EXPECT_EQ(stack_.undo_text(), "Remove precompiled headers reuse");
+}
+
+TEST_F(PrecompileEditTest, ALockedReuseRowIsNotSelectedForRemoval) {
+    auto pending = precompile_pending();
+    auto targets = pending.project.targets();
+    targets[0].declared.precompile_reuse = {locked("core")};
+    pending.project = Project{pending.project.directories(), targets, pending.project.aliases()};
+    const TargetDetailsModel details{pending, pending.project, "app",
+                                     [](const std::string&, const model::ValueEdit&) { return true; }};
+    const auto reuse = reuse_row(details);
+    ASSERT_TRUE(reuse.isValid());
+
+    EXPECT_FALSE(gui::reuse_selected(details, {reuse}));
+}
+
+TEST(TargetEditControls, RemoveOnTheReuseRowAndAValueRemovesBothWhileTheDetailsFollowTheEdits) {
+    std::optional<TargetDetailsModel> details;
+    tool::ProjectTools tools{{}};
+    tools.loaded({.kind = tool::LoadKind::Open, .project = precompile_pending().project, .source_folder = "/work/proj"});
+    ASSERT_TRUE(gui::push_reuse(*tools.session(), "app", "core").has_value());
+    details.emplace(tools.session()->pending(), tools.session()->loaded(), "app",
+                    [](const std::string&, const model::ValueEdit&) { return true; });
+    tools.add_pending_listener([&] { details->set_pending(tools.session()->pending(), tools.session()->loaded()); });
+    const auto value = details->find([](const model::DetailsNode& node) { return node.category && node.text == "A"; });
+    const QModelIndexList selected{reuse_row(*details), value};
+
+    ASSERT_TRUE(gui::remove_selected_rows(tools, "app", *details, selected).has_value());
+
+    EXPECT_TRUE(tools.target("app")->declared.precompile_reuse.empty());
+    EXPECT_EQ(tools.target("app")->declared.compile_definitions,
+              (std::vector<SettingValue>{unlocked("B"), locked("IN_IF")}));
 }

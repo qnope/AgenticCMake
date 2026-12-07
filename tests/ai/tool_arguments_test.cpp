@@ -150,8 +150,10 @@ TEST(ToolArgumentsTest, SettingCategory) {
          {"compile_options", CompileOptions},
          {"compile_features", CompileFeatures},
          {"links", Links},
-         {"aliases", Aliases}},
-        "sources, include_directories, compile_definitions, compile_options, compile_features, links, aliases");
+         {"aliases", Aliases},
+         {"precompile_headers", PrecompileHeaders}},
+        "sources, include_directories, compile_definitions, compile_options, compile_features, links, aliases, "
+        "precompile_headers");
 }
 
 TEST(ToolArgumentsTest, TargetType) {

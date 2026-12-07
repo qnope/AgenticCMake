@@ -6,6 +6,7 @@ namespace agentic_cmake::cmake {
 enum class CMakeSeverity;
 struct Argument;
 struct BlockCondition;
+struct CallValues;
 struct CacheEntry;
 struct CMakeMessage;
 struct ConfigureCommand;

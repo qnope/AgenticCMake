@@ -44,6 +44,9 @@ void add_compile_group(model::TargetSettings& settings, const json& group) {
     for (const auto& fragment : group.value("compileCommandFragments", json::array())) {
         add_once(settings.compile_options, trimmed(fragment.at("fragment").get<std::string>()));
     }
+    for (const auto& header : group.value("precompileHeaders", json::array())) {
+        add_once(settings.precompile_headers, header.at("header").get<std::string>());
+    }
 }
 
 }  // namespace

@@ -64,6 +64,11 @@ public:
     Result move_target(std::string_view target, std::string_view folder, const FolderReader& read_folder);
     Result move_folder(std::string_view folder, std::string_view new_parent, const FolderReader& read_folder);
 
+    // Sets the reuse of precompiled headers of a target to `other` (precompile_reuse_edits.h), named "Reuse
+    // precompiled headers from <other>", or removes it, named "Remove precompiled headers reuse".
+    Result set_precompile_reuse(std::string_view target, std::string_view other);
+    Result remove_precompile_reuse(std::string_view target);
+
     // Moves a declared value to the block of `request` (condition_edits.h), named "Set condition".
     Result set_condition(std::string_view target, SettingCategory category, std::size_t index,
                          const ConditionRequest& request);
@@ -75,6 +80,8 @@ public:
 private:
     // Pushes `edit` named by the translation of `text`; refused when `target` is not in the pending project.
     Result push(const char* text, std::string_view target, const EditSession::Edit& edit);
+    // Pushes `edit` named `text`, already translated; refused when `target` is not in the pending project.
+    Result push_named(const std::string& text, std::string_view target, const EditSession::Edit& edit);
     // Removes the values as one command named by the translation of `text`.
     Result remove_values(const char* text, std::string_view target, std::vector<ValueRef> values);
     // Pushes `edit` named "Move <moved>" when it changes the pending project.

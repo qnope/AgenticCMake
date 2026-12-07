@@ -75,6 +75,11 @@ struct TargetSettings {
     std::vector<SettingValue> aliases{};
     // The files declared by qt_add_resources(<target> ... FILES ...), apart from the sources.
     std::vector<SettingValue> resources{};
+    // The headers declared by target_precompile_headers(<target> <visibility> <header>...).
+    std::vector<SettingValue> precompile_headers{};
+    // The target named by target_precompile_headers(<target> REUSE_FROM <other>): at most one value, without
+    // visibility.
+    std::vector<SettingValue> precompile_reuse{};
 
     friend bool operator==(const TargetSettings&, const TargetSettings&) = default;
 };

@@ -29,6 +29,7 @@ const std::vector<model::SettingValue>& values_of(const model::TargetSettings& s
     case model::SettingCategory::CompileOptions: return settings.compile_options;
     case model::SettingCategory::CompileFeatures: return settings.compile_features;
     case model::SettingCategory::Aliases: return settings.aliases;
+    case model::SettingCategory::PrecompileHeaders: return settings.precompile_headers;
     case model::SettingCategory::Links: break;
     }
     return settings.links;

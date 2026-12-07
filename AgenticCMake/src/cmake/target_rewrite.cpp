@@ -16,9 +16,10 @@ namespace agentic_cmake::cmake {
 namespace {
 
 // The commands that follow the `add_*` call, in the order they are written.
-constexpr std::array<std::string_view, 6> CallOrder = {
-    "target_sources",         "target_include_directories", "target_compile_definitions",
-    "target_compile_options", "target_compile_features",    "target_link_libraries",
+constexpr std::array<std::string_view, 7> CallOrder = {
+    "target_sources",          "target_include_directories", "target_compile_definitions",
+    "target_compile_options",  "target_compile_features",    "target_precompile_headers",
+    "target_link_libraries",
 };
 
 // The commands whose calls open a block, with the command that closes it.

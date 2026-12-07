@@ -36,7 +36,7 @@ struct PlacedBlock {
 // with no `${`, `$<` or `@`) are removed too; the locked ones are kept. The new calls are written
 // in this order: the `add_*` call first, then the alias calls in their given order, then
 // `target_sources`, `target_include_directories`, `target_compile_definitions`,
-// `target_compile_options`, `target_compile_features`, `target_link_libraries`, then the chain
+// `target_compile_options`, `target_compile_features`, `target_precompile_headers`, `target_link_libraries`, then the chain
 // blocks (`if(...)` ... `endif()`) in their given order. Every other line is kept. No new call (a
 // deleted target) removes the calls and the chains and writes nothing in their place. Each of
 // `placed` (the chains read in the text) is written at its own line instead.

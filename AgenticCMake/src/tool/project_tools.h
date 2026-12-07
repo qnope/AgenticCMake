@@ -100,6 +100,8 @@ public:
                          bool add_to_vcpkg);
     Done set_target_auto(std::string_view target, model::QtAuto which, bool on);
     Done set_project_auto(model::QtAuto which, bool on);
+    Done set_precompile_reuse(std::string_view target, std::string_view other);
+    Done remove_precompile_reuse(std::string_view target);
     Done set_condition(std::string_view target, SettingCategory category, std::size_t index,
                        const ConditionRequest& request);
     Done set_directory_condition(std::string_view source_path, const std::optional<cmake::BlockCondition>& condition);
@@ -152,6 +154,8 @@ public:
     // For the main window: the session of the editable project (null otherwise), and the listeners of the undo
     // stack, of the pending project (also called when a project is loaded) and of the variable values.
     [[nodiscard]] const EditSession* session() const { return editing_.session(); }
+    // The same session, for the Target panel's edits that push their own undo texts.
+    [[nodiscard]] EditSession* session() { return editing_.session(); }
     void add_stack_listener(Listener listener);
     void add_pending_listener(Listener listener);
     void add_variables_listener(Listener listener);

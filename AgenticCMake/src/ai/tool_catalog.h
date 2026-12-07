@@ -8,17 +8,17 @@
 #include "ai/fwd_decls.h"
 #include "tool/fwd_decls.h"
 
-// The catalog of the 42 tools the model may call: the target, condition, option, move, edit and variable, preset
+// The catalog of the 43 tools the model may call: the target, condition, option, move, edit and variable, preset
 // and read tools.
 
 namespace agentic_cmake::ai {
 
 class ToolCatalog {
 public:
-    // Builds the 42 tools and their JSON schemas once.
+    // Builds the 43 tools and their JSON schemas once.
     ToolCatalog();
 
-    // The definitions of the 42 tools, sent to the model.
+    // The definitions of the 43 tools, sent to the model.
     [[nodiscard]] const std::vector<ToolDefinition>& definitions() const { return definitions_; }
 
     // Calls the tool `name` with the arguments text the model wrote (call_tool of ai_tool.h); the refusal

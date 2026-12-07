@@ -5,7 +5,6 @@
 #include <cstddef>
 #include <map>
 #include <optional>
-#include <ranges>
 #include <string>
 #include <vector>
 
@@ -24,7 +23,14 @@ const std::map<std::string_view, Category, std::less<>> Categories{
     {"target_include_directories", &TargetSettings::include_directories},
     {"target_compile_options", &TargetSettings::compile_options},
     {"target_sources", &TargetSettings::sources},
+    {"target_precompile_headers", &TargetSettings::precompile_headers},
 };
+
+// The categories that the `target_*` calls write: those of Categories and the reuse of precompiled headers.
+const std::array<Category, 8> CallCategories{
+    &TargetSettings::links,           &TargetSettings::compile_features, &TargetSettings::compile_definitions,
+    &TargetSettings::include_directories, &TargetSettings::compile_options, &TargetSettings::sources,
+    &TargetSettings::precompile_headers,  &TargetSettings::precompile_reuse};
 
 const std::map<std::string_view, Visibility, std::less<>> VisibilityKeywords{
     {"PUBLIC", Visibility::Public},
@@ -108,7 +114,9 @@ bool is_settings_command(std::string_view command) {
 
 TargetSettings call_settings(std::string_view command, std::span<const std::string> values) {
     TargetSettings settings;
-    if (const auto category = Categories.find(command); category != Categories.end()) {
+    if (command == "target_precompile_headers" && values.size() == 2 && values.front() == "REUSE_FROM") {
+        settings.precompile_reuse.push_back({.value = values.back()});
+    } else if (const auto category = Categories.find(command); category != Categories.end()) {
         settings.*(category->second) = visible_values(values);
     }
     return settings;
@@ -146,7 +154,7 @@ model::CallLock call_lock(std::span<const cmake::Argument> arguments, bool in_bl
 }
 
 void set_call(TargetSettings& settings, const model::DeclaringCall& call) {
-    for (const auto category : Categories | std::views::values) {
+    for (const auto category : CallCategories) {
         for (auto& value : settings.*category) {
             value.call = call;
             const auto configured = call.lock == model::CallLock::Written ? std::nullopt : configured_value(value.value);
@@ -159,7 +167,7 @@ void set_call(TargetSettings& settings, const model::DeclaringCall& call) {
 }
 
 void set_branch(TargetSettings& settings, const model::ChainBranch& branch) {
-    for (const auto category : Categories | std::views::values) {
+    for (const auto category : CallCategories) {
         for (auto& value : settings.*category) {
             value.branch = branch;
         }
@@ -167,7 +175,7 @@ void set_branch(TargetSettings& settings, const model::ChainBranch& branch) {
 }
 
 void append_settings(TargetSettings& settings, const TargetSettings& added) {
-    for (const auto category : Categories | std::views::values) {
+    for (const auto category : CallCategories) {
         const auto& values = added.*category;
         (settings.*category).insert((settings.*category).end(), values.begin(), values.end());
     }

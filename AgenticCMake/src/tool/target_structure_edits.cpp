@@ -7,6 +7,8 @@
 #include <utility>
 #include <vector>
 
+#include "tool/precompile_reuse_cleanup.h"
+
 namespace agentic_cmake::tool {
 
 namespace {
@@ -88,7 +90,8 @@ Check check_no_locked_link(const PendingProject& pending, std::string_view name)
 Check check_no_locked_value(const Target& target) {
     const auto& settings = target.declared;
     for (const auto* values : {&settings.sources, &settings.include_directories, &settings.compile_definitions,
-                               &settings.compile_options, &settings.compile_features, &settings.links}) {
+                               &settings.compile_options, &settings.compile_features, &settings.links,
+                               &settings.precompile_headers, &settings.precompile_reuse}) {
         if (const auto value = std::ranges::find_if(*values, is_locked); value != values->end()) {
             return refused(QT_TRANSLATE_NOOP("TargetStructureEdits",
                                              "The value %1 of %2 is locked: the call that holds it is kept as "
@@ -114,7 +117,8 @@ Check check_no_locked_alias(const Target& target) {
 
 // The checks that the target of this name may be renamed or deleted.
 Check check_unlocked(const PendingProject& pending, const Target& target) {
-    for (const auto& checked : {check_no_locked_value(target), check_no_locked_alias(target)}) {
+    for (const auto& checked : {check_no_locked_value(target), check_no_locked_alias(target),
+                                check_no_locked_reuse(pending, target.name)}) {
         if (!checked) {
             return checked;
         }
@@ -200,10 +204,19 @@ PendingProject with_edited_target(const PendingProject& pending, std::string_vie
     return result;
 }
 
-// The values of an interface library: PUBLIC and no-keyword values become INTERFACE, PRIVATE values are removed.
+// The values of an interface library: PUBLIC and no-keyword values become INTERFACE, PRIVATE values are removed,
+// and so is the reuse of precompiled headers, which an interface library cannot have.
 std::expected<TargetSettings, std::string> interface_settings(TargetSettings settings) {
+    if (const auto reuse = std::ranges::find_if(settings.precompile_reuse, is_locked);
+        reuse != settings.precompile_reuse.end()) {
+        return refused(QT_TRANSLATE_NOOP("TargetStructureEdits",
+                                         "The reuse of the precompiled headers of %1 is locked: it cannot be removed"),
+                       reuse->value);
+    }
+    settings.precompile_reuse.clear();
     for (auto* values : {&settings.sources, &settings.include_directories, &settings.compile_definitions,
-                         &settings.compile_options, &settings.compile_features, &settings.links}) {
+                         &settings.compile_options, &settings.compile_features, &settings.links,
+                         &settings.precompile_headers}) {
         for (const auto& value : *values) {
             if (value.visibility != Visibility::Interface && is_locked(value)) {
                 return refused(QT_TRANSLATE_NOOP("TargetStructureEdits",
@@ -268,6 +281,7 @@ EditResult rename_target(const PendingProject& pending, std::string_view name, c
         std::ranges::replace(directory_targets, name, new_name);
     });
     result = retargeted(relinked(std::move(result), name, new_name), name, new_name);
+    result = with_renamed_reuses(std::move(result), name, new_name);
     result.changed_targets.erase(std::string{name});
     result.changed_targets.insert(new_name);
     return result;
@@ -285,10 +299,11 @@ EditResult change_type(const PendingProject& pending, std::string_view name, Tar
         }
         target->declared = *std::move(settings);
     }
+    const bool to_interface = type == TargetType::InterfaceLibrary && target->type != TargetType::InterfaceLibrary;
     target->type = type;
     auto result = with_edited_target(pending, name, [&](auto&, auto retyped, auto&) { *retyped = *target; });
     result.changed_targets.insert(std::string{name});
-    return result;
+    return to_interface ? without_reuses_of(std::move(result), name) : result;
 }
 
 EditResult create_target(const PendingProject& pending, const NewTarget& request) {
@@ -340,6 +355,7 @@ EditResult delete_target(const PendingProject& pending, std::string_view name) {
         result = relinked(std::move(result), alias.value, std::nullopt);
     }
     result = retargeted(relinked(std::move(result), name, std::nullopt), name, std::nullopt);
+    result = without_reuses_of(std::move(result), name);
     result.changed_targets.erase(std::string{name});
     return result;
 }

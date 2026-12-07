@@ -75,6 +75,7 @@ void merge_row(DetailsNode& row, DetailsNode& fresh, const RowChanged& changed) 
     row.target = std::move(fresh.target);
     row.category = fresh.category;
     row.index = fresh.index;
+    row.member = fresh.member;
     row.lock = fresh.lock;
     row.changed = fresh.changed;
     row.condition = std::move(fresh.condition);

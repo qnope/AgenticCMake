@@ -89,7 +89,8 @@ TargetDetailsModel::Roles roles() {
 }
 
 // A category of values: its title, the values it shows and, for a split of the sources, the Qt kind of
-// the sources it keeps. The values of `extra` follow; they have no category and are not editable.
+// the sources it keeps. The values of `extra` follow; they have no category and are not editable. With
+// `extra_format`, an extra value names a project target and is shown in this format (`%1` is the value).
 struct Category {
     const char* title;
     std::vector<SettingValue> TargetSettings::* values;
@@ -97,9 +98,10 @@ struct Category {
     bool links = false;
     std::optional<QtFileKind> kind{};
     std::vector<SettingValue> TargetSettings::* extra = nullptr;
+    const char* extra_format = nullptr;
 };
 
-constexpr std::array<Category, 9> Categories{{
+constexpr std::array<Category, 10> Categories{{
     {QT_TRANSLATE_NOOP("TargetDetailsModel", "Aliases"), &TargetSettings::aliases, SettingCategory::Aliases},
     {QT_TRANSLATE_NOOP("TargetDetailsModel", "Links"), &TargetSettings::links, SettingCategory::Links, true},
     {QT_TRANSLATE_NOOP("TargetDetailsModel", "Compile features"), &TargetSettings::compile_features,
@@ -110,6 +112,9 @@ constexpr std::array<Category, 9> Categories{{
      SettingCategory::IncludeDirectories},
     {QT_TRANSLATE_NOOP("TargetDetailsModel", "Compile options"), &TargetSettings::compile_options,
      SettingCategory::CompileOptions},
+    {QT_TRANSLATE_NOOP("TargetDetailsModel", "Precompiled headers"), &TargetSettings::precompile_headers,
+     SettingCategory::PrecompileHeaders, false, std::nullopt, &TargetSettings::precompile_reuse,
+     QT_TRANSLATE_NOOP("TargetDetailsModel", "Reuse from %1")},
     {QT_TRANSLATE_NOOP("TargetDetailsModel", "Sources"), &TargetSettings::sources, SettingCategory::Sources, false,
      QtFileKind::Other},
     {QT_TRANSLATE_NOOP("TargetDetailsModel", "Forms"), &TargetSettings::sources, SettingCategory::Sources, false,
@@ -176,11 +181,16 @@ std::string condition_text(const std::vector<cmake::ChainConditions>& chains, co
 void add_value(DetailsNode& category_node, const Category& category, const CategoryValue& row,
                const RowSource& source, const Target* declared) {
     const auto& value = row.value;
-    auto& node = category_node.add(value.value, value.visibility,
-                                   category.links ? linked_target(source.project, source.aliases, value.value) : "");
+    const bool formatted = category.extra_format && row.values == category.extra;
+    const bool names_target = category.links || formatted;
+    auto& node = category_node.add(
+        formatted ? translated(category.extra_format).arg(QString::fromStdString(value.value)).toStdString()
+                  : value.value,
+        value.visibility, names_target ? linked_target(source.project, source.aliases, value.value) : "");
     if (!declared) {
         return;
     }
+    node.member = row.values;
     if (row.values == category.values) {
         node.category = category.id;
         node.index = row.index;

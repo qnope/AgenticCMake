@@ -113,3 +113,23 @@ TEST(WrittenTargets, KeepsTheDeclaredOptions) {
 
     EXPECT_EQ(with_written_lines(project, read_written).options(), options);
 }
+
+TEST(WrittenTargets, CreatedTargetGetsTheLinesOfItsPrecompileCalls) {
+    const std::string text = "add_library(core STATIC)\n"
+                             "target_precompile_headers(core PRIVATE pch.h)\n"
+                             "add_library(ui SHARED)\n"
+                             "target_precompile_headers(ui REUSE_FROM core)\n";
+    Target core{.name = "core", .type = TargetType::StaticLibrary, .definition_file = "CMakeLists.txt",
+                .editable = true};
+    core.declared.precompile_headers = {created_value("pch.h", Visibility::Private)};
+    Target ui{.name = "ui", .type = TargetType::SharedLibrary, .definition_file = "CMakeLists.txt", .editable = true};
+    ui.declared.precompile_reuse = {created_value("core", Visibility::None)};
+    const Project created{{Directory{.source_path = ".", .targets = {"core", "ui"}}}, {core, ui}};
+
+    const auto project = with_written_lines(created, [&](const std::string&) { return std::optional{text}; });
+
+    EXPECT_EQ(project.find_target("core")->declared.precompile_headers[0].call,
+              (DeclaringCall{.file = "CMakeLists.txt", .line = 2}));
+    EXPECT_EQ(project.find_target("ui")->declared.precompile_reuse[0].call,
+              (DeclaringCall{.file = "CMakeLists.txt", .line = 4}));
+}

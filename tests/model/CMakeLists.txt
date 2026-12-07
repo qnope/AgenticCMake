@@ -20,6 +20,7 @@ target_sources(agentic_cmake_model_tests PRIVATE
     project_tree_model_test.cpp
     table_model_test.cpp
     target_details_model_test.cpp
+    target_details_precompile_test.cpp
     transitive_reduction_test.cpp
     tree_model_test.cpp
     variables_model_test.cpp)

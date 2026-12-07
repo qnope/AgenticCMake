@@ -92,21 +92,21 @@ protected:
 }  // namespace
 
 // B69, A1
-TEST_F(ToolCatalogTest, TheCatalogHas42DefinitionsWithDifferentNamesDescriptionsAndSchemas) {
+TEST_F(ToolCatalogTest, TheCatalogHas43DefinitionsWithDifferentNamesDescriptionsAndSchemas) {
     const auto& definitions = catalog().definitions();
 
-    ASSERT_EQ(definitions.size(), 42U);
+    ASSERT_EQ(definitions.size(), 43U);
     for (const auto& definition : definitions) {
         EXPECT_FALSE(definition.description.empty()) << definition.name;
         EXPECT_EQ(definition.parameters.value("type", ""), "object") << definition.name;
         EXPECT_TRUE(definition.parameters.contains("properties")) << definition.name;
         EXPECT_TRUE(definition.parameters.contains("required")) << definition.name;
     }
-    EXPECT_EQ(catalog_names().size(), 42U);
+    EXPECT_EQ(catalog_names().size(), 43U);
     EXPECT_FALSE(catalog_names().contains("new_project"));
 }
 
-// B69: the 42 tools are those of the seven groups.
+// B69: the 43 tools are those of the seven groups.
 TEST_F(ToolCatalogTest, TheCatalogHasTheToolsOfEveryGroup) {
     EXPECT_EQ(catalog_names(), group_names());
 }
@@ -156,6 +156,19 @@ TEST_F(ToolCatalogTest, AddPresetByNameOfAnExistingPresetGivesTheRefusalOfThePro
     const auto expected = tools.add_preset(presets::PresetKind::Configure, "debug");
     ASSERT_FALSE(expected.has_value());
     EXPECT_EQ(result, std::unexpected(expected.error()));
+}
+
+// B12: the tool that sets or removes the reuse of precompiled headers.
+TEST_F(ToolCatalogTest, TheCatalogListsSetPrecompileHeadersReuseWithItsTargetAndFrom) {
+    const auto& definitions = catalog().definitions();
+    const auto found = std::ranges::find(definitions, std::string{"set_precompile_headers_reuse"},
+                                         &ai::ToolDefinition::name);
+
+    ASSERT_NE(found, definitions.end());
+    const auto& parameters = found->parameters;
+    EXPECT_EQ(parameters["properties"]["target"].value("type", ""), "string");
+    EXPECT_EQ(parameters["properties"]["from"].value("type", ""), "string");
+    EXPECT_EQ(parameters["required"], nlohmann::json({"target", "from"}));
 }
 
 // B70: a read tool.

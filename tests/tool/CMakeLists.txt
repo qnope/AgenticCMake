@@ -122,3 +122,23 @@ target_sources(agentic_cmake_tool_tests PRIVATE
 # Move tools (drag-move-and-inherits T9)
 target_sources(agentic_cmake_tool_tests PRIVATE
     project_tools_move_test.cpp)
+
+# Reuse of precompiled headers (precompiled-headers T5)
+target_sources(agentic_cmake_tool_tests PRIVATE
+    precompile_reuse_edits_test.cpp)
+
+# Writing of the precompiled headers (precompiled-headers T3)
+target_sources(agentic_cmake_tool_tests PRIVATE
+    project_writer_precompile_test.cpp)
+
+# Precompiled header edits (precompiled-headers T4)
+target_sources(agentic_cmake_tool_tests PRIVATE
+    precompile_header_edits_test.cpp)
+
+# Precompiled headers reuses on rename, delete and retype (precompiled-headers T6)
+target_sources(agentic_cmake_tool_tests PRIVATE
+    precompile_reuse_structure_test.cpp)
+
+# Target tools on the reuse of precompiled headers (precompiled-headers T8)
+target_sources(agentic_cmake_tool_tests PRIVATE
+    target_tools_precompile_test.cpp)

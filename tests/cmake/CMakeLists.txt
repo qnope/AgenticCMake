@@ -38,6 +38,10 @@ target_sources(agentic_cmake_cmake_tests PRIVATE
 target_sources(agentic_cmake_cmake_tests PRIVATE
     find_package_components_test.cpp)
 
+# Precompiled headers call (precompiled-headers T3)
+target_sources(agentic_cmake_cmake_tests PRIVATE
+    precompile_call_test.cpp)
+
 # CMake messages and build folder clean (configuration-panel T1)
 target_sources(agentic_cmake_cmake_tests PRIVATE
     clean_build_folder_test.cpp

@@ -12,6 +12,9 @@
 #include "model/project.h"
 #include "model/target_details_model.h"
 #include "tool/alias_name.h"
+#include "tool/edit_commands.h"
+#include "tool/precompile_reuse_edits.h"
+#include "tool/project_edits.h"
 
 namespace agentic_cmake::gui {
 
@@ -58,6 +61,8 @@ std::vector<AddEntry> add_menu_entries() {
             {CompileDefinitions, controls_tr("Compile definitions")},
             {CompileOptions, controls_tr("Compile options")},
             {CompileFeatures, controls_tr("Compile features")},
+            {PrecompileHeaders, controls_tr("Precompiled header…")},
+            {PrecompileHeaders, controls_tr("Reuse precompiled headers from…"), true},
             {Aliases, controls_tr("Alias")},
             {Links, controls_tr("Links")}};
 }
@@ -117,6 +122,62 @@ std::string source_path(const model::PendingProject& pending, std::string_view t
     return chosen.lexically_normal().lexically_relative(target_folder(pending, target)).generic_string();
 }
 
+std::string precompile_header_value(const model::PendingProject& pending, std::string_view target,
+                                    const std::filesystem::path& chosen) {
+    const auto name = chosen.filename().generic_string();
+    if (name.starts_with('<') && name.ends_with('>')) {
+        return name;
+    }
+    return chosen.has_root_directory() ? source_path(pending, target, chosen) : chosen.generic_string();
+}
+
+std::vector<std::string> reuse_choices(const model::PendingProject& pending, std::string_view target) {
+    std::vector<std::string> choices;
+    for (const auto& other : pending.project.targets()) {
+        if (tool::set_precompile_reuse(pending, target, other.name)) {
+            choices.push_back(other.name);
+        }
+    }
+    return choices;
+}
+
+std::expected<void, std::string> push_precompile_header(tool::EditSession& session, std::string_view target,
+                                                        const std::string& header) {
+    const auto found = session.pending().project.find_target(target);
+    const auto visibility = default_visibility(found ? found->type : model::TargetType::Executable);
+    return session.push_edit(controls_tr("Add precompiled header").toStdString(),
+                             [&](const model::PendingProject& pending) {
+                                 return tool::add_value(pending, target, model::SettingCategory::PrecompileHeaders,
+                                                        header, visibility);
+                             });
+}
+
+std::expected<void, std::string> push_reuse(tool::EditSession& session, std::string_view target,
+                                            std::string_view other) {
+    const auto text = controls_tr("Reuse precompiled headers from %1")
+                          .arg(QString::fromUtf8(other.data(), static_cast<qsizetype>(other.size())));
+    return session.push_edit(text.toStdString(), [&](const model::PendingProject& pending) {
+        return tool::set_precompile_reuse(pending, target, other);
+    });
+}
+
+std::expected<void, std::string> push_reuse_removal(tool::EditSession& session, std::string_view target) {
+    return session.push_edit(controls_tr("Remove precompiled headers reuse").toStdString(),
+                             [&](const model::PendingProject& pending) {
+                                 return tool::remove_precompile_reuse(pending, target);
+                             });
+}
+
+bool reuse_selected(const model::TargetDetailsModel& details, const QList<QModelIndex>& selected) {
+    return std::ranges::any_of(selected, [&](const QModelIndex& index) {
+        if (!index.isValid()) {
+            return false;
+        }
+        const auto& row = details.node(index);
+        return row.member == &model::TargetSettings::precompile_reuse && row.lock == model::CallLock::None;
+    });
+}
+
 std::vector<ValueRef> removable_values(const model::TargetDetailsModel& details, const QList<QModelIndex>& selected) {
     std::vector<ValueRef> values;
     for (const auto& index : selected) {
@@ -133,6 +194,21 @@ std::vector<ValueRef> removable_values(const model::TargetDetailsModel& details,
     const auto duplicates = std::ranges::unique(values);
     values.erase(duplicates.begin(), duplicates.end());
     return values;
+}
+
+std::expected<void, std::string> remove_selected_rows(tool::ProjectTools& tools, std::string_view target,
+                                                      const model::TargetDetailsModel& details,
+                                                      const QList<QModelIndex>& selected) {
+    // The removal of the reuse rebuilds the rows, so the selected indexes are read before it.
+    const auto reuse = reuse_selected(details, selected);
+    auto values = removable_values(details, selected);
+    auto* session = tools.session();
+    if (reuse && session != nullptr) {
+        if (auto removed = push_reuse_removal(*session, target); !removed) {
+            return removed;
+        }
+    }
+    return values.empty() ? std::expected<void, std::string>{} : tools.remove_values(target, std::move(values));
 }
 
 EditControls edit_controls(const tool::EditSession* session, std::string_view target, bool read_only,
