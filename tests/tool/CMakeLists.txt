@@ -123,6 +123,10 @@ target_sources(agentic_cmake_tool_tests PRIVATE
 target_sources(agentic_cmake_tool_tests PRIVATE
     project_tools_move_test.cpp)
 
+# Reuse of precompiled headers (precompiled-headers T5)
+target_sources(agentic_cmake_tool_tests PRIVATE
+    precompile_reuse_edits_test.cpp)
+
 # Writing of the precompiled headers (precompiled-headers T3)
 target_sources(agentic_cmake_tool_tests PRIVATE
     project_writer_precompile_test.cpp)

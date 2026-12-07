@@ -136,6 +136,11 @@ target_sources(agentic_cmake_tool PRIVATE
     move_folder_edit.cpp
     move_folder_edit.h)
 
+# Reuse of precompiled headers (precompiled-headers T5)
+target_sources(agentic_cmake_tool PRIVATE
+    precompile_reuse_edits.cpp
+    precompile_reuse_edits.h)
+
 # Precompiled headers reuses on rename, delete and retype (precompiled-headers T6)
 target_sources(agentic_cmake_tool PRIVATE
     precompile_reuse_cleanup.cpp
