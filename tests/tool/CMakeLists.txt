@@ -122,3 +122,7 @@ target_sources(agentic_cmake_tool_tests PRIVATE
 # Move tools (drag-move-and-inherits T9)
 target_sources(agentic_cmake_tool_tests PRIVATE
     project_tools_move_test.cpp)
+
+# Precompiled header edits (precompiled-headers T4)
+target_sources(agentic_cmake_tool_tests PRIVATE
+    precompile_header_edits_test.cpp)

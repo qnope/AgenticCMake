@@ -40,6 +40,8 @@ std::vector<SettingValue>& values_of(TargetSettings& settings, SettingCategory c
         return settings.links;
     case SettingCategory::Aliases:
         return settings.aliases;
+    case SettingCategory::PrecompileHeaders:
+        return settings.precompile_headers;
     }
     std::unreachable();
 }
@@ -62,6 +64,20 @@ std::expected<void, std::string> check_visibility(const Target& target, Visibili
                        target.name);
     }
     return {};
+}
+
+// Refuses a precompiled header on a target that reuses the precompiled headers of another.
+std::expected<void, std::string> check_no_reuse(const Target& target, SettingCategory category) {
+    if (category != SettingCategory::PrecompileHeaders || target.declared.precompile_reuse.empty()) {
+        return {};
+    }
+    constexpr auto Text =
+        QT_TRANSLATE_NOOP("ProjectEdits", "%1 reuses the precompiled headers of %2: remove the reuse first");
+    return std::unexpected{
+        QCoreApplication::translate(Context, Text)
+            .arg(QString::fromStdString(target.name),
+                 QString::fromStdString(target.declared.precompile_reuse.front().value))
+            .toStdString()};
 }
 
 // The pending project with `target` in place of the target of the same name, marked changed.
@@ -132,6 +148,9 @@ EditResult add_value(const PendingProject& pending, std::string_view name, Setti
         return std::unexpected{target.error()};
     }
     if (auto checked = check_visibility(*target, visibility); !checked) {
+        return std::unexpected{checked.error()};
+    }
+    if (auto checked = check_no_reuse(*target, category); !checked) {
         return std::unexpected{checked.error()};
     }
     if (!adds_value(pending, name, category, value, visibility)) {
