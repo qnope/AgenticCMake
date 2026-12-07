@@ -130,3 +130,7 @@ target_sources(agentic_cmake_tool_tests PRIVATE
 # Precompiled header edits (precompiled-headers T4)
 target_sources(agentic_cmake_tool_tests PRIVATE
     precompile_header_edits_test.cpp)
+
+# Precompiled headers reuses on rename, delete and retype (precompiled-headers T6)
+target_sources(agentic_cmake_tool_tests PRIVATE
+    precompile_reuse_structure_test.cpp)

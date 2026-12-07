@@ -9,6 +9,7 @@
 #include <variant>
 
 #include "tool/alias_edits.h"
+#include "tool/precompile_reuse_cleanup.h"
 #include "tool/qt_auto_edits.h"
 
 namespace agentic_cmake::tool {
@@ -165,11 +166,16 @@ EditResult remove_value(const PendingProject& pending, std::string_view name, Se
     if (category == SettingCategory::Aliases) {
         return remove_alias(pending, name, index);
     }
-    return edit_value(pending, name, category, index,
-                      [](const Target&, std::vector<SettingValue>& values, std::size_t at) {
-                          values.erase(values.begin() + static_cast<std::ptrdiff_t>(at));
-                          return std::expected<void, std::string>{};
-                      });
+    auto result = edit_value(pending, name, category, index,
+                             [](const Target&, std::vector<SettingValue>& values, std::size_t at) {
+                                 values.erase(values.begin() + static_cast<std::ptrdiff_t>(at));
+                                 return std::expected<void, std::string>{};
+                             });
+    if (result && category == SettingCategory::PrecompileHeaders &&
+        result->project.find_target(name)->declared.precompile_headers.empty()) {
+        return without_reuses_of(*std::move(result), name);
+    }
+    return result;
 }
 
 EditResult change_value(const PendingProject& pending, std::string_view name, SettingCategory category,
