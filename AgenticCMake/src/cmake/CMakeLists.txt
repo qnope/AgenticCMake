@@ -36,6 +36,8 @@ target_sources(agentic_cmake_cmake PRIVATE
     kept_lines.h
     option_edit.cpp
     option_edit.h
+    precompile_call.cpp
+    precompile_call.h
     subdirectory_condition.cpp
     subdirectory_condition.h
     find_package_components.cpp

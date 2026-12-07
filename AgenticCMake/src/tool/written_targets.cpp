@@ -61,13 +61,15 @@ Target located(Target target, const Calls& calls) {
     }
     target.definition_line = *add_line;
     auto& declared = target.declared;
-    const std::array<std::pair<std::string_view, std::vector<SettingValue>*>, 6> categories{{
+    const std::array<std::pair<std::string_view, std::vector<SettingValue>*>, 8> categories{{
         {"target_sources", &declared.sources},
         {"target_include_directories", &declared.include_directories},
         {"target_compile_definitions", &declared.compile_definitions},
         {"target_compile_options", &declared.compile_options},
         {"target_compile_features", &declared.compile_features},
         {"target_link_libraries", &declared.links},
+        {"target_precompile_headers", &declared.precompile_headers},
+        {"target_precompile_headers", &declared.precompile_reuse},
     }};
     for (const auto& [command, values] : categories) {
         locate_values(*values, command, target, calls);

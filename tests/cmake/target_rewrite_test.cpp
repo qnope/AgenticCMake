@@ -63,6 +63,18 @@ TEST(TargetRewrite, NewCallsFollowTheAddCallInCategoryOrder) {
                       "target_link_libraries(core PUBLIC fmt)\n");
 }
 
+TEST(TargetRewrite, PrecompileHeadersFollowCompileFeaturesBeforeLinks) {
+    const auto text = "add_executable(app)\n";
+    const auto result = rewrite_target(text, {.add_line = 1, .call_lines = {}, .chain_ranges = {}},
+                                       {"target_link_libraries(app PRIVATE core)",
+                                        "target_precompile_headers(app REUSE_FROM core)", "add_executable(app)",
+                                        "target_compile_features(app PRIVATE cxx_std_26)"});
+    EXPECT_EQ(result, "add_executable(app)\n"
+                      "target_compile_features(app PRIVATE cxx_std_26)\n"
+                      "target_precompile_headers(app REUSE_FROM core)\n"
+                      "target_link_libraries(app PRIVATE core)\n");
+}
+
 TEST(TargetRewrite, RemovedMultiLineCallsLeaveNoBlankLine) {
     const auto text = "project(p)\n"
                       "add_executable(app\n"

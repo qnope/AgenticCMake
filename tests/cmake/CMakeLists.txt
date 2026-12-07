@@ -36,3 +36,7 @@ target_sources(agentic_cmake_cmake_tests PRIVATE
 # Qt components of find_package (qt-support T10)
 target_sources(agentic_cmake_cmake_tests PRIVATE
     find_package_components_test.cpp)
+
+# Precompiled headers call (precompiled-headers T3)
+target_sources(agentic_cmake_cmake_tests PRIVATE
+    precompile_call_test.cpp)

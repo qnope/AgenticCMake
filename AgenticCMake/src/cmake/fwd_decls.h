@@ -5,6 +5,7 @@ namespace agentic_cmake::cmake {
 
 struct Argument;
 struct BlockCondition;
+struct CallValues;
 struct CacheEntry;
 struct ConfigureCommand;
 struct LineRange;

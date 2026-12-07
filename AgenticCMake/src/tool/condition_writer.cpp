@@ -17,6 +17,7 @@
 #include "cmake/condition_blocks.h"
 #include "cmake/kept_lines.h"
 #include "cmake/option_edit.h"
+#include "cmake/precompile_call.h"
 #include "cmake/subdirectory_condition.h"
 #include "cmake/target_rewrite.h"
 #include "model/pending_project.h"
@@ -58,20 +59,33 @@ cmake::CallValues call_values(const std::vector<SettingValue>& values,
     return result;
 }
 
+// The `target_precompile_headers` call of the unlocked headers or reuse of the branch `branch` of a target.
+std::string precompile_call(const Target& target, const std::optional<model::ChainBranch>& branch) {
+    const auto& reuses = target.declared.precompile_reuse;
+    const auto reuse = std::ranges::find_if(
+        reuses, [&](const SettingValue& value) { return is_unlocked(value) && value.branch == branch; });
+    return cmake::precompile_call(target.name, call_values(target.declared.precompile_headers, branch),
+                                  reuse == reuses.end() ? std::string_view{} : std::string_view{reuse->value});
+}
+
 // The `target_*` calls of the unlocked values of the branch `branch` of a target, in the written order.
 std::vector<std::string> branch_calls(const Target& target, const std::optional<model::ChainBranch>& branch) {
     const auto& declared = target.declared;
-    const std::array<std::pair<std::string_view, const std::vector<SettingValue>*>, 6> categories{{
+    const std::array<std::pair<std::string_view, const std::vector<SettingValue>*>, 7> categories{{
         {"target_sources", &declared.sources},
         {"target_include_directories", &declared.include_directories},
         {"target_compile_definitions", &declared.compile_definitions},
         {"target_compile_options", &declared.compile_options},
         {"target_compile_features", &declared.compile_features},
+        {"target_precompile_headers", &declared.precompile_headers},
         {"target_link_libraries", &declared.links},
     }};
     std::vector<std::string> calls;
     for (const auto& [command, values] : categories) {
-        if (auto call = cmake::target_call(command, target.name, call_values(*values, branch)); !call.empty()) {
+        auto call = values == &declared.precompile_headers
+                        ? precompile_call(target, branch)
+                        : cmake::target_call(command, target.name, call_values(*values, branch));
+        if (!call.empty()) {
             calls.push_back(std::move(call));
         }
     }
@@ -93,12 +107,13 @@ std::string chain_block(const Target& target, std::size_t chain, const std::vect
     return cmake::condition_block_text(target.chains[chain], calls);
 }
 
-// Calls `visit` with each declared value of `target`, its aliases included.
+// Calls `visit` with each declared value of `target`, its aliases and precompiled headers included.
 template <class Visit>
 void for_each_value(const Target& target, Visit visit) {
     for (const auto* values : {&target.declared.sources, &target.declared.include_directories,
                                &target.declared.compile_definitions, &target.declared.compile_options,
-                               &target.declared.compile_features, &target.declared.links, &target.declared.aliases}) {
+                               &target.declared.compile_features, &target.declared.links, &target.declared.aliases,
+                               &target.declared.precompile_headers, &target.declared.precompile_reuse}) {
         std::ranges::for_each(*values, visit);
     }
 }
