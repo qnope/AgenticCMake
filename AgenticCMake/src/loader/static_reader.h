@@ -31,7 +31,7 @@ class StaticProjectSource final : public ProjectSource {
 public:
     explicit StaticProjectSource(FileReader read_file);
 
-    [[nodiscard]] std::expected<SourcedProject, std::string> load() const override;
+    [[nodiscard]] std::expected<SourcedProject, LoadError> load() const override;
 
 private:
     FileReader read_file_;

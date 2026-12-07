@@ -71,7 +71,7 @@ TEST(ProjectLoader, ValidBuildFolderGiven) {
     fs::remove_all(build);
     ASSERT_TRUE(agentic_cmake::cmake::run_configure({.program = "cmake", .arguments = {"-S", source.string(), "-B", build.string()}}));
     const auto loaded = load_project(source, build);
-    ASSERT_TRUE(loaded.has_value()) << loaded.error();
+    ASSERT_TRUE(loaded.has_value()) << loaded.error().message;
     EXPECT_TRUE(has_query(build));
     expect_fixture(*loaded);
 }
@@ -81,7 +81,7 @@ TEST(ProjectLoader, NoBuildFolderReusesValidDefault) {
     ASSERT_TRUE(load_project(source, std::nullopt).has_value());
     const auto entries_before = std::distance(fs::directory_iterator(source), fs::directory_iterator());
     const auto loaded = load_project(source, std::nullopt);
-    ASSERT_TRUE(loaded.has_value()) << loaded.error();
+    ASSERT_TRUE(loaded.has_value()) << loaded.error().message;
     EXPECT_EQ(std::distance(fs::directory_iterator(source), fs::directory_iterator()), entries_before);
     EXPECT_EQ(loaded->build_folder, source / "build");
     EXPECT_TRUE(has_query(source / "build"));
@@ -96,14 +96,14 @@ TEST(ProjectLoader, NoBuildFolderReusesDefaultWithItsCMake) {
         seen = command;
         return agentic_cmake::cmake::run_configure(command);
     });
-    ASSERT_TRUE(loaded.has_value()) << loaded.error();
+    ASSERT_TRUE(loaded.has_value()) << loaded.error().message;
     EXPECT_EQ(seen.arguments, std::vector<std::string>{(source / "build").string()});
 }
 
 TEST(ProjectLoader, NoBuildFolderConfiguresSourceBuild) {
     const auto source = copy_fixture("fixture_project", "fresh");
     const auto loaded = load_project(source, std::nullopt);
-    ASSERT_TRUE(loaded.has_value()) << loaded.error();
+    ASSERT_TRUE(loaded.has_value()) << loaded.error().message;
     EXPECT_TRUE(fs::is_regular_file(source / "build/CMakeCache.txt"));
     expect_fixture(*loaded);
 }
@@ -112,8 +112,11 @@ TEST(ProjectLoader, SyntaxErrorReturnsCMakeOutput) {
     const auto source = copy_fixture("broken_project", "broken");
     const auto loaded = load_project(source, std::nullopt);
     ASSERT_FALSE(loaded.has_value());
-    EXPECT_NE(loaded.error().find("CMakeLists.txt"), std::string::npos);
-    EXPECT_NE(loaded.error().find("CMake Error"), std::string::npos);
+    EXPECT_NE(loaded.error().message.find("CMakeLists.txt"), std::string::npos);
+    EXPECT_NE(loaded.error().message.find("CMake Error"), std::string::npos);
+    ASSERT_TRUE(loaded.error().configure.has_value());
+    EXPECT_EQ(loaded.error().configure->build_folder, source / "build");
+    EXPECT_EQ(loaded.error().configure->output, loaded.error().message);
 }
 
 TEST(ProjectLoader, MissingReplyAfterConfigureNamesIt) {
@@ -122,7 +125,8 @@ TEST(ProjectLoader, MissingReplyAfterConfigureNamesIt) {
         return std::expected<std::string, std::string>("configured");
     });
     ASSERT_FALSE(loaded.has_value());
-    EXPECT_NE(loaded.error().find("reply"), std::string::npos);
+    EXPECT_NE(loaded.error().message.find("reply"), std::string::npos);
+    EXPECT_FALSE(loaded.error().configure.has_value());
 }
 
 TEST(ProjectLoader, ChangesReachTheConfigureCommand) {
@@ -136,7 +140,7 @@ TEST(ProjectLoader, ChangesReachTheConfigureCommand) {
         seen = command;
         return agentic_cmake::cmake::run_configure(command);
     });
-    ASSERT_TRUE(loaded.has_value()) << loaded.error();
+    ASSERT_TRUE(loaded.has_value()) << loaded.error().message;
     EXPECT_EQ(seen.arguments,
               (std::vector<std::string>{"-DAGENTIC_TEST_FLAG:BOOL=ON", "-DAGENTIC_TEST_TEXT:STRING=a b", build.string()}));
     const auto flag = std::ranges::find(loaded->cache, std::string("AGENTIC_TEST_FLAG"), &CacheEntry::name);
@@ -164,8 +168,27 @@ TEST(ProjectLoader, SuccessfulConfigureWithChangesKeepsTheNewCache) {
     const auto before = file_text(cache);
     const std::vector<CacheEntry> changes{{.name = "DEMO_LEVEL", .type = "STRING", .value = "fail"}};
     const auto loaded = load_project(source, source / "build", changes, rewriting_cache(cache, "configured"));
-    ASSERT_TRUE(loaded.has_value()) << loaded.error();
+    ASSERT_TRUE(loaded.has_value()) << loaded.error().message;
     EXPECT_EQ(file_text(cache), before + "DEMO_LEVEL:STRING=fail\n");
+}
+
+// A build folder that was cleaned (removed) is configured again from the source, with the changes.
+TEST(ProjectLoader, GivenBuildFolderThatDoesNotExistIsConfiguredFromTheSource) {
+    const auto source = copy_fixture("fixture_project", "cleaned");
+    const auto build = source.parent_path() / "cleaned_build";
+    fs::remove_all(build);
+    const std::vector<CacheEntry> changes{{.name = "DEMO_LEVEL", .type = "STRING", .value = "2"}};
+    ConfigureCommand seen;
+    const auto loaded = load_project(source, build, changes, [&](const ConfigureCommand& command) {
+        seen = command;
+        return ConfigureResult(std::unexpected("CMake Error: fail"));
+    });
+    ASSERT_FALSE(loaded.has_value());
+    EXPECT_EQ(seen.program, "cmake");
+    EXPECT_EQ(seen.arguments,
+              (std::vector<std::string>{"-DDEMO_LEVEL:STRING=2", "-S", source.string(), "-B", build.string()}));
+    ASSERT_TRUE(loaded.error().configure.has_value());
+    EXPECT_EQ(loaded.error().configure->build_folder, build);
 }
 
 // The configure presets of a CMakePresets.json: "dev" and "nobin", which has no binaryDir.
@@ -218,7 +241,7 @@ TEST(ProjectLoader, PresetProjectAndCacheAreReadFromTheResolvedBinaryDir) {
     const auto build = out_root / "dev";
     const auto loaded = load_project(source, configure_presets("$env{OUT_ROOT}/${presetName}"), "dev",
                                      configuring_into(source, build), host_with_out_root(out_root));
-    ASSERT_TRUE(loaded.has_value()) << loaded.error();
+    ASSERT_TRUE(loaded.has_value()) << loaded.error().message;
     EXPECT_EQ(fs::weakly_canonical(loaded->build_folder), fs::weakly_canonical(build));
     EXPECT_TRUE(has_query(build));
     expect_fixture(*loaded);
@@ -245,7 +268,8 @@ TEST(ProjectLoader, PresetWithoutBinaryDirGivesTheErrorWithoutRunning) {
                                          return ConfigureResult("configured");
                                      });
     ASSERT_FALSE(loaded.has_value());
-    EXPECT_EQ(loaded.error(), "no binaryDir");
+    EXPECT_EQ(loaded.error().message, "no binaryDir");
+    EXPECT_FALSE(loaded.error().configure.has_value());
     EXPECT_FALSE(ran);
 }
 
@@ -256,7 +280,10 @@ TEST(ProjectLoader, PresetFailingRunnerGivesItsOutputAsTheError) {
                                          return ConfigureResult(std::unexpected("CMake Error: preset failed"));
                                      });
     ASSERT_FALSE(loaded.has_value());
-    EXPECT_EQ(loaded.error(), "CMake Error: preset failed");
+    EXPECT_EQ(loaded.error().message, "CMake Error: preset failed");
+    ASSERT_TRUE(loaded.error().configure.has_value());
+    EXPECT_EQ(loaded.error().configure->build_folder, source / "out/dev");
+    EXPECT_EQ(loaded.error().configure->output, "CMake Error: preset failed");
 }
 
 }  // namespace

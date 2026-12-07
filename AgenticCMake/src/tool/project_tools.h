@@ -44,6 +44,8 @@ struct LoadedProject {
     std::filesystem::path source_folder{};
     bool read_only = false;
     std::vector<cmake::CacheEntry> cache_entries{};
+    // The configure failed: on a reconfigure, the values of the last Configure stay pending.
+    bool configure_failed = false;
 };
 
 // The storage of the presets file at a path: CMakePresets.json and CMakeUserPresets.json of the source folder.
@@ -77,6 +79,8 @@ public:
     // A project was loaded: opened, the stack is cleared and the pending variable values dropped; configured
     // again, the stack stays (see ProjectEditing::loaded).
     void loaded(LoadedProject load);
+    // A reconfigure failed and loaded no project: the values of the last Configure are pending again.
+    void reconfigure_failed();
 
     // Target tools (TargetTools).
     Done create_target(const NewTarget& request);

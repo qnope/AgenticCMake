@@ -3,9 +3,8 @@
 #include <utility>
 
 #include <QCoreApplication>
-#include <QPlainTextEdit>
-#include <QScrollBar>
-#include <QTextCursor>
+
+#include "cmake/configure_command.h"
 
 namespace agentic_cmake::gui {
 
@@ -37,6 +36,18 @@ OutputLog finish_output(OutputLog log, int exit_code) {
     return log;
 }
 
+OutputLog configure_output(const cmake::ConfigureCommand& command, std::string output) {
+    return {.command = {.program = command.program,
+                        .arguments = command.arguments,
+                        .working_folder = command.working_folder.value_or(std::filesystem::path{})},
+            .chunks = {std::move(output)}};
+}
+
+OutputLog append_warnings(OutputLog log, std::string_view warnings) {
+    log.warnings += warnings;
+    return log;
+}
+
 QString output_text(const OutputLog& log) {
     QString text = QString::fromStdString(command_line(log.command)) + '\n';
     for (const auto& chunk : log.chunks) {
@@ -48,37 +59,7 @@ QString output_text(const OutputLog& log) {
         }
         text += QCoreApplication::translate("OutputPanel", "Exit code: %1").arg(*log.exit_code) + '\n';
     }
-    return text;
-}
-
-OutputPanel::OutputPanel(QWidget* parent) : QWidget(parent) { ui_.setupUi(this); }
-
-void OutputPanel::start(presets::PresetRunCommand command) {
-    log_ = start_output(std::move(command));
-    show_log();
-}
-
-void OutputPanel::append(std::string chunk) {
-    log_ = append_output(std::move(log_), std::move(chunk));
-    show_log();
-}
-
-void OutputPanel::finish(int exit_code) {
-    log_ = finish_output(std::move(log_), exit_code);
-    show_log();
-}
-
-void OutputPanel::add_warnings(const QString& text) {
-    auto* scroll = ui_.text->verticalScrollBar();
-    ui_.text->moveCursor(QTextCursor::End);
-    ui_.text->insertPlainText(text);
-    scroll->setValue(scroll->maximum());
-}
-
-void OutputPanel::show_log() {
-    ui_.text->setPlainText(output_text(log_));
-    auto* scroll = ui_.text->verticalScrollBar();
-    scroll->setValue(scroll->maximum());
+    return text + QString::fromStdString(log.warnings);
 }
 
 }  // namespace agentic_cmake::gui

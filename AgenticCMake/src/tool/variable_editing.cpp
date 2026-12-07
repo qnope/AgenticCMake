@@ -37,6 +37,7 @@ void VariableEditing::set_entries(std::vector<cmake::CacheEntry> entries) {
     if (!std::exchange(keep_pending_edits_, false)) {
         pending_edits_ = 0;
     }
+    forget_configured();
     set_values(pending);
 }
 
@@ -94,6 +95,18 @@ void VariableEditing::cancel() {
     }
 }
 
+void VariableEditing::configure_failed() {
+    if (configured_.empty()) {
+        return;
+    }
+    for (const auto& entry : configured_before_) {
+        loaded_values_.insert_or_assign(entry.name, entry.value);
+    }
+    const auto configured = std::exchange(configured_, {});
+    configured_before_.clear();
+    set_values(configured);
+}
+
 void VariableEditing::add_listener(Listener listener) { listeners_.push_back(std::move(listener)); }
 
 void VariableEditing::apply_edit(const std::string& name, const std::string& value, bool done) {
@@ -103,6 +116,11 @@ void VariableEditing::apply_edit(const std::string& name, const std::string& val
 
 int VariableEditing::forget_pending_edits() {
     keep_pending_edits_ = false;
+    configured_ = changes();
+    configured_before_ = configured_;
+    for (auto& entry : configured_before_) {
+        entry.value = loaded_values_.at(entry.name);
+    }
     for (auto& entry : entries_) {
         loaded_values_.insert_or_assign(entry.name, entry.value);
     }
@@ -117,7 +135,13 @@ void VariableEditing::restore_pending(const std::vector<cmake::CacheEntry>& chan
     }
     pending_edits_ = pending_edits;
     keep_pending_edits_ = true;
+    forget_configured();
     set_values(changes);
+}
+
+void VariableEditing::forget_configured() {
+    configured_.clear();
+    configured_before_.clear();
 }
 
 bool VariableEditing::is_changed(const cmake::CacheEntry& entry) const {

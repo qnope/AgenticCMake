@@ -93,7 +93,7 @@ TEST(NewProjectOpeningDisk, WrittenProjectIsConfiguredIntoTheBuildFolderInsideIt
     };
     const auto loaded = loader::load_project(opening->source, opening->build, record);
     ASSERT_FALSE(loaded.has_value());
-    EXPECT_EQ(loaded.error(), "not run");
+    EXPECT_EQ(loaded.error().message, "not run");
     const auto folder = parent / "My_App";
     EXPECT_EQ(arguments, (std::vector<std::string>{"-S", folder.string(), "-B", (folder / "build").string()}));
 }

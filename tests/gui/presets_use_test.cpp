@@ -176,7 +176,7 @@ TEST(PresetsUseDisk, PresetSourceRunsCMakeWithThePresetInTheSourceFolder) {
                                               {.system_name = "Linux", .environment = {}});
     const auto loaded = source->load();
     ASSERT_FALSE(loaded.has_value());
-    EXPECT_TRUE(loaded.error().contains("CMake Error: broken"));
+    EXPECT_TRUE(loaded.error().output.contains("CMake Error: broken"));
     ASSERT_TRUE(received.has_value());
     EXPECT_EQ(received->arguments, (std::vector<std::string>{"--preset", "dev"}));
     EXPECT_EQ(received->working_folder, folder);
@@ -190,7 +190,7 @@ TEST(PresetsUseDisk, PresetSourceLoadsTheProjectFromTheBinaryDirOfThePreset) {
                R"({"version": 6, "configurePresets": [{"name": "dev", "binaryDir": "${sourceDir}/out/dev"}]})");
     const auto presets = loader::load_presets(loader::local_file_reader(source));
     const auto loaded = preset_project_source(source, presets.of(PresetKind::Configure), "dev")->load();
-    ASSERT_TRUE(loaded.has_value()) << loaded.error();
+    ASSERT_TRUE(loaded.has_value()) << loaded.error().message;
     EXPECT_EQ(loaded->build_folder, source / "out" / "dev");
     EXPECT_FALSE(loaded->read_only);
     EXPECT_NE(cmake_command_of(loaded->variables), std::nullopt);

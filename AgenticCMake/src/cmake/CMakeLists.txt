@@ -14,6 +14,8 @@ target_sources(agentic_cmake_cmake PRIVATE
     call_format.h
     call_lines.cpp
     call_lines.h
+    clean_build_folder.cpp
+    clean_build_folder.h
     command_parser.cpp
     command_parser.h
     condition.cpp
@@ -22,6 +24,8 @@ target_sources(agentic_cmake_cmake PRIVATE
     condition_blocks.h
     cmake_cache.cpp
     cmake_cache.h
+    cmake_messages.cpp
+    cmake_messages.h
     configure_command.cpp
     configure_command.h
     configure_runner.cpp
