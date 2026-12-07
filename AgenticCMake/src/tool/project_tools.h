@@ -150,6 +150,8 @@ public:
     // For the main window: the session of the editable project (null otherwise), and the listeners of the undo
     // stack, of the pending project (also called when a project is loaded) and of the variable values.
     [[nodiscard]] const EditSession* session() const { return editing_.session(); }
+    // The same session, for the Target panel's edits that push their own undo texts.
+    [[nodiscard]] EditSession* session() { return editing_.session(); }
     void add_stack_listener(Listener listener);
     void add_pending_listener(Listener listener);
     void add_variables_listener(Listener listener);

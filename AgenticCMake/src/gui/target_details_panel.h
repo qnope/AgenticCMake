@@ -60,6 +60,11 @@ private:
 
     void fill_add_menu();
     void fill_links_menu();
+    // The precompiled header edits (target_details_precompile.cpp).
+    [[nodiscard]] tool::EditSession* editable_session() const;
+    void fill_reuse_menu(QMenu& menu);
+    void add_precompile_header();
+    void remove_selected();
     void add_value(model::SettingCategory category);
     void add_alias();
     // Opens the cell editor of an added row, or shows why the value was not added.
