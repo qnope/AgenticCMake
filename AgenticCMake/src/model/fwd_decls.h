@@ -40,6 +40,7 @@ struct NodePlacement;
 struct ProjectNode;
 class ProjectTreeModel;
 class VariablesModel;
+class CMakeProblemsModel;
 enum class SettingCategory;
 struct LinkedPackage;
 struct LinkedQtModule;

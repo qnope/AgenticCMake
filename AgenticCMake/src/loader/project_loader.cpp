@@ -21,12 +21,26 @@ namespace agentic_cmake::loader {
 
 namespace {
 
-using LoadResult = std::expected<LoadedProject, std::string>;
+using LoadResult = LoadOutcome;
+
+// A failure that is not the one of the configure.
+std::unexpected<LoadFailure> failure(std::string message) {
+    return std::unexpected{LoadFailure{.message = std::move(message)}};
+}
+
+// The configure into `folder` failed with `output`.
+std::unexpected<LoadFailure> failed_configure(const std::filesystem::path& folder, std::string output) {
+    return std::unexpected{LoadFailure{.message = output,
+                                       .configure = FailedConfigure{.build_folder = folder, .output = output}}};
+}
 
 // The build folder and the command that configures it: B12 for an existing build folder, else B13.
 std::expected<std::pair<std::filesystem::path, cmake::ConfigureCommand>, std::string> plan_configure(
     const std::filesystem::path& source, const std::optional<std::filesystem::path>& build,
     const std::vector<cmake::CacheEntry>& changes) {
+    if (build && !std::filesystem::exists(*build)) {
+        return std::pair{*build, cmake::configure_command_for_new_build(source, *build, changes)};
+    }
     const auto existing = build ? build : cmake::default_build_folder(source);
     if (!existing) {
         return std::pair{source / "build", cmake::configure_command_for_source(source)};
@@ -57,28 +71,33 @@ void restore_file(const std::filesystem::path& path, const std::optional<std::st
     }
 }
 
-LoadResult read_build_folder(const std::filesystem::path& build) {
+// The project and the cache of `build`, configured with `output`.
+LoadResult read_build_folder(const std::filesystem::path& build, std::string output) {
     auto project = read_file_api_reply(build);
     if (!project) {
-        return std::unexpected(project.error());
+        return failure(project.error());
     }
     auto cache = cmake::read_cmake_cache(build / "CMakeCache.txt");
     if (!cache) {
-        return std::unexpected(cache.error());
+        return failure(cache.error());
     }
-    return LoadedProject{.project = std::move(*project), .cache = std::move(*cache), .build_folder = build};
+    return LoadedProject{.project = std::move(*project),
+                         .cache = std::move(*cache),
+                         .build_folder = build,
+                         .output = std::move(output)};
 }
 
 // Configures the build folder with `command` after writing the File API query in it, then reads it.
 LoadResult configure_and_read(const std::filesystem::path& folder, const cmake::ConfigureCommand& command,
                               const ConfigureRunner& run) {
     if (const auto query = cmake::write_file_api_query(folder); !query) {
-        return std::unexpected(query.error());
+        return failure(query.error());
     }
-    if (const auto output = run(command); !output) {
-        return std::unexpected(output.error());
+    auto output = run(command);
+    if (!output) {
+        return failed_configure(folder, std::move(output.error()));
     }
-    return read_build_folder(folder);
+    return read_build_folder(folder, std::move(*output));
 }
 
 // The binaryDir of the configure preset `name`, with its macros expanded for `source` and `host`.
@@ -139,7 +158,7 @@ LoadResult load_project(const std::filesystem::path& source, const std::vector<S
                         std::string_view preset, const ConfigureRunner& run, const PresetHost& host) {
     const auto binary_dir = preset_binary_dir(source, configure_presets, preset, host);
     if (!binary_dir) {
-        return std::unexpected(binary_dir.error());
+        return failure(binary_dir.error());
     }
     const std::filesystem::path build(*binary_dir);
     const auto command =
@@ -158,19 +177,16 @@ LoadResult load_project(const std::filesystem::path& source, const std::optional
                         const std::vector<cmake::CacheEntry>& changes, const ConfigureRunner& run) {
     const auto plan = plan_configure(source, build, changes);
     if (!plan) {
-        return std::unexpected(plan.error());
+        return failure(plan.error());
     }
     const auto& [folder, command] = *plan;
-    if (const auto query = cmake::write_file_api_query(folder); !query) {
-        return std::unexpected(query.error());
-    }
     const auto cache = folder / "CMakeCache.txt";
     const auto saved_cache = saved_file(cache);
-    if (const auto output = run(command); !output) {
+    auto loaded = configure_and_read(folder, command, run);
+    if (!loaded && loaded.error().configure) {
         restore_file(cache, saved_cache);
-        return std::unexpected(output.error());
     }
-    return read_build_folder(folder);
+    return loaded;
 }
 
 }  // namespace agentic_cmake::loader

@@ -4,6 +4,7 @@
 
 #include "loader/declared_settings.h"
 #include "loader/file_fetcher.h"
+#include "loader/static_fallback_source.h"
 #include "loader/static_reader.h"
 
 namespace agentic_cmake::loader {
@@ -55,17 +56,24 @@ CMakeProjectSource::CMakeProjectSource(std::filesystem::path source, std::option
 CMakeProjectSource::CMakeProjectSource(std::filesystem::path source, ProjectLoad load)
     : source_{std::move(source)}, load_{std::move(load)} {}
 
-std::expected<SourcedProject, std::string> CMakeProjectSource::load() const {
-    return load_().transform([this](LoadedProject loaded) {
-        auto project = with_static_read(loaded.project, source_);
-        auto texts = read_texts(project, source_);
-        return SourcedProject{.project = std::move(project),
-                              .variables = std::move(loaded.cache),
-                              .texts = std::move(texts),
-                              .missing_files = {},
-                              .build_folder = std::move(loaded.build_folder),
-                              .read_only = false};
-    });
+// A failed configure falls back to the static read of the source folder.
+std::expected<SourcedProject, LoadError> CMakeProjectSource::load() const {
+    auto loaded = load_();
+    if (!loaded) {
+        if (const auto& failed = loaded.error().configure) {
+            return read_after_failed_configure(local_file_reader(source_), *failed);
+        }
+        return std::unexpected{LoadError{.message = std::move(loaded.error().message)}};
+    }
+    auto project = with_static_read(loaded->project, source_);
+    auto texts = read_texts(project, source_);
+    return SourcedProject{.project = std::move(project),
+                          .variables = std::move(loaded->cache),
+                          .texts = std::move(texts),
+                          .missing_files = {},
+                          .build_folder = std::move(loaded->build_folder),
+                          .read_only = false,
+                          .output = std::move(loaded->output)};
 }
 
 }  // namespace agentic_cmake::loader

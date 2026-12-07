@@ -4,7 +4,7 @@
 
 #include <QCoreApplication>
 
-#include "gui/output_panel.h"
+#include "gui/configuration_panel.h"
 #include "gui/preset_details_panel.h"
 #include "gui/presets_panel.h"
 #include "loader/file_fetcher.h"
@@ -44,7 +44,15 @@ PresetEditHooks preset_edit_hooks(tool::ProjectTools& tools, std::function<void(
             }};
 }
 
-PresetsController::PresetsController(PresetsPanel& panel, PresetDetailsPanel& details, OutputPanel& output,
+ConfigureAgain configure_again(std::string_view active, const std::filesystem::path& source,
+                               const std::filesystem::path& build) {
+    if (!active.empty()) {
+        return ConfigureWithPreset{.name = std::string(active)};
+    }
+    return ConfigureIntoBuild{.source = source, .build = build};
+}
+
+PresetsController::PresetsController(PresetsPanel& panel, PresetDetailsPanel& details, ConfigurationPanel& output,
                                      tool::ProjectTools& tools, Hooks hooks)
     : panel_{panel},
       details_{details},

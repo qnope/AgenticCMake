@@ -15,7 +15,7 @@
 #include "gui/namespace_dialog.h"
 #include "gui/new_project_dialog.h"
 #include "gui/new_target_dialog.h"
-#include "gui/output_panel.h"
+#include "gui/configuration_panel.h"
 #include "gui/presets_controller.h"
 #include "gui/project_tree_panel.h"
 #include "gui/target_details_panel.h"
@@ -131,10 +131,10 @@ void MainWindow::connect_editing() {
         if (!is_move(request.action)) {
             tree_action(request.action, request.value);
         } else if (const auto moved = move_node(tools_, request); !moved) {
-            output_panel_->add_warnings(editing_tr("Cannot move %1: %2\n")
+            configuration_panel_->add_warnings(editing_tr("Cannot move %1: %2\n")
                                             .arg(QString::fromStdString(request.value),
                                                  QString::fromStdString(moved.error())));
-            ui_.output_dock->raise();
+            ui_.configuration_dock->raise();
         }
     });
     connect_qt_menu();
@@ -166,8 +166,8 @@ void MainWindow::update_qt_menu() {
 
 void MainWindow::show_new_warnings(const std::vector<std::string>& warnings) {
     if (const auto text = new_warnings_text(shown_warnings_, warnings); !text.isEmpty()) {
-        output_panel_->add_warnings(text);
-        ui_.output_dock->raise();
+        configuration_panel_->add_warnings(text);
+        ui_.configuration_dock->raise();
     }
     shown_warnings_ = warnings;
 }
@@ -183,10 +183,10 @@ void MainWindow::update_edit_actions() {
 
 // The Target panel leaves the previous project before the tree shows the new one: nothing is selected in it.
 void MainWindow::show_loaded(tool::LoadKind kind, const std::filesystem::path& tree_folder,
-                             const std::vector<cmake::CacheEntry>& entries) {
+                             const std::vector<cmake::CacheEntry>& entries, bool configure_failed) {
     tree_folder_ = tree_folder;
     tools_.loaded({.kind = kind, .project = project_, .source_folder = source_, .read_only = read_only_,
-                   .cache_entries = entries});
+                   .cache_entries = entries, .configure_failed = configure_failed});
     tree_panel_->set_read_only(read_only_);
     target_panel_->set_read_only(read_only_);
     variables_panel_->show_locked_uses(option_locked_uses(texts_, project_));

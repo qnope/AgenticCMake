@@ -29,6 +29,8 @@ target_sources(agentic_cmake_loader PRIVATE
     static_commands.h
     static_conditions.cpp
     static_conditions.h
+    static_fallback_source.cpp
+    static_fallback_source.h
     static_options.cpp
     static_options.h
     static_qt_auto.cpp

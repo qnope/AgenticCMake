@@ -10,6 +10,7 @@
 #include <QSettings>
 
 #include "gui/cmake_file_view.h"
+#include "gui/configuration_panel.h"
 #include "gui/dependency_graph_panel.h"
 #include "gui/theme.h"
 #include "settings/theme_setting.h"
@@ -44,6 +45,7 @@ void MainWindow::apply_palette(const Palette& palette) {
     graph_panel_->set_palette(palette);
     show_pending();
     file_view_->set_palette(palette);
+    configuration_panel_->set_palette(palette);
     const auto menu = theme_menu(palette.id);
     for (const auto& [action, entry] : std::views::zip(theme_actions(), menu.entries)) {
         action->setChecked(entry.checked);

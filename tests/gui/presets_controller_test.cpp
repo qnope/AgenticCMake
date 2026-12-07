@@ -5,6 +5,7 @@
 #include <filesystem>
 #include <map>
 #include <string>
+#include <variant>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -218,4 +219,17 @@ TEST(CacheVariableForm, AddFromAVariableRowGivesAnEmptyForm) {
     const CacheRows rows;
     EXPECT_EQ(gui::cache_variable_form(rows.variable(0), LoadedCache, model::CacheVariableAction::Add).fields(),
               (gui::CacheVariableFields{}));
+}
+
+TEST(ConfigureAgain, WithAnActivePresetConfiguresWithThePreset) {
+    const auto again = gui::configure_again("debug", "/demo", "/demo/build-debug");
+    ASSERT_TRUE(std::holds_alternative<gui::ConfigureWithPreset>(again));
+    EXPECT_EQ(std::get<gui::ConfigureWithPreset>(again).name, "debug");
+}
+
+TEST(ConfigureAgain, WithoutActivePresetConfiguresTheSourceIntoTheCurrentBuildFolder) {
+    const auto again = gui::configure_again("", "/demo", "/demo/build");
+    ASSERT_TRUE(std::holds_alternative<gui::ConfigureIntoBuild>(again));
+    EXPECT_EQ(std::get<gui::ConfigureIntoBuild>(again),
+              (gui::ConfigureIntoBuild{.source = "/demo", .build = "/demo/build"}));
 }

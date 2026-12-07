@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include "cmake/configure_command.h"
 #include "gui/output_panel.h"
 
 using namespace agentic_cmake;
@@ -37,4 +38,16 @@ TEST(OutputLog, AppendedChunksAndFinishBuildTheLog) {
     log = append_output(std::move(log), "out");
     log = finish_output(std::move(log), 1);
     EXPECT_EQ(output_text(log), "/usr/bin/cmake --build --preset dev\nout\nExit code: 1\n");
+}
+
+TEST(OutputText, ConfigureShowsItsCommandLineThenTheWholeOutput) {
+    const cmake::ConfigureCommand configure{.program = "/usr/bin/cmake", .arguments = {"-S", "/src", "-B", "/build"}};
+    EXPECT_EQ(output_text(configure_output(configure, "-- Configuring done\n-- Generating done\n")),
+              "/usr/bin/cmake -S /src -B /build\n-- Configuring done\n-- Generating done\n");
+}
+
+TEST(OutputText, EditWarningsAreAddedAfterTheLog) {
+    OutputLog log = finish_output(append_output(start_output(BuildCommand), "out\n"), 0);
+    log = append_warnings(std::move(log), "Cannot move a: b\n");
+    EXPECT_EQ(output_text(log), "/usr/bin/cmake --build --preset dev\nout\nExit code: 0\nCannot move a: b\n");
 }

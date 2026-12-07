@@ -247,7 +247,7 @@ TEST(ReadOnlyOpen, LoadGivesTheStaticReadersProjectEntriesAndTexts) {
     const std::string math = "add_library(math STATIC math.cpp)\n";
     const auto loaded =
         gui::read_only_source(fake_reader({{"CMakeLists.txt", root}, {"libs/math/CMakeLists.txt", math}}))->load();
-    ASSERT_TRUE(loaded.has_value()) << loaded.error();
+    ASSERT_TRUE(loaded.has_value()) << loaded.error().message;
     EXPECT_TRUE(loaded->read_only);
     EXPECT_FALSE(loaded->build_folder.has_value());
     ASSERT_TRUE(loaded->project.find_target("app").has_value());

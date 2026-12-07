@@ -214,7 +214,7 @@ TEST(StaticProjectSource, LoadGivesTheStaticReaderResultReadOnlyWithoutBuildFold
 
     const auto loaded = interface.load();
 
-    ASSERT_TRUE(loaded.has_value()) << loaded.error();
+    ASSERT_TRUE(loaded.has_value()) << loaded.error().message;
     const auto expected = read(files);
     EXPECT_EQ(loaded->project.targets().size(), expected.project.targets().size());
     for (const auto& expected_target : expected.project.targets()) {
@@ -237,7 +237,7 @@ TEST(StaticProjectSource, MissingRootGivesAnError) {
     const auto loaded = source.load();
 
     ASSERT_FALSE(loaded.has_value());
-    EXPECT_NE(loaded.error().find("CMakeLists.txt"), std::string::npos) << loaded.error();
+    EXPECT_NE(loaded.error().message.find("CMakeLists.txt"), std::string::npos) << loaded.error().message;
 }
 
 
@@ -278,7 +278,7 @@ TEST(StaticProjectSource, ReadOnlyProjectHasDeclaredAndNoEffectiveSettings) {
 
     const auto loaded = source.load();
 
-    ASSERT_TRUE(loaded.has_value()) << loaded.error();
+    ASSERT_TRUE(loaded.has_value()) << loaded.error().message;
     EXPECT_EQ(target(loaded->project, "app").declared.compile_definitions,
               (std::vector<model::SettingValue>{{.value = "A=1", .visibility = model::Visibility::Private}}));
     ASSERT_FALSE(loaded->project.targets().empty());

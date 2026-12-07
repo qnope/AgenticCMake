@@ -48,6 +48,9 @@ void ProjectTools::loaded(LoadedProject load) {
     source_folder_ = load.source_folder;
     read_only_ = load.read_only;
     unedited_ = PendingProject{.source_folder = load.source_folder, .project = std::move(load.project)};
+    if (load.configure_failed && !opened) {
+        variables_.configure_failed();
+    }
     variables_.set_entries(std::move(load.cache_entries));
     if (opened || !preset_tools_) {
         preset_tools_ = std::make_unique<PresetTools>(
@@ -63,6 +66,8 @@ void ProjectTools::loaded(LoadedProject load) {
         notify_pending();
     }
 }
+
+void ProjectTools::reconfigure_failed() { variables_.configure_failed(); }
 
 ProjectTools::Done ProjectTools::check_loaded() const {
     if (!source_folder_) {
