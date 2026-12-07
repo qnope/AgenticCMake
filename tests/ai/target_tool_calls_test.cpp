@@ -58,7 +58,7 @@ const json LinkFmt = {{"target", "app"},
                       {"imported_target", "fmt::fmt"},
                       {"visibility", "private"}};
 
-// A valid call of each of the 15 target tools on demo_project().
+// A valid call of each of the 16 target tools on demo_project().
 const std::vector<std::pair<std::string, json>>& every_target_tool_call() {
     static const std::vector<std::pair<std::string, json>> calls{
         {"create_target", {{"name", "util"}, {"type", "static_library"}, {"directory", "lib"}}},
@@ -72,6 +72,7 @@ const std::vector<std::pair<std::string, json>>& every_target_tool_call() {
         {"change_visibility",
          {{"target", "app"}, {"category", "sources"}, {"index", 0}, {"visibility", "public"}}},
         {"add_source", {{"target", "app"}, {"path", "util.cpp"}}},
+        {"set_precompile_headers_reuse", {{"target", "app"}, {"from", "core"}}},
         {"link_package", LinkFmt},
         {"add_namespace", {{"namespace", "Demo"}}},
         {"link_qt_modules", {{"target", "app"}, {"modules", {"Core", "Widgets"}}, {"visibility", "private"}}},

@@ -141,11 +141,29 @@ AiTool add_source_tool() {
         });
 }
 
+// An empty `from` removes the reuse.
+AiTool set_precompile_headers_reuse_tool() {
+    return make_tool(
+        "set_precompile_headers_reuse",
+        "Makes a target reuse the precompiled headers of another target, or removes its reuse",
+        {{"target", target_property()},
+         {"from", text("The target whose precompiled headers are reused; empty to remove the reuse")}},
+        {"target", "from"}, [](ProjectTools& tools, const json& arguments) {
+            return with_arguments(
+                [&](const std::string& target, const std::string& from) {
+                    return from.empty() ? tools.remove_precompile_reuse(target)
+                                        : tools.set_precompile_reuse(target, from);
+                },
+                string_argument(arguments, "target"), string_argument(arguments, "from"));
+        });
+}
+
 }  // namespace
 
 std::vector<AiTool> value_tools() {
     return {add_value_tool(),    remove_value_tool(),      remove_values_tool(),
-            change_value_tool(), change_visibility_tool(), add_source_tool()};
+            change_value_tool(), change_visibility_tool(), add_source_tool(),
+            set_precompile_headers_reuse_tool()};
 }
 
 }  // namespace agentic_cmake::ai::target_tool_helpers

@@ -129,7 +129,7 @@ json values_json(const std::vector<model::SettingValue>& values) {
 
 json settings_json(const model::TargetSettings& declared) {
     using enum model::SettingCategory;
-    const std::array<std::pair<model::SettingCategory, const std::vector<model::SettingValue>*>, 7> categories{{
+    const std::array<std::pair<model::SettingCategory, const std::vector<model::SettingValue>*>, 8> categories{{
         {Sources, &declared.sources},
         {IncludeDirectories, &declared.include_directories},
         {CompileDefinitions, &declared.compile_definitions},
@@ -137,6 +137,7 @@ json settings_json(const model::TargetSettings& declared) {
         {CompileFeatures, &declared.compile_features},
         {Links, &declared.links},
         {Aliases, &declared.aliases},
+        {PrecompileHeaders, &declared.precompile_headers},
     }};
     json result = json::object();
     for (const auto& [category, values] : categories) {
@@ -151,6 +152,8 @@ json target_json(const model::Target& target) {
     result["type"] = enum_text(target.type);
     result["chains"] = chains_json(target.chains);
     result["settings"] = settings_json(target.declared);
+    const auto& reuse = target.declared.precompile_reuse;
+    result["precompile_reuse"] = reuse.empty() ? json(nullptr) : json(reuse.front().value);
     return result;
 }
 
@@ -234,7 +237,9 @@ std::vector<AiTool> read_ai_tools() {
                          read_project),
         AiTool{.definition = {.name = "read_target",
                               .description = "Gives a target: its type, its if() chains and, per category, each "
-                                             "declared value with its index, visibility, branch and configuration.",
+                                             "declared value with its index, visibility, branch and configuration, "
+                                             "and the target whose precompiled headers it reuses (precompile_reuse, "
+                                             "null when none).",
                               .parameters = object_schema({{"name", StringSchema}}, {"name"})},
                .call = read_target},
         no_argument_tool("read_variables",

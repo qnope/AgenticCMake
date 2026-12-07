@@ -79,8 +79,8 @@ inline AiTool make_tool(std::string name, std::string description, nlohmann::jso
                   .call = std::move(call)};
 }
 
-// add_value, remove_value, remove_values, change_value, change_visibility and add_source
-// (target_value_tool_calls.cpp).
+// add_value, remove_value, remove_values, change_value, change_visibility, add_source and
+// set_precompile_headers_reuse (target_value_tool_calls.cpp).
 std::vector<AiTool> value_tools();
 
 }  // namespace agentic_cmake::ai::target_tool_helpers

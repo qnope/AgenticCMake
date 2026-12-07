@@ -96,6 +96,8 @@ public:
                          bool add_to_vcpkg);
     Done set_target_auto(std::string_view target, model::QtAuto which, bool on);
     Done set_project_auto(model::QtAuto which, bool on);
+    Done set_precompile_reuse(std::string_view target, std::string_view other);
+    Done remove_precompile_reuse(std::string_view target);
     Done set_condition(std::string_view target, SettingCategory category, std::size_t index,
                        const ConditionRequest& request);
     Done set_directory_condition(std::string_view source_path, const std::optional<cmake::BlockCondition>& condition);

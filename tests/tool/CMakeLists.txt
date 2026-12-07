@@ -138,3 +138,7 @@ target_sources(agentic_cmake_tool_tests PRIVATE
 # Precompiled headers reuses on rename, delete and retype (precompiled-headers T6)
 target_sources(agentic_cmake_tool_tests PRIVATE
     precompile_reuse_structure_test.cpp)
+
+# Target tools on the reuse of precompiled headers (precompiled-headers T8)
+target_sources(agentic_cmake_tool_tests PRIVATE
+    target_tools_precompile_test.cpp)

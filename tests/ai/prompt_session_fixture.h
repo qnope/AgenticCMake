@@ -34,7 +34,7 @@ inline Variables all_variables() {
             {"AGENTIC_CMAKE_API_MODEL", Config.model}};
 }
 
-// The 42 tools, built once for the whole executable.
+// The 43 tools, built once for the whole executable.
 inline const ai::ToolCatalog& catalog() {
     static const ai::ToolCatalog built;
     return built;

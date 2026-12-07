@@ -9,6 +9,7 @@
 #include "tool/move_folder_edit.h"
 #include "tool/move_target_edit.h"
 #include "tool/namespace_edit.h"
+#include "tool/precompile_reuse_edits.h"
 #include "tool/project_edits.h"
 #include "tool/qt_auto_edits.h"
 #include "tool/qt_link_edits.h"
@@ -120,6 +121,20 @@ TargetTools::Result TargetTools::link_package(std::string_view target, const Lin
     });
 }
 
+TargetTools::Result TargetTools::set_precompile_reuse(std::string_view target, std::string_view other) {
+    const auto text = translated(QT_TRANSLATE_NOOP("TargetTools", "Reuse precompiled headers from %1"))
+                          .arg(to_qstring(other))
+                          .toStdString();
+    return push_named(text, target, [&](const PendingProject& pending) {
+        return tool::set_precompile_reuse(pending, target, other);
+    });
+}
+
+TargetTools::Result TargetTools::remove_precompile_reuse(std::string_view target) {
+    return push(QT_TRANSLATE_NOOP("TargetTools", "Remove precompiled headers reuse"), target,
+                [&](const PendingProject& pending) { return tool::remove_precompile_reuse(pending, target); });
+}
+
 TargetTools::Result TargetTools::set_condition(std::string_view target, SettingCategory category, std::size_t index,
                                                const ConditionRequest& request) {
     return push(QT_TRANSLATE_NOOP("TargetTools", "Set condition"), target, [&](const PendingProject& pending) {
@@ -185,12 +200,17 @@ TargetTools::Result TargetTools::push_move(std::string_view moved, const EditSes
 }
 
 TargetTools::Result TargetTools::push(const char* text, std::string_view target, const EditSession::Edit& edit) {
+    return push_named(translated(text).toStdString(), target, edit);
+}
+
+TargetTools::Result TargetTools::push_named(const std::string& text, std::string_view target,
+                                            const EditSession::Edit& edit) {
     if (!session_->pending().project.find_target(target)) {
         return std::unexpected{translated(QT_TRANSLATE_NOOP("TargetTools", "Unknown target %1"))
                                    .arg(to_qstring(target))
                                    .toStdString()};
     }
-    return session_->push_edit(translated(text).toStdString(), edit);
+    return session_->push_edit(text, edit);
 }
 
 }  // namespace agentic_cmake::tool

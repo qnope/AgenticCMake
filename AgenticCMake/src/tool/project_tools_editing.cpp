@@ -135,6 +135,14 @@ ProjectTools::Done ProjectTools::set_project_auto(model::QtAuto which, bool on) 
     return target_tools().and_then([&](TargetTools tools) { return tools.set_project_auto(which, on); });
 }
 
+ProjectTools::Done ProjectTools::set_precompile_reuse(std::string_view target, std::string_view other) {
+    return target_tools().and_then([&](TargetTools tools) { return tools.set_precompile_reuse(target, other); });
+}
+
+ProjectTools::Done ProjectTools::remove_precompile_reuse(std::string_view target) {
+    return target_tools().and_then([&](TargetTools tools) { return tools.remove_precompile_reuse(target); });
+}
+
 ProjectTools::Done ProjectTools::move_target(std::string_view target, std::string_view folder) {
     return target_tools().and_then(
         [&](TargetTools tools) { return tools.move_target(target, folder, folders_(*source_folder_)); });
