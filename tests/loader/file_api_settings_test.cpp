@@ -135,5 +135,40 @@ TEST(FileApiSettings, LinkLibrariesLeaveOutTheTargetsThatCMakeAddsOnItsOwn) {
     EXPECT_EQ(settings.links, values({"core"}));
 }
 
+TEST(FileApiSettings, PrecompileHeadersGiveTheirHeadersInOrder) {
+    const auto reply_target = json::parse(R"({
+        "type": "STATIC_LIBRARY",
+        "compileGroups": [
+            {"language": "CXX", "sourceIndexes": [0],
+             "precompileHeaders": [{"backtrace": 2, "header": "/p/a.h"}, {"backtrace": 2, "header": "/p/b.h"}]}
+        ]
+    })");
+
+    const auto settings = read_effective_settings(reply_target, TargetNames);
+
+    EXPECT_EQ(settings.precompile_headers, values({"/p/a.h", "/p/b.h"}));
+}
+
+TEST(FileApiSettings, PrecompileHeaderListedInTwoCompileGroupsIsGivenOnce) {
+    const auto reply_target = json::parse(R"({
+        "type": "STATIC_LIBRARY",
+        "compileGroups": [
+            {"language": "CXX", "sourceIndexes": [0], "precompileHeaders": [{"header": "/p/pch.h"}]},
+            {"language": "C", "sourceIndexes": [1], "precompileHeaders": [{"header": "/p/pch.h"}]},
+            {"language": "CXX", "sourceIndexes": [2], "precompileHeaders": [{"header": "/p/other.h"}]}
+        ]
+    })");
+
+    const auto settings = read_effective_settings(reply_target, TargetNames);
+
+    EXPECT_EQ(settings.precompile_headers, values({"/p/pch.h", "/p/other.h"}));
+}
+
+TEST(FileApiSettings, CompileGroupsWithoutPrecompileHeadersGiveNoPrecompileHeader) {
+    const auto settings = read_effective_settings(TwoCompileGroups, TargetNames);
+
+    EXPECT_EQ(settings.precompile_headers, values({}));
+}
+
 }  // namespace
 }  // namespace agentic_cmake::loader
