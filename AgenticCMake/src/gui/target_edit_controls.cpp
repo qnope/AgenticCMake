@@ -128,7 +128,7 @@ std::string precompile_header_value(const model::PendingProject& pending, std::s
     if (name.starts_with('<') && name.ends_with('>')) {
         return name;
     }
-    return chosen.is_absolute() ? source_path(pending, target, chosen) : chosen.generic_string();
+    return chosen.has_root_directory() ? source_path(pending, target, chosen) : chosen.generic_string();
 }
 
 std::vector<std::string> reuse_choices(const model::PendingProject& pending, std::string_view target) {
